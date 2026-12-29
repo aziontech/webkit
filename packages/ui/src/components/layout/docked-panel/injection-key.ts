@@ -6,6 +6,13 @@ export type DockedPanelSide = 'end' | 'bottom'
 /** Length of the panel in pixels at each side: its width at the end, its height at the bottom. */
 export type DockedPanelSizes = Partial<Record<DockedPanelSide, number>>
 
+/** Where the reader keeps a panel: the models of its place, in one object to store. */
+export interface DockedPanelPlacement {
+  pinned?: boolean
+  side?: DockedPanelSide
+  sizes?: DockedPanelSizes
+}
+
 /** What a panel publishes to the layout and to the other panels. */
 export interface DockedPanelEntry {
   readonly side: () => DockedPanelSide

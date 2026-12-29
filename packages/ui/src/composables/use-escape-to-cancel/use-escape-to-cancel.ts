@@ -23,6 +23,7 @@ const OWN_ESCAPE_SELECTOR = [
   '[role="listbox"]',
   '[role="tooltip"]',
   'dialog',
+  '[data-slot="docked-panel"]',
   'input[type="search"]'
 ].join(', ')
 

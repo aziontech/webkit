@@ -397,7 +397,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 ## Related
 
 - `artifact-canvas`: the side panel of the Artifact variant; `artifact-preview`: its card in the message.
-- `ai/ai-chat-drawer`: the same conversation in a drawer over a resource page.
+- `ai/ai-chat-drawer`: the same conversation in a panel of the console, floating or pinned.
 - `ai/ai-action-approval`: when a response proposes a change the reader must authorize.
 - `state/state-async-submit`: long-running work outside a conversation.
 - `skills/azion-ui-ai-surfaces`: the rules this block follows: loading stages, streaming, citations, feedback, authorization.

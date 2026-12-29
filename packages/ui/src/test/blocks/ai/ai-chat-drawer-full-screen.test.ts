@@ -3,16 +3,22 @@ import '../../reflow.css'
 import { render, screen, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
+import { h, ref } from 'vue'
 
 import AiChatDrawer from '../../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vue'
+import SampleConsole from '../../../../blocks/ai/ai-chat-drawer/parts/sample-console.vue'
 import { sampleDrawerProps, sampleLongThread } from '../../../../blocks/ai/ai-chat-drawer/sample'
 
+const inConsole = (props: Record<string, unknown>) =>
+  h(SampleConsole, null, { default: () => h(AiChatDrawer, props) })
+
 describe('ai/ai-chat-drawer full screen', () => {
-  const enter = () => screen.getByRole('button', { name: 'Enter full screen' })
+  const enter = () => screen.getByRole('button', { name: 'Show AI assistant in full screen' })
   const exit = () => screen.getByRole('button', { name: 'Exit full screen' })
   const dialog = () => screen.getByRole('dialog', { name: 'AI assistant' })
+  const panel = () => screen.getByTestId('ai-chat-drawer')
   const log = () => screen.getByRole('log')
-  const covers = () => dialog().hasAttribute('data-full-screen')
+  const covers = () => panel().hasAttribute('data-full-screen')
 
   const at = async (width: number, body: () => Promise<void>) => {
     await page.viewport(width, 800)
@@ -26,9 +32,14 @@ describe('ai/ai-chat-drawer full screen', () => {
 
   it('switches the same conversation, draft, place and running answer to the whole screen and back', async () => {
     await at(1280, async () => {
-      render(AiChatDrawer, {
-        props: { ...sampleDrawerProps, messages: sampleLongThread, loading: true, open: true }
-      })
+      render(() =>
+        inConsole({
+          ...sampleDrawerProps,
+          messages: sampleLongThread,
+          loading: true,
+          placement: { pinned: true }
+        })
+      )
       const field = await screen.findByRole('textbox')
       await userEvent.fill(field, 'half a thought')
       const viewport = log()
@@ -59,7 +70,7 @@ describe('ai/ai-chat-drawer full screen', () => {
 
       await userEvent.click(exit())
       expect(covers()).toBe(false)
-      expect(dialog()).toHaveAttribute('aria-modal', 'false')
+      expect(screen.queryByRole('dialog')).toBeNull()
       expect(enter()).toHaveFocus()
       await waitFor(() => expect(Math.abs(topOf(reading) - place)).toBeLessThan(2))
     })
@@ -67,9 +78,19 @@ describe('ai/ai-chat-drawer full screen', () => {
 
   it('Escape leaves full screen first and closes the drawer second, after an open menu', async () => {
     await at(1280, async () => {
-      const view = render(AiChatDrawer, {
-        props: { ...sampleDrawerProps, open: true, fullScreen: true }
-      })
+      const changes: [string, boolean][] = []
+      const fullScreen = ref(true)
+      render(() =>
+        inConsole({
+          ...sampleDrawerProps,
+          fullScreen: fullScreen.value,
+          'onUpdate:fullScreen': (value: boolean) => {
+            fullScreen.value = value
+            changes.push(['fullScreen', value])
+          },
+          'onUpdate:open': (value: boolean) => changes.push(['open', value])
+        })
+      )
       await waitFor(() => expect(covers()).toBe(true))
       await userEvent.click(screen.getByTestId('prompt-input-model-picker'))
       await waitFor(() =>
@@ -82,11 +103,10 @@ describe('ai/ai-chat-drawer full screen', () => {
       expect(covers()).toBe(true)
       await userEvent.keyboard('{Escape}')
       await waitFor(() => expect(covers()).toBe(false))
-      expect(view.emitted('update:fullScreen')).toEqual([[false]])
-      expect(view.emitted('update:open')).toBeUndefined()
-      await waitFor(() => expect(dialog().contains(document.activeElement)).toBe(true))
+      expect(changes).toEqual([['fullScreen', false]])
+      await waitFor(() => expect(panel().contains(document.activeElement)).toBe(true))
       await userEvent.keyboard('{Escape}')
-      await waitFor(() => expect(view.emitted('update:open')).toEqual([[false]]))
+      await waitFor(() => expect(changes.at(-1)).toEqual(['open', false]))
     })
   })
 
@@ -95,7 +115,7 @@ describe('ai/ai-chat-drawer full screen', () => {
       render(AiChatDrawer, { props: { ...sampleDrawerProps, open: true, fullScreen: true } })
       await waitFor(() => expect(dialog()).toBeInTheDocument())
       expect(screen.queryByRole('button', { name: /full screen/ })).toBeNull()
-      expect(covers()).toBe(false)
+      expect(dialog()).not.toHaveAttribute('data-full-screen')
       expect(screen.getByRole('button', { name: 'New chat' })).toBeInTheDocument()
     })
   })

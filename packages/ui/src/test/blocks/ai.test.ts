@@ -15,6 +15,7 @@ import {
 import AiChat from '../../../blocks/ai/ai-chat/ai-chat.vue'
 import AiChatDrawer from '../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vue'
 import { sampleDrawerProps } from '../../../blocks/ai/ai-chat-drawer/sample'
+import AiChatDrawerPinned from '../../../blocks/ai/ai-chat-drawer/variants/pinned.vue'
 import type { AiChatInterrupt, AiChatMessage, AiChatToolCallPart } from '../../utils/ai-chat'
 
 afterEach(() => cleanup())
@@ -38,13 +39,13 @@ describe('ai', () => {
     expect(chatStarted.container.textContent).not.toContain(shared)
     chatStarted.unmount()
 
-    const drawer = render(AiChatDrawer)
+    const drawer = render(AiChatDrawer, { props: { open: true } })
     expect(drawer.getByTestId('prompt-input__hint').textContent?.replace(/\s+/g, ' ').trim()).toBe(
       shared
     )
     drawer.unmount()
 
-    const drawerStarted = render(AiChatDrawer, { props: { messages: started } })
+    const drawerStarted = render(AiChatDrawer, { props: { open: true, messages: started } })
     expect(drawerStarted.queryByTestId('prompt-input__hint')).toBeNull()
     drawerStarted.unmount()
 
@@ -206,6 +207,7 @@ describe('ai', () => {
   it('ai-chat-drawer renders the messages it is given and emits new-chat', async () => {
     const view = render(AiChatDrawer, {
       props: {
+        open: true,
         messages: [
           {
             id: 'u1',
@@ -221,7 +223,7 @@ describe('ai', () => {
       }
     })
     await waitFor(() => expect(document.body.textContent).toContain('Yes, at a 91% hit ratio.'))
-    expect(document.body.textContent).not.toContain('reads this workload')
+    expect(document.body.textContent).not.toContain('reads the settings')
     const log = document.querySelector<HTMLElement>('[role="log"]')!
     const composer = document.querySelector<HTMLElement>('textarea[aria-label="Prompt"]')!
     expect(log.contains(composer)).toBe(false)
@@ -234,7 +236,6 @@ describe('ai', () => {
     const view = render(AiChatDrawer, {
       props: {
         open: false,
-        'onUpdate:open': (open: boolean) => view.rerender({ open }),
         messages: [
           {
             id: 'u1',
@@ -249,30 +250,16 @@ describe('ai', () => {
         ]
       }
     })
-    await fireEvent.click(view.getByRole('button', { name: 'Agent' }))
+    await view.rerender({ open: true })
     await waitFor(() => expect(document.activeElement?.tagName).toBe('TEXTAREA'))
     expect(document.activeElement?.getAttribute('aria-label')).not.toBe('New chat')
   })
 
-  it('ai-chat-drawer opens the assistant from Agent without dimming a wide page', async () => {
-    await browserPage.viewport(1280, 800)
-    await vi.waitFor(() => expect(window.innerWidth).toBe(1280))
-    const view = render(AiChatDrawer)
-    await fireEvent.click(view.getByRole('button', { name: 'Agent' }))
-    await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
-    expect(document.querySelector('[data-testid$="__backdrop"]')).toBeNull()
-    const page = view.container.firstElementChild as HTMLElement
-    expect(page.hasAttribute('data-drawer-open')).toBe(true)
-    expect(page.classList.contains('lg:data-drawer-open:pe-[max(30vw,var(--container-md))]')).toBe(
-      true
-    )
-  })
-
-  it('ai-chat-drawer is modal on a phone, where it covers the page', async () => {
+  it('ai-chat-drawer is modal on a phone, and a region beside the page in a wide console', async () => {
     await browserPage.viewport(390, 800)
     await vi.waitFor(() => expect(window.innerWidth).toBe(390))
     try {
-      const view = render(AiChatDrawer)
+      const view = render(AiChatDrawer, { props: { open: true } })
       await waitFor(() =>
         expect(document.querySelector('[role="dialog"]')).toHaveAttribute('aria-modal', 'true')
       )
@@ -281,11 +268,11 @@ describe('ai', () => {
       await browserPage.viewport(1280, 800)
     }
     await vi.waitFor(() => expect(window.innerWidth).toBe(1280))
-    const wide = render(AiChatDrawer)
-    await fireEvent.click(wide.getByRole('button', { name: 'Agent' }))
-    await waitFor(() =>
-      expect(document.querySelector('[role="dialog"]')).toHaveAttribute('aria-modal', 'false')
-    )
+    const wide = render(AiChatDrawerPinned)
+    const panel = await wide.findByRole('region', { name: 'AI assistant' })
+    expect(panel).toHaveAttribute('data-pinned')
+    expect(document.querySelector('[data-testid$="__backdrop"]')).toBeNull()
+    expect(wide.getByRole('main').closest('[inert]')).toBeNull()
   })
 
   it('ai-action-approval passes the edited arguments of an editable tool', async () => {
@@ -329,6 +316,7 @@ describe('ai', () => {
   it('ai-chat-drawer draws media parts, the queue and the connection notice', async () => {
     const view = render(AiChatDrawer, {
       props: {
+        open: true,
         messages: [
           { id: 'u1', role: 'user', parts: [{ type: 'text', content: 'Chart it' }] },
           {
@@ -365,6 +353,7 @@ describe('ai', () => {
   it('ai-chat-drawer attaches files, restores, answers tools and retries interrupts', async () => {
     const view = render(AiChatDrawer, {
       props: {
+        open: true,
         attachable: true,
         hydrating: true,
         interruptErrors: [{ message: 'The server did not answer.', retryable: true }]

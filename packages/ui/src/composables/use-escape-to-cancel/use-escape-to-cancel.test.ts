@@ -47,6 +47,13 @@ describe('useEscapeToCancel', () => {
     expect(onEscape.mock.calls[0]?.[0]).toBeInstanceOf(KeyboardEvent)
   })
 
+  it('leaves Escape inside a docked panel to the panel, open or pinned', () => {
+    const { onEscape } = setup()
+    const host = mount('<section data-slot="docked-panel"><input aria-label="Prompt" /></section>')
+    press(host.querySelector('input')!)
+    expect(onEscape).not.toHaveBeenCalled()
+  })
+
   it('ignores other keys, modifiers and IME composition', () => {
     const { onEscape } = setup()
     press(document.body, { key: 'Enter' })

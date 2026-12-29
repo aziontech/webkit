@@ -426,13 +426,14 @@ describe('tap targets on a coarse pointer (styled)', () => {
 
     it('New chat and Close of the chat drawer answer across 40px side by side', async () => {
       await touch()
-      render(AiChatDrawer)
-      const chat = await waitFor(() =>
-        document.body.querySelector<HTMLElement>('button[aria-label="New chat"]')!
-      )
-      const close = await waitFor(() =>
-        document.body.querySelector<HTMLElement>('[data-testid="drawer__close"]')!
-      )
+      render(() => h(AiChatDrawer, { open: true }))
+      const q = (selector: string) => document.body.querySelector<HTMLElement>(selector)
+      const chat = await waitFor(() => {
+        const found = q('button[aria-label="New chat"]')
+        expect(found).not.toBeNull()
+        return found!
+      })
+      const close = q('[data-testid$="__close"]')!
       await waitFor(() => {
         for (const control of [chat, close]) {
           expect(hitSpan(control, 'x')).toBeGreaterThanOrEqual(40)

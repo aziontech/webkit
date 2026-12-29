@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, provide, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useMediaQuery } from '../../../composables/use-media-query'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
@@ -13,7 +14,7 @@
   import { useDockedPanelEscape } from './composables/use-docked-panel-escape'
   import { useDockedPanelFocus } from './composables/use-docked-panel-focus'
   import { useDockedPanelSize } from './composables/use-docked-panel-size'
-  import type { DockedPanelSide, DockedPanelSizes } from './injection-key'
+  import type { DockedPanelPlacement, DockedPanelSide, DockedPanelSizes } from './injection-key'
   import DockedPanelHeader from './parts/docked-panel-header.vue'
 
   defineOptions({
@@ -21,7 +22,7 @@
     inheritAttrs: false
   })
 
-  export type { DockedPanelSide, DockedPanelSizes }
+  export type { DockedPanelPlacement, DockedPanelSide, DockedPanelSizes }
 
   export interface DockedPanelProps {
     /** Heading of the panel; it also names the panel, its controls and its separator. */
@@ -87,12 +88,15 @@
     size: () => size.value
   })
 
+  const roomy = useMediaQuery('(min-width: 40rem)', true)
+  const covers = computed(() => fullScreen.value && roomy.value)
+
   const close = () => {
     open.value = false
   }
 
-  useDockedPanelEscape({ panelEl, drawerEl, fullScreen, pinned, close })
-  useDockedPanelFocus({ open, panelEl, contentId: () => docked.contentId.value })
+  useDockedPanelEscape({ panelEl, drawerEl, covers, fullScreen, pinned, close })
+  useDockedPanelFocus({ open, panelEl, covers, contentId: () => docked.contentId.value })
 
   const mounted = ref(open.value)
   const entering = ref(false)
@@ -127,8 +131,9 @@
     v-model:open="open"
     side="end"
     size="medium"
-    :full-screen="fullScreen"
-    :dismissible="!fullScreen"
+    :full-screen="covers"
+    :dismissible="!covers"
+    v-bind="$attrs"
     :data-testid="testId"
   >
     <DrawerContent :data-testid="`${testId}__drawer`">
@@ -142,6 +147,7 @@
           v-model:full-screen="fullScreen"
           :title="title"
           :docked="false"
+          :expandable="roomy"
           :panel-test-id="testId"
         >
           <DrawerTitle class="min-w-0 truncate">{{ title }}</DrawerTitle>
@@ -192,6 +198,7 @@
         v-model:full-screen="fullScreen"
         :title="title"
         docked
+        expandable
         :panel-test-id="testId"
         @close="close"
       >

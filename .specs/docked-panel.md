@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 2b257f3ae82c347a2cb6a794405983f712eaa956ec082fe8d7fde09f86a951e5
+checksum: 46dfdd9a1fd0708051f545e1fd1ff3b3485c5db79dfd1f0eb06f0d37a765490a
 created: 2026-12-29
 last_updated: 2026-12-29
 ---
@@ -88,7 +88,7 @@ A panel docked at the inline end or at the bottom of the app shell, for a compan
 
 ## v-model
 
-Each two-way value is a named `defineModel`, so its `update:*` event is generated, not hand-declared. Unbound, each one keeps its own local state.
+Each two-way value is a named `defineModel`, so its `update:*` event is generated, not hand-declared. Unbound, each one keeps its own local state. A block that wraps the panel takes `pinned`, `side` and `sizes` as one `DockedPanelPlacement` object, so the app stores one value.
 
 | Model                 | Type                | Default | Emits               | Notes                                                                                                                            |
 | --------------------- | ------------------- | ------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -156,7 +156,7 @@ The only events are the `update:*` of the models above.
 - Names: each control says what it does and to which panel (`Pin AI assistant`, `Move AI assistant to the bottom`), and shows the same words in a tooltip. The words change with the state, so no control carries `aria-pressed`.
 - Focus on opening: when the reader opens it, focus moves to the panel, unless its content took focus first. A panel open from the start takes no focus.
 - Focus on closing: with focus inside, it returns to the control that opened the panel, or, when that control is gone, to the nearest control to its place, else to the content region. Focus outside the panel is left alone.
-- Pinning, moving, resizing and full screen keep the same element mounted, so focus stays on the control that was pressed.
+- Pinning, moving, resizing and full screen keep the same element mounted, so focus stays on the control that was pressed; when the new width takes the focused control away, focus goes to the panel.
 - Keyboard map: `Tab` reaches the separator, the content's own controls, the panel's controls and then the content. `Escape`, with focus inside: first closes any menu or list open over it, then leaves full screen, then closes a floating panel. It never closes a pinned panel, and it never reaches the page behind (`use-escape-to-cancel`).
 - Resize: the separator of [`resizable`](./resizable.md), named `Resize <title>`: arrows, `Shift` + arrows, `Home` and `End`, and a click for the menu with Wider and Narrower, or Taller and Shorter (WCAG 2.5.7).
 - Visible focus: the controls show the ring of `IconButton`; the panel shows `focus-ring-inset` when a keyboard opened it.

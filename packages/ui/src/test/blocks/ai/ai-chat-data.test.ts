@@ -177,22 +177,12 @@ describe('ai/ai-chat composer settings', () => {
 })
 
 describe('ai/ai-chat-drawer data', () => {
-  it('asks about the context that is picked, and shows the workload the app passes', () => {
-    const view = render(AiChatDrawer, {
+  it('asks about the context that is picked', () => {
+    render(AiChatDrawer, {
       props: {
+        open: true,
         contexts: [{ value: 'web-app', label: 'web-app' }],
-        contextKey: 'web-app',
-        workload: {
-          name: 'web-app',
-          description: 'Workload · Staging',
-          status: 'Healthy',
-          severity: 'success',
-          domains: 'app.example.com',
-          origin: 'origin.example.com',
-          cacheHitRatio: '88%',
-          lastDeployment: 'Yesterday',
-          region: 'US West'
-        }
+        contextKey: 'web-app'
       }
     })
     expect(document.body.textContent).toContain('Ask about web-app')
@@ -202,17 +192,15 @@ describe('ai/ai-chat-drawer data', () => {
         '[placeholder="Ask about web-app"], [data-placeholder="Ask about web-app"], [aria-placeholder="Ask about web-app"]'
       )
     ).not.toBeNull()
-    expect(view.getByRole('heading', { level: 1, name: 'web-app' })).toBeTruthy()
-    expect(view.container.textContent).toContain('app.example.com')
   })
 
   it('asks the assistant in general when no context is picked', () => {
-    render(AiChatDrawer, { props: { contexts: [], contextKey: '' } })
+    render(AiChatDrawer, { props: { open: true, contexts: [], contextKey: '' } })
     expect(document.body.textContent).toContain('Ask the AI assistant')
   })
 
   it('reports the voice session through v-model:voiceActive', async () => {
-    const view = render(AiChatDrawer)
+    const view = render(AiChatDrawer, { props: { open: true } })
     const start = await waitFor(() =>
       within(document.body).getByRole('button', { name: 'Start voice conversation' })
     )

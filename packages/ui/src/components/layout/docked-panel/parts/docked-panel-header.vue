@@ -15,6 +15,8 @@
     title: string
     /** Whether the panel is docked in a layout; false leaves only the full screen control. */
     docked: boolean
+    /** Whether there is room around the panel, so full screen changes something. */
+    expandable: boolean
     /** Test id of the panel. */
     panelTestId: string
   }
@@ -65,16 +67,17 @@
         press: () => (pinned.value = !pinned.value)
       }
     ]
+    const expand: Control = {
+      id: 'full-screen',
+      icon: fullScreen.value ? 'az az-minimize' : 'az az-maximize',
+      label: fullScreen.value
+        ? t('dockedPanel.exitFullScreen')
+        : t('dockedPanel.fullScreen', { title }),
+      press: () => (fullScreen.value = !fullScreen.value)
+    }
     return [
       ...(props.docked && !fullScreen.value ? placement : []),
-      {
-        id: 'full-screen',
-        icon: fullScreen.value ? 'az az-minimize' : 'az az-maximize',
-        label: fullScreen.value
-          ? t('dockedPanel.exitFullScreen')
-          : t('dockedPanel.fullScreen', { title }),
-        press: () => (fullScreen.value = !fullScreen.value)
-      },
+      ...(props.expandable ? [expand] : []),
       ...(props.docked
         ? [
             {
@@ -103,9 +106,7 @@
         v-for="control in controls"
         :key="control.id"
         :content="control.label"
-        :data-docked="docked || null"
         side="bottom"
-        class="max-sm:not-data-docked:hidden"
       >
         <IconButton
           :icon="control.icon"

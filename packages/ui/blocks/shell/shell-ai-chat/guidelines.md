@@ -8,7 +8,7 @@ The frame of a product whose main surface is a conversation with an assistant. T
 
 ## When not to use
 
-- The assistant inside the console: `ai/ai-chat` in `shell/shell-console`. A side panel beside a console page: `ai/ai-chat-drawer`.
+- The assistant inside the console: `ai/ai-chat` in `shell/shell-console`. A panel the reader pins beside a console page: `ai/ai-chat-drawer`.
 
 ## Building blocks
 
@@ -99,4 +99,4 @@ The block fetches nothing. The chats, projects and account are props; a prop lef
 
 - `ai/ai-chat`: the page body rendered in the slot.
 - `shell/shell-console`: the console shell, where the assistant opens from Agent.
-- `ai/ai-chat-drawer`: the assistant as a side panel beside a console page.
+- `ai/ai-chat-drawer`: the assistant in a panel of the console, floating or pinned.

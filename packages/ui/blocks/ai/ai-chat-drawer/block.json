@@ -7,7 +7,7 @@
   "keyboard": {
     "entry": "field"
   },
-  "summary": "The AI assistant in a drawer beside a resource page, so people ask about what they see and keep it in view; a button takes it to full screen and back. On a phone it covers the page. When the conversation is the page use `ai/ai-chat`; when the assistant only asks for permission, `ai/ai-action-approval`.",
+  "summary": "The AI assistant in a panel of the console, so people ask about what they see: it floats like a drawer or stays pinned, at the side or at the bottom, or in full screen. On a phone it covers the page. When the conversation is the page use `ai/ai-chat`; to ask only for permission, `ai/ai-action-approval`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -37,12 +37,18 @@
     "tool result component",
     "render ui",
     "model drawn view",
-    "generated components"
+    "generated components",
+    "pinned chat",
+    "docked chat",
+    "chat that stays between pages",
+    "chat at the bottom",
+    "chat fixo",
+    "fixar o chat"
   ],
   "skills": ["azion-ui-ai-surfaces", "azion-ui-states", "azion-ui-microcopy"],
   "primary": {
     "name": "Empty",
-    "summary": "The drawer open on a new conversation, with prompts about the resource behind it.",
+    "summary": "The assistant floating over a page on a new conversation, with prompts about the resource behind it.",
     "file": "ai-chat-drawer.vue",
     "preview": "variants/preview.vue"
   },
@@ -54,13 +60,10 @@
     "parts/ai-chat-tool-segment.vue",
     "parts/ai-chat-turn.vue",
     "parts/drawer-chat-composer.vue",
-    "parts/drawer-chat-header.vue",
     "parts/drawer-chat-start.vue",
-    "parts/workload-overview.vue",
+    "parts/sample-console.vue",
     "chat-drawer-copy.ts",
-    "chat-drawer-workload.ts",
-    "composables/use-drawer-composer-focus.ts",
-    "composables/use-drawer-full-screen.ts"
+    "composables/use-drawer-composer-focus.ts"
   ],
   "variants": [
     {
@@ -77,6 +80,18 @@
       "name": "LongThread",
       "summary": "Use to check a thread longer than the drawer: it opens on the newest answer and a button leads back to it.",
       "file": "variants/long-thread.vue"
+    },
+    {
+      "name": "Pinned",
+      "summary": "Use when the reader pins the assistant: `placement` holds `pinned`; the page reflows beside it and a page change leaves it open.",
+      "file": "variants/pinned.vue",
+      "visual": true
+    },
+    {
+      "name": "Bottom",
+      "summary": "Use when the reader moves the assistant to the bottom: `placement` holds its `side`; the conversation keeps a readable column in the middle.",
+      "file": "variants/bottom.vue",
+      "visual": true
     },
     {
       "name": "FullScreen",

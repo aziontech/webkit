@@ -1,4 +1,4 @@
-import { nextTick, type Ref, watch } from 'vue'
+import { nextTick, onScopeDispose, type Ref, watch } from 'vue'
 
 import { placeOf, tabbableNearPlace } from '../../../../utils/tabbable'
 import { focusQuietly, focusRegion } from '../../app-layout/lib/focus-region'
@@ -8,6 +8,8 @@ export interface UseDockedPanelFocusOptions {
   /** The docked panel; null while it shows as a drawer, which moves the focus itself. */
   panelEl: Readonly<Ref<HTMLElement | null>>
   contentId: () => string
+  /** Whether the panel covers the screen; its content reflows when this changes. */
+  covers: Readonly<Ref<boolean>>
 }
 
 const focusedElement = (): HTMLElement | null => {
@@ -18,6 +20,7 @@ const focusedElement = (): HTMLElement | null => {
 export function useDockedPanelFocus(options: UseDockedPanelFocusOptions): void {
   let opener: HTMLElement | null = null
   let place: Range | null = null
+  let frame = 0
 
   const enter = async () => {
     opener = focusedElement()
@@ -40,5 +43,18 @@ export function useDockedPanelFocus(options: UseDockedPanelFocusOptions): void {
     if (content) focusRegion(content)
   }
 
+  const keep = async () => {
+    const panel = options.panelEl.value
+    if (!panel?.contains(focusedElement())) return
+    await nextTick()
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (options.open.value && !focusedElement()) focusQuietly(panel)
+      })
+    })
+  }
+
+  onScopeDispose(() => frame && cancelAnimationFrame(frame))
+  watch(options.covers, () => void keep())
   watch(options.open, (open) => void (open ? enter() : leave()))
 }

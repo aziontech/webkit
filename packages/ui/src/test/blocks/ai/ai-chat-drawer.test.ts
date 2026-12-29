@@ -1,9 +1,10 @@
 import { render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { defineComponent, h, nextTick, type PropType } from 'vue'
+import { defineComponent, h, nextTick, type PropType, ref } from 'vue'
 
 import AiChatDrawer from '../../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vue'
+import SampleConsole from '../../../../blocks/ai/ai-chat-drawer/parts/sample-console.vue'
 import { sampleDrawerProps } from '../../../../blocks/ai/ai-chat-drawer/sample'
 import Generative from '../../../../blocks/ai/ai-chat-drawer/variants/generative.vue'
 import ToolViews from '../../../../blocks/ai/ai-chat-drawer/variants/tool-views.vue'
@@ -70,7 +71,7 @@ function host(
       return () =>
         h(
           AiChatDrawer,
-          { messages: props.messages, loading: props.loading, tools },
+          { open: true, messages: props.messages, loading: props.loading, tools },
           {
             tool: (scope: ToolScope) => {
               toolScopes.push(scope)
@@ -93,7 +94,9 @@ function host(
 describe('ai/ai-chat-drawer composer', () => {
   const field = () =>
     waitFor(() => {
-      const found = q('[role="dialog"] [role="textbox"]') ?? q('[role="dialog"] textarea')
+      const found =
+        q('[data-testid="prompt-input"] [role="textbox"]') ??
+        q('[data-testid="conversation__composer"] textarea')
       expect(found).not.toBeNull()
       return found as HTMLElement
     })
@@ -103,17 +106,32 @@ describe('ai/ai-chat-drawer composer', () => {
     document.body.append(outside)
     await page.viewport(1280, 900)
     try {
-      const view = render(AiChatDrawer, { props: { messages: [prompt], loading: true } })
+      const loading = ref(true)
+      const open = ref(false)
+      render(() =>
+        h(SampleConsole, null, {
+          default: () =>
+            h(AiChatDrawer, {
+              open: open.value,
+              placement: { pinned: true },
+              messages: [prompt],
+              loading: loading.value
+            })
+        })
+      )
+      open.value = true
       const composer = await field()
       await waitFor(() => expect(document.activeElement).toBe(composer))
       await new Promise((done) => setTimeout(done, 300))
       outside.focus()
-      await view.rerender({ loading: false })
+      loading.value = false
       await nextTick()
       expect(document.activeElement).toBe(outside)
-      await view.rerender({ loading: true })
+      loading.value = true
+      await nextTick()
       outside.blur()
-      await view.rerender({ loading: false })
+      loading.value = false
+      await nextTick()
       await waitFor(() => expect(document.activeElement).toBe(composer))
     } finally {
       outside.remove()
@@ -123,7 +141,7 @@ describe('ai/ai-chat-drawer composer', () => {
 
   it('keeps the draft in the composer when a follow-up or a starter is sent', async () => {
     const view = render(AiChatDrawer, {
-      props: { suggestions: [{ id: 's1', label: 'Show the errors' }] }
+      props: { open: true, suggestions: [{ id: 's1', label: 'Show the errors' }] }
     })
     await userEvent.fill(await field(), 'Half a question')
     await userEvent.click(screen.getByRole('button', { name: 'Show the errors' }))
@@ -140,7 +158,9 @@ describe('ai/ai-chat-drawer composer', () => {
 
 describe('ai/ai-chat-drawer queue', () => {
   it('announces the first queued message and the emptied queue', async () => {
-    const view = render(AiChatDrawer, { props: { messages: [prompt], loading: true, queue: [] } })
+    const view = render(AiChatDrawer, {
+      props: { open: true, messages: [prompt], loading: true, queue: [] }
+    })
     await shown()
     const spoken = recordAnnouncements()
     await view.rerender({ queue: [{ id: 'w1', content: 'Then purge the cache' }] })
@@ -297,6 +317,7 @@ describe('ai/ai-chat-drawer structured slot', () => {
   it('keeps the JSON when the app leaves the slot out', async () => {
     render(AiChatDrawer, {
       props: {
+        open: true,
         messages: answer([
           {
             type: 'structured-output',
@@ -375,17 +396,20 @@ describe('ai/ai-chat-drawer Generative variant', () => {
 })
 
 describe('ai/ai-chat-drawer labels', () => {
-  it('rewords its drawer and page through labels', async () => {
+  it('rewords its panel through labels', async () => {
     render(AiChatDrawer, {
-      props: { ...sampleDrawerProps, labels: { heading: 'Assistente de IA', agent: 'Agente' } }
+      props: {
+        ...sampleDrawerProps,
+        labels: { heading: 'Assistente de IA', newChat: 'Nova conversa' }
+      }
     })
     await waitFor(() => expect(document.body.textContent).toContain('Assistente de IA'))
-    expect(screen.getByRole('button', { name: /Agente/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Nova conversa' })).toBeTruthy()
     expect(document.body.textContent).toContain('Ask about storefront')
   })
 
-  it('shows no page or options of its own when the app passes no data', async () => {
-    render(AiChatDrawer)
+  it('shows no options of its own when the app passes no data', async () => {
+    render(AiChatDrawer, { props: { open: true } })
     await waitFor(() => expect(document.body.textContent).toContain('AI assistant'))
     expect(screen.queryByTestId('prompt-input-model-picker')).toBeNull()
     expect(screen.queryByTestId('prompt-input-context-picker')).toBeNull()

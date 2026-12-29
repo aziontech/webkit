@@ -3,18 +3,19 @@
   import type { ChatMessageFeedbackValue } from '@aziontech/ui/chat-message'
   import ChatMessage from '@aziontech/ui/chat-message-root'
   import Conversation from '@aziontech/ui/conversation'
-  import DrawerContent from '@aziontech/ui/drawer-content'
-  import Drawer from '@aziontech/ui/drawer-root'
+  import DockedPanel, { type DockedPanelPlacement } from '@aziontech/ui/docked-panel'
   import type { FeedbackReasonDialogPayload } from '@aziontech/ui/feedback-reason-dialog'
+  import IconButton from '@aziontech/ui/icon-button'
   import { type McpAppFrameMessage, type McpAppFrameResource } from '@aziontech/ui/mcp-app-frame'
   import type { PromptInputFile, PromptInputMenuOption } from '@aziontech/ui/prompt-input'
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
+  import Tag from '@aziontech/ui/tag'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
   import { useAiChatTurnStatus } from '@aziontech/ui/use-ai-chat-turn-status'
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import { useModelBindings } from '@aziontech/ui/use-model-bindings'
   import {
     type AiChatAnswer,
@@ -37,20 +38,14 @@
   import { computed, ref } from 'vue'
 
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './chat-drawer-copy'
-  import type { AiChatDrawerWorkload } from './chat-drawer-workload'
   import { useDrawerComposerFocus } from './composables/use-drawer-composer-focus'
-  import { useDrawerFullScreen } from './composables/use-drawer-full-screen'
   import AiChatConnectionStatus from './parts/ai-chat-connection-status.vue'
   import AiChatTurn from './parts/ai-chat-turn.vue'
   import DrawerChatComposer from './parts/drawer-chat-composer.vue'
-  import DrawerChatHeader from './parts/drawer-chat-header.vue'
   import DrawerChatStart from './parts/drawer-chat-start.vue'
-  import WorkloadOverview from './parts/workload-overview.vue'
 
   /** Copy that replaces the English defaults, key by key. */
   export type AiChatDrawerLabels = Partial<ChatDrawerCopy>
-
-  export type { AiChatDrawerWorkload }
 
   export interface AiChatDrawerProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Empty, the empty state renders. */
@@ -111,8 +106,6 @@
     accessModes?: PromptInputMenuOption[]
     /** The tools the composer turns on (web search, deep research); left out, it offers none. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
-    /** The workload the page behind the drawer shows; left out, the page says the workload was not found. */
-    workload?: AiChatDrawerWorkload
     /** Copy that replaces the English defaults, key by key. */
     labels?: AiChatDrawerLabels
   }
@@ -147,7 +140,6 @@
     speeds: () => [],
     toggles: () => [],
     accessModes: () => [],
-    workload: undefined,
     labels: () => ({})
   })
 
@@ -180,9 +172,11 @@
     'retry-interrupts': [event: MouseEvent]
   }>()
 
-  /** Whether the assistant drawer is open; Agent opens it and its close button closes it. */
-  const open = defineModel<boolean>('open', { default: true })
-  /** The conversation covers the whole screen instead of the drawer; the button in the header and Escape switch it back. */
+  /** Whether the assistant is open. */
+  const open = defineModel<boolean>('open', { default: false })
+  /** Where the reader keeps the assistant: pinned or floating, its side and its size at each side. Store it as it comes. */
+  const placement = defineModel<DockedPanelPlacement>('placement', { default: () => ({}) })
+  /** The conversation covers the whole console; the button in the header and Escape bring it back. */
   const fullScreen = defineModel<boolean>('fullScreen', { default: false })
   /** The model chosen in the composer, one of `models`. */
   const modelKey = defineModel<string>('modelKey', { default: '' })
@@ -213,10 +207,6 @@
   const { formatDate } = useLocale()
   const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
   const versions = useAiChatVersions(() => props.messages)
-
-  const wide = useMediaQuery('(min-width: 64rem)', true)
-  const bodyEl = ref<HTMLElement | null>(null)
-  const { expandable, covering } = useDrawerFullScreen(fullScreen, open, bodyEl)
 
   const prompt = ref('')
   const files = ref<PromptInputFile[]>([])
@@ -305,158 +295,156 @@
 </script>
 
 <template>
-  <div
+  <DockedPanel
+    v-model:open="open"
+    v-model:full-screen="fullScreen"
+    :pinned="placement.pinned"
+    :side="placement.side"
+    :sizes="placement.sizes"
+    :title="copy.heading"
     data-block="ai/ai-chat-drawer"
-    :data-drawer-open="open || null"
-    class="w-full lg:data-drawer-open:pe-[max(30vw,var(--container-md))]"
+    data-testid="ai-chat-drawer"
+    @update:pinned="placement = { ...placement, pinned: $event }"
+    @update:side="placement = { ...placement, side: $event }"
+    @update:sizes="placement = { ...placement, sizes: $event }"
   >
-    <WorkloadOverview
-      :open="open"
-      :workload="workload"
-      :labels="labels"
-      @open="open = true"
-    />
-
-    <Drawer
-      v-model:open="open"
-      side="end"
-      size="medium"
-      :modal="!wide"
-      :full-screen="covering"
-      :dismissible="!covering"
-    >
-      <DrawerContent>
-        <div
-          ref="bodyEl"
-          class="flex min-h-0 flex-1 flex-col"
+    <template #title-trailing>
+      <Tag
+        :label="copy.preview"
+        severity="info"
+        size="small"
+      />
+    </template>
+    <template #header-actions>
+      <Tooltip
+        :content="copy.newChat"
+        side="bottom"
+      >
+        <IconButton
+          icon="az az-square-pen"
+          :aria-label="copy.newChat"
+          variant="ghost"
+          size="medium"
+          :disabled="!turns.length"
+          @click="newChat"
+        />
+      </Tooltip>
+    </template>
+    <div class="flex min-h-0 flex-1 flex-col [--conversation-composer-fade:var(--bg-surface)]">
+      <Conversation
+        :aria-label="copy.conversation"
+        :more-messages="moreMessages"
+        :loading-more="loadingMore"
+        @load-more="emit('load-more', $event)"
+      >
+        <DrawerChatStart
+          v-if="!turns.length"
+          :hydrating="hydrating"
+          :starters="suggestions"
+          :title="askTitle"
+          :labels="labels"
+          @select="(event, item) => sendSuggestion(event, item.label)"
+        />
+        <AiChatTurn
+          v-for="turn in turns"
+          :key="turn.id"
+          v-model:answers="answers"
+          :turn="turn"
+          :messages="messages"
+          :status="statusOf(turn)"
+          :time="timeOf(turn)"
+          :failure="failure"
+          :tools="tools"
+          :busy="loading && turn === last"
+          :ready="state === 'ready'"
+          :stopped="stopped(turn)"
+          :chat-tools="chatTools"
+          :resolve-app-url="resolveAppUrl"
+          :versions="versions"
+          :labels="labels"
+          @retry="emit('retry', $event, turn)"
+          @rate="(value, reason) => emit('feedback', value, turn, reason)"
+          @share="(event) => emit('share', event, turn)"
+          @branch="(event) => emit('branch', event, turn)"
+          @edit-prompt="(event, text) => emit('edit', event, turn, text)"
+          @version-change="(next) => emit('version-change', next)"
+          @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
         >
-          <DrawerChatHeader
-            v-model:full-screen="fullScreen"
-            :expandable="expandable"
-            :empty="!turns.length"
+          <template #tool="scope">
+            <slot
+              name="tool"
+              v-bind="scope"
+            />
+          </template>
+          <template #structured="scope">
+            <slot
+              name="structured"
+              v-bind="scope"
+            />
+          </template>
+        </AiChatTurn>
+        <ChatMessage
+          v-if="waiting && last"
+          :status="failure ? 'error' : 'pending'"
+          :error-message="failure || undefined"
+          @retry="emit('retry', $event, last)"
+        />
+        <SuggestionGroup
+          v-if="lastAnswer && followUps?.length"
+          :items="followUps"
+          :aria-label="copy.followUps"
+          @select="(event, item) => sendSuggestion(event, item.label)"
+        />
+        <template #composer>
+          <AiChatConnectionStatus
+            :connection="connection"
+            :resuming="resuming"
+            :session-generating="sessionGenerating"
+            :loading="loading"
             :labels="labels"
-            @new-chat="newChat"
           />
-          <div
-            class="flex min-h-0 flex-1 flex-col [--conversation-composer-fade:var(--bg-surface)]"
+          <Alert
+            v-if="interruptErrors.length"
+            severity="danger"
+            size="small"
+            :title="copy.answerNotSent"
+            :action-label="retryable ? copy.retry : ''"
+            @action="emit('retry-interrupts', $event)"
           >
-            <Conversation
-              :aria-label="copy.conversation"
-              :more-messages="moreMessages"
-              :loading-more="loadingMore"
-              @load-more="emit('load-more', $event)"
-            >
-              <DrawerChatStart
-                v-if="!turns.length"
-                :hydrating="hydrating"
-                :starters="suggestions"
-                :title="askTitle"
-                :labels="labels"
-                @select="(event, item) => sendSuggestion(event, item.label)"
-              />
-              <AiChatTurn
-                v-for="turn in turns"
-                :key="turn.id"
-                v-model:answers="answers"
-                :turn="turn"
-                :messages="messages"
-                :status="statusOf(turn)"
-                :time="timeOf(turn)"
-                :failure="failure"
-                :tools="tools"
-                :busy="loading && turn === last"
-                :ready="state === 'ready'"
-                :stopped="stopped(turn)"
-                :chat-tools="chatTools"
-                :resolve-app-url="resolveAppUrl"
-                :versions="versions"
-                :labels="labels"
-                @retry="emit('retry', $event, turn)"
-                @rate="(value, reason) => emit('feedback', value, turn, reason)"
-                @share="(event) => emit('share', event, turn)"
-                @branch="(event) => emit('branch', event, turn)"
-                @edit-prompt="(event, text) => emit('edit', event, turn, text)"
-                @version-change="(next) => emit('version-change', next)"
-                @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
-              >
-                <template #tool="scope">
-                  <slot
-                    name="tool"
-                    v-bind="scope"
-                  />
-                </template>
-                <template #structured="scope">
-                  <slot
-                    name="structured"
-                    v-bind="scope"
-                  />
-                </template>
-              </AiChatTurn>
-              <ChatMessage
-                v-if="waiting && last"
-                :status="failure ? 'error' : 'pending'"
-                :error-message="failure || undefined"
-                @retry="emit('retry', $event, last)"
-              />
-              <SuggestionGroup
-                v-if="lastAnswer && followUps?.length"
-                :items="followUps"
-                :aria-label="copy.followUps"
-                @select="(event, item) => sendSuggestion(event, item.label)"
-              />
-              <template #composer>
-                <AiChatConnectionStatus
-                  :connection="connection"
-                  :resuming="resuming"
-                  :session-generating="sessionGenerating"
-                  :loading="loading"
-                  :labels="labels"
-                />
-                <Alert
-                  v-if="interruptErrors.length"
-                  severity="danger"
-                  size="small"
-                  :title="copy.answerNotSent"
-                  :action-label="retryable ? copy.retry : ''"
-                  @action="emit('retry-interrupts', $event)"
-                >
-                  {{ interruptErrorText(interruptErrors) }}
-                </Alert>
-                <PromptQueue
-                  :items="queued"
-                  @remove="(event, item) => removeQueued(event, item.id)"
-                />
-                <DrawerChatComposer
-                  ref="composerEl"
-                  v-bind="{ ...composerModels, ...settingModels, ...toggleModels }"
-                  :state="state"
-                  :queueable="queueable"
-                  :hydrating="hydrating"
-                  :empty="!turns.length"
-                  :accept="accept"
-                  :max-files="maxFiles"
-                  :max-file-size="maxFileSize"
-                  :attachable="attachable"
-                  :voice="voice"
-                  :models="models"
-                  :providers="providers"
-                  :modes="modes"
-                  :contexts="contexts"
-                  :speeds="speeds"
-                  :toggles="toggles"
-                  :access-modes="accessModes"
-                  :tools="toolOptions"
-                  :placeholder="askTitle"
-                  :labels="labels"
-                  @submit="send"
-                  @stop="stop"
-                  @voice-start="emit('voice-start', $event)"
-                />
-              </template>
-            </Conversation>
-          </div>
-        </div>
-      </DrawerContent>
-    </Drawer>
-  </div>
+            {{ interruptErrorText(interruptErrors) }}
+          </Alert>
+          <PromptQueue
+            :items="queued"
+            @remove="(event, item) => removeQueued(event, item.id)"
+          />
+          <DrawerChatComposer
+            ref="composerEl"
+            v-bind="{ ...composerModels, ...settingModels, ...toggleModels }"
+            :state="state"
+            :queueable="queueable"
+            :hydrating="hydrating"
+            :empty="!turns.length"
+            :accept="accept"
+            :max-files="maxFiles"
+            :max-file-size="maxFileSize"
+            :attachable="attachable"
+            :voice="voice"
+            :models="models"
+            :providers="providers"
+            :modes="modes"
+            :contexts="contexts"
+            :speeds="speeds"
+            :toggles="toggles"
+            :access-modes="accessModes"
+            :tools="toolOptions"
+            :placeholder="askTitle"
+            :labels="labels"
+            @submit="send"
+            @stop="stop"
+            @voice-start="emit('voice-start', $event)"
+          />
+        </template>
+      </Conversation>
+    </div>
+  </DockedPanel>
 </template>

@@ -191,6 +191,6 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 ## Related
 
 - `ai/ai-chat`: the conversation this card lives in.
-- `ai/ai-chat-drawer`: the same flow in a drawer over a resource page.
+- `ai/ai-chat-drawer`: the same flow in a panel of the console, floating or pinned.
 - `edit/edit-delete-dialog`: confirming a destructive action the reader started.
 - `skills/azion-ui-ai-surfaces`: when to ask, what to show and how to record the outcome.
