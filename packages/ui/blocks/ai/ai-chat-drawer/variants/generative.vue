@@ -2,9 +2,10 @@
   import GenerativeView from '@aziontech/ui/generative-view'
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
   import { type GenerativeAction, generativeTreeOf } from '@aziontech/ui/utils/generative'
-  import { ref } from 'vue'
+  import { ref, useTemplateRef } from 'vue'
 
   import AiChatDrawer from '../ai-chat-drawer.vue'
+  import SampleConsole from '../parts/sample-console.vue'
   import { sampleDrawerProps, sampleGenerativeMessages, sampleGenerativeTools } from '../sample'
 
   const messages = ref<AiChatMessage[]>(sampleGenerativeMessages)
@@ -25,30 +26,35 @@
       }
     ]
   }
+
+  const chat = useTemplateRef('chat')
 </script>
 
 <template>
-  <AiChatDrawer
-    v-bind="sampleDrawerProps"
-    :messages="messages"
-    :tools="sampleGenerativeTools"
-  >
-    <template #tool="{ call, status }">
-      <GenerativeView
-        v-if="call.name === 'render_ui'"
-        :tree="generativeTreeOf(call.input, call.arguments)"
-        :streaming="status === 'streaming'"
-        aria-label="storefront errors"
-        @action="onAction"
-      />
-    </template>
-    <template #structured="{ part, data }">
-      <GenerativeView
-        v-if="generativeTreeOf(data).length"
-        :tree="generativeTreeOf(data)"
-        :streaming="part.status === 'streaming'"
-        aria-label="Answer about storefront"
-      />
-    </template>
-  </AiChatDrawer>
+  <SampleConsole :chat="chat">
+    <AiChatDrawer
+      ref="chat"
+      v-bind="sampleDrawerProps"
+      :messages="messages"
+      :tools="sampleGenerativeTools"
+    >
+      <template #tool="{ call, status }">
+        <GenerativeView
+          v-if="call.name === 'render_ui'"
+          :tree="generativeTreeOf(call.input, call.arguments)"
+          :streaming="status === 'streaming'"
+          aria-label="storefront errors"
+          @action="onAction"
+        />
+      </template>
+      <template #structured="{ part, data }">
+        <GenerativeView
+          v-if="generativeTreeOf(data).length"
+          :tree="generativeTreeOf(data)"
+          :streaming="part.status === 'streaming'"
+          aria-label="Answer about storefront"
+        />
+      </template>
+    </AiChatDrawer>
+  </SampleConsole>
 </template>

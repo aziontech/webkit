@@ -7,7 +7,7 @@ spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-948
   node_id: 476:948
-checksum: 914cf97013b003689e8ea5a4645f0efbc23ee7a792ae0c2b174d4c8b1a9afad5
+checksum: 9c94a8f552ee086a3aebc097ae918bd5830d39faa8da77b48c072ec7498dce70
 created: 2026-06-23
 last_updated: 2026-12-30
 ---
@@ -225,7 +225,7 @@ A leading `Avatar` in the default slot is drawn by the chip, not the consumer: t
 - ARIA: when neither `clickable` nor `selectable`, the root is a non-interactive `<span>` container; when either is set, the chip is a native `<button type="button">`. A `selectable` chip is a toggle button: `aria-pressed="true|false"` mirrors the `selected` model and flips on every activation, so the state is announced, not only painted. When `disabled`, the root carries `aria-disabled="true"` (interactive or not) and an interactive chip's button is natively disabled; the remove control is a native disabled `<button>`. The remove control is a real `<button type="button">`; the `az az-x` glyph is `aria-hidden="true"`. Its `aria-label` and its tooltip text are **the same derived string** (`Remove <label>` when `label` is set, `Remove` otherwise) so what is shown and what is announced cannot drift.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the remove icon.
 - `motion-reduce:transition-none` on every transition the chip declares (variant/border colour, remove-button colour). The chip declares no dismiss animation at all, so there is nothing to suppress there.
-- Touch target: the remove control is drawn at 24×24 px at `medium` and 16×16 px at `small`; a `[data-slot=touch-target]` span extends its hit area to at least 24×24 px at both sizes (WCAG 2.5.8), and to 44×44 px on a coarse pointer; the chip root does not clip it (no `overflow-hidden`: the label truncates on its own), so the target may extend past the chip's edge. A clickable or selectable chip carries its own `[data-slot=touch-target]` span on its root (a split chip's taps there toggle it, its body button answers across at least 24 px of height, the remove button's own target stays on top) that grows its hit area to 44 px tall on a coarse pointer; a static or disabled chip has none.
+- Touch target: the remove control is drawn at 24×24 px at `medium` and 16×16 px at `small`; a `[data-slot=touch-target]` span extends its hit area to at least 24×24 px at both sizes (WCAG 2.5.8), and to 44×44 px on a coarse pointer; the chip root does not clip it (no `overflow-hidden`: the label truncates on its own), so the target may extend past the chip's edge. A clickable or selectable chip carries its own `[data-slot=touch-target]` span on its root (a split chip's taps there toggle it, its body button answers across at least 24 px of height (44 px on a coarse pointer), the remove button's own target stays on top) that grows its hit area to 44 px tall on a coarse pointer; a static or disabled chip has none.
 
 ## Examples
 
