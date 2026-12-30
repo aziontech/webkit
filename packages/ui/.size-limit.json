@@ -514,7 +514,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "144.1 KB",
+    "limit": "144.15 KB",
     "entryOnly": true
   },
   {
@@ -780,7 +780,7 @@
   {
     "name": "listing-table-section",
     "path": "src/components/section/listing-table-section/listing-table-section.vue",
-    "limit": "36.05 KB",
+    "limit": "36.1 KB",
     "entryOnly": true
   },
   {

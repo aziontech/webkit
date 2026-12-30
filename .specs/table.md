@@ -3,14 +3,14 @@ name: table
 category: data
 structure: composition
 status: implemented
-spec_version: 47
+spec_version: 48
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: c1ee0d16e2aa1e9b3a5309f87d5269da761e28ea3d1c3cba808bd6229bbfeec1
+checksum: c48eb7804526a0eefaa37d6106fc38c64b1e67b133c90ff4265eebd102abc145
 created: 2026-06-16
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 ---
 
 # Table — Component Spec
@@ -269,7 +269,7 @@ Sort comes from `Table.HeadCell` (`sort`) and row clicks fall through on `Table.
 - `data-movable` on a TableHeadCell that draws the grip. While DataTable moves a column it sets `data-column-dragging` on the lifted column's head and body cells (raised surface, a `var(--border-default)` line and a soft shadow on each side and none above or below, so the cells of the column read as one sheet, above its neighbours) and `data-column-shift` on the cells that slide to make room; both are set and cleared by the drag, never by a prop.
 - `data-state` on TableRow: `selected` | `unselected`; `data-selected` mirrors the `selected` prop; `aria-selected` set when selected.
 - `data-type` on TableHeadCell (`default` | `checkbox` | `action` | `slot`) and TableCell (`default` | `checkbox` | `action`).
-- `data-row-end` on a head cell (set by DataTable on its last resizable column): while the scroll frame has neither `data-overflow-start` nor `data-overflow-end`, the cell hides its resize handle, because that edge is the table's own edge and cannot move without leaving a gap.
+- `data-row-end` on a head cell (set by DataTable on its last resizable column): while the scroll frame has neither `data-overflow-start` nor `data-overflow-end`, the cell hides its resize handle, because that edge is the table's own edge and cannot move without leaving a gap. `data-narrow-row-end` marks the last column a table narrower than `sm` shows (the ones with `narrow: false` are hidden there) and hides its handle the same way.
 - `data-align` on head/body cells: `start` | `center` | `end`. A sortable `end` head cell puts its sort button right before the label and the pair on the cell's end edge, so the label lines up with the figures under it and the button stays beside it, never at the cell's far start.
 - `data-grow` on head/body cells: `1` | `2` | `3` (flex weight).
 - `data-sortable` and `data-sort` (`none` | `ascending` | `descending`) on TableHeadCell; `aria-sort` mirrors `data-sort`.

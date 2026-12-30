@@ -64,7 +64,9 @@
   }
 
   const ROW_END_CLASS =
-    'group-data-[row-end]/head:hidden group-data-[row-end]/head:group-data-[overflow-start]/scroll:flex group-data-[row-end]/head:group-data-[overflow-end]/scroll:flex'
+    'group-data-[row-end]/head:hidden @max-sm/table:group-data-[narrow-row-end]/head:hidden ' +
+    'group-data-[row-end]/head:group-data-[overflow-start]/scroll:flex group-data-[row-end]/head:group-data-[overflow-end]/scroll:flex ' +
+    '@max-sm/table:group-data-[narrow-row-end]/head:group-data-[overflow-start]/scroll:flex @max-sm/table:group-data-[narrow-row-end]/head:group-data-[overflow-end]/scroll:flex'
 
   const LINE_CLASS =
     'absolute inset-0 z-20 cursor-col-resize touch-none select-none pointer-coarse:start-auto pointer-coarse:w-2 ' +
