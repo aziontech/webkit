@@ -578,5 +578,21 @@ describe('Table', () => {
       expect(view.container.querySelectorAll('[data-row-end]')).toHaveLength(1)
       expect(view.container.querySelector('[data-column-dragging], [data-column-shift]')).toBeNull()
     })
+
+    it('marks the last column a phone shows data-narrow-row-end', async () => {
+      const view = render(hostable(DataTableRoot), {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name' },
+            { accessorKey: 'status', header: 'Status', narrow: false }
+          ]
+        }
+      })
+      const marked = await view.findAllByRole('columnheader', { name: /Name|Status/ })
+      const narrow = marked.filter((cell) => cell.hasAttribute('data-narrow-row-end'))
+      expect(narrow.map((cell) => cell.textContent)).toEqual([expect.stringContaining('Name')])
+      expect(view.container.querySelector('[data-row-end]')?.textContent).toContain('Status')
+    })
   })
 })
