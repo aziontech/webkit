@@ -130,6 +130,7 @@
       header: column.header,
       sortable: column.sortable ?? false,
       principal: index === 0,
+      minWidth: column.key === 'connector' ? 144 : undefined,
       hideable: index !== 0,
       narrow: column.narrow ? undefined : false
     })),

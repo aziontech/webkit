@@ -57,13 +57,14 @@ export const resourceColumnsOf = (copy: TableCopy, rows: RowShape): TableColumn[
     accessorKey: 'domain',
     header: copy.columnDomains,
     grow: 2,
+    minWidth: 304,
     narrow: false
   }),
   ...optional<TableColumn>(has(rows, 'modifiedAt'), {
     accessorKey: 'modifiedAt',
     header: copy.columnModified,
     sortable: true,
-    minWidth: 80,
+    minWidth: 144,
     narrow: false
   }),
   { id: 'actions', type: 'action', hideable: false }

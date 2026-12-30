@@ -54,7 +54,8 @@ const columnsOf = (copy: CardCopy): CardViewColumn[] => [
     accessorKey: field.id,
     sortable: field.id !== 'domain',
     hideable: true,
-    ...(field.id === 'status' && { minWidth: 120 })
+    ...(field.id === 'status' && { minWidth: 120 }),
+    ...(field.id === 'domain' && { minWidth: 168 })
   }))
 ]
 

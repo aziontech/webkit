@@ -27,16 +27,18 @@
       variant="square"
       class="shrink-0"
     />
-    <span
-      dir="auto"
-      class="truncate text-(--text-default)"
-      >{{ by }}</span
-    >
-    <span class="shrink-0 text-(--text-muted)">
-      <Timestamp
-        :value="at"
-        format="relative"
-      />
+    <span class="flex min-w-0 flex-wrap items-center gap-x-(--spacing-xs)">
+      <span
+        dir="auto"
+        class="min-w-0 wrap-anywhere text-(--text-default)"
+        >{{ by }}</span
+      >
+      <span class="shrink-0 text-(--text-muted)">
+        <Timestamp
+          :value="at"
+          format="relative"
+        />
+      </span>
     </span>
   </span>
 </template>
