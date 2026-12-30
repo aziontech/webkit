@@ -102,7 +102,7 @@ Run the stages in order; ask the person at every fork the owning files leave ope
 0. **Set up the project.** `@aziontech/ui` and `@aziontech/theme` are installed at a pinned
    version, `init` has wired lint, styles, the MCP and the `.agents/` files, the files are
    committed, `npx @aziontech/ui sync --check` reports no drift and `doctor` is clean (project
-   contract: `docs/toolkit/CLI.md`). Show the `init --dry-run` plan and get the person's yes before
+   contract: `docs/toolkit/CLI_SETUP.md`). Show the `init --dry-run` plan and get the person's yes before
    any setup, bundle update or CI change.
 1. **Classify** the request: new screen, a block inside a screen, a multi-screen flow, a state or
    error fix, a copy change, a layout someone sent, or a review. Name the shell: signed in,

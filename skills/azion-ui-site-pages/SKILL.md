@@ -42,7 +42,7 @@ The action labels of a page are Azion UI's (SD-04), not the toolkit's.
 Run the stages in order; ask the person at every fork the rule does not decide.
 
 0. **Set up the project.** The repo has `@aziontech/ui` installed and wired, and
-   `npx @aziontech/ui doctor` is clean (project contract: `docs/toolkit/CLI.md`). Setup and CI
+   `npx @aziontech/ui doctor` is clean (project contract: `docs/toolkit/CLI_SETUP.md`). Setup and CI
    changes touch the repo for everyone: show the `init --dry-run` plan and the workflow diff first,
    and run them only after the person agrees. Never raise a lint baseline, disable a rule or move
    to a looser preset to make a gate pass.

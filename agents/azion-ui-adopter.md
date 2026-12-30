@@ -35,7 +35,7 @@ output instead of relying on a list here. It covers:
 6. **Styles**: `src/azion-ui.css` and `src/azion-ui.sources.css` (the Azion UI files the app imports), `azionUi()` from `@aziontech/ui/vite-plugin` in an existing `vite.config`, and the two imports in `src/main.*`. An untouched create-vite or create-vue starter stylesheet is deleted; an edited one is kept with a note. In a Nuxt app the files are other ones (rule `azion-ui-nuxt`).
 7. **CI**: `.github/workflows/azion-ui.yml`, which runs `check --strict`, the type check and the build on every pull request (`--no-ci` skips it).
 
-The full description is in `node_modules/@aziontech/ui/docs/toolkit/CLI.md`.
+The full description is in `node_modules/@aziontech/ui/docs/toolkit/CLI_SETUP.md`.
 
 ## Idempotency
 

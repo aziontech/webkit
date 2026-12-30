@@ -48,7 +48,7 @@ Build my app with Azion UI (Vue 3). Follow these steps in order.
   `src/main`.
 
 The full list, with every flag, is in the
-[CLI guide](./toolkit/CLI.md).
+[CLI setup guide](./toolkit/CLI_SETUP.md).
 
 ### The MCP server
 

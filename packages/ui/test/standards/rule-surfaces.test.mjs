@@ -31,9 +31,9 @@ test('the check sees a rule with no list and one with an unknown or unordered ki
   assert.match(problemOf('---\nsurfaces: [docs, app]\n---\n\n# Rule\n'), /not valid/)
 })
 
-test('the kinds are the create templates, and the CLI page lists what each leaves out', () => {
+test('the kinds are the create templates, and the CLI setup page lists what each leaves out', () => {
   assert.deepEqual(Object.keys(TEMPLATES), SURFACES)
-  const page = read('packages/ui/docs/toolkit/CLI.md')
+  const page = read('packages/ui/docs/toolkit/CLI_SETUP.md')
   for (const surface of SURFACES) {
     const row = page.split('\n').find((line) => line.startsWith(`| \`${surface}\` `)) ?? ''
     const listed = [...row.matchAll(/`(azion-ui-[\w-]+)`/g)].map(([, name]) => `${name}.md`)
@@ -41,6 +41,6 @@ test('the kinds are the create templates, and the CLI page lists what each leave
       const list = /^surfaces: \[([^\]]*)\]/m.exec(read(`rules/${file}`))?.[1] ?? ''
       return !list.split(', ').includes(surface)
     })
-    assert.deepEqual(listed.sort(), left.sort(), `the ${surface} row of the CLI page`)
+    assert.deepEqual(listed.sort(), left.sort(), `the ${surface} row of the CLI setup page`)
   }
 })

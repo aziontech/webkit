@@ -99,12 +99,14 @@ test('the plugin page lists every rule once', async () => {
   assert.deepEqual(listed.sort(), Object.keys(plugin.rules).sort())
 })
 
-test('the CLI page describes every command, and the help every heuristic level', () => {
+test('the CLI pages describe every command, and the help every heuristic level', () => {
   const cli = read('packages/ui/src/cli/cli.js')
   const commands = [
     .../const COMMANDS = new Set\(\[([\s\S]*?)\]\)/.exec(cli)[1].matchAll(/'(\w+)'/g)
   ]
-  const page = read('packages/ui/docs/toolkit/CLI.md')
+  const page = ['CLI.md', 'CLI_SETUP.md']
+    .map((file) => read(`packages/ui/docs/toolkit/${file}`))
+    .join('\n')
   const headings = page.match(/^## .*$/gm).join('\n')
   assert.ok(commands.length > 10)
   assert.deepEqual(
@@ -112,7 +114,7 @@ test('the CLI page describes every command, and the help every heuristic level',
     []
   )
   for (const flag of ['--claude', '--no-ci', '--allow-host', '--timeout', '--from'])
-    assert.ok(page.includes(`\`${flag}`), `CLI.md names ${flag}`)
+    assert.ok(page.includes(`\`${flag}`), `a CLI page names ${flag}`)
   for (const file of [
     ...files(PACKAGE_DOCS),
     'packages/ui/README.md',

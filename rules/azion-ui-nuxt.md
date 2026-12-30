@@ -35,7 +35,7 @@ root in Nuxt 3.
 `init`, `add`, `css`, `doctor` and `check` find `nuxt.config`, resolve `<src>` and use the files in
 the table. `init` adds its lines to a `nuxt.config` that is one plain object and prints the lines to
 merge by hand otherwise; it also prints the icons plugin, which you create. The details are in
-`node_modules/@aziontech/ui/docs/toolkit/CLI.md`, "Nuxt".
+`node_modules/@aziontech/ui/docs/toolkit/CLI_SETUP.md`, "Nuxt".
 
 ## Don't
 
