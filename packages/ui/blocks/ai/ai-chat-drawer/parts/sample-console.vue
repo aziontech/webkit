@@ -5,6 +5,8 @@
   import PageHeader from '@aziontech/ui/page-header'
   import StatusIndicator from '@aziontech/ui/status-indicator'
 
+  import { sampleConsole as copy } from '../sample'
+
   defineSlots<{
     /** The docked panels of the console. */
     default(): unknown
@@ -20,25 +22,25 @@
       <main class="layout-boundary">
         <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
           <PageHeader
-            title="storefront"
-            description="Workload, Production"
+            :title="copy.name"
+            :description="copy.description"
           />
           <Card>
             <KeyValueList
               :columns="2"
-              aria-label="Workload details"
+              :aria-label="copy.details"
             >
-              <KeyValueList.Item label="Status">
+              <KeyValueList.Item :label="copy.status">
                 <StatusIndicator
                   severity="danger"
-                  label="Errors above 4%"
+                  :label="copy.statusValue"
                 />
               </KeyValueList.Item>
-              <KeyValueList.Item label="Domains"
-                >www.example.com, shop.example.com</KeyValueList.Item
-              >
-              <KeyValueList.Item label="Origin">api.example.com</KeyValueList.Item>
-              <KeyValueList.Item label="Last deployment">Today, 13:58</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.domains">{{ copy.domainsValue }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.origin">{{ copy.originValue }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.deployment">{{
+                copy.deploymentValue
+              }}</KeyValueList.Item>
             </KeyValueList>
           </Card>
         </div>

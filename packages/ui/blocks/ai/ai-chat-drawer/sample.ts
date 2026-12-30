@@ -480,3 +480,17 @@ export const sampleDrawerProps = {
   contextKey: 'storefront',
   favoriteKeys: ['gemini-4-neon', 'claude-opus-4-5']
 }
+
+export const sampleConsole = {
+  name: 'storefront',
+  description: 'Workload, Production',
+  details: 'Workload details',
+  status: 'Status',
+  statusValue: 'Errors above 4%',
+  domains: 'Domains',
+  domainsValue: 'www.example.com, shop.example.com',
+  origin: 'Origin',
+  originValue: 'api.example.com',
+  deployment: 'Last deployment',
+  deploymentValue: 'Today, 13:58'
+}
