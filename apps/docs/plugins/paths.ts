@@ -88,7 +88,7 @@ export function contentFile(key: string): string {
   return repoContent(key)
 }
 
-export const CONTENT_GROUPS = ['brand', 'content', 'templates']
+export const CONTENT_GROUPS = ['brand', 'content', 'foundations', 'templates']
 
 export const TEAM_CONTENT_GROUPS = ['templates']
 

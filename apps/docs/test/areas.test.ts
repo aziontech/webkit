@@ -10,6 +10,7 @@ import {
   redirectPage,
   redirectPages
 } from '../plugins/docs-plugin.ts'
+import { siteMarkdown, siteMarkdownPaths } from '../plugins/llms-pages.ts'
 import {
   AREA_MENUS,
   AREA_PAGES,
@@ -433,6 +434,15 @@ test('a written Brand page joins site search and llms', () => {
   )
   for (const page of AREA_PAGES.filter((item) => item.markdown.startsWith(CONTENT_ROOT)))
     assert.equal(page.llms, `/${page.markdown.slice(`${CONTENT_ROOT}/`.length)}`, page.path)
+})
+
+test('every Markdown address a written page names is one the site serves', () => {
+  const served = new Set(siteMarkdownPaths())
+  for (const page of AREA_PAGES.filter((item) => item.markdown.startsWith(CONTENT_ROOT))) {
+    const path = page.llms!.slice(1)
+    assert.ok(served.has(path), `${page.path} names ${path}`)
+    assert.ok(siteMarkdown(path), path)
+  }
 })
 
 test('Brand pages use American spelling, and the old colour address forwards', () => {

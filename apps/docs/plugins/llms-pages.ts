@@ -172,7 +172,7 @@ export function siteMarkdown(path: string): string | null {
   const [group = '', name = '', ...rest] = clean.split('/')
   if (CONTENT_GROUPS.includes(group) && !rest.length && CONTENT_PAGE.test(name)) {
     const file = join(DOCS_CONTENT, group, name)
-    return existsSync(file) ? readFileSync(file, 'utf8') : null
+    if (existsSync(file)) return readFileSync(file, 'utf8')
   }
   if (!SITE_FILE.test(clean)) return null
   const inline = inlineLlmsPages()[clean]
