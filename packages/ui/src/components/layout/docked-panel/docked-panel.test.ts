@@ -103,7 +103,7 @@ const mountShell = async (
   states: Record<string, PanelState>,
   props: Record<string, unknown> = {}
 ) => {
-  const view = render(shell(states, props))
+  const view = render(shell(states, props), { global: { stubs: { transition: false } } })
   await settle()
   return {
     ...view,
@@ -127,7 +127,7 @@ describe('DockedPanel', () => {
     await userEvent.click(view.button('Close Chat'))
     expect(chat.open).toBe(false)
     await waitFor(() => expect(document.activeElement).toBe(view.button('Toggle Chat')))
-    expect(panel).not.toBeVisible()
+    await waitFor(() => expect(panel).not.toBeVisible())
   })
 
   it('says its place in data attributes and reads in order with Tab', async () => {
@@ -233,6 +233,31 @@ describe('DockedPanel', () => {
     draft.focus()
     await userEvent.keyboard('{Escape}')
     expect(chat.open).toBe(false)
+  })
+
+  it('slides a floating panel in and out, and moves a pinned one at once', async () => {
+    const chat = panelState()
+    await mountShell({ Chat: chat })
+    chat.open = true
+    await nextTick()
+    const panel = document.querySelector<HTMLElement>('[data-slot="docked-panel"]')!
+    expect(panel).toHaveClass('animate-slide-in-end', 'motion-reduce:animate-none')
+    await waitFor(() => expect(panel).not.toHaveClass('animate-slide-in-end'))
+
+    chat.open = false
+    await nextTick()
+    expect(panel).toHaveClass('animate-slide-out-end', 'motion-reduce:animate-none')
+    expect(panel).toHaveAttribute('inert')
+    await waitFor(() => expect(panel).not.toBeVisible())
+
+    chat.pinned = true
+    chat.open = true
+    await nextTick()
+    expect(panel).not.toHaveClass('animate-slide-in-end')
+    expect(panel).toBeVisible()
+    chat.open = false
+    await nextTick()
+    expect(panel).not.toBeVisible()
   })
 
   it('resizes by keyboard, by the menu of the separator and within what the page can give', async () => {

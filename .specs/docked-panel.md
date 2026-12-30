@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 9743361b159f7a29a8d4e7506aaacc3967481589789208079b94b565f151d786
+checksum: 61442a6c6691d6c611866fff78d09f51ee8ce925f8c9b4edd8bd40552e2e2334
 created: 2026-12-29
 last_updated: 2026-12-29
 ---
@@ -130,6 +130,9 @@ The only events are the `update:*` of the models above.
 | ------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ | ---------------------------- |
 | a floating panel opens at the end           | `animate-slide-in-end`                         | catalog                                                | `motion-reduce:animate-none` |
 | a floating panel opens at the bottom        | `animate-fade-in`                              | catalog                                                | `motion-reduce:animate-none` |
+| a floating panel closes at the end          | `animate-slide-out-end`                        | catalog                                                | `motion-reduce:animate-none` |
+| a floating panel closes at the bottom       | `animate-fade-out`                             | catalog                                                | `motion-reduce:animate-none` |
+| a pinned panel opens or closes              | none: the page reflows at once                 | —                                                      | —                            |
 | pin, move, resize, full screen              | none: the page reflows at once                 | —                                                      | —                            |
 | separator hover / focus / drag              | `ResizableHandle` (owns its colour transition) | component                                              | handled by `ResizableHandle` |
 

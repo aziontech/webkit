@@ -2395,6 +2395,12 @@
     "limit": "1.75 KB"
   },
   {
+    "name": "docked-panel",
+    "path": "src/components/layout/docked-panel/docked-panel.vue",
+    "limit": "38.3 KB",
+    "entryOnly": true
+  },
+  {
     "name": "resizable",
     "path": "src/components/layout/resizable/index.ts",
     "limit": "5.95 KB",
