@@ -810,7 +810,8 @@ describe('detail-resource topology removals', () => {
     const dialog = await screen.findByRole('alertdialog', { name: 'Remove Firewall' })
     expect(dialog.textContent).toContain('edge-guard')
     await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove' }))
+    within(dialog).getByRole('button', { name: 'Remove' }).focus()
+    await userEvent.keyboard('{Enter}')
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
     const slot = screen
       .getByText('Deploy to remove this firewall.')

@@ -39,6 +39,7 @@ const opened = async (subject: keyof typeof RULES, width: number, dir: string) =
     expect(found).not.toBeNull()
     return found!
   })
+  await waitFor(() => expect(box(panel).right).toBeLessThanOrEqual(width))
   await Promise.all(panel.getAnimations().map((animation) => animation.finished))
   return panel
 }

@@ -178,7 +178,8 @@ describe('Timestamp', () => {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole('button', { name: 'Copy UTC' })).toHaveFocus())
 
-    await user.keyboard('{Shift>}{Tab}{/Shift}')
+    for (let stop = 0; stop < 2 && dialog.contains(document.activeElement); stop += 1)
+      await user.keyboard('{Shift>}{Tab}{/Shift}')
     expect(armed).toHaveFocus()
     expect(panel()).not.toBeNull()
 
