@@ -214,7 +214,10 @@
 
   const onServiceAction = (_event: Event, value: unknown) => {
     if (value === 'manage-domains') void router.push(`${path.value}/settings#domains`)
-    if (value === 'copy-url') void copyResourceUrl(generated.value[0] ?? '')
+    if (value === 'copy-url')
+      void copyResourceUrl(generated.value[0] ?? '').then(({ kind, text }) =>
+        toast[kind](text, { closable: true })
+      )
   }
 
   const domainOpen = ref(false)

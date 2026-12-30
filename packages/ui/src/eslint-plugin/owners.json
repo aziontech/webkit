@@ -164,9 +164,7 @@
     },
     "dialog": {
       "use": "Dialog, Drawer or Popover",
-      "owners": {
-        "src/components/layout/docked-panel": "DockedPanel: the same panel element turns into a modal dialog while it fills the screen, so its content, scroll and focus survive the change (A12-DOCK-1)."
-      }
+      "owners": {}
     },
     "table": {
       "use": "Table",
@@ -206,6 +204,7 @@
         "src/components/overlay/drawer": "Drawer.Content: the side dialog.",
         "src/components/overlay/popover": "Popover.Content: the non-modal dialog.",
         "src/components/overlay/confirm-dialog": "ConfirmDialog: the alert dialog.",
+        "src/components/layout/docked-panel": "DockedPanel: the same panel element turns into a modal dialog while it fills the screen, so its content, scroll and focus survive the change (A12-DOCK-1).",
         "src/components/input/date-picker/parts/date-picker-popover.vue": "DatePicker popover: the calendar dialog.",
         "src/components/content/tutorial-panel/tutorial-panel-hotspot": "TutorialPanel.Hotspot: the step dialog its marker opens.",
         "src/components/docs/doc-frame": "DocFrame: the full-screen zoom of its image is a modal dialog that grows from the inline image."

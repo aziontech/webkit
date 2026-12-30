@@ -116,7 +116,10 @@
   ])
 
   const onApplicationAction = (_event: Event, value: unknown) => {
-    if (value === 'copy-url') void copyResourceUrl(props.application.domain)
+    if (value === 'copy-url')
+      void copyResourceUrl(props.application.domain).then(({ kind, text }) =>
+        toast[kind](text, { closable: true })
+      )
   }
 
   const expanded = ref(['firewall'])

@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: b4d6a1f8d616b25f8739e0be718c9b5f5b57bd130608af8c0befcaff01a25965
+checksum: 8da26c395f6fedcff187feb431b48f417d34deb11763134fca7d62ec7c08b730
 created: 2026-06-16
 last_updated: 2026-12-30
 ---
@@ -272,13 +272,13 @@ _None._
 - Layout: logical utilities only (`start-` / `end-`, `ps-` / `pe-`, `text-start`); frozen columns pin to the inline start and end edges and the scroll cue sits on the inline edges, so `frozen="end"` pins to the left under `dir="rtl"`.
 - Icons: the external mark of `TableCellLink` and the sort glyph do not mirror; a directional glyph passed as `icon` mirrors through the shared directional set, never `rtl:rotate-180`.
 - Keyboard: the sort button takes `Enter` / `Space` only; no arrow keys, so nothing changes under `rtl`.
-- User data: `TableCellId` wraps the identifier in `dir="ltr"`; `TableCellTags` gives each tag text `dir="auto"`; `TableCellTime` gives its relative time `dir="auto"`; `TableCellCategory` gives the label text `dir="auto"`, since a category such as an environment name is often the app's data.
+- User data: `TableCellId` wraps the identifier in `dir="ltr"`; each tag text, relative time and category label takes `dir="auto"`, since it is often the app's data.
 
 ## Responsive
 
 - Container queries: the root is `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge. `Table.Toolbar` wraps its controls.
 - Narrow (≤ 640 px or a narrow container): the grid keeps its columns and scrolls sideways, with the scroll cue on the edge that hides columns; cell presets truncate their label unless `wrapLines` (the root's or `TableCellLink`'s) lets them wrap.
-- Overscroll: the scroller holds only an axis it can scroll. A vertical swipe that starts on the table scrolls the page; a table with `maxHeight` holds its own vertical axis only while nothing around it scrolls.
+- Overscroll: held only on an axis that scrolls; with `maxHeight`, only while nothing around scrolls.
 - Touch: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer; a `TableCellLink` gets a hit area of at least 44 × 44 px on a coarse pointer. The sort button shows on every sortable column on a coarse pointer, and on hover, focus and the sorted column on a fine pointer; tapping it, or anywhere in a sortable header cell, sorts.
 - Reflow: a data table is the WCAG 1.4.10 exception for two-dimensional content: the viewport scrolls horizontally inside the table, never the page.
 

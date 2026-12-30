@@ -89,7 +89,10 @@
   })
 
   const onResourceAction = (_event: Event, value: unknown) => {
-    if (value === 'copy-url') void copyResourceUrl(resource.value.domain)
+    if (value === 'copy-url')
+      void copyResourceUrl(resource.value.domain).then(({ kind, text }) =>
+        toast[kind](text, { closable: true })
+      )
   }
 
   const openDeploy = () => {

@@ -52,7 +52,7 @@ See what is open, how severe it is and who is involved. Filter, sort or page thr
 
 ### /console/observe/events
 
-Keep several investigations of the log in tabs. Each tab holds its own filters and search; add, rename, duplicate or close one.
+Keep several investigations of the log in tabs, each with its own filters and search.
 
 ### /console/observe/experience
 

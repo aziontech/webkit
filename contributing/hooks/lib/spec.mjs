@@ -67,7 +67,7 @@ export function readSpecText(filePath) {
 }
 
 /** What readSpecText leaves out of a split spec: each `Part:` line and the opening lines of its file. Empty for a whole spec. */
-export function specFrame(filePath) {
+function specFrame(filePath) {
   const text = readFileSync(filePath, 'utf-8')
   return [...text.matchAll(PART_LINE)]
     .map(([line, target]) => {

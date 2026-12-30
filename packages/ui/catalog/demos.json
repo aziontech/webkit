@@ -4246,7 +4246,7 @@
      },
      {
       "path": "/console/observe/events",
-      "text": "Keep several investigations of the log in tabs. Each tab holds its own filters and search; add, rename, duplicate or close one."
+      "text": "Keep several investigations of the log in tabs, each with its own filters and search."
      },
      {
       "path": "/console/observe/experience",

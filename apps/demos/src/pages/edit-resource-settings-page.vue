@@ -47,7 +47,10 @@
   ])
 
   const onResourceAction = (_event: Event, value: unknown) => {
-    if (value === 'copy-url' && record) void copyResourceUrl(record.domain)
+    if (value === 'copy-url' && record)
+      void copyResourceUrl(record.domain).then(({ kind, text }) =>
+        toast[kind](text, { closable: true })
+      )
   }
 
   const onSubmit = (_event: Event, values: EditResourceProject) => {
