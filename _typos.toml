@@ -3,6 +3,8 @@
 
 [files]
 extend-exclude = [
+  # Written by the docs deploy: the ids Azion gives each version are random letters.
+  "apps/docs/azion/azion.json",
   # Translation catalogs: pt-BR and es product strings, not English.
   "packages/ui/src/locales/pt-BR.ts",
   "packages/ui/src/locales/es.ts",
