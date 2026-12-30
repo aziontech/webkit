@@ -63,8 +63,7 @@
   const GRIP_CLASS =
     'relative flex size-full cursor-grab touch-none items-center justify-center rounded-(--shape-control) ' +
     'bg-transparent text-(--text-muted) transition-colors duration-moderate-01 ease-out motion-reduce:transition-none ' +
-    'hover:bg-(--bg-hover) hover:text-(--text-default) active:cursor-grabbing focus-ring ' +
-    "before:absolute before:inset-y-0 before:-inset-x-1 before:content-['']"
+    'hover:bg-(--bg-hover) hover:text-(--text-default) active:cursor-grabbing focus-ring'
 </script>
 
 <template>

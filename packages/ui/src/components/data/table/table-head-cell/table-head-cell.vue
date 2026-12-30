@@ -208,7 +208,7 @@
     <template v-else>
       <span
         v-if="gripShown"
-        class="relative z-30 -ms-(--spacing-2xs) flex h-6 w-4 shrink-0 pointer-coarse:hidden group-data-[align=end]/head:group-data-[sortable]/head:order-last"
+        class="relative z-30 -me-(--spacing-xs) flex size-6 shrink-0 pointer-coarse:hidden group-data-[align=end]/head:group-data-[sortable]/head:order-last"
       >
         <LazyTableHeadCellGrip
           :test-id="testId"

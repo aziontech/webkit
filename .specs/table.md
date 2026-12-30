@@ -3,12 +3,12 @@ name: table
 category: data
 structure: composition
 status: implemented
-spec_version: 48
+spec_version: 49
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 7faec19df797c684e37a4638fd84dfaea4f7a4b97ffa2b50a7208445cea71b2f
+checksum: 59aed404d436e3fc686ecb4b93eb021e29fef51a9f6069da062e8dbd13e7f8c3
 created: 2026-06-16
 last_updated: 2026-12-30
 ---
@@ -332,7 +332,7 @@ _None._
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses while the live tail runs, an essential status signal that stops with the stream, so it takes `animate-status-pulse` (the catalog's status pulse, not Skeleton's `animate-pulse`); the same button stops it, and `motion-reduce:animate-none` keeps it still.
 - Cut-off text: hovering a `truncate` (or `line-clamp-2`) element inside a body or header cell opens a tooltip (`role="tooltip"`, testid `<testid>__truncated__panel`, wired to the text with `aria-describedby`) with its full text after 200 ms, only when the text is cut off; an element inside a preset's own enabled tooltip (`TableCellLink`'s "Open …") is left to it. One shared tooltip per table, loaded on the first such hover. Touch reads the full value on the record's page or with `wrap-lines`. The consumer adds no `title` or `Tooltip` for the same text (WCAG 1.4.13: dismissible with `Esc`, hoverable, persistent).
-- Touch target: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer. Nothing covers the sort button's hit area: on a coarse pointer a compact header cell grows to 44 px (36 px on a fine pointer), and a sortable resizable column pads its trailing edge to `--spacing-md`, so the 8 px resize handle sits beside the hit area instead of over it and stays reachable. A `TableCellLink` link keeps its text height; a hidden `data-slot="touch-target"` span inside the anchor makes its hit area at least 24 px tall (WCAG 2.5.8), and at least 44 × 44 px on a coarse pointer (a short label such as a folder name grows sideways too), without moving the text. A blocked or plain label has no hit area. The grip draws 16×24 px and its hit area is 24×24 px (WCAG 2.5.8); it is a mouse and keyboard control and is hidden on a coarse pointer.
+- Touch target: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer. Nothing covers the sort button's hit area: on a coarse pointer a compact header cell grows to 44 px (36 px on a fine pointer), and a sortable resizable column pads its trailing edge to `--spacing-md`, so the 8 px resize handle sits beside the hit area instead of over it and stays reachable. A `TableCellLink` link keeps its text height; a hidden `data-slot="touch-target"` span inside the anchor makes its hit area at least 24 px tall (WCAG 2.5.8), and at least 44 × 44 px on a coarse pointer (a short label such as a folder name grows sideways too), without moving the text. A blocked or plain label has no hit area. The grip is 24×24 px (WCAG 2.5.8) and starts where the 24 px width divider of the column before it ends; it is a mouse and keyboard control and is hidden on a coarse pointer.
 - Filter names: `TableFilter` hosts `FilterMenu` (its trigger counts the applied fields in its name) or `PropertyFilter` (a combobox named by `title`); see their specs.
 
 ## Internationalization
