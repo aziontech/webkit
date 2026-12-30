@@ -83,13 +83,16 @@ ProjectSettings takes the saved settings through props and emits the values on S
 | `loading` | `boolean` | The save is in flight: the fields turn read-only, Discard disables and Save spins. When it turns off with no `error`, the bar leaves. |
 | `error` | `string` | Why the save failed, the description of the error toast with Try again; the edits stay. |
 | `pageTabs` | `boolean` | Draws the resource's own tab bar and hidden `h1`; `false` renders the body alone inside the app's tabs. `true` by default. |
+| `domain` | `string` | The live address; adds Copy URL to the … menu that ends the tabs line on every tab. |
+| `eventsHref` | `string` | The Events page filtered to this resource; adds View in Events to that menu. Empty of both, no menu. |
 | `labels` | `EditResourceLabels` | Copy that replaces the English defaults of every settings page, key by key. |
 | `v-model:tab` | `EditResourceTab` | The active page tab, `settings` by default; bind it to the route and open the overview page for any other tab. |
 
-| Event     | Payload           | When                                                    |
-| --------- | ----------------- | ------------------------------------------------------- |
-| `submit`  | `(event, values)` | Save with a valid Name; `values` is the whole settings. |
-| `discard` | `(event)`         | Discard; the form is already back on the saved values.  |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Save with a valid Name; `values` is the whole settings. |
+| `resource-action` | `(event, value)` | Copy URL (`copy-url`) or View in Events (`events`) in the … menu. |
+| `discard` | `(event)` | Discard; the form is already back on the saved values. |
 
 | Slot       | What it holds                                                                  |
 | ---------- | ------------------------------------------------------------------------------ |

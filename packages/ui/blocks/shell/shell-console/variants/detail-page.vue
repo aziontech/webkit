@@ -19,6 +19,15 @@
     { value: 'settings', label: 'Settings' }
   ]
 
+  const menu = [
+    {
+      value: 'events',
+      label: 'View in Events',
+      icon: 'az az-real-time-events',
+      href: '/real-time-events?application=azion-site&period=15m'
+    }
+  ]
+
   const activeTab = ref('overview')
 </script>
 
@@ -47,7 +56,11 @@
     </div>
 
     <div class="sticky top-0 z-10 bg-(--bg-canvas)">
-      <PageTabs v-model="activeTab">
+      <PageTabs
+        v-model="activeTab"
+        :menu="menu"
+        menu-label="Application actions"
+      >
         <Tabs.Trigger
           v-for="tab in tabs"
           :key="tab.value"

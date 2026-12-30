@@ -6,10 +6,8 @@ import { type Component, defineComponent, effectScope, h, nextTick, ref } from '
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import ApplicationBuildForm from '../../../../blocks/detail/detail-resource/parts/application-build-form.vue'
-import ApplicationBuildOverview from '../../../../blocks/detail/detail-resource/parts/application-build-overview.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
 import ApplicationDeploymentsTab from '../../../../blocks/detail/detail-resource/parts/application-deployments-tab.vue'
-import ApplicationOverview from '../../../../blocks/detail/detail-resource/parts/application-overview.vue'
 import ApplicationVersionsTab from '../../../../blocks/detail/detail-resource/parts/application-versions-tab.vue'
 import DeployAction from '../../../../blocks/detail/detail-resource/parts/deploy-action.vue'
 import ProductionChecklistCard from '../../../../blocks/detail/detail-resource/parts/production-checklist-card.vue'
@@ -24,7 +22,6 @@ import ServiceSummaryCard from '../../../../blocks/detail/detail-resource/parts/
 import TabRouteEmpty from '../../../../blocks/detail/detail-resource/parts/tab-route-empty.vue'
 import TopologyPanel from '../../../../blocks/detail/detail-resource/parts/topology-panel.vue'
 import {
-  application,
   buildApplication,
   buildRepository,
   buildToken,
@@ -1264,18 +1261,6 @@ describe('useTopologyStaging deploy', () => {
 })
 
 describe('detail-resource controls report to the parent', () => {
-  it.each([
-    ['Copy URL', 'copy-url'],
-    ['Settings', 'settings']
-  ])('reports %s from the application actions menu', async (label, value) => {
-    const view = render(ApplicationOverview, { props: { application } })
-    await userEvent.click(view.getByRole('button', { name: 'Application actions' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: label }))
-    const [event, picked] = view.emitted<unknown[]>('application-action')?.[0] ?? []
-    expect(event).toBeInstanceOf(Event)
-    expect(picked).toBe(value)
-  })
-
   it('opens the production checklist from each of its steps', async () => {
     const view = render(ProductionChecklistCard, { props: { steps: productionSteps } })
     await userEvent.click(view.getByRole('button', { name: new RegExp(productionSteps[0]!.title) }))
@@ -1283,17 +1268,14 @@ describe('detail-resource controls report to the parent', () => {
   })
 
   it.each([
-    [
-      'ApplicationBuildOverview',
-      ApplicationBuildOverview,
-      { application: buildApplication, branch: 'main' },
-      'select'
-    ],
-    ['Application', Application, {}, 'application-action'],
-    ['ApplicationBuild', ApplicationBuild, {}, 'application-action']
-  ] as const)('reports the actions menu of %s', async (_name, part, props, event) => {
-    const view = render(part as Component, { props })
-    await userEvent.click(view.getByRole('button', { name: 'Application actions' }))
+    ['Application', Application, 'Application actions', 'application-action'],
+    ['ApplicationBuild', ApplicationBuild, 'Application actions', 'application-action'],
+    ['ServiceOverview', ServiceOverview, 'Service actions', 'service-action'],
+    ['ResourceVersions', ResourceVersions, 'Resource actions', 'resource-action'],
+    ['ResourceBuild', ResourceBuild, 'Resource actions', 'resource-action']
+  ] as const)('reports the actions menu of %s', async (_name, part, menu, event) => {
+    const view = render(part as Component)
+    await userEvent.click(await view.findByRole('button', { name: menu }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Copy URL' }))
     expect(view.emitted<unknown[]>(event)?.[0]?.[0]).toBeInstanceOf(Event)
     expect(view.emitted<unknown[]>(event)?.[0]?.[1]).toBe('copy-url')

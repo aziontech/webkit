@@ -1,13 +1,10 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import type { DropdownMenuItemValue, TableColumn } from '@aziontech/ui/data-table'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import PageTabs from '@aziontech/ui/page-tabs'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tabs from '@aziontech/ui/tabs'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { computed, reactive, ref, useId, watch } from 'vue'
@@ -127,14 +124,18 @@
 
   const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
 
-  const headingMenu = computed(() => [
-    {
-      value: 'events',
-      label: copy.value.viewInEvents,
-      icon: 'az az-real-time-events',
-      href: props.eventsHref
-    }
-  ])
+  const menu = computed(() =>
+    props.eventsHref
+      ? [
+          {
+            value: 'events',
+            label: copy.value.viewInEvents,
+            icon: 'az az-real-time-events',
+            href: props.eventsHref
+          }
+        ]
+      : []
+  )
 
   const EMPTY_ZONE: DnsZoneDetailZone = {
     name: '',
@@ -269,34 +270,17 @@
       v-else
       class="sticky top-0 z-10 bg-(--bg-canvas)"
     >
-      <PageTabs v-model="activeTab">
+      <PageTabs
+        v-model="activeTab"
+        :menu="menu"
+        :menu-label="copy.pageActions"
+      >
         <Tabs.Trigger
           v-for="tab in tabs"
           :key="tab.value"
           :value="tab.value"
           :label="tab.label"
         />
-        <template
-          v-if="eventsHref"
-          #actions
-        >
-          <DropdownMenu
-            :items="headingMenu"
-            side="bottom"
-            align="end"
-          >
-            <DropdownMenu.Trigger>
-              <Tooltip :content="copy.pageActions">
-                <IconButton
-                  icon="az az-ellipsis"
-                  variant="outline"
-                  size="medium"
-                  :aria-label="copy.pageActions"
-                />
-              </Tooltip>
-            </DropdownMenu.Trigger>
-          </DropdownMenu>
-        </template>
       </PageTabs>
     </div>
 

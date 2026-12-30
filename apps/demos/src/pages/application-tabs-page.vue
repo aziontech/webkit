@@ -1,11 +1,14 @@
 <script setup lang="ts">
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
-  import { copyText } from '@aziontech/ui/utils/clipboard'
   import { computed, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import { RESOURCE_COPY, resourceTabsOf } from '../blocks/detail-resource.resource-copy'
+  import {
+    RESOURCE_COPY,
+    resourceMenu,
+    resourceTabsOf
+  } from '../blocks/detail-resource.resource-copy'
   import {
     application as sampleApplication,
     applicationEdges,
@@ -45,6 +48,7 @@
   import { useMockRequest, useMockSave } from '../lib/mock-request'
   import { eventsOf } from '../lib/observe'
   import { addDeployment } from '../lib/products'
+  import { copyResourceUrl } from '../lib/resource-actions'
   import {
     addVersion,
     buildOf,
@@ -81,6 +85,12 @@
   const router = useRouter()
   const tab = useTabRoute('application', TABS)
   const tabs = resourceTabsOf(RESOURCE_COPY)
+  const menu = computed(() =>
+    resourceMenu(RESOURCE_COPY, {
+      addressed: true,
+      eventsHref: eventsOf('application', props.application.name)
+    })
+  )
 
   const project = computed(() => applicationProject(props.application))
   const overview = computed<ApplicationOverviewApplication>(() => {
@@ -105,12 +115,8 @@
     { label: props.application.name }
   ])
 
-  const onApplicationAction = async (_event: Event, value: unknown) => {
-    if (value === 'settings') tab.value = 'settings'
-    if (value !== 'copy-url') return
-    if (await copyText(`https://${props.application.domain}`))
-      toast.success('URL copied.', { closable: true })
-    else toast.error('The URL could not be copied.', { closable: true })
+  const onApplicationAction = (_event: Event, value: unknown) => {
+    if (value === 'copy-url') void copyResourceUrl(props.application.domain)
   }
 
   const expanded = ref(['firewall'])
@@ -207,6 +213,9 @@
       v-model="tab"
       :heading="application.name"
       :tabs="tabs"
+      :menu="menu"
+      :menu-label="RESOURCE_COPY.applicationActions"
+      @menu-select="onApplicationAction"
     >
       <template #actions>
         <DeployAction
@@ -225,9 +234,7 @@
       <div class="layout-column layout-boundary flex min-w-0 flex-col">
         <ApplicationOverview
           :application="overview"
-          :events-href="eventsOf('application', application.name)"
           @open-version="tab = 'versions'"
-          @application-action="onApplicationAction"
         />
         <TopologyPanel
           v-model:open-keys="expanded"

@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { copyText } from '@aziontech/ui/utils/clipboard'
   import { computed, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
@@ -21,8 +20,9 @@
   import ResourceVersionsTab from '../blocks/detail-resource-resource-versions-tab.vue'
   import { rememberOpened } from '../lib/home'
   import { useMockRequest, useMockSave } from '../lib/mock-request'
-  import { eventsOf, type EventSubject } from '../lib/observe'
+  import { resourceEvents } from '../lib/observe'
   import { avatarOf } from '../lib/people'
+  import { copyResourceUrl } from '../lib/resource-actions'
   import {
     addVersion,
     buildOf,
@@ -73,14 +73,7 @@
     }
   })
 
-  const EVENT_SUBJECTS: Record<string, EventSubject> = {
-    workloads: 'workload',
-    projects: 'project'
-  }
-
-  const eventsHref = computed(() =>
-    eventsOf(EVENT_SUBJECTS[props.path.split('/')[2] ?? ''] ?? 'resource', props.record.name)
-  )
+  const eventsHref = computed(() => resourceEvents(props.path, props.record.name))
 
   const openSettings = () => {
     ensureResource(props.record)
@@ -95,12 +88,8 @@
     }
   })
 
-  const onResourceAction = async (_event: Event, value: unknown) => {
-    if (value === 'settings') openSettings()
-    if (value !== 'copy-url') return
-    if (await copyText(`https://${resource.value.domain}`))
-      toast.success('URL copied.', { closable: true })
-    else toast.error('The URL could not be copied.', { closable: true })
+  const onResourceAction = (_event: Event, value: unknown) => {
+    if (value === 'copy-url') void copyResourceUrl(resource.value.domain)
   }
 
   const openDeploy = () => {

@@ -2,11 +2,10 @@
   import type { FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
   import { toast } from '@aziontech/ui/toast'
   import { leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
-  import { copyText } from '@aziontech/ui/utils/clipboard'
   import { computed, nextTick, onMounted, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
-  import { RESOURCE_COPY } from '../blocks/detail-resource.resource-copy'
+  import { RESOURCE_COPY, resourceMenu } from '../blocks/detail-resource.resource-copy'
   import {
     productionSteps,
     serviceEnvironments,
@@ -35,6 +34,7 @@
   import DeployableSettingsPage from '../blocks/edit-resource-deployable-settings-page.vue'
   import { useMockRequest } from '../lib/mock-request'
   import { eventsOf } from '../lib/observe'
+  import { copyResourceUrl } from '../lib/resource-actions'
   import { deploymentRows, deploymentSeverity } from '../lib/resource-tabs'
   import {
     addServiceDomain,
@@ -94,6 +94,13 @@
   const resource = computed(() => serviceResource(props.service))
   const summary = computed(() => serviceSummary(props.service))
   const generated = computed(() => domainNames(props.service, true))
+  const menu = computed(() =>
+    resourceMenu(RESOURCE_COPY, {
+      addressed: generated.value.length > 0,
+      items: [{ value: 'manage-domains', label: RESOURCE_COPY.manageDomains, icon: 'az az-globe' }],
+      eventsHref: eventsOf('serviceName', props.service.name)
+    })
+  )
   const custom = computed(() => domainNames(props.service, false))
 
   const nodes = computed<Partial<Record<keyof typeof serviceTopology, FlowDiagramNodeData>>>(() => {
@@ -205,13 +212,9 @@
   onMounted(showAnchor)
   watch(() => route.fullPath, showAnchor)
 
-  const onSelect = async (_event: Event, value: unknown) => {
-    if (value === 'settings') tab.value = 'settings'
+  const onServiceAction = (_event: Event, value: unknown) => {
     if (value === 'manage-domains') void router.push(`${path.value}/settings#domains`)
-    if (value !== 'copy-url') return
-    if (await copyText(`https://${generated.value[0]}`))
-      toast.success('URL copied.', { closable: true })
-    else toast.error('The URL could not be copied.', { closable: true })
+    if (value === 'copy-url') void copyResourceUrl(generated.value[0] ?? '')
   }
 
   const domainOpen = ref(false)
@@ -256,6 +259,9 @@
       v-model="tabModel"
       :heading="service.name"
       :tabs="TAB_ITEMS"
+      :menu="menu"
+      :menu-label="RESOURCE_COPY.serviceActions"
+      @menu-select="onServiceAction"
     >
       <template #actions>
         <DeployAction
@@ -275,10 +281,8 @@
         v-model:environment="environment"
         :staging="staging"
         :service="summary"
-        :events-href="eventsOf('serviceName', service.name)"
         :nodes="nodes"
         :steps="steps"
-        @select="onSelect"
         @add-domain="domainOpen = true"
         @add-environment="router.push(ENVIRONMENTS)"
       />

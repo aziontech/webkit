@@ -12,8 +12,7 @@
   import { useQueryEditorResults } from './composables/use-query-editor-results'
   import { useQueryEditorTables } from './composables/use-query-editor-tables'
   import { useSidePanel } from './composables/use-side-panel'
-  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './lib/query-editor-copy'
-  import DatabaseActions from './parts/database-actions.vue'
+  import { databaseMenu, QUERY_EDITOR_COPY, type QueryEditorCopy } from './lib/query-editor-copy'
   import EditorToolbar from './parts/editor-toolbar.vue'
   import HistorySidebar from './parts/history-sidebar.vue'
   import NoTablesState from './parts/no-tables-state.vue'
@@ -140,6 +139,7 @@
   const editorSql = defineModel<string>('sql', { default: '' })
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+  const menu = computed(() => databaseMenu(copy.value, props.eventsHref))
 
   const tabs = computed(() => [
     { value: 'tables', label: copy.value.tabTables },
@@ -243,22 +243,17 @@
     class="flex h-dvh min-h-0 flex-col"
   >
     <h1 class="sr-only">{{ name || copy.fallbackName }}</h1>
-    <PageTabs v-model="activeTab">
+    <PageTabs
+      v-model="activeTab"
+      :menu="menu"
+      :menu-label="copy.pageActions"
+    >
       <Tabs.Trigger
         v-for="tab in tabs"
         :key="tab.value"
         :value="tab.value"
         :label="tab.label"
       />
-      <template
-        v-if="eventsHref"
-        #actions
-      >
-        <DatabaseActions
-          :events-href="eventsHref"
-          :labels="labels"
-        />
-      </template>
     </PageTabs>
 
     <Transition

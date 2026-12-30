@@ -1,7 +1,8 @@
 <script setup lang="ts">
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { computed, ref } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from '../resource-copy'
+  import { RESOURCE_COPY, type ResourceCopy, resourceMenu, resourceTabsOf } from '../resource-copy'
   import ResourceBuildTab, {
     type ResourceBuildEmits,
     type ResourceBuildSettings
@@ -12,6 +13,10 @@
   export interface ResourceBuildPageProps {
     /** The resource name, the page heading and the tab addresses. */
     name: string
+    /** The live address, without the scheme; empty leaves Copy URL out of the menu. */
+    domain?: string
+    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
+    eventsHref?: string
     /** The stored build settings the form starts from; left out, the defaults of a new resource. */
     settings?: ResourceBuildSettings
     /** The connected repository, owner and name. */
@@ -35,6 +40,8 @@
   }
 
   const props = withDefaults(defineProps<ResourceBuildPageProps>(), {
+    domain: '',
+    eventsHref: undefined,
     settings: undefined,
     repository: '',
     framework: '',
@@ -47,7 +54,11 @@
     labels: () => ({})
   })
 
-  const emit = defineEmits<ResourceBuildEmits>()
+  const emit = defineEmits<
+    ResourceBuildEmits & {
+      'resource-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+    }
+  >()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -62,6 +73,9 @@
     }
   })
   const tabs = computed(() => resourceTabsOf(copy.value))
+  const menu = computed(() =>
+    resourceMenu(copy.value, { addressed: Boolean(props.domain), eventsHref: props.eventsHref })
+  )
   const tabLabel = computed(
     () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
   )
@@ -76,6 +90,9 @@
       v-model="activeTab"
       :heading="name"
       :tabs="tabs"
+      :menu="menu"
+      :menu-label="copy.resourceActions"
+      @menu-select="(event, value) => emit('resource-action', event, value)"
     />
 
     <div class="relative flex min-h-0 flex-1 flex-col">

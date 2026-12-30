@@ -1,13 +1,12 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
-  import { eventsMenuItem, hintSegments, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import { hintSegments, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import type { BuildApplication } from '../resource-types'
   import SummaryCreated from './summary-created.vue'
   import SummaryFact from './summary-fact.vue'
@@ -20,33 +19,20 @@
     application: BuildApplication
     /** The production branch, named in the facts and the state band. */
     branch: string
-    /** Address of the Events page filtered to this application; left out, View in Events is hidden. */
-    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ApplicationBuildOverviewProps>(), {
-    eventsHref: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     /** Choose folder was pressed beside the CLI hint. */
     'choose-folder': [event: MouseEvent]
-    /** An item of the actions menu was picked, `copy-url` or `settings`. */
-    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
-
-  const menu = computed(() => [
-    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [
-      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' },
-      ...eventsMenuItem(copy.value, props.eventsHref)
-    ]
-  ])
 </script>
 
 <template>
@@ -60,10 +46,7 @@
           :label="application.host"
           :href="`https://${application.host}`"
           :visit="`https://${application.host}`"
-          :actions-label="copy.applicationActions"
-          :menu="menu"
           :labels="labels"
-          @select="(event, value) => emit('select', event, value)"
         />
 
         <SummaryFacts>

@@ -1,20 +1,17 @@
 <script setup lang="ts">
   import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
-  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
   import Timestamp from '@aziontech/ui/timestamp'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
-  import { eventsMenuItem, RESOURCE_COPY } from '../blocks/detail-resource.resource-copy'
   import SummaryFact from '../blocks/detail-resource-summary-fact.vue'
   import SummaryFacts from '../blocks/detail-resource-summary-facts.vue'
   import SummaryStateBand from '../blocks/detail-resource-summary-state-band.vue'
   import SummarySubjectBand from '../blocks/detail-resource-summary-subject-band.vue'
   import { ENVIRONMENT_LABEL, functionPath, type FunctionRecord } from '../lib/functions'
-  import { eventsOf } from '../lib/observe'
   import { avatarOf } from '../lib/people'
 
   export interface FunctionSummaryCardProps {
@@ -23,10 +20,6 @@
   }
 
   const props = defineProps<FunctionSummaryCardProps>()
-
-  const emit = defineEmits<{
-    action: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
-  }>()
 
   defineSlots<{ default(): unknown }>()
 
@@ -38,16 +31,6 @@
       ? '1 instance'
       : `${formatNumber(props.record.instances)} instances`
   )
-
-  const menu = computed(() => [
-    [{ value: 'copy-id', label: 'Copy function ID', icon: 'az az-copy' }],
-    [
-      { value: 'invocations', label: 'Invocations', icon: 'az az-wave-pulse' },
-      { value: 'source', label: 'Source files', icon: 'az az-folder' },
-      { value: 'get-started', label: 'Deploy from the CLI', icon: 'az az-terminal' },
-      ...eventsMenuItem(RESOURCE_COPY, eventsOf('function', props.record.name))
-    ]
-  ])
 </script>
 
 <template>
@@ -58,9 +41,6 @@
         :label="record.name"
         :href="`${base}/invocations`"
         destination="Invocations"
-        actions-label="Function actions"
-        :menu="menu"
-        @select="(event, value) => emit('action', event, value)"
       />
 
       <SummaryFacts>

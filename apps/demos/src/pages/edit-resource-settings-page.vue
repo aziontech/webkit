@@ -11,6 +11,8 @@
     type EditResourceTab
   } from '../blocks/edit-resource.vue'
   import { useSettledLeave } from '../lib/leave'
+  import { resourceEvents } from '../lib/observe'
+  import { copyResourceUrl } from '../lib/resource-actions'
   import { findProjectRecord } from '../lib/resource-tabs'
   import { ensureResource, findResource, updateResource } from '../lib/store'
 
@@ -44,6 +46,10 @@
     record ? { label: record.name, href: path } : { label: 'Not found' }
   ])
 
+  const onResourceAction = (_event: Event, value: unknown) => {
+    if (value === 'copy-url' && record) void copyResourceUrl(record.domain)
+  }
+
   const onSubmit = (_event: Event, values: EditResourceProject) => {
     if (!record) return
     const leaveSettings = leaveLater()
@@ -68,6 +74,9 @@
     v-model:tab="tab"
     :resource="project"
     :loading="saving"
+    :domain="record.deployed ? record.domain : ''"
+    :events-href="resourceEvents(path, record.name)"
+    @resource-action="onResourceAction"
     @submit="onSubmit"
   />
   <ResourceNotFound

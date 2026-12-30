@@ -1,7 +1,8 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, ref, useAttrs } from 'vue'
 
   import { useScrollClearance } from '../../../composables/use-scroll-clearance'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '../dropdown-menu/injection-key'
   import type { TabsValue } from '../tabs/injection-key'
   import TabsRoot from '../tabs/tabs.vue'
   import TabsList, { type TabsListAlign } from '../tabs/tabs-list.vue'
@@ -19,12 +20,23 @@
     column?: PageTabsColumn
     /** Where the tab triggers sit in the row: at the start edge, or centred. Passed to Tabs.List. */
     align?: TabsListAlign
+    /** Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. Empty draws no menu. */
+    menu?: DropdownMenuItemData[]
+    /** Accessible name and tooltip of the … menu, such as Resource actions. */
+    menuLabel?: string
   }
 
   withDefaults(defineProps<PageTabsProps>(), {
     column: 'full',
-    align: 'start'
+    align: 'start',
+    menu: () => [],
+    menuLabel: ''
   })
+
+  const emit = defineEmits<{
+    /** An action of the … menu was picked; `value` is the value of the item. */
+    'menu-select': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+  }>()
 
   const value = defineModel<TabsValue | null>({ default: null })
 
@@ -34,6 +46,8 @@
     /** The actions the whole resource owns, on the right of the strip: a staged-changes Tag, Deploy. */
     actions(): unknown
   }>()
+
+  const PageTabsMenu = defineAsyncComponent(() => import('./parts/page-tabs-menu.vue'))
 
   const attrs = useAttrs()
   const rootEl = ref<HTMLElement | null>(null)
@@ -59,7 +73,7 @@
       :data-testid="`${testId}__row`"
       :class="ROW_CLASS"
     >
-      <div class="flex min-w-0 flex-1 @max-xl/page-tabs:basis-full">
+      <div class="flex min-w-0 flex-1">
         <TabsRoot
           v-model="value"
           :data-testid="`${testId}__tabs`"
@@ -73,9 +87,21 @@
       <div
         v-if="$slots['actions']"
         :data-testid="`${testId}__actions`"
-        class="flex min-h-(--height-control-md) shrink-0 items-center gap-(--spacing-xs) @max-xl/page-tabs:ms-auto"
+        class="flex min-h-(--height-control-md) shrink-0 items-center gap-(--spacing-xs) @max-xl/page-tabs:order-last @max-xl/page-tabs:basis-full @max-xl/page-tabs:justify-end"
       >
         <slot name="actions" />
+      </div>
+      <div
+        v-if="menu.length"
+        :data-testid="`${testId}__menu`"
+        class="flex size-(--height-control-md) shrink-0 items-center justify-center"
+      >
+        <PageTabsMenu
+          :items="menu"
+          :label="menuLabel"
+          :test-id="`${testId}__dropdown`"
+          @select="(event, value) => emit('menu-select', event, value)"
+        />
       </div>
     </div>
   </div>

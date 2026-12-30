@@ -22,6 +22,7 @@
   <PolicySettingsPage
     :record="samplePolicy"
     :project-name="samplePolicyProjectName"
+    :events-href="`/real-time-events?firewall=${samplePolicy.name}&period=15m`"
     :loading="loading"
     @submit="onSubmit"
   />

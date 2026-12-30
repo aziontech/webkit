@@ -1,13 +1,12 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
-  import { eventsMenuItem, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import SummaryCreated from './summary-created.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
@@ -40,21 +39,16 @@
   export interface ApplicationOverviewProps {
     /** The application to show. */
     application: ApplicationOverviewApplication
-    /** Address of the Events page filtered to this application; left out, View in Events is hidden. */
-    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ApplicationOverviewProps>(), {
-    eventsHref: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     'open-version': [event: MouseEvent]
-    /** An item of the actions menu was picked, `copy-url` or `settings`. */
-    'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
@@ -65,14 +59,6 @@
       { label: copy.value.source, value: props.application.source, code: false }
     ].filter((fact) => fact.value)
   )
-
-  const menu = computed(() => [
-    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [
-      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' },
-      ...eventsMenuItem(copy.value, props.eventsHref)
-    ]
-  ])
 </script>
 
 <template>
@@ -86,10 +72,7 @@
           :label="application.host"
           :href="`https://${application.host}`"
           :visit="`https://${application.host}`"
-          :actions-label="copy.applicationActions"
-          :menu="menu"
           :labels="labels"
-          @select="(event, value) => emit('application-action', event, value)"
         />
 
         <SummaryFacts>

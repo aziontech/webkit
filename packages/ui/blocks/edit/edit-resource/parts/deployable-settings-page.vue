@@ -3,6 +3,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -16,7 +17,7 @@
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, ref, useId, watch } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
+  import { RESOURCE_COPY, type ResourceCopy, resourceMenu } from '../lib/resource-copy'
   import { deployableTabs } from '../lib/resource-options'
   import {
     type DeployableDomainRow,
@@ -54,6 +55,8 @@
     pageTabs?: boolean
     /** Sets the layout's breadcrumb with the environment switcher; false leaves it to the page that owns the tabs. */
     showBreadcrumb?: boolean
+    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -69,6 +72,7 @@
     deleting: false,
     pageTabs: true,
     showBreadcrumb: true,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -79,6 +83,11 @@
     delete: [event: MouseEvent]
     /** Deploy in the tab bar. */
     deploy: [event: MouseEvent]
+    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    'resource-action': [
+      event: globalThis.MouseEvent | globalThis.KeyboardEvent,
+      value: DropdownMenuItemValue
+    ]
     /** Manage deployment settings in Advanced settings. */
     'manage-deployment-settings': [event: MouseEvent]
     /** Add environment at the foot of the breadcrumb switcher. */
@@ -93,6 +102,12 @@
   const savedName = computed(() => record.value.name)
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const tabs = computed(() => deployableTabs(copy.value))
+  const menu = computed(() =>
+    resourceMenu(copy.value, {
+      address: record.value.domains[0]?.domain,
+      eventsHref: props.eventsHref
+    })
+  )
   const nameId = useId()
   const formEl = ref<HTMLFormElement | null>(null)
 
@@ -198,7 +213,12 @@
       v-if="pageTabs"
       class="sticky top-0 z-10 bg-(--bg-canvas)"
     >
-      <PageTabs v-model="shownTab">
+      <PageTabs
+        v-model="shownTab"
+        :menu="menu"
+        :menu-label="copy.resourceActions"
+        @menu-select="(event, value) => emit('resource-action', event, value)"
+      >
         <Tabs.Trigger
           v-for="tab in tabs"
           :key="tab.value"

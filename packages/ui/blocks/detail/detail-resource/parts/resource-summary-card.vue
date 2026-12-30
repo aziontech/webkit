@@ -1,13 +1,12 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
   import type { ResourceDetailFact, ResourceDetailResource } from '../detail-resource.vue'
-  import { eventsMenuItem, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import SummaryCreated from './summary-created.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
@@ -18,20 +17,13 @@
   export interface ResourceSummaryCardProps {
     /** The resource the card sums up. */
     resource: ResourceDetailResource
-    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
-    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ResourceSummaryCardProps>(), {
-    eventsHref: undefined,
     labels: () => ({})
   })
-
-  const emit = defineEmits<{
-    action: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
-  }>()
 
   defineSlots<{
     source(): unknown
@@ -45,14 +37,6 @@
   const deployed = computed(() => !missing('deployment') && props.resource.deploymentId !== '')
   const addressed = computed(() => deployed.value && !missing('domains'))
   const createdKnown = computed(() => !missing('created'))
-
-  const menu = computed(() => [
-    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [
-      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' },
-      ...eventsMenuItem(copy.value, props.eventsHref)
-    ]
-  ])
 </script>
 
 <template>
@@ -66,10 +50,7 @@
         :label="addressed ? resource.domain : ''"
         :href="addressed ? address : ''"
         :visit="addressed ? address : ''"
-        :actions-label="copy.resourceActions"
-        :menu="menu"
         :labels="labels"
-        @select="(event, value) => emit('action', event, value)"
       >
         <template
           v-if="!addressed"

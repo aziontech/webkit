@@ -1,4 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/vue'
+import '../reflow.css'
+
+import { render, screen, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
@@ -22,10 +24,24 @@ import {
 } from '../../../blocks/detail/detail-resource/sample'
 import ApplicationTabs from '../../../blocks/detail/detail-resource/variants/application.vue'
 import Policy from '../../../blocks/detail/detail-resource/variants/policy.vue'
-import ServicePage from '../../../blocks/detail/detail-resource/variants/service.vue'
+import ResourceVersions from '../../../blocks/detail/detail-resource/variants/resource-versions.vue'
+import ServiceCard from '../../../blocks/detail/detail-resource/variants/service.vue'
 import ServiceOverview from '../../../blocks/detail/detail-resource/variants/service-overview.vue'
+import EditFunction from '../../../blocks/edit/edit-function/edit-function.vue'
+import { sampleService as sampleFunctionService } from '../../../blocks/edit/edit-function/sample'
+import EditResource from '../../../blocks/edit/edit-resource/edit-resource.vue'
 import DataStreamPage from '../../../blocks/edit/edit-resource/parts/data-stream-page.vue'
-import { sampleDataStream } from '../../../blocks/edit/edit-resource/sample'
+import DeployableSettingsPage from '../../../blocks/edit/edit-resource/parts/deployable-settings-page.vue'
+import PolicySettingsPage from '../../../blocks/edit/edit-resource/parts/policy-settings-page.vue'
+import WafSettingsPage from '../../../blocks/edit/edit-resource/parts/waf-settings-page.vue'
+import {
+  sampleDataStream,
+  sampleDeployableRecord,
+  samplePolicy,
+  sampleProject,
+  sampleWafRuleSet
+} from '../../../blocks/edit/edit-resource/sample'
+import DetailPage from '../../../blocks/shell/shell-console/variants/detail-page.vue'
 import { sampleApplications } from '../../../blocks/view/view-card/sample'
 import ViewCard from '../../../blocks/view/view-card/view-card.vue'
 import ConnectorForm from '../../../blocks/view/view-connectors/parts/connector-form.vue'
@@ -156,6 +172,21 @@ const PAGES: [...Case, menu: string][] = [
     { name: sampleDatabaseName, tables: sampleTables },
     'Database actions'
   ],
+  ['the settings tab of a resource', EditResource, { resource: sampleProject }, 'Resource actions'],
+  [
+    'the settings tab of a service',
+    DeployableSettingsPage,
+    { record: sampleDeployableRecord },
+    'Resource actions'
+  ],
+  ['the settings of a policy', PolicySettingsPage, { record: samplePolicy }, 'Policy actions'],
+  ['the settings of a WAF', WafSettingsPage, { record: sampleWafRuleSet }, 'WAF actions'],
+  [
+    'the editor of a function',
+    EditFunction,
+    { service: sampleFunctionService },
+    'Function actions'
+  ],
   ['a data stream', DataStreamPage, { stream: sampleDataStream }, 'Data Stream actions']
 ]
 
@@ -179,7 +210,18 @@ const PREVIEWS: [name: string, block: object, menu: string, href: string][] = [
     'Application actions',
     '/real-time-events?application='
   ],
-  ['a service page', ServicePage, 'Service actions', '/real-time-events?service=service-01'],
+  [
+    'the versions of a resource',
+    ResourceVersions,
+    'Resource actions',
+    '/real-time-events?workload=analytics-app'
+  ],
+  [
+    'an application in the console shell',
+    DetailPage,
+    'Application actions',
+    '/real-time-events?application=azion-site'
+  ],
   [
     'a service with its topology',
     ServiceOverview,
@@ -187,6 +229,25 @@ const PREVIEWS: [name: string, block: object, menu: string, href: string][] = [
     '/real-time-events?service=service-01'
   ],
   ['a policy', Policy, 'Policy actions', '/real-time-events?firewall=web-app']
+]
+
+const TABBED: [...Case, menu: string][] = [
+  ['a resource', DetailResource, { resource: sampleResource, eventsHref }, 'Resource actions'],
+  [
+    'an application',
+    ApplicationBuildPage,
+    { application: buildApplication, eventsHref },
+    'Application actions'
+  ],
+  ['a service', ServiceOverview, {}, 'Service actions'],
+  ['a DNS zone', DetailDnsZone, { zone: sampleZone, eventsHref }, 'Zone actions'],
+  [
+    'a database',
+    ViewQueryEditor,
+    { name: sampleDatabaseName, tables: sampleTables, eventsHref },
+    'Database actions'
+  ],
+  ['a function', EditFunction, { service: sampleFunctionService, eventsHref }, 'Function actions']
 ]
 
 const item = () => screen.getByRole('menuitem', { name: 'View in Events' })
@@ -241,6 +302,57 @@ describe('View in Events', () => {
     expect(item().getAttribute('href')).toContain(href)
     expect(item().getAttribute('href')).toMatch(/&period=15m$/)
     expectStandardItem()
+  })
+
+  describe.each([
+    [390, 'ltr'],
+    [390, 'rtl'],
+    [1280, 'ltr']
+  ] as const)('at %i px in %s', (width, dir) => {
+    beforeEach(async () => {
+      document.documentElement.dir = dir
+      await page.viewport(width, 800)
+    })
+    afterEach(() => {
+      document.documentElement.dir = ''
+    })
+
+    it.each(TABBED)(
+      'keeps one menu, in one place, on every tab of %s',
+      async (_, block, props, menu) => {
+        render(block, { props })
+        const tabs = within((await screen.findAllByRole('tablist'))[0]!)
+          .getAllByRole('tab')
+          .map((tab) => tab.textContent?.trim() ?? '')
+        const places = new Set<string>()
+        let words = ''
+        for (const name of tabs) {
+          await userEvent.click(screen.getByRole('tab', { name }))
+          await waitFor(() =>
+            expect(screen.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true')
+          )
+          const trigger = await screen.findByRole('button', { name: menu })
+          const { left, top } = trigger.getBoundingClientRect()
+          const line = screen.getAllByRole('tablist')[0]!.getBoundingClientRect()
+          expect(top).toBeGreaterThanOrEqual(line.top - 1)
+          expect(top).toBeLessThan(line.bottom)
+          places.add(`${Math.round(left)},${Math.round(top)}`)
+          await open(trigger)
+          const items = screen.getAllByRole('menuitem').map((entry) => entry.textContent?.trim())
+          words ||= items.join()
+          expect(items.join()).toBe(words)
+          expect(items.filter((label) => tabs.includes(label ?? ''))).toEqual([])
+          await userEvent.keyboard('{Escape}')
+          await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+        }
+        expect([...places]).toHaveLength(1)
+      }
+    )
+  })
+
+  it('leaves the menu out of the card of a service, whose page has it on the tabs line', () => {
+    render(ServiceCard)
+    expect(screen.queryByRole('button', { name: 'Service actions' })).toBeNull()
   })
 
   it('stays a button beside the period of the metrics, which are not one resource', () => {

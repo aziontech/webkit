@@ -52,7 +52,6 @@
     "sample.ts",
     "lib/sidebar-frame.ts",
     "lib/query-editor-copy.ts",
-    "parts/database-actions.vue",
     "parts/editor-toolbar.vue",
     "parts/history-sidebar.vue",
     "parts/query-results.vue",

@@ -1,10 +1,13 @@
 <script setup lang="ts">
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { onScopeDispose, ref } from 'vue'
 
   import ResourceBuildPage from '../parts/resource-build-page.vue'
   import { buildRepository, buildToken, sampleResource } from '../sample'
 
   const emit = defineEmits<{
+    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    'resource-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** Deploy was pressed in the page header. */
     deploy: [event: MouseEvent]
     /** Continue with GitHub was pressed on the connect card. */
@@ -45,6 +48,8 @@
 <template>
   <ResourceBuildPage
     :name="sampleResource.name"
+    :domain="sampleResource.domain"
+    :events-href="`/real-time-events?workload=${sampleResource.name}&period=15m`"
     :framework="sampleResource.framework"
     :repository="buildRepository"
     :token="buildToken"
@@ -52,6 +57,7 @@
     :saving="saving"
     :disconnecting="disconnecting"
     providers-href="https://example.com/settings/integrations"
+    @resource-action="(event, value) => emit('resource-action', event, value)"
     @save="save"
     @deploy="(event) => emit('deploy', event)"
     @connect="onConnect"

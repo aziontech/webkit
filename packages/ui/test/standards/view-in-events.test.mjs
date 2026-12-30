@@ -12,12 +12,11 @@ const WITH_EVENTS = [
   'detail/detail-dns-zone/detail-dns-zone.vue',
   'detail/detail-domains-card/detail-domains-card.vue',
   'detail/detail-invocations/parts/invocation-summary-card.vue',
-  'detail/detail-resource/parts/application-build-overview.vue',
-  'detail/detail-resource/parts/application-overview.vue',
   'detail/detail-resource/parts/first-deploy-service-card.vue',
-  'detail/detail-resource/parts/resource-summary-card.vue',
-  'detail/detail-resource/parts/service-summary-card.vue',
+  'detail/detail-resource/resource-copy.ts',
   'detail/detail-resource/variants/policy.vue',
+  'edit/edit-function/edit-function.vue',
+  'edit/edit-resource/lib/resource-copy.ts',
   'edit/edit-resource/parts/data-stream-page.vue',
   'view/view-card/parts/application-actions.vue',
   'view/view-connectors/parts/connector-form.vue',
@@ -28,7 +27,7 @@ const WITH_EVENTS = [
   'view/view-file-browser/parts/path-header.vue',
   'view/view-network-lists/parts/network-list-detail.vue',
   'view/view-network-lists/parts/network-list-row-actions.vue',
-  'view/view-query-editor/parts/database-actions.vue',
+  'view/view-query-editor/lib/query-editor-copy.ts',
   'view/view-revocation-lists/parts/revocation-list-detail.vue',
   'view/view-revocation-lists/parts/revocation-list-row-actions.vue',
   'view/view-rule-list/view-rule-list.vue',
@@ -62,8 +61,6 @@ const WITHOUT_EVENTS = {
   'detail/detail-resource/parts/summary-subject-band.vue': 'draws the menu its card passes',
   'detail/detail-resource/variants/first-deploy.vue': 'nothing is deployed, so there are no events',
   'detail/detail-ticket/parts/ticket-header-actions.vue': 'a ticket is not a resource',
-  'detail/detail-version/parts/version-tab-bar.vue':
-    'a version serves no traffic until a deployment publishes it',
   'edit/edit-resource/parts/deployable-domains-group.vue':
     'a form row of the settings of a resource',
   'edit/edit-schema/parts/schema-columns-table.vue': 'a column is part of its table',
@@ -80,6 +77,24 @@ const WITHOUT_EVENTS = {
     'a table is part of its database, whose page has the item'
 }
 
+const CARDS_UNDER_TABS = [
+  'detail/detail-resource/parts/application-build-overview.vue',
+  'detail/detail-resource/parts/application-overview.vue',
+  'detail/detail-resource/parts/resource-summary-card.vue',
+  'detail/detail-resource/parts/service-summary-card.vue'
+]
+
+const TABS_WITHOUT_EVENTS = {
+  'account/account-billing/account-billing.vue': 'an account page',
+  'account/account-user-profile/account-user-profile.vue': 'an account page',
+  'dashboard/dashboard-analytics/parts/metrics-page.vue': 'a view of many resources',
+  'detail/detail-environment/parts/environment-tab-bar.vue':
+    'an environment is configuration, its deployments have the events',
+  'detail/detail-version/parts/version-tab-bar.vue':
+    'a version serves no traffic until a deployment publishes it'
+}
+
+const TABS = /<(PageTabs|ResourceTabBar|SettingsTabPage)\b([^>]*(?:=>[^>]*)*)>/g
 const MENU = /az-ellipsis|<TableCellActions|<SummarySubjectBand/
 const ICON = 'az az-real-time-events'
 const TEMPLATE_ITEM =
@@ -107,8 +122,8 @@ function faultsOf(source) {
     })),
     ...[...source.matchAll(DATA_ITEM)].map(([, fields, next]) => ({
       icon: fields.includes(`icon: '${ICON}'`),
-      label: fields.includes('label: copy.value.viewInEvents'),
-      link: fields.includes('href: props.eventsHref'),
+      label: /label: copy\.(?:value\.)?viewInEvents/.test(fields),
+      link: /\bhref(?:: (?:props\.)?eventsHref)?\s*$/.test(fields),
       last: next === ']'
     })),
     ...[...source.matchAll(HELPER_ITEM)].map(([, next]) => ({
@@ -131,7 +146,7 @@ test('every block menu is listed as one that offers View in Events or one that d
   const menus = filesOf(BLOCKS, '.vue')
     .filter((file) => MENU.test(readFileSync(file, 'utf8')))
     .map(nameOf)
-  const listed = [...WITH_EVENTS, ...Object.keys(WITHOUT_EVENTS)]
+  const listed = [...WITH_EVENTS, ...CARDS_UNDER_TABS, ...Object.keys(WITHOUT_EVENTS)]
   assert.deepEqual(
     menus.filter((name) => !listed.includes(name)).sort(),
     [],
@@ -149,6 +164,38 @@ test('every resource menu offers View in Events last among its everyday items, a
     faultsOf(read(name)).map((fault) => `${name} ${fault}`)
   )
   assert.deepEqual(faults, [])
+})
+
+test('every tabbed resource has its one … menu on the tabs line, with View in Events', () => {
+  const faults = filesOf(BLOCKS, '.vue').flatMap((file) => {
+    const name = nameOf(file)
+    const source = readFileSync(file, 'utf8')
+    if (Object.hasOwn(TABS_WITHOUT_EVENTS, name)) return []
+    return [...source.matchAll(TABS)].flatMap(([, tag, attributes]) => [
+      ...(/:menu="/.test(attributes) ? [] : [`${name}: ${tag} has no :menu`]),
+      ...(/:?menu-label="/.test(attributes) ? [] : [`${name}: ${tag} has no menu-label`])
+    ])
+  })
+  assert.deepEqual(
+    faults,
+    [],
+    'pass the … menu of the resource to its tab bar, or list the file in TABS_WITHOUT_EVENTS with the reason (rules/azion-ui-navigation-levels.md)'
+  )
+})
+
+test('no tab bar draws a … menu by hand, and no card under the tabs repeats the menu', () => {
+  const byHand = filesOf(BLOCKS, '.vue')
+    .filter((file) =>
+      [...readFileSync(file, 'utf8').matchAll(/<PageTabs\b[\s\S]*?<\/PageTabs>/g)].some(([bar]) =>
+        bar.includes('az-ellipsis')
+      )
+    )
+    .map(nameOf)
+  assert.deepEqual(byHand, [])
+  assert.deepEqual(
+    CARDS_UNDER_TABS.filter((name) => /:menu="|viewInEvents|eventsHref/.test(read(name))),
+    []
+  )
 })
 
 test('a menu left out of View in Events does not offer it', () => {

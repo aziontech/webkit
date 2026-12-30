@@ -298,6 +298,14 @@ export const eventsAddress = (filters: EventsExplorerFilters) =>
 export const eventsOf = (subject: EventSubject, name: string) =>
   `/console/real-time-events?${new URLSearchParams({ [subject]: name, period: defaultPeriod })}`
 
+const pathSubjects: Record<string, EventSubject> = {
+  workloads: 'workload',
+  projects: 'project'
+}
+
+export const resourceEvents = (path: string, name: string) =>
+  eventsOf(pathSubjects[path.split('/')[2] ?? ''] ?? 'resource', name)
+
 export const withoutEventFilters = (query: LocationQuery): LocationQuery =>
   Object.fromEntries(Object.entries(query).filter(([key]) => !eventFilterKeys.includes(key)))
 

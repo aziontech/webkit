@@ -13,7 +13,7 @@
   } from '../sample'
 
   const emit = defineEmits<{
-    /** An item of the application actions menu was picked, `copy-url` or `settings`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
     'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** New version was pressed on the Versions tab. */
     'add-version': [event: MouseEvent]

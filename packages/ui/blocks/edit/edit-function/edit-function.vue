@@ -84,6 +84,8 @@
     notify?: boolean
     /** Draws the editor's own tab bar and its hidden h1; false renders the page body alone, inside the app's own tabs. */
     pageTabs?: boolean
+    /** Address of the Events page filtered to this function; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: FunctionEditorLabels
   }
@@ -100,6 +102,7 @@
     saveError: '',
     notify: true,
     pageTabs: true,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -123,6 +126,18 @@
   }>()
 
   const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
+  const menu = computed(() =>
+    props.eventsHref
+      ? [
+          {
+            value: 'events',
+            label: copy.value.viewInEvents,
+            icon: 'az az-real-time-events',
+            href: props.eventsHref
+          }
+        ]
+      : []
+  )
   const { enterFrom } = useEnterFrom(['code', 'settings'], activeTab)
 
   const loadError = computed<ResourceErrorInput>(() => {
@@ -227,6 +242,8 @@
     <PageTabs
       v-if="pageTabs"
       v-model="activeTab"
+      :menu="menu"
+      :menu-label="copy.functionActions"
     >
       <Tabs.Trigger
         v-for="tab in tabs(copy)"

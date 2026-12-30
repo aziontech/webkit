@@ -10,7 +10,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
-  import { eventsMenuItem, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import ServiceDeploymentSettings, {
     type ServiceDeploymentSetting
   } from './service-deployment-settings.vue'
@@ -43,8 +43,6 @@
 
   /** The events the service summary raises, re-emitted by the overview tab. */
   export type ServiceSummaryEmits = {
-    /** An item of the service actions menu was picked. */
-    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** Add custom domain was pressed. */
     'add-domain': [event: MouseEvent]
     /** Add environment was picked in the environment menu. */
@@ -54,14 +52,11 @@
   export interface ServiceSummaryCardProps {
     /** The service the card sums up. */
     service: ServiceSummary
-    /** Address of the Events page filtered to this service; left out, View in Events is hidden. */
-    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ServiceSummaryCardProps>(), {
-    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -77,15 +72,6 @@
     if (value === '__add-environment__') emit('add-environment', event)
     else environment.value = String(value)
   }
-
-  const menu = computed(() => [
-    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [
-      { value: 'manage-domains', label: copy.value.manageDomains, icon: 'az az-globe' },
-      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' },
-      ...eventsMenuItem(copy.value, props.eventsHref)
-    ]
-  ])
 
   const MENU_TRIGGER_CLASS =
     'flex h-(--height-control-md) min-w-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) text-label-sm ' +
@@ -104,10 +90,7 @@
         :label="domains[0]"
         :href="`https://${domains[0]}`"
         :visit="`https://${domains[0]}`"
-        :actions-label="copy.serviceActions"
-        :menu="menu"
         :labels="labels"
-        @select="(event, value) => emit('select', event, value)"
       >
         <template #subject-trailing>
           <Popover

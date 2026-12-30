@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import IconButton from '@aziontech/ui/icon-button'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageTabs from '@aziontech/ui/page-tabs'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tabs from '@aziontech/ui/tabs'
@@ -41,13 +40,28 @@
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
   const isDraft = computed(() => isEditableState(props.viewed.state))
+  const menu = computed(() => [
+    ...(isDraft.value
+      ? [{ value: 'edit', label: copy.value.editVersionInfo, icon: 'az az-pencil' }]
+      : []),
+    {
+      value: 'history',
+      label: props.historyExpanded ? copy.value.hideHistory : copy.value.showHistory,
+      icon: 'az az-history'
+    }
+  ])
   const tag = computed(() =>
     props.creating ? creatingTag(copy.value) : tagFor(props.viewed, copy.value)
   )
 </script>
 
 <template>
-  <PageTabs v-model="activeTab">
+  <PageTabs
+    v-model="activeTab"
+    :menu="menu"
+    :menu-label="copy.versionActions"
+    @menu-select="(event, value) => emit('select', event, value)"
+  >
     <Tabs.Trigger
       v-for="tab in tabs"
       :key="tab.value"
@@ -66,45 +80,6 @@
         :severity="tag.severity"
         :loading="tag.loading"
       />
-      <DropdownMenu
-        side="bottom"
-        align="end"
-        @select="(event, value) => emit('select', event, value)"
-      >
-        <DropdownMenu.Trigger>
-          <IconButton
-            icon="az az-ellipsis"
-            variant="outline"
-            size="small"
-            :aria-label="copy.versionActions"
-          />
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Group>
-          <DropdownMenu.Item
-            v-if="isDraft"
-            value="edit"
-            :label="copy.editVersionInfo"
-          >
-            <template #leading>
-              <i
-                class="az az-pencil"
-                aria-hidden="true"
-              />
-            </template>
-          </DropdownMenu.Item>
-          <DropdownMenu.Item
-            value="history"
-            :label="historyExpanded ? copy.hideHistory : copy.showHistory"
-          >
-            <template #leading>
-              <i
-                class="az az-history"
-                aria-hidden="true"
-              />
-            </template>
-          </DropdownMenu.Item>
-        </DropdownMenu.Group>
-      </DropdownMenu>
     </template>
   </PageTabs>
 </template>

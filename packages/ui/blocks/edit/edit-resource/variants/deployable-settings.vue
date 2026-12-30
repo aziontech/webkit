@@ -42,6 +42,7 @@
     :linked-environments="sampleLinkedEnvironments"
     :trusted-cas="sampleDeployableTrustedCas"
     :revocation-lists="sampleDeployableRevocationLists"
+    :events-href="`/real-time-events?workload=${sampleDeployableRecord.name}&period=15m`"
     :loading="loading"
     :deleting="deleting"
     @submit="onSubmit"

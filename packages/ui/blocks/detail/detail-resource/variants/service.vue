@@ -9,6 +9,5 @@
   <ServiceSummaryCard
     v-model:environment="environment"
     :service="sampleService"
-    events-href="/real-time-events?service=service-01&period=15m"
   />
 </template>

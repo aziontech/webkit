@@ -34,9 +34,9 @@
     /** Why Visit is unavailable yet; set, Visit stays in place but disabled with this reason. */
     visitDisabledReason?: string
     /** The accessible name and tooltip of the actions menu. */
-    actionsLabel: string
-    /** The groups of the actions menu. */
-    menu: SummaryMenuItem[][]
+    actionsLabel?: string
+    /** The groups of the actions menu, on a page with no tabs; with tabs the menu is on the tabs line and this stays empty. */
+    menu?: SummaryMenuItem[][]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -47,6 +47,8 @@
     destination: '',
     visit: '',
     visitDisabledReason: '',
+    actionsLabel: '',
+    menu: () => [],
     labels: () => ({})
   })
 
@@ -107,6 +109,7 @@
       </div>
       <slot name="actions" />
       <DropdownMenu
+        v-if="menu.length"
         side="bottom"
         align="end"
         @select="(event, value) => emit('select', event, value)"

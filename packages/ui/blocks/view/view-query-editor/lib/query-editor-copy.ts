@@ -198,3 +198,15 @@ export const QUERY_EDITOR_COPY = {
 }
 
 export type QueryEditorCopy = typeof QUERY_EDITOR_COPY
+
+export const databaseMenu = (copy: QueryEditorCopy, eventsHref = '') =>
+  eventsHref
+    ? [
+        {
+          value: 'events',
+          label: copy.viewInEvents,
+          icon: 'az az-real-time-events',
+          href: eventsHref
+        }
+      ]
+    : []

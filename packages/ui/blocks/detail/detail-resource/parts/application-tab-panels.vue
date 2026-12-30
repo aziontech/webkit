@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import type { FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
   import { computed } from 'vue'
 
@@ -36,16 +35,13 @@
     removing?: boolean
     /** Why the remove was refused, shown in the dialog, which stays open for another try. */
     removeError?: string
-    /** Address of the Events page filtered to this application; left out, View in Events is hidden. */
-    eventsHref?: string
   }
 
   const props = withDefaults(defineProps<ApplicationTabPanelsProps>(), {
     versions: () => [],
     deployments: () => [],
     removing: false,
-    removeError: '',
-    eventsHref: undefined
+    removeError: ''
   })
 
   const activeTab = defineModel<string>({ required: true })
@@ -56,8 +52,6 @@
     /** The remove was confirmed in its dialog, or a pick that was only staged was dropped. */
     remove: [key: string]
     create: [key: string]
-    /** An item of the application actions menu was picked, `copy-url` or `settings`. */
-    'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** New version was pressed on the Versions tab. */
     'add-version': [event: MouseEvent]
   }>()
@@ -83,9 +77,7 @@
       <template v-if="activeTab === 'overview'">
         <ApplicationOverview
           :application="application"
-          :events-href="eventsHref"
           @open-version="activeTab = 'versions'"
-          @application-action="(event, value) => emit('application-action', event, value)"
         />
         <TopologyPanel
           v-model:open-keys="openKeys"

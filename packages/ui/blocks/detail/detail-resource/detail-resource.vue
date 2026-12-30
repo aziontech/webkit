@@ -12,7 +12,13 @@
   import ResourceSummaryCard from './parts/resource-summary-card.vue'
   import ResourceTabBar from './parts/resource-tab-bar.vue'
   import TabRouteEmpty from './parts/tab-route-empty.vue'
-  import { hintSegments, RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './resource-copy'
+  import {
+    hintSegments,
+    RESOURCE_COPY,
+    type ResourceCopy,
+    resourceMenu,
+    resourceTabsOf
+  } from './resource-copy'
 
   /** A tab of the resource page. */
   export type ResourceDetailTab = 'overview' | 'versions' | 'build' | 'deployments' | 'settings'
@@ -85,6 +91,7 @@
   })
 
   const emit = defineEmits<{
+    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
     'resource-action': [
       event: globalThis.MouseEvent | globalThis.KeyboardEvent,
       value: DropdownMenuItemValue
@@ -115,6 +122,17 @@
 
   const resourceTabs = computed(() => resourceTabsOf(copy.value))
   const { enterFrom } = useEnterFrom(() => resourceTabs.value.map((tab) => tab.value), activeTab)
+
+  const menu = computed(() => {
+    const { domain = '', deploymentId = '', unavailable = [] } = props.resource ?? {}
+    return resourceMenu(copy.value, {
+      addressed:
+        Boolean(domain && deploymentId) &&
+        !unavailable.includes('deployment') &&
+        !unavailable.includes('domains'),
+      eventsHref: props.eventsHref
+    })
+  })
 
   const tabAddress = computed(() =>
     props.tabHref
@@ -149,6 +167,9 @@
         v-model="activeTab"
         :heading="resource.name"
         :tabs="resourceTabs"
+        :menu="menu"
+        :menu-label="copy.resourceActions"
+        @menu-select="(event, value) => emit('resource-action', event, value)"
       />
 
       <Transition
@@ -172,9 +193,7 @@
                 >
                   <ResourceSummaryCard
                     :resource="resource"
-                    :events-href="eventsHref"
                     :labels="labels"
-                    @action="(event, value) => emit('resource-action', event, value)"
                   >
                     <template #source>
                       <Button

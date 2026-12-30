@@ -1,10 +1,14 @@
-import { fireEvent, render, within } from '@testing-library/vue'
+import '../../../test/reflow.css'
+
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/page-tabs/default.vue'
 import FormColumn from '../../../../examples/page-tabs/form-column.vue'
 import WithActions from '../../../../examples/page-tabs/with-actions.vue'
+import WithMenu from '../../../../examples/page-tabs/with-menu.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeTabsPattern } from '../../../test/patterns'
 import TabsTrigger from '../tabs/tabs-trigger.vue'
@@ -109,6 +113,60 @@ describe('PageTabs', () => {
     expect(within(actions).getByRole('button', { name: 'Deploy' })).toBeTruthy()
   })
 
+  it('draws the actions of the resource in one named menu and reports the pick', async () => {
+    const menu = [
+      { value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' },
+      { value: 'events', label: 'View in Events', href: '#events' }
+    ]
+    const view = render(PageTabs, {
+      props: { menu, menuLabel: 'Resource actions' },
+      slots: { default: () => h(TabsTrigger, { value: 'overview', label: 'Overview' }) }
+    })
+    await userEvent.click(await view.findByRole('button', { name: 'Resource actions' }))
+    expect(await screen.findByRole('menuitem', { name: 'View in Events' })).toHaveAttribute(
+      'href',
+      '#events'
+    )
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Copy URL' }))
+    const [event, value] = view.emitted<unknown[]>('menu-select')?.[0] ?? []
+    expect(event).toBeInstanceOf(Event)
+    expect(value).toBe('copy-url')
+    await view.rerender({ menu: [] })
+    expect(view.queryByTestId('page-tabs__menu')).toBeNull()
+  })
+
+  it.each([
+    [320, 'ltr'],
+    [390, 'ltr'],
+    [390, 'rtl'],
+    [1280, 'ltr'],
+    [1280, 'rtl']
+  ] as const)('keeps the menu at the end of the tabs line at %i px in %s', async (width, dir) => {
+    await page.viewport(width, 800)
+    document.documentElement.dir = dir
+    try {
+      const view = render(WithMenu)
+      const trigger = await view.findByRole('button', { name: 'Resource actions' })
+      const box = trigger.getBoundingClientRect()
+      const tabs = view.getByRole('tablist').getBoundingClientRect()
+      const deploy = view.getByRole('button', { name: 'Deploy' }).getBoundingClientRect()
+      await waitFor(() =>
+        expect(Math.abs((box.top + box.bottom - tabs.top - tabs.bottom) / 2)).toBeLessThan(2)
+      )
+      const row = view.getByTestId('page-tabs__row').getBoundingClientRect()
+      const style = getComputedStyle(view.getByTestId('page-tabs__row'))
+      const inset = Number.parseFloat(style.paddingInlineEnd)
+      const gap = dir === 'rtl' ? box.left - row.left : row.right - box.right
+      expect(gap).toBeCloseTo(inset, 0)
+      if (width < 576) expect(deploy.top).toBeGreaterThanOrEqual(box.bottom)
+      else expect(deploy.top).toBeLessThan(box.bottom)
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width)
+    } finally {
+      document.documentElement.dir = ''
+      await page.viewport(414, 896)
+    }
+  })
+
   it('lines the tab row up with the full width by default', () => {
     const { Harness } = harness('overview')
     const { getByTestId } = within(render(Harness).container as HTMLElement)
@@ -139,6 +197,7 @@ describe('PageTabs', () => {
     await expectNoA11yViolations(render(Default).container)
     await expectNoA11yViolations(render(WithActions).container)
     await expectNoA11yViolations(render(FormColumn).container)
+    await expectNoA11yViolations(render(WithMenu).container)
   })
 })
 

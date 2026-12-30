@@ -21,6 +21,7 @@
 <template>
   <WafSettingsPage
     :record="sampleWafRuleSet"
+    :events-href="`/real-time-events?waf=${sampleWafRuleSet.name}&period=15m`"
     :loading="loading"
     @submit="onSubmit"
   />

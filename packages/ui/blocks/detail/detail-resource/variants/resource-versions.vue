@@ -1,14 +1,17 @@
 <script setup lang="ts">
   import ConfigProvider from '@aziontech/ui/config-provider'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { computed, onScopeDispose, ref } from 'vue'
 
   import ResourceTabBar from '../parts/resource-tab-bar.vue'
   import ResourceVersionsTab from '../parts/resource-versions-tab.vue'
   import TabRouteEmpty from '../parts/tab-route-empty.vue'
-  import { RESOURCE_COPY, resourceTabsOf } from '../resource-copy'
+  import { RESOURCE_COPY, resourceMenu, resourceTabsOf } from '../resource-copy'
   import { type ResourceVersionRow, resourceVersions, sampleNow, sampleResource } from '../sample'
 
   const emit = defineEmits<{
+    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    'resource-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** New version was pressed. */
     'add-version': [event: MouseEvent]
     /** Deploy was picked on a version row. */
@@ -16,6 +19,10 @@
   }>()
 
   const tabs = resourceTabsOf(RESOURCE_COPY)
+  const menu = resourceMenu(RESOURCE_COPY, {
+    addressed: true,
+    eventsHref: `/real-time-events?workload=${sampleResource.name}&period=15m`
+  })
   const activeTab = ref('versions')
   const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
 
@@ -42,6 +49,9 @@
         v-model="activeTab"
         :heading="sampleResource.name"
         :tabs="tabs"
+        :menu="menu"
+        :menu-label="RESOURCE_COPY.resourceActions"
+        @menu-select="(event, value) => emit('resource-action', event, value)"
       />
 
       <div

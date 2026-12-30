@@ -4,5 +4,8 @@
 </script>
 
 <template>
-  <EditFunction :service="sampleService" />
+  <EditFunction
+    :service="sampleService"
+    :events-href="`/real-time-events?function=${sampleService.name}&period=15m`"
+  />
 </template>

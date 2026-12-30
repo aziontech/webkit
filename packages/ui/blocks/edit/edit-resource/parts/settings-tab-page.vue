@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import PageTabs from '@aziontech/ui/page-tabs'
   import Tabs from '@aziontech/ui/tabs'
@@ -32,6 +33,10 @@
     pageTabs?: boolean
     /** The leave guard; set, a tab change while dirty asks first and the leave dialog renders. */
     guard?: SettingsLeaveDialogProps['guard'] & { confirmLeave: () => Promise<boolean> }
+    /** The actions of the resource, the … menu at the end of the tabs line; empty draws no menu. */
+    menu?: DropdownMenuItemData[]
+    /** The accessible name and tooltip of the … menu. */
+    menuLabel?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -43,6 +48,8 @@
     dirtyTab: '',
     pageTabs: true,
     guard: undefined,
+    menu: () => [],
+    menuLabel: '',
     labels: () => ({})
   })
 
@@ -89,7 +96,11 @@
       v-if="pageTabs"
       class="sticky top-0 z-10 bg-(--bg-canvas)"
     >
-      <PageTabs v-model="shownTab">
+      <PageTabs
+        v-model="shownTab"
+        :menu="menu"
+        :menu-label="menuLabel"
+      >
         <Tabs.Trigger
           v-for="tab in tabs"
           :key="tab.value"

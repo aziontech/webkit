@@ -14,6 +14,12 @@
       "file": "with-actions.vue"
     },
     {
+      "name": "WithMenu",
+      "group": "Content",
+      "summary": "Use `menu` for the other actions of the resource: one … menu at the end of the tabs line, the same on every tab. On a phone it keeps its place and the `actions` move under it.",
+      "file": "with-menu.vue"
+    },
+    {
       "name": "FormColumn",
       "group": "Layout",
       "summary": "Use `column=\"form\"` over a settings form, such as account settings: the strip stays full bleed while the tab row starts at the edge of the form column below it.",
