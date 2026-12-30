@@ -167,7 +167,7 @@
 
   const FIELD_ROOT_CLASS =
     'group relative flex w-full cursor-pointer items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) py-px data-[wrapped]:py-(--spacing-2xs) ' +
-    'ps-(--spacing-sm) data-[variant=chips]:data-[filled]:ps-(--spacing-2xs) pe-(--spacing-sm) text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'ps-(--spacing-sm) data-[variant=chips]:data-[filled]:ps-(--spacing-2xs) pe-(--spacing-sm) text-field text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:border-(--border-strong) ' +
     'has-[[data-control]:focus-visible]:ring-2 has-[[data-control]:focus-visible]:ring-(--ring-color) has-[[data-control]:focus-visible]:ring-offset-2 ' +
     'has-[[data-control]:focus-visible]:ring-offset-(--bg-canvas) ' +
@@ -177,13 +177,13 @@
     'data-[readonly]:cursor-default'
 
   const SEARCH_INPUT_CLASS =
-    'h-6 min-w-16 flex-1 bg-transparent group-data-[variant=chips]:group-data-[filled]:ps-(--spacing-2xs) text-label-sm pointer-coarse:text-body-md group-data-[filled]:min-w-8 ' +
+    'h-6 min-w-16 flex-1 bg-transparent group-data-[variant=chips]:group-data-[filled]:ps-(--spacing-2xs) text-field group-data-[filled]:min-w-8 ' +
     'group-data-[variant=chips]:pointer-coarse:h-(--height-touch) group-data-[variant=chips]:pointer-coarse:min-w-11 ' +
     'text-(--text-default) outline-none placeholder:text-(--text-muted) data-[filled]:placeholder:text-(--text-default) ' +
     'disabled:cursor-not-allowed disabled:placeholder:text-(--text-disabled) disabled:data-[filled]:placeholder:text-(--text-disabled)'
 
   const CONTROL_CLASS =
-    'h-6 min-w-4 flex-1 truncate pointer-coarse:h-(--height-touch) pointer-coarse:min-w-11 group-data-[variant=chips]:group-data-[filled]:ps-(--spacing-2xs) text-start text-label-sm ' +
+    'h-6 min-w-4 flex-1 truncate pointer-coarse:h-(--height-touch) pointer-coarse:min-w-11 group-data-[variant=chips]:group-data-[filled]:ps-(--spacing-2xs) text-start text-field ' +
     'text-(--text-muted) outline-none disabled:cursor-not-allowed group-data-[disabled]:text-(--text-disabled)'
 
   const FIELD_CHEVRON_CLASS =

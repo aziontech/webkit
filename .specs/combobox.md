@@ -3,11 +3,11 @@ name: combobox
 category: input
 structure: monolithic
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
-checksum: 88582c047e046fbbb263b4192a9650bb726349f1264b13f9eaef31128f60cd9c
+checksum: 779fd02b87ee8a85557185a51b820c48124b177c7b81693f8c599b46d5c62783
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # Combobox — Component Spec
@@ -161,8 +161,8 @@ The list is rendered by the component itself (teleported to `body`, positioned w
 | list surface               | `var(--bg-surface-raised)`, `var(--border-default)`, `var(--shadow-xs)` |
 | list shape                 | `var(--shape-control)`                                                  |
 | list padding / section gap | `var(--spacing-2xs)`                                                    |
-| option text                | `.text-label-sm`, `var(--text-default)`                                 |
-| option description         | `.text-label-sm`, `var(--text-muted)` (the option label's step)         |
+| option text                | `.text-field`   , `var(--text-default)`                                 |
+| option description         | `.text-field`   , `var(--text-muted)` (the option label's step)         |
 | option disabled            | `var(--text-disabled)` on the label, the description and the icons      |
 | option active / selected   | `var(--bg-hover)` / `var(--bg-selected)`                                |
 | row fill inset (2px gap)   | `border-y border-transparent bg-clip-padding`                           |
@@ -215,6 +215,7 @@ The list is rendered by the component itself (teleported to `body`, positioned w
 - Container queries: none; the field fills its container and the list is at least as wide as the field (`matchTriggerWidth` floor, may grow to the longest row within the viewport).
 - Narrow (≤ 640 px): the list flips above the field when there is no room below, and rows truncate with an ellipsis.
 - Touch: rows grow to 44 px on `pointer: coarse`; no hover-only affordance (the highlight follows the pointer and the keyboard).
+- Text size: the trigger and the rows of its list use `text-field`, 12 px on a mouse and 16 px on a coarse pointer at every `size`, the same as a typed field beside it.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Performance

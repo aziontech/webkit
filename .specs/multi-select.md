@@ -3,14 +3,14 @@ name: multi-select
 category: input
 structure: composition
 status: implemented
-spec_version: 25
+spec_version: 26
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3899-29362
   node_id: 3899:29362
-checksum: bbebfd1cdc8f8cce25950a650b1a038a2276c70136c78353fe75ac83a71eedd4
+checksum: a99d071ee4168bc7847236fde2938b93e261983c4411b1d3f156849fb1e87912
 created: 2026-06-25
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # MultiSelect — Component Spec
@@ -243,7 +243,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 | Region                               | Token (TOKENS.md)                                                                                                               |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| typography (trigger, option label)   | `.text-label-sm`                                                                                                                |
+| typography (trigger, option label)   | `.text-field`                                                                                                                   |
 | typography (group heading)           | `.text-label-sm` + `text-(--text-muted)`                                                                                        |
 | surface (trigger)                    | `var(--bg-surface)`                                                                                                             |
 | surface (trigger disabled)           | `var(--bg-disabled)`                                                                                                            |
@@ -269,7 +269,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 | shadow (panel)                       | `var(--shadow-xs)`                                                                                                              |
 | chips (`variant="chips"`)            | `Chip` `variant="filled"` `size="small"` (24px); the `+N more` chip `variant="outline"`                                         |
 | spacing (between chips, wrap rows)   | `var(--spacing-2xs)`; on a coarse pointer `var(--spacing-sm)` between chips, on 44px lines                                      |
-| typed text / placeholder             | `.text-label-sm`, `var(--text-default)` / `var(--text-muted)`                                                                   |
+| typed text / placeholder             | `.text-field`   , `var(--text-default)` / `var(--text-muted)`                                                                   |
 | list state rows                      | inherited from `ListState` `size="small"`                                                                                       |
 | row fill inset (2px gap)             | `border-y border-transparent bg-clip-padding`                                                                                   |
 
@@ -326,7 +326,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 - The trigger fills its container; with `variant="chips"` and `chipLimit` `0` the chips wrap onto several lines and the field grows (`min-h` of the size, never a fixed height) up to three chip lines, then scrolls inside. With `chipLimit` > 0 the field keeps one line at every width and the number of chips follows the width.
 - Touch: with `variant="chips"` the chip lines grow to 44 px (see Accessibility) and the field still shows three of them before it scrolls; the chips are drawn at 24 px; options are 32 px rows, 44 px on a coarse pointer; the trigger's hit area is 44 px tall on a coarse pointer.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; a long chip label truncates inside the chip.
-- Touch: on coarse pointers (`pointer-coarse:`) the search field's text steps up to 16 px (`text-body-md`), so iOS Safari does not zoom the page when the searchable trigger takes focus.
+- Text size: the trigger and the rows of its list use `text-field`, 12 px on a mouse and 16 px on a coarse pointer at every `size`, the same as a typed field beside it. iOS Safari does not zoom the page when the searchable trigger takes focus.
 
 ## Performance
 

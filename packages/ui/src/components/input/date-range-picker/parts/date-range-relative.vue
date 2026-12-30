@@ -59,14 +59,14 @@
   watch([() => props.options, locale], () => fitColumns(), { flush: 'post' })
 
   const OPTION_CLASS =
-    'group/option text-label-sm flex min-h-(--height-row-md) cursor-pointer items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) ' +
+    'group/option text-field flex min-h-(--height-row-md) cursor-pointer items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) ' +
     'text-(--text-default) ' +
     'transition-colors duration-moderate-01 ease-productive-entrance hover:bg-(--bg-hover) has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-(--ring-color) has-[:focus-visible]:ring-inset ' +
     'data-[selected]:bg-(--bg-selected) ' +
     'motion-reduce:transition-none'
 
   const ROW_CLASS =
-    'text-label-sm flex min-h-(--height-row-md) w-full cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) text-start ' +
+    'text-field flex min-h-(--height-row-md) w-full cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) text-start ' +
     'text-(--text-default) ' +
     'transition-colors duration-moderate-01 ease-productive-entrance hover:bg-(--bg-hover) focus-ring-inset ' +
     'data-[selected]:bg-(--bg-selected) ' +

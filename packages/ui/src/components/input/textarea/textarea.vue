@@ -105,7 +105,7 @@
   const ROOT_CLASS =
     'relative block min-w-0 min-h-[80px] px-(--spacing-sm) py-(--spacing-sm) rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) text-body-xs ' +
     'text-(--text-default) ' +
-    'data-[monospace]:text-body-code-sm data-[monospace]:whitespace-pre data-[monospace]:overflow-x-auto ' +
+    'data-[monospace]:text-body-code-sm data-[monospace]:whitespace-pre data-[monospace]:overflow-x-auto data-[monospace]:overscroll-x-none ' +
     'pointer-coarse:text-body-md pointer-coarse:data-[monospace]:text-body-code-lg placeholder:text-(--text-muted) ' +
     'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     '[&:not(:focus):not(:disabled):not([data-disabled]):not([data-readonly])]:hover:border-(--border-strong) ' +

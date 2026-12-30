@@ -171,6 +171,19 @@ export const typography = {
     fontWeight: fontWeight.normal,
     letterSpacing: textTracking.xs
   },
+  'text-field': {
+    fontSize: fontSize.xs,
+    lineHeight: leading.normal,
+    fontWeight: fontWeight.normal,
+    letterSpacing: textTracking.xs
+  },
+  'text-field-code': {
+    fontFamily: fontFamily.code,
+    fontSize: fontSize.xs,
+    lineHeight: leading.none,
+    fontWeight: fontWeight.normal,
+    letterSpacing: tracking.wide
+  },
   'text-label-code-sm': {
     fontFamily: fontFamily.code,
     fontSize: fontSize.xs,
@@ -328,3 +341,13 @@ export const typography = {
 }
 
 export default { typography }
+
+export const typographyOnTouch = {
+  'text-field': {
+    fontSize: fontSize.base,
+    letterSpacing: textTracking.base
+  },
+  'text-field-code': {
+    fontSize: fontSize.base
+  }
+}

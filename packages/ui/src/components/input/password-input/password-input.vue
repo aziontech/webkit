@@ -99,9 +99,8 @@
 
   const INPUT_CLASS =
     'relative z-(--z-control) h-full w-full min-w-0 self-stretch border-0 bg-transparent p-0 ' +
-    'outline-none text-label-sm ' +
-    'group-data-[monospace]:text-label-code-sm ' +
-    'pointer-coarse:text-body-md pointer-coarse:group-data-[monospace]:text-label-code-lg ' +
+    'outline-none text-field ' +
+    'group-data-[monospace]:text-field-code ' +
     'text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) disabled:placeholder:text-(--text-disabled) ' +
     'read-only:cursor-default placeholder-shown:text-ellipsis ' +
     'transition-opacity duration-moderate-01 ease-productive-entrance motion-reduce:transition-none'

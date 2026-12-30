@@ -45,7 +45,7 @@
   }
 
   const ROOT_CLASS =
-    'relative isolate inline-flex h-full min-w-7 items-center justify-center whitespace-nowrap text-(--text-default) text-button-lg tabular-nums ' +
+    'relative isolate inline-flex h-full min-w-7 items-center justify-center whitespace-nowrap text-(--text-default) text-field tabular-nums ' +
     'first:rounded-s-(--shape-control) last:rounded-e-(--shape-control) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none pointer-coarse:w-11 pointer-coarse:min-w-fit pointer-coarse:data-[type=more]:w-5 ' +
     'data-[type=number]:not-data-[active]:bg-(--bg-surface) data-[type=more]:bg-(--bg-surface) ' +

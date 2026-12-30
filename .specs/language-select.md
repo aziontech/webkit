@@ -3,11 +3,11 @@ name: language-select
 category: input
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-28
-checksum: 2cff7b0ed6afbdf543dbad54bd93111832af52aefd24b4bcb6444b09e910ff18
+last_updated: 2026-12-30
+checksum: 804e44ad7c0cbb28e8b7774134cc7362e3b42acb5cd529f62e06d1db599ba852
 ---
 
 # LanguageSelect — Component Spec
@@ -171,6 +171,7 @@ _none_: motion is owned by `Select` (trigger colour transitions and the dropdown
 - Container queries: none: the `outline` trigger fills the width its container gives it, like `Select`; the `ghost` trigger sizes to its flag and code (about 64 px at `medium`), so it fits a 390 px header.
 - Narrow (≤ 640 px or a narrow container): the `outline` trigger truncates the name with an ellipsis; the open list keeps full names and is at least as wide as its widest row (at least `--container-3xs` under `ghost`).
 - Touch: targets ≥ 24 px (the rows are 32 px; `size="large"` gives a 40 px trigger); on `pointer: coarse` the trigger keeps its size and answers across 44 px, and every row grows to 44 px (`--height-touch`); no hover-only affordance.
+- Text size: the trigger and the rows of its list use `text-field`, 12 px on a mouse and 16 px on a coarse pointer at every `size`, the same as a typed field beside it.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Performance

@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { typography } from '../../../theme/src/tokens/semantic/typography.js'
+import { typography, typographyOnTouch } from '../../../theme/src/tokens/semantic/typography.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -29,7 +29,7 @@ const rem = (value) => {
 }
 
 const SIXTEEN = Object.entries(typography)
-  .filter(([, style]) => rem(style.fontSize) >= 1)
+  .filter(([name, style]) => rem(typographyOnTouch[name]?.fontSize ?? style.fontSize) >= 1)
   .map(([name]) => name)
 
 const vueFiles = (dir) =>
@@ -102,6 +102,8 @@ const sixteenOnTouch = (tag, constants) =>
 test('the theme still has 16px type classes to step up to', () => {
   assert.ok(SIXTEEN.includes('text-body-md'))
   assert.ok(SIXTEEN.includes('text-label-code-lg'))
+  assert.ok(SIXTEEN.includes('text-field'))
+  assert.ok(SIXTEEN.includes('text-field-code'))
   assert.ok(!SIXTEEN.includes('text-label-sm'))
 })
 
@@ -123,6 +125,6 @@ test('every typed native control, select and focusable read-only field steps its
   assert.deepEqual(
     missing,
     [],
-    'iOS zooms the page on focus when a field is under 16px: add pointer-coarse:text-body-md (or text-label-code-lg for code) to the native control'
+    'iOS zooms the page on focus when a field is under 16px: give the native control text-field (or text-field-code for code)'
   )
 })

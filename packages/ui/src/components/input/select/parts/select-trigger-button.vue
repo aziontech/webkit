@@ -33,7 +33,7 @@
   const { onKeydown } = useListboxTrigger(props.ctx)
 
   const ROOT_CLASS =
-    'group relative flex w-full items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) px-(--spacing-sm) text-label-sm ' +
+    'group relative flex w-full items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) px-(--spacing-sm) text-field ' +
     'text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:border-(--border-strong) focus-ring-offset ' +
     'data-[size=small]:h-(--height-control-sm) data-[size=medium]:h-(--height-control-md) data-[size=large]:h-(--height-control-lg) ' +

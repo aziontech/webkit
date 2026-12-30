@@ -2,6 +2,7 @@ import { curve, duration } from '../../src/tokens/primitives/animations/animate.
 import { breakpoints } from '../../src/tokens/primitives/breakpoints.js'
 import { shadow, shadowDark } from '../../src/tokens/primitives/effects/shadow.js'
 import { heightOnTouch } from '../../src/tokens/semantic/height.js'
+import { typographyOnTouch } from '../../src/tokens/semantic/typography.js'
 import { buildTokenExport, colorReferences } from '../../src/tokens/token-export.js'
 import { tokenPurpose } from '../../src/tokens/token-purpose.js'
 import { compilePrimitivesVars } from './primitives.mjs'
@@ -244,6 +245,27 @@ const touchHeights = (paths) => ({
   )
 })
 
+const touchTypography = (tokens, fonts) => ({
+  typography: {
+    $type: 'typography',
+    ...Object.fromEntries(
+      Object.entries(typographyOnTouch).map(([name, onTouch]) => {
+        const token = tokens.find((entry) => entry.name === name)
+        const css = {
+          ...token.value,
+          ...Object.fromEntries(
+            Object.entries(onTouch).map(([prop, value]) => [
+              prop.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
+              value
+            ])
+          )
+        }
+        return [name, typographyToken(css, token.purpose, fonts)]
+      })
+    )
+  }
+})
+
 const shadowGroup = (shadows) => ({
   shadow: groupOf('shadow', convertEntries('shadow', cssNames(shadows, 'shadow')))
 })
@@ -315,7 +337,10 @@ export const buildDesignTokens = () => {
         },
         pointer: {
           description: 'The main pointer: coarse is a finger, fine is a mouse.',
-          contexts: { fine: [], coarse: [touchHeights(paths)] },
+          contexts: {
+            fine: [],
+            coarse: [{ ...touchHeights(paths), ...touchTypography(values, fonts) }]
+          },
           default: 'fine'
         }
       },

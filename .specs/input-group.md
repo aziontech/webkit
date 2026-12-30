@@ -3,13 +3,13 @@ name: input-group
 category: input
 structure: composition
 status: implemented
-spec_version: 16
+spec_version: 17
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10802
   node_id: 3714:10802
-checksum: 3f22a034c134bf5f041b312e3e4a145b5e2264972b875797a1d04dd61b48d02a
+checksum: 02a70a939662a3a38c11cf1172cfc32de10fc069fec027ba635cf1bae0d747eb
 created: 2026-07-01
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # InputGroup — Component Spec
@@ -217,7 +217,7 @@ Root props:
 | addon text              | `var(--text-muted)`                                                                        |
 | addon (disabled)        | transparent, so the root's disabled surface shows; text `var(--text-disabled)`             |
 | addon padding.x         | `var(--spacing-md)`                                                                        |
-| addon typography        | `.text-label-sm`                                                                           |
+| addon typography        | `.text-field`                                                                              |
 
 ## Theme gaps
 
@@ -238,7 +238,7 @@ Root props:
 
 ## Responsive
 
-- Touch: on coarse pointers (`pointer-coarse:`) the typed text steps up to 16 px (`text-body-md`; `text-label-code-lg` in the code face), so iOS Safari does not zoom the page when the field takes focus; fine pointers keep the dense size.
+- Touch: `text-field` (`text-field-code` in the code face) draws the text at 12 px on a mouse and 16 px on a coarse pointer, at every `size`, so iOS Safari does not zoom the page when the field takes focus and a typed field reads like the picked fields beside it.
 
 ## Examples
 

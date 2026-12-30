@@ -22,7 +22,7 @@ import { height, heightOnTouch, heightUtilities } from '../src/tokens/semantic/h
 import { interactionUtilities } from '../src/tokens/semantic/interaction.js'
 import { layout, layoutUtilities } from '../src/tokens/semantic/layout.js'
 import { spacing } from '../src/tokens/semantic/spacing.js'
-import { typography } from '../src/tokens/semantic/typography.js'
+import { typography, typographyOnTouch } from '../src/tokens/semantic/typography.js'
 import { zIndex } from '../src/tokens/semantic/z-index.js'
 import { assertNoZeroWithUnit } from './lib/zero-unit.mjs'
 
@@ -81,7 +81,8 @@ const buildFlatModel = () => ({
   heights: flattenSingleValue(height, (k) => `--${k}`),
   heightsOnTouch: flattenSingleValue(heightOnTouch, (k) => `--${k}`),
   code: flattenSingleValue(code, (k) => `--${k}`),
-  texts: flattenBundle(typography)
+  texts: flattenBundle(typography),
+  textsOnTouch: flattenBundle(typographyOnTouch)
 })
 
 const formatVars = (vars, indent) =>
@@ -378,7 +379,11 @@ const emitGlobalsCss = () => {
   }
 
   mediaBlocks.push(
-    ['  @media (pointer: coarse) {', formatVars(m.heightsOnTouch._, '    '), '  }'].join('\n')
+    [
+      '  @media (pointer: coarse) {',
+      formatVars({ ...m.heightsOnTouch._, ...m.textsOnTouch._ }, '    '),
+      '  }'
+    ].join('\n')
   )
 
   return [

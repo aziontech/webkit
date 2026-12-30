@@ -4441,6 +4441,38 @@
       },
       "$description": "Small labels and metadata."
     },
+    "text-field": {
+      "$value": {
+        "fontFamily": "{font-family.font-sans}",
+        "fontSize": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.01875,
+          "unit": "rem"
+        },
+        "lineHeight": 1.5
+      },
+      "$description": "The text of a field, typed or picked, and of its options: 12px with a mouse, 16px on touch."
+    },
+    "text-field-code": {
+      "$value": {
+        "fontFamily": "{font-family.font-code}",
+        "fontSize": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.025,
+          "unit": "rem"
+        },
+        "lineHeight": 1
+      },
+      "$description": "The monospace value of a field: 12px with a mouse, 16px on touch."
+    },
     "text-label-code-sm": {
       "$value": {
         "fontFamily": "{font-family.font-code}",

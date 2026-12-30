@@ -3,13 +3,13 @@ name: select
 category: input
 structure: composition
 status: implemented
-spec_version: 27
+spec_version: 28
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: 7d0e719bab39c87e964dbd92e82f1019c113b934272c976f57d1b0ae119ca4db
+checksum: 89bb6570b9fffecb102e7085976441422d7fc3f7740c602fb781bb8ed9e4ad56
 created: 2026-06-15
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # Select — Component Spec
@@ -183,7 +183,7 @@ _none_
 
 | Region                               | Token (TOKENS.md)                                                                                                               |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| typography (trigger, option label)   | `.text-label-sm`                                                                                                                |
+| typography (trigger, option label)   | `.text-field`                                                                                                                   |
 | typography (group heading)           | `.text-label-sm` + `text-(--text-muted)`                                                                                        |
 | surface (trigger)                    | `var(--bg-surface)`                                                                                                             |
 | surface (trigger disabled)           | `var(--bg-disabled)`                                                                                                            |
@@ -231,6 +231,7 @@ _none_
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.
 - `motion-reduce:transition-none motion-reduce:animate-none` on every transition/animation-bearing class.
 - Touch target: the trigger is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` extends its hit area to at least 44 px tall. Option rows are 32 px on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, their fills still inset 1 px so two filled rows never touch.
+- Text size: the trigger and the rows of its list use `text-field`, 12 px on a mouse and 16 px on a coarse pointer at every `size`, the same as a typed field beside it.
 - List states: the `ListState` part sits in the panel after the listbox, never inside it (its Try again and Load more buttons are not options). It announces loading, a failure, the empty and no-match states and the result count after a search changes it, through the page's one polite announcer (`useAnnouncer`); the panel has no `aria-live` node of its own. After Try again, focus moves to the state part so it is not lost.
 - Teleported content: the teleported `role="listbox"` content binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - WAI-ARIA patterns: `listbox`.

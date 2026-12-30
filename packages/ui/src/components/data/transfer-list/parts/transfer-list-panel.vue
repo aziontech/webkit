@@ -108,7 +108,7 @@
     'm-0 flex grow list-none flex-col gap-(--spacing-2xs) overflow-auto p-(--spacing-xs)'
 
   const OPTION_CLASS =
-    'cursor-pointer select-none rounded-(--shape-control) px-(--spacing-sm) py-(--spacing-xs) pointer-coarse:py-(--spacing-sm) text-body-md text-(--text-default) ' +
+    'cursor-pointer select-none rounded-(--shape-control) px-(--spacing-sm) py-(--spacing-xs) pointer-coarse:py-(--spacing-sm) text-field text-(--text-default) ' +
     'not-aria-disabled:not-data-[selected]:hover:bg-(--bg-hover) focus-ring-offset ' +
     'data-[selected]:bg-(--bg-selected) ' +
     'aria-disabled:cursor-not-allowed'
@@ -123,7 +123,7 @@
   >
     <h3
       :data-testid="`${testId}__header`"
-      class="text-label-lg text-(--text-muted)"
+      class="text-label-md text-(--text-muted)"
     >
       <slot name="title">{{ title }}</slot>
     </h3>

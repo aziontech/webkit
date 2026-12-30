@@ -215,6 +215,9 @@ export const tokenPurpose = {
   'text-label-lg': 'A large label of compact interface text.',
   'text-label-md': 'Labels and compact interface text.',
   'text-label-sm': 'Small labels and metadata.',
+  'text-field':
+    'The text of a field, typed or picked, and of its options: 12px with a mouse, 16px on touch.',
+  'text-field-code': 'The monospace value of a field: 12px with a mouse, 16px on touch.',
   'text-label-code-sm': 'Monospace code lines and line numbers, one row per line.',
   'text-body-code-sm': 'A monospace paragraph that wraps.',
   'text-body-code-lg':

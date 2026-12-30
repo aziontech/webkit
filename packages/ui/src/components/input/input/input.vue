@@ -100,9 +100,8 @@
   const ROOT_CLASS = 'group/input gap-(--spacing-xs) px-(--spacing-sm)'
 
   const INPUT_CLASS =
-    'relative z-(--z-control) h-full w-full min-w-0 self-stretch border-0 bg-transparent p-0 outline-none text-label-sm ' +
-    'group-data-[monospace]/input:text-label-code-sm ' +
-    'pointer-coarse:text-body-md pointer-coarse:group-data-[monospace]/input:text-label-code-lg ' +
+    'relative z-(--z-control) h-full w-full min-w-0 self-stretch border-0 bg-transparent p-0 outline-none text-field ' +
+    'group-data-[monospace]/input:text-field-code ' +
     'text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) disabled:placeholder:text-(--text-disabled) ' +
     'read-only:cursor-default read-only:text-ellipsis placeholder-shown:text-ellipsis'
 

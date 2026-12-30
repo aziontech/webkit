@@ -3,13 +3,13 @@ name: number-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10789&m=dev
   node_id: 3714:10789
-checksum: 842067bc083e2be51cb750d656e9565c325338e817ac98d4329848a71d173398
+checksum: 283b93c26dfcd1ccbfd904a04dddb1d62f5ef2164cb3f15e944897c61d1e9ac5
 created: 2026-06-22
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # NumberInput — Component Spec
@@ -133,7 +133,7 @@ An optional field binds a `number | null` model and sets `nullable`:
 
 | Region             | Token (TOKENS.md)      |
 | ------------------ | ---------------------- |
-| typography         | `.text-label-sm`       |
+| typography         | `.text-field`          |
 | surface            | `var(--bg-surface)`    |
 | text               | `var(--text-default)`  |
 | placeholder        | `var(--text-muted)`    |
@@ -173,7 +173,7 @@ An optional field binds a `number | null` model and sets `nullable`:
 
 ## Responsive
 
-- Touch: on coarse pointers (`pointer-coarse:`) the typed text steps up to 16 px (`text-body-md`; `text-label-code-lg` in the code face), so iOS Safari does not zoom the page when the field takes focus; fine pointers keep the dense size.
+- Touch: `text-field` (`text-field-code` in the code face) draws the text at 12 px on a mouse and 16 px on a coarse pointer, at every `size`, so iOS Safari does not zoom the page when the field takes focus and a typed field reads like the picked fields beside it.
 
 ## Examples
 

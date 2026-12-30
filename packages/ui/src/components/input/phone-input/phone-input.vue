@@ -189,7 +189,7 @@
 
   const INPUT_CLASS =
     'relative w-full h-full min-w-0 bg-transparent border-0 outline-none focus:ring-0 px-(--spacing-sm) rtl:text-end ' +
-    'text-label-sm text-(--text-default) placeholder:text-(--text-muted) ' +
+    'text-field text-(--text-default) placeholder:text-(--text-muted) ' +
     'disabled:cursor-not-allowed disabled:text-(--text-disabled) disabled:placeholder:text-(--text-disabled)'
 
   const flagSprite = shallowRef('')
@@ -261,7 +261,7 @@
             dir="ltr"
             data-slot="dial-code"
             :data-testid="`${testId}__selected-dial-code`"
-            class="shrink-0 text-label-code-sm text-(--text-muted) group-data-[disabled]:text-(--text-disabled)"
+            class="shrink-0 text-field-code text-(--text-muted) group-data-[disabled]:text-(--text-disabled)"
           >
             {{ selectedCountry.dialCode }}
           </span>
@@ -313,7 +313,7 @@
             <span
               dir="ltr"
               :data-testid="`${testId}__dial-code`"
-              class="shrink-0 text-label-code-sm text-(--text-muted)"
+              class="shrink-0 text-field-code text-(--text-muted)"
             >
               {{ c.dialCode }}
             </span>
@@ -355,7 +355,6 @@
         :aria-label="inputLabel"
         :aria-labelledby="inputLabelledBy"
         :data-testid="`${testId}__input`"
-        class="pointer-coarse:text-body-md"
         :class="INPUT_CLASS"
         @input="onInput"
       />

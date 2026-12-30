@@ -3,13 +3,13 @@ name: pagination
 category: data
 structure: composition
 status: implemented
-spec_version: 14
+spec_version: 15
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=483-929
   node_id: 483:929
-checksum: cb9a4f556ce44cd7d50471059b081e80a06d577af51b87377ec677463142360a
+checksum: 1b0839a790b2dc8251422f9512f1a14480f8662f8359afab62b3384399444b34
 created: 2026-06-16
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # Pagination — Component Spec
@@ -123,7 +123,7 @@ Data-driven mode: pass `total` and bind state; the Pagination renders the contro
 
 - `pagination-button/pagination-button.vue`: `Pagination.Button`, one segment of the numbers strip: a page number, a Previous or Next chevron, or the inert overflow ellipsis, chosen by `type`. Props `type`, `active` and `disabled`; emits `click: [event: MouseEvent]`. Its full contract is [`pagination-button`](./pagination-button.md).
 - `pagination-description/pagination-description.vue`: muted page-info text container (default slot), `.text-body-xs` / `var(--text-muted)`.
-- `pagination-page-size/pagination-page-size.vue`: rows-per-page selector (native `<select>`), a 28px content box inside its 1px border, so its outer height (30px) equals the bordered numbers strip, `var(--shape-control)` radius, `var(--bg-canvas)` frame over a `var(--bg-surface)` field with `var(--border-default)` border, value `.text-label-sm` muted, `az az-chevron-down`. Props `modelValue?: number`, `options?: number[]` (default `[10, 25, 50, 100]`). Emits `update:modelValue: [value: number]`. Placed in the Pagination `controls` slot.
+- `pagination-page-size/pagination-page-size.vue`: rows-per-page selector (native `<select>`), a 28px content box inside its 1px border, so its outer height (30px) equals the bordered numbers strip, `var(--shape-control)` radius, `var(--bg-canvas)` frame over a `var(--bg-surface)` field with `var(--border-default)` border, value `.text-field` muted, `az az-chevron-down`. Props `modelValue?: number`, `options?: number[]` (default `[10, 25, 50, 100]`). Emits `update:modelValue: [value: number]`. Placed in the Pagination `controls` slot.
 
 `./pagination` also exports `usePaginationContext` and the `PaginationContext` type (`CODE_QUALITY.md` § 3.5); the composable throws outside a `Pagination`. Every part carries `data-slot` with its own name.
 
@@ -167,7 +167,7 @@ The root emits them only in data-driven mode (`total` set). In composition mode 
 - `data-disabled` on PaginationButton mirrors the `disabled` prop and `aria-disabled` is set; a disabled number button also gets the `disabled` attribute, while a disabled `previous` or `next` stays focusable (its click is ignored), so focus is never dropped when Next reaches the last page.
 - Data-driven mode: `Previous` is disabled on the first page, `Next` on the last; the current page button is `active` (`aria-current="page"`); the overflow ellipsis (`more`) is non-interactive: an `aria-hidden` `span`, out of the tab order, that emits nothing.
 - Responsive: the root is the `@container/pagination`. The page list stays whole at every width with a mouse (`siblingCount` already caps it at seven slots, e.g. `1 2 3 4 5 … 60`). On a coarse pointer, a box under 384px drops the siblings (`1 2 3 … 60`, `1 … 30 … 60`), so every button keeps its 44px width; the pages that leave are `data-fit="wide"` and the ellipses that take their place `data-fit="narrow"`, switched in CSS only, and the first, the current and the last page are always there; when the box is too narrow for the info text and the controls on one line, the strip and the page-size control wrap together under the info text, aligned to the end.
-- Touch: the buttons and the page-size select are drawn 28 px tall on every pointer. On a coarse pointer (`pointer-coarse:`) each button is 44 px wide (the ellipsis, which is not a control, 20 px) and carries an invisible, `aria-hidden` hit area that extends it to 44 px tall, and the select itself grows to 44 px tall inside its 28 px frame, which draws the border, surface and focus ring; the select's text steps up to 16 px (`text-body-md`) so iOS Safari does not zoom the page when it takes focus.
+- Touch: the buttons and the page-size select are drawn 28 px tall on every pointer. On a coarse pointer (`pointer-coarse:`) each button is 44 px wide (the ellipsis, which is not a control, 20 px) and carries an invisible, `aria-hidden` hit area that extends it to 44 px tall, and the select itself grows to 44 px tall inside its 28 px frame, which draws the border, surface and focus ring; the page numbers and the page size share `text-field`, 12 px on a mouse and 16 px on a coarse pointer, so the row reads at one size and iOS Safari does not zoom the page when the select takes focus.
 
 ## Motion & Animations
 
@@ -179,9 +179,9 @@ The root emits them only in data-driven mode (`total` set). In composition mode 
 
 | Region                                         | Token (TOKENS.md)             |
 | ---------------------------------------------- | ----------------------------- |
-| button label typography                        | `.text-button-lg`             |
+| button label typography                        | `.text-field`                 |
 | info typography                                | `.text-body-xs`               |
-| select typography                              | `.text-label-sm`              |
+| select typography                              | `.text-field`                 |
 | surface (number / overflow button)             | `var(--bg-surface)`           |
 | surface (current page)                         | `var(--bg-selected)`          |
 | surface (hover)                                | `var(--bg-hover)`             |

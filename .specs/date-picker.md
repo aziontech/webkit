@@ -3,14 +3,14 @@ name: date-picker
 category: input
 structure: composition
 status: implemented
-spec_version: 24
+spec_version: 25
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5087-17336
   node_id: 5087:17336
-checksum: ac66826bf465376cdd8a00c5d3c9c99ceab52ea2888ec5bb1b067ff6efe0a106
+checksum: 0b2a3c146e75bee5a77cecde5053899a0ef4866229f98bcf8ee3e13d4126c0dc
 created: 2026-06-25
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # DatePicker — Component Spec
@@ -148,7 +148,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `selected`, `disabled`, `today`, `outside` (adjacent-month), popover `open` / `closed`
-- **Field contract parity.** Every field-shaped surface (the trigger and the date + time fields) follows the shared `inputs` field contract used by `input`, `number-input`, `select-trigger` and `textarea`, so a DatePicker reads identically to a text field placed beside it: heights are `small=28px` / `medium=32px` / `large=40px`, the value renders at `.text-label-sm`, and `disabled` applies `var(--bg-disabled)` + `var(--text-disabled)` + `cursor-not-allowed` rather than an opacity wash.
+- **Field contract parity.** Every field-shaped surface (the trigger and the date + time fields) follows the shared `inputs` field contract used by `input`, `number-input`, `select-trigger` and `textarea`, so a DatePicker reads identically to a text field placed beside it: heights are `small=28px` / `medium=32px` / `large=40px`, the value renders at `.text-field`, and `disabled` applies `var(--bg-disabled)` + `var(--text-disabled)` + `cursor-not-allowed` rather than an opacity wash.
 - **Hover is identical to `input`.** The whole trigger is one field with one border, so hover raises **only** that border to `var(--border-strong)`: no background wash on any segment. It is suppressed while the control is focused and while `disabled`, via the same selector `input` uses: `[&:not(:focus-within):not([data-disabled])]:hover:border-(--border-strong)`. Hovering any segment: the date, clear, or split: raises the single shared border.
 - `data-state` on the root and trigger mirrors the popover open state (`open` | `closed`)
 - `data-size` mirrors the `size` prop on the root, trigger, and each day cell (`small` | `medium` | `large`)
@@ -186,7 +186,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 | trigger / field shape                   | `var(--shape-control)`                                                                         |
 | section divider                         | `var(--border-default)`                                                                        |
 | label typography                        | `.text-label-sm`                                                                               |
-| trigger / field value typography        | `.text-label-sm`                                                                               |
+| trigger / field value typography        | `.text-field`                                                                                  |
 | weekday typography                      | `.text-label-sm`                                                                               |
 | day typography (small)                  | `.text-body-xs`                                                                                |
 | day typography (medium)                 | `.text-body-sm`                                                                                |
@@ -207,7 +207,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 | Figma variable                          | Temporary primitive                                                           | Follow-up                                                                                                                                                                                                                                                                                                                                 |
 | --------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Typography/Heading/xss` (14px regular) | `.text-body-sm` (0.875rem / 14px regular — matches the Figma size and weight) | `TODO: catalog` — no heading-named token exists at 14px; `.text-body-sm` matches the size/weight, so the gap is naming-only. Applies to the day grid only: the **trigger / field value** deliberately uses `.text-label-sm` to match the shared inputs field contract (see § States), overriding the Figma frame's 14px on that region. |
+| `Typography/Heading/xss` (14px regular) | `.text-body-sm` (0.875rem / 14px regular — matches the Figma size and weight) | `TODO: catalog` — no heading-named token exists at 14px; `.text-body-sm` matches the size/weight, so the gap is naming-only. Applies to the day grid only: the **trigger / field value** deliberately uses `.text-field` to match the shared inputs field contract (see § States), overriding the Figma frame's 14px on that region. |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -246,6 +246,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 - Narrow (below 640 px, `max-sm:`): the panel opens as a sheet, full width, attached to the bottom of the screen, at most 85 % of the viewport high, scrolling inside, over a `--bg-backdrop` layer that closes it on tap; the calendar and the footer fill the sheet's width inside the panel's `--spacing-sm` inset, the day cells widening to fill it. Apply and Cancel stack, each the full width, Cancel last, `--spacing-sm` apart on a coarse pointer so their 44 px hit areas never overlap. While the on-screen keyboard is up, the sheet rests on its top edge and its 85 % is of the visible area (the visual viewport, written to `--date-picker-keyboard-inset` and `--date-picker-viewport-height`), and the focused field scrolls into view, so the field being typed in and the footer stay visible. From 640 px it is the anchored popover (the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback; below 640 px the sheet drops the anchor placement), capped at `min(100vw − 2 × --spacing-sm, 44rem)`.
 - `orientation="horizontal"` needs room for the grid and the fields side by side; on narrow screens keep the default vertical layout.
 - Touch: day cells are 32 / 36 / 40 px tall by `size` and at least as wide; the month grid fills its container, so in DatePicker's own panel (sized to the calendar) they stay square with a mouse, and in a wider host such as the DateRangePicker panel they widen to fill it; use `size="large"` on touch-first surfaces. On a coarse pointer the days keep that height, answer across 44 × 44 px (see Accessibility), and the panel's calendar is seven 44 px columns wide. The trigger, clear and split buttons each carry an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends the hit area to at least 44 px tall.
+- Text size: the trigger's value uses `text-field`, 12 px on a mouse and 16 px on a coarse pointer at every `size`, the same as a typed field beside it.
 
 ## Performance
 

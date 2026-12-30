@@ -201,8 +201,8 @@
     '[&>[data-slot=leading]]:ps-(--spacing-sm) [&>[data-slot=trailing]]:pe-(--spacing-sm)'
 
   const INPUT_CLASS =
-    'relative z-(--z-control) h-full w-full min-w-0 self-stretch border-0 bg-transparent outline-none px-(--spacing-sm) text-label-sm ' +
-    'pointer-coarse:text-body-md text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) ' +
+    'relative z-(--z-control) h-full w-full min-w-0 self-stretch border-0 bg-transparent outline-none px-(--spacing-sm) text-field ' +
+    'text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) ' +
     'disabled:placeholder:text-(--text-disabled) read-only:cursor-default [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
 
   const INCREMENT_CLASS =

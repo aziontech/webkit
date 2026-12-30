@@ -3,13 +3,13 @@ name: phone-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2048-5713
   node_id: 2048:5713
-checksum: 3e0e55366b6466940b550b41d93a07a81ac7c448da71d50b24d283b66de209c8
+checksum: 838c49888d27dfe518af9dc7fa08acc0adf36e5e28107f570341ea8a03253bc5
 created: 2026-11-10
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # PhoneInput — Component Spec
@@ -131,7 +131,7 @@ _none_: motion is owned by `InputGroup` (colour transitions) and `Select` (dropd
 | input text        | `var(--text-default)`                                     |
 | input placeholder | `var(--text-muted)`, `var(--text-disabled)` when disabled |
 | input padding.x   | `var(--spacing-sm)`                                       |
-| input typography  | `.text-label-sm`                                          |
+| input typography  | `.text-field`                                             |
 
 ## Theme gaps
 
@@ -150,7 +150,7 @@ _none_: motion is owned by `InputGroup` (colour transitions) and `Select` (dropd
 
 ## Responsive
 
-- Touch: on coarse pointers (`pointer-coarse:`) the typed text steps up to 16 px (`text-body-md`; `text-label-code-lg` in the code face), so iOS Safari does not zoom the page when the field takes focus; fine pointers keep the dense size.
+- Touch: `text-field` (`text-field-code` in the code face) draws the text at 12 px on a mouse and 16 px on a coarse pointer, at every `size`, so iOS Safari does not zoom the page when the field takes focus and a typed field reads like the picked fields beside it.
 
 ## Examples
 

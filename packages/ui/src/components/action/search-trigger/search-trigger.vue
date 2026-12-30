@@ -96,12 +96,12 @@
     'data-[collapsible=true]:@2xl:shrink data-[collapsible=true]:@2xl:justify-start data-[collapsible=true]:@2xl:px-(--spacing-sm)'
 
   const ICON_CLASS =
-    'inline-flex shrink-0 items-center justify-center text-label-sm text-(--text-muted) ' +
+    'inline-flex shrink-0 items-center justify-center text-field text-(--text-muted) ' +
     'group-data-[disabled]/search-trigger:text-(--text-disabled) group-data-[collapsible=true]/search-trigger:text-button-md ' +
-    'group-data-[collapsible=true]/search-trigger:@2xl:text-label-sm'
+    'group-data-[collapsible=true]/search-trigger:@2xl:text-field'
 
   const LABEL_CLASS =
-    'min-w-0 flex-1 truncate text-label-sm text-(--text-muted) group-data-[disabled]/search-trigger:text-(--text-disabled) ' +
+    'min-w-0 flex-1 truncate text-field text-(--text-muted) group-data-[disabled]/search-trigger:text-(--text-disabled) ' +
     'group-data-[collapsible=true]/search-trigger:hidden group-data-[collapsible=true]/search-trigger:@2xl:inline'
 </script>
 

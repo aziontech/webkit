@@ -3,11 +3,11 @@ name: date-range-picker
 category: input
 structure: monolithic
 status: implemented
-spec_version: 26
+spec_version: 27
 template: 2
-checksum: 4a1c6ac35af0e0f9bfea192a21940625dc3da509e5d5283b66bea96aa626f830
+checksum: 5828e49025c488088404858fecb2869a8f2645c1f1338bba47b56a38b8bffd82
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # DateRangePicker — Component Spec
@@ -250,6 +250,7 @@ Below 640 px the same `animate-popup-scale-in` / `animate-popup-scale-out` run f
 - Desktop (from 640 px): an anchored popover (the shared `useAnchoredPopover`: top layer and CSS anchor positioning where supported) of one fluid width on both tabs, `min(--container-xs, 100vw − 2 × --spacing-sm)` (348 px) at `small` and `medium` and `--container-sm` (408 px) at `large`, wide enough for two columns of quick ranges in en, pt-BR and es with every label on one line, the row inset `--spacing-xs` and the check; it shrinks with the viewport and the month grid fills it inside the `--spacing-md` inset the switch, the quick ranges and the footer share (its seven columns split the width, each day cell keeping its 36 / 40 px height, and the caption's arrows sit on the grid's edges). The Absolute/Relative switch and the footer (Refresh every, Cancel, Apply, and the zone selector with `showTimeZone`) stay fixed; only the tab body between them scrolls when the panel is taller than the viewport; the Absolute tab shows either the calendar or the fields, never both, so every view of both tabs, Apply included, fits without scrolling on a 1280 × 720 laptop and a 390 × 664 phone. The time list opens under its field as a `Combobox` list and never widens the panel (both checked in `src/test/date-picker-readability.test.ts`).
 - Phone (below 640 px, `max-sm:`): a sheet, full width, attached to the bottom of the screen, at most 85 % of the viewport high, scrolling inside, padded for the home indicator (`safe-area-inset-bottom`), over a `--bg-backdrop` layer. Footer: below 640 px it stacks Refresh every (at the start edge), then Apply and Cancel, each the full width, Cancel last, `--spacing-sm` apart on a coarse pointer; from 640 px they share one row, Refresh every at the start edge and Cancel and Apply at the end edge, in both directions (`src/test/date-picker-readability.test.ts`). While the on-screen keyboard is up, the sheet rests on its top edge and its 85 % is of the visible area (the visual viewport, written to `--date-picker-keyboard-inset` and `--date-picker-viewport-height`), and the focused field scrolls into view, so the field being typed in and the footer stay visible.
 - Touch: beside the Accessibility targets, the trigger and the step buttons each carry an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends the hit area to 44 px tall; nothing depends on hover.
+- Text size: the trigger's value, the quick ranges and Custom range use `text-field`, 12 px on a mouse and 16 px on a coarse pointer at every `size`, the same as a typed field beside it.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Performance

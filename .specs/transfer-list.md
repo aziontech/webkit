@@ -3,10 +3,10 @@ name: transfer-list
 category: data
 structure: composition
 status: implemented
-spec_version: 10
-checksum: 4e83e5b8485e9e09275ea4c46b49accfa3eab1b217971b0f7bda398048e38b6e
+spec_version: 11
+checksum: 933ee79751421c8819830c4d70ae8f2c49630c387effab2576341e0ce92b0f98
 created: 2026-06-25
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # TransferList — Component Spec
@@ -176,8 +176,8 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 
 | Region                    | Token (TOKENS.md)       |
 | ------------------------- | ----------------------- |
-| typography (title)        | `.text-label-lg`        |
-| typography (option)       | `.text-body-md`         |
+| typography (title)        | `.text-label-md`        |
+| typography (option)       | `.text-field`           |
 | surface (list)            | `var(--bg-surface)`     |
 | surface (option hover)    | `var(--bg-hover)`       |
 | surface (option selected) | `var(--bg-selected)`    |

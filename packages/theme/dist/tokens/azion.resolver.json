@@ -1638,6 +1638,41 @@
                 },
                 "$description": "The bar over a code panel or a window. 40px, 48px on touch."
               }
+            },
+            "typography": {
+              "$type": "typography",
+              "text-field": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.01,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.5
+                },
+                "$description": "The text of a field, typed or picked, and of its options: 12px with a mouse, 16px on touch."
+              },
+              "text-field-code": {
+                "$value": {
+                  "fontFamily": "{font-family.font-code}",
+                  "fontSize": {
+                    "value": 1,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.025,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1
+                },
+                "$description": "The monospace value of a field: 12px with a mouse, 16px on touch."
+              }
             }
           }
         ]

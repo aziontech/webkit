@@ -3,11 +3,11 @@ name: search-trigger
 category: action
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: b853069e54205b9e3f8937c1f93feef0c3ac38e2d6bbcb763638514c0d96e621
+checksum: a50d72c3404e32547176e115c24e3fbf96bf9c4c48e91017d1710a6daa4b8f94
 created: 2026-11-12
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # SearchTrigger — Component Spec
@@ -105,8 +105,8 @@ _none_
 | -------- | ---------------------------------------------------------------------------- |
 | surface  | `var(--bg-surface)`                                                          |
 | border   | `var(--border-input)`, wide and folded; hover `var(--border-strong)` |
-| label    | `.text-label-sm`, `var(--text-muted)`                                        |
-| icon     | field `.text-label-sm` (the `Input` adornment), folded `.text-button-md` (the medium `IconButton` glyph); `var(--text-muted)` |
+| label    | `.text-field`   , `var(--text-muted)`                                        |
+| icon     | field `.text-field`    (the `Input` adornment), folded `.text-button-md` (the medium `IconButton` glyph); `var(--text-muted)` |
 | keycap   | `Kbd` (its own tokens), `size="small"`                                       |
 | spacing  | `var(--spacing-xs)` gap, `var(--spacing-sm)` inline padding                  |
 | shape    | `var(--shape-control)`                                                       |

@@ -58,6 +58,10 @@ The rules behind the groups, which no single token's purpose states:
 - **Type by role.** A text class carries family, size, line height and tracking, and steps up by
   breakpoint (the headings and big numbers): choose the class for the job and never add a size,
   `leading-*` or `tracking-*` beside it.
+- **One text size per kind of element.** A field, its picked value and the options it opens read at
+  `text-field` (12 px on a mouse, 16 px on touch, so iOS does not zoom), in every `size`. Small and
+  medium buttons, menu items, chips, labels and table headings stay at 12 px; large buttons, tabs,
+  crumbs and table cells at 14 px. Never add a `pointer-coarse:text-*` to a field.
 - **Every colour token is a plain colour.** No token is an opacity or a `color-mix()` of another,
   so canvas charts and contrast checks can read it; never fake a lighter step with `opacity`.
 

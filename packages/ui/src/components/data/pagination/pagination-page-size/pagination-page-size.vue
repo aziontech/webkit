@@ -45,8 +45,8 @@
     'has-[select:focus-visible]:ring-offset-(--bg-canvas)'
 
   const SELECT_CLASS =
-    'h-full w-full cursor-pointer appearance-none rounded-(--shape-control) border-0 bg-transparent ps-(--spacing-sm) pe-7 text-label-sm ' +
-    'pointer-coarse:text-body-md text-(--text-muted) focus-visible:outline-none pointer-coarse:-my-2 pointer-coarse:h-(--height-touch) [&>option]:bg-(--bg-surface) [&>option]:text-(--text-default)'
+    'h-full w-full cursor-pointer appearance-none rounded-(--shape-control) border-0 bg-transparent ps-(--spacing-sm) pe-7 text-field ' +
+    'text-(--text-muted) focus-visible:outline-none pointer-coarse:-my-2 pointer-coarse:h-(--height-touch) [&>option]:bg-(--bg-surface) [&>option]:text-(--text-default)'
 </script>
 
 <template>

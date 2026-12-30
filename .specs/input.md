@@ -3,10 +3,10 @@ name: input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 17
-checksum: 8f1249074667161e38136c53fbc3e77b90b3c968907937ec0e339b4507834a2b
+spec_version: 18
+checksum: ec143721df615178aa985f9d69cf18711becafbd6532e9665e11ba6c43ab2ae3
 created: 2026-05-22
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=562-6774
   node_id: 562:6774
@@ -82,7 +82,7 @@ Single-line text input for forms and inline editing. Renders a bordered field wi
 | `readonly`     | `boolean`                        | `false`     | false    | Marks the field read-only: value is visible, focusable and copyable but not editable. Keeps the filled field (surface and solid border) with no hover border and a default cursor (`data-readonly`); distinct from the disabled field.                                                                                                                                                                    |
 | `required`     | `boolean`                        | `false`     | false    | Marks the field as required; sets native `required` and `aria-required`. Visual indicator (asterisk) is owned by the wrapping form-field, not by this component.                                                                                                                                                                                                                                          |
 | `invalid`      | `boolean`                        | `false`     | false    | Applies the invalid border + ring tokens and sets `aria-invalid`.                                                                                                                                                                                                                                                                                                                                         |
-| `monospace`    | `boolean`                        | `false`     | false    | Sets the value and placeholder in the monospace code face (`.text-label-code-sm`) for CLI commands, IDs, tokens and hashes (`data-monospace`).                                                                                                                                                                                                                                                            |
+| `monospace`    | `boolean`                        | `false`     | false    | Sets the value and placeholder in the monospace code face (`.text-field-code`) for CLI commands, IDs, tokens and hashes (`data-monospace`).                                                                                                                                                                                                                                                            |
 
 ## v-model
 
@@ -112,7 +112,7 @@ _none_
 - Visual states: `default`, `hover`, `focus-visible`, `filled`, `disabled`, `readonly`, `invalid`
 - Password managers: the `<input>` carries `data-1p-ignore`, `data-lpignore`, `data-bwignore` and `data-form-type="other"` unless it is a credential or identity field, `autocomplete` set to any token but `off`. `type="email"` alone does not count: a profile or settings address is not a sign-in, so a login or contact field states `autocomplete` (`username`, `email`). A read-only field always carries them. This keeps 1Password, LastPass, Bitwarden and Dashlane from offering a sign-in on ordinary fields (names, IDs, searches) while login fields stay fillable. A consumer attr (e.g. `data-1p-ignore="false"`) wins.
 - `data-readonly` mirrors the `readonly` prop: a read-only field keeps the editable field's fill (`var(--bg-surface)`) and solid `var(--border-default)` border; it only drops the hover border and takes a default cursor. The value keeps `var(--text-default)` (readable and copyable, unlike `disabled`) and the field stays focusable. Why the value cannot change is said by the field's description, not by a different chrome. A read-only value or a placeholder wider than the field ends in an ellipsis; the browser drops it while the field is focused, so the whole value can be scrolled.
-- `data-monospace` mirrors the `monospace` prop: the value and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
+- `data-monospace` mirrors the `monospace` prop: the value and the placeholder render in `.text-field-code` instead of `.text-field`.
 - `data-slot="input"` marks the root, so an `InputGroup` that holds the field drops its border and radius and the group's own frame is the only line around it
 - `data-size` mirrors the `size` prop
 - `data-disabled` mirrors the `disabled` prop: the value, the placeholder and the leading and trailing adornments take `var(--text-disabled)`
@@ -131,8 +131,8 @@ _none_
 
 | Region                               | Token (TOKENS.md)                                                                                                   |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| typography                           | `.text-label-sm`                                                                                                    |
-| typography (`monospace`)             | `.text-label-code-sm`                                                                                               |
+| typography                           | `.text-field`                                                                                                       |
+| typography (`monospace`)             | `.text-field-code`                                                                                                  |
 | surface                              | `var(--bg-surface)`                                                                                                 |
 | surface (disabled)                   | `var(--bg-disabled)`                                                                                                |
 | text                                 | `var(--text-default)`                                                                                               |
@@ -144,7 +144,7 @@ _none_
 | ring (focus)                         | `var(--ring-color)`                                                                                                 |
 | ring offset (focus)                  | `var(--input-ring-offset, var(--bg-canvas))` — host-tunable via the inherited `--input-ring-offset` custom property |
 | spacing (horizontal padding)         | `var(--spacing-sm)`                                                                                                 |
-| icon size (adornment slots)          | `.text-label-sm`, `.text-body-md` on a coarse pointer: the glyph matches the field text                             |
+| icon size (adornment slots)          | `.text-field`: the glyph matches the field text                                                                     |
 | spacing (gap between icon and input) | `var(--spacing-xs)`                                                                                                 |
 | shape                                | `var(--shape-control)`                                                                                              |
 
@@ -173,7 +173,7 @@ _none_
 
 ## Responsive
 
-- Touch: on coarse pointers (`pointer-coarse:`) the typed text steps up to 16 px (`text-body-md`; `text-label-code-lg` in the code face), so iOS Safari does not zoom the page when the field takes focus; fine pointers keep the dense size.
+- Touch: `text-field` (`text-field-code` in the code face) draws the text at 12 px on a mouse and 16 px on a coarse pointer, at every `size`, so iOS Safari does not zoom the page when the field takes focus and a typed field reads like the picked fields beside it.
 
 ## Examples
 

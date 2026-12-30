@@ -651,6 +651,15 @@
   --text-label-sm-line-height: 1.5;
   --text-label-sm-font-weight: 400;
   --text-label-sm-letter-spacing: 0.025em;
+  --text-field-font-size: 0.75rem;
+  --text-field-line-height: 1.5;
+  --text-field-font-weight: 400;
+  --text-field-letter-spacing: 0.025em;
+  --text-field-code-font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-field-code-font-size: 0.75rem;
+  --text-field-code-line-height: 1;
+  --text-field-code-font-weight: 400;
+  --text-field-code-letter-spacing: 0.025rem;
   --text-label-code-sm-font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --text-label-code-sm-font-size: 0.75rem;
   --text-label-code-sm-line-height: 1;
@@ -810,6 +819,9 @@
     --height-row-lg: var(--height-touch);
     --height-cell-sm: var(--height-touch);
     --height-bar-sm: calc(var(--spacing) * 12);
+    --text-field-font-size: 1rem;
+    --text-field-letter-spacing: 0.01em;
+    --text-field-code-font-size: 1rem;
   }
 }
 
@@ -1539,6 +1551,21 @@
   line-height: var(--text-label-sm-line-height);
   font-weight: var(--text-label-sm-font-weight);
   letter-spacing: var(--text-label-sm-letter-spacing);
+}
+
+@utility text-field {
+  font-size: var(--text-field-font-size);
+  line-height: var(--text-field-line-height);
+  font-weight: var(--text-field-font-weight);
+  letter-spacing: var(--text-field-letter-spacing);
+}
+
+@utility text-field-code {
+  font-family: var(--text-field-code-font-family);
+  font-size: var(--text-field-code-font-size);
+  line-height: var(--text-field-code-line-height);
+  font-weight: var(--text-field-code-font-weight);
+  letter-spacing: var(--text-field-code-letter-spacing);
 }
 
 @utility text-label-code-sm {

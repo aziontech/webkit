@@ -3,11 +3,11 @@ name: command
 category: overlay
 structure: composition
 status: implemented
-checksum: a408ff1f03a31892a464ba81b43cb7f8db93342b10cb8df73bddf94202ac936b
-spec_version: 20
+checksum: f06d50729a385882aaf0f4db588e3b181e23691a490f42e7c0f0f099f0d686dd
+spec_version: 21
 template: 2
 created: 2026-07-23
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # Command — Component Spec
@@ -231,7 +231,7 @@ The palette panel's open/close scale animation is owned by the wrapped `Dialog` 
 | search bar                              | row `border-b var(--border-default)`, `px-(--spacing-md)`, icon box `size-4` + `var(--spacing-xs)` gap; field `bg-transparent`, `.text-body-md`, `var(--text-default)`, placeholder and icon `var(--text-muted)` |
 | input placeholder / search icon         | `var(--text-muted)`                                                                                                                                                                                              |
 | group heading typography                | `.text-label-sm` + `text-(--text-muted)`                                                                                                                                                                         |
-| item label typography                   | `.text-label-sm` + `text-(--text-default)`                                                                                                                                                                       |
+| item label typography                   | `.text-field`    + `text-(--text-default)`                                                                                                                                                                       |
 | item shape                              | `var(--shape-button)`                                                                                                                                                                                            |
 | item min-height                         | `--height-row-md` (32px)                                                                                                                                                                                                 |
 | item spacing.x                          | `var(--spacing-sm)`                                                                                                                                                                                              |
@@ -245,7 +245,7 @@ The palette panel's open/close scale animation is owned by the wrapped `Dialog` 
 | item disabled text                      | `var(--text-disabled)`                                                                                                                                                                                           |
 | item match highlight                    | `underline underline-offset-2` on a transparent `<mark>`, `var(--text-default)`                                                                                                                                  |
 | item page chevron                       | `az az-chevron-right` in `text-(--text-muted)`, `rtl:-scale-x-100`                                                                                                                                               |
-| back control                            | `.text-label-sm` + `text-(--text-default)`, `var(--shape-control)`, `--height-row-md`, `px-(--spacing-xs)`, hover `var(--bg-hover)`, focus ring `var(--ring-color)`                                                          |
+| back control                            | `.text-field`    + `text-(--text-default)`, `var(--shape-control)`, `--height-row-md`, `px-(--spacing-xs)`, hover `var(--bg-hover)`, focus ring `var(--ring-color)`                                                          |
 | back control glyph                      | `az az-chevron-left` in `text-(--text-muted)`, `rtl:-scale-x-100`                                                                                                                                                |
 | separator                               | `border-t border-(--border-default)`                                                                                                                                                                             |
 | separator spacing.above                 | `var(--spacing-sm)`                                                                                                                                                                                              |
@@ -299,6 +299,7 @@ _none_
 - The panel width and max height come from `Dialog`; the list scrolls inside `max-h-[24rem]`. From `md` up the panel sits 15% of the viewport height from the top (`15dvh`, a viewport-relative offset no spacing token expresses), so typing never moves its top edge; below `md` it is a top sheet, so the on-screen keyboard never covers the search field and the first results. Below `sm` the sheet shows a header row with the visible title (`Command menu` from the locale catalog) beside the close button, so the row is never an empty band; from `sm` up that row is hidden and the title stays the dialog's name.
 - The back control truncates a long page heading (`truncate`, `max-w-[40%]`) so the field keeps room to type.
 - Touch: rows are full-width, 44 px tall on a coarse pointer; the back control is 32px tall. No hover-only affordance: the highlight follows the active row and taps activate. The keycaps (the input's `Esc` hint and every item `shortcut` hint) hide on a coarse pointer (`pointer-coarse:hidden`), since a phone has no key to press.
+- Text size: the rows use `text-field`, 12 px on a mouse and 16 px on a coarse pointer, like the options of every other list.
 
 ## Performance
 

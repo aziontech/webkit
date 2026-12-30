@@ -3,13 +3,13 @@ name: password-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10788&m=dev
   node_id: 3714:10788
-checksum: 21c4794abd15b6cd7abed3db7095635872664ee1de86f2ddee532f40118f4f5a
+checksum: 5262732c43d6038bd6f9a3b0e1779bfbe69dd63b2a2e39e03b121874a306968c
 created: 2026-06-16
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # PasswordInput — Component Spec
@@ -77,7 +77,7 @@ The visibility toggle is the 28 px (`small`) `IconButton` and the trailing paddi
 | `invalid`      | `boolean`                                       | `false`              | false    | Applies the invalid border + ring tokens and sets `aria-invalid`.                                                                                                                                    |
 | `toggleable`   | `boolean`                                       | `true`               | false    | When true, renders the visibility toggle button on the trailing edge of the field. When false, the field behaves as a plain password input with no toggle and the `trailing` slot becomes available. |
 | `autocomplete` | `'current-password' \| 'new-password' \| 'off'` | `'current-password'` | false    | Native `autocomplete` hint for password managers. Use `new-password` for sign-up and password-change flows.                                                                                          |
-| `monospace`    | `boolean`                                       | `false`              | false    | Sets the value and placeholder in the monospace code face (`.text-label-code-sm`) for API tokens, client secrets and keys (`data-monospace`). Same prop as on `Input`.                               |
+| `monospace`    | `boolean`                                       | `false`              | false    | Sets the value and placeholder in the monospace code face (`.text-field-code`) for API tokens, client secrets and keys (`data-monospace`). Same prop as on `Input`.                               |
 | `size`         | `'medium' \| 'large'`                           | `'large'`            | false    | Size token; affects height only (`data-size`): `medium` 32px, `large` 40px. Same heights as `Input`; there is no `small`, because the 28px visibility toggle needs the 32px row.                     |
 
 ## v-model
@@ -116,7 +116,7 @@ _none_
 - `data-trailing` mirrors `$slots.trailing` presence (only relevant when `toggleable=false`)
 - `data-toggleable` mirrors the `toggleable` prop
 - The native field carries `autocapitalize="none"`, `autocorrect="off"` and `spellcheck="false"`, so a phone does not change a revealed password and a spell checker does not read it; a passed attribute wins
-- `data-monospace` mirrors the `monospace` prop: the value (masked or revealed) and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
+- `data-monospace` mirrors the `monospace` prop: the value (masked or revealed) and the placeholder render in `.text-field-code` instead of `.text-field`.
 - `data-revealed` on the root mirrors the internal visibility state (`true` when the password is revealed as plain text)
 - `filled` is detected via the native `:not(:placeholder-shown)` selector: no JS state
 - Inside an `InputGroup` (a direct child of `[data-slot=input-group]`) the frame drops its own border, so the group draws the one outline and the seam to the next child (a `CopyButton`, an addon)
@@ -132,8 +132,8 @@ _none_
 
 | Region                               | Token (TOKENS.md)                                                       |
 | ------------------------------------ | ----------------------------------------------------------------------- |
-| typography                           | `.text-label-sm`                                                        |
-| typography (`monospace`)             | `.text-label-code-sm`                                                   |
+| typography                           | `.text-field`                                                           |
+| typography (`monospace`)             | `.text-field-code`                                                      |
 | surface                              | `var(--bg-surface)`                                                     |
 | surface (disabled)                   | `var(--bg-disabled)`                                                    |
 | text                                 | `var(--text-default)`                                                   |
@@ -173,7 +173,7 @@ _none_
 
 ## Responsive
 
-- Touch: on coarse pointers (`pointer-coarse:`) the typed text steps up to 16 px (`text-body-md`; `text-label-code-lg` in the code face), so iOS Safari does not zoom the page when the field takes focus; fine pointers keep the dense size.
+- Touch: `text-field` (`text-field-code` in the code face) draws the text at 12 px on a mouse and 16 px on a coarse pointer, at every `size`, so iOS Safari does not zoom the page when the field takes focus and a typed field reads like the picked fields beside it.
 
 ## Examples
 
