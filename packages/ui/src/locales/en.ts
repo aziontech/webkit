@@ -104,6 +104,7 @@ import { numberInput } from './en/number-input'
 import { otpInput } from './en/otp-input'
 import { outcomeIcon } from './en/outcome-icon'
 import { overflowCount } from './en/overflow-count'
+import { pageTabs } from './en/page-tabs'
 import { pagination } from './en/pagination'
 import { passwordInput } from './en/password-input'
 import { passwordRequirements } from './en/password-requirements'
@@ -288,6 +289,7 @@ export {
   otpInput,
   outcomeIcon,
   overflowCount,
+  pageTabs,
   pagination,
   passwordInput,
   passwordRequirements,
@@ -473,6 +475,7 @@ export const en = {
   otpInput,
   outcomeIcon,
   overflowCount,
+  pageTabs,
   pagination,
   passwordInput,
   passwordRequirements,

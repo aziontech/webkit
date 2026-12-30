@@ -1223,6 +1223,9 @@ export const es: Messages = {
     noMatch: 'Nada coincide con “{query}”',
     loadMore: 'Cargar {count} más'
   },
+  pageTabs: {
+    menu: 'Acciones del recurso'
+  },
   pagination: {
     label: 'Paginación',
     info: {

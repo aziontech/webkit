@@ -3,8 +3,8 @@ name: page-tabs
 category: navigation
 structure: monolithic
 status: implemented
-checksum: 46eb7f4fc877069ada4ed2b6ea2771f13785ba854b346367236afdf283e1559f
-spec_version: 13
+checksum: 049c64a8a275d781d365a5577beeef18bdc40e50547376722d8b930fc8cc34b0
+spec_version: 14
 template: 2
 created: 2026-11-10
 last_updated: 2026-12-30
@@ -85,7 +85,7 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 | `column` | `'full' \| 'data' \| 'form' \| 'focused'` | `'full'` | false    | The page column the tab row lines up with: the full width, or the data, form or focused column below it. |
 | `align`  | `'start' \| 'center'`                     | `'start'` | false    | Where the tab triggers sit in the row: at the start edge, or centred. Passed to `Tabs.List`. |
 | `menu` | `DropdownMenuItemData[]` | `[]` | false    | Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. Empty draws no menu. |
-| `menuLabel` | `string` | `''` | false    | Accessible name and tooltip of the … menu, such as Resource actions. |
+| `menuLabel` | `string` | `''` | false    | Accessible name and tooltip of the … menu. Empty uses the locale catalog (`Resource actions`). |
 
 ## v-model
 
@@ -137,7 +137,11 @@ _none_
 
 ## Internationalization
 
-No built-in strings: the tab labels and the actions come from the consumer's slots, and the words of the menu from `menu` and `menuLabel`.
+The tab labels and the actions come from the consumer's slots, and the words of the menu from `menu`.
+
+| Key             | English source   | Override prop |
+| --------------- | ---------------- | ------------- |
+| `pageTabs.menu` | Resource actions | `menuLabel`   |
 
 - Formatting: none.
 

@@ -1222,6 +1222,9 @@ export const ptBR: Messages = {
     noMatch: 'Nada corresponde a “{query}”',
     loadMore: 'Carregar mais {count}'
   },
+  pageTabs: {
+    menu: 'Ações do recurso'
+  },
   pagination: {
     label: 'Paginação',
     info: {

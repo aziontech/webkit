@@ -2,6 +2,8 @@
   import { computed, defineAsyncComponent, ref, useAttrs } from 'vue'
 
   import { useScrollClearance } from '../../../composables/use-scroll-clearance'
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
   import type { DropdownMenuItemData, DropdownMenuItemValue } from '../dropdown-menu/injection-key'
   import type { TabsValue } from '../tabs/injection-key'
   import TabsRoot from '../tabs/tabs.vue'
@@ -22,7 +24,7 @@
     align?: TabsListAlign
     /** Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. Empty draws no menu. */
     menu?: DropdownMenuItemData[]
-    /** Accessible name and tooltip of the … menu, such as Resource actions. */
+    /** Accessible name and tooltip of the … menu. Empty uses the locale catalog (`Resource actions`). */
     menuLabel?: string
   }
 
@@ -50,6 +52,7 @@
   const PageTabsMenu = defineAsyncComponent(() => import('./parts/page-tabs-menu.vue'))
 
   const attrs = useAttrs()
+  const { t } = useTranslate({ pageTabs: en.pageTabs })
   const rootEl = ref<HTMLElement | null>(null)
   useScrollClearance(rootEl)
 
@@ -98,7 +101,7 @@
       >
         <PageTabsMenu
           :items="menu"
-          :label="menuLabel"
+          :label="menuLabel || t('pageTabs.menu')"
           :test-id="`${testId}__dropdown`"
           @select="(event, value) => emit('menu-select', event, value)"
         />

@@ -10,7 +10,9 @@ import FormColumn from '../../../../examples/page-tabs/form-column.vue'
 import WithActions from '../../../../examples/page-tabs/with-actions.vue'
 import WithMenu from '../../../../examples/page-tabs/with-menu.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
 import { describeTabsPattern } from '../../../test/patterns'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import TabsTrigger from '../tabs/tabs-trigger.vue'
 import PageTabs from './page-tabs.vue'
 
@@ -133,6 +135,29 @@ describe('PageTabs', () => {
     expect(value).toBe('copy-url')
     await view.rerender({ menu: [] })
     expect(view.queryByTestId('page-tabs__menu')).toBeNull()
+  })
+
+  it.each([
+    ['en', 'Resource actions'],
+    ['pt-BR', 'Ações do recurso'],
+    ['es', 'Acciones del recurso']
+  ])('names the menu in %s when the page gives it no name', async (locale, name) => {
+    const view = render({
+      render: () =>
+        h(
+          ConfigProvider,
+          { locale, catalogs: LOCALES },
+          {
+            default: () =>
+              h(
+                PageTabs,
+                { menu: [{ value: 'copy-url', label: 'Copy URL' }] },
+                { default: () => h(TabsTrigger, { value: 'overview', label: 'Overview' }) }
+              )
+          }
+        )
+    })
+    expect(await view.findByRole('button', { name })).toBeVisible()
   })
 
   it.each([
