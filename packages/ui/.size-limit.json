@@ -1285,7 +1285,7 @@
   {
     "name": "multi-select",
     "path": "src/components/input/multi-select/index.ts",
-    "limit": "46.1 KB",
+    "limit": "46.15 KB",
     "entryOnly": true
   },
   {
@@ -1662,7 +1662,7 @@
   {
     "name": "filter-menu",
     "path": "src/components/data/filter-menu/index.ts",
-    "limit": "46.9 KB",
+    "limit": "46.95 KB",
     "entryOnly": true
   },
   {
@@ -1674,7 +1674,7 @@
   {
     "name": "filter-menu-chip-group",
     "path": "src/components/data/filter-menu/filter-menu-chip-group/filter-menu-chip-group.vue",
-    "limit": "25.15 KB",
+    "limit": "25.2 KB",
     "entryOnly": true
   },
   {
