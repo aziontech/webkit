@@ -36,29 +36,34 @@ This table is the one list of what each sub-agent reads. The commands and skills
 
 | Sub-agent | Skill it executes | Reads (rules + docs) | Writes |
 | --- | --- | --- | --- |
-| `spec-creator.md` | `spec-create` | TOKENS.md, naming, prop-vocabulary, dependencies, migration, example-data, BUILD_GUIDE.md | `.specs/<name>.md` (draft) |
-| `spec-validator.md` | `spec-validate` | TOKENS.md, naming | spec frontmatter only (status, checksum, last_updated) |
-| `spec-reviewer.md` | — (fixed checklist) | naming, prop-vocabulary, component-states, accessibility, TOKENS.md, dependencies, bundle-budget | stdout JSON verdict only (`/component-new` step 4) |
+| `spec-creator.md` | `spec-create` | TOKENS.md, naming, naming-api, prop-vocabulary, dependencies, migration, example-data, BUILD_GUIDE.md | `.specs/<name>.md` (draft) |
+| `spec-validator.md` | `spec-validate` | TOKENS.md, naming, naming-api | spec frontmatter only (status, checksum, last_updated) |
+| `spec-reviewer.md` | — (fixed checklist) | naming, naming-api, prop-vocabulary, component-states, accessibility, TOKENS.md, dependencies, bundle-budget | stdout JSON verdict only (`/component-new` step 4) |
 | `figma-extractor.md` | `figma-extract` | migration | stdout JSON only |
 | `token-mapper.md` | `token-map` | TOKENS.md | stdout Markdown only |
 | `reuse-auditor.md` | `reuse-audit` | dependencies | stdout JSON only |
 | `structure-decider.md` | `structure-decide` | naming, compound-api | stdout 2 lines only |
-| `component-scaffolder.md` | `component-scaffold` | **no-invention, naming, imports, compound-api, component-structure, props, prop-vocabulary, v-model, emits, event-payloads, slots, composables, root-element, component-states, styling, accessibility, testid, comments, testing, bundle-budget, dependencies, migration**, TOKENS.md, CODE_QUALITY.md § 3 | `<name>.vue`, sub-components, `injection-key.ts`, `index.ts`, starter `<name>.test.ts`, root `package.json#exports` |
+| `component-scaffolder.md` | `component-scaffold` | **no-invention, naming, naming-api, imports, compound-api, component-structure, props, prop-vocabulary, v-model, emits, event-payloads, slots, composables, root-element, component-states, styling, styling-utilities, styling-boxes, styling-page, accessibility, testid, comments, testing, bundle-budget, dependencies, migration**, TOKENS.md, CODE_QUALITY.md § 3 | `<name>.vue`, sub-components, `injection-key.ts`, `index.ts`, starter `<name>.test.ts`, root `package.json#exports` |
 | `code-connect-writer.md` | `code-connect-write` | naming, migration | `<name>.figma.ts` |
-| `echo-reporter.md` | `echo-report` | naming, TOKENS.md, BUILD_GUIDE.md | stdout report only |
+| `echo-reporter.md` | `echo-report` | naming, naming-api, TOKENS.md, BUILD_GUIDE.md | stdout report only |
 
 ## Rules catalog ([contributing/rules/](../rules/))
 
-All 29 rules; [`README.md`](../rules/README.md) is the index and [`standards.mjs`](../hooks/lib/standards.mjs) pairs each one with its gates.
+All 34 rules; [`README.md`](../rules/README.md) is the index and [`standards.mjs`](../hooks/lib/standards.mjs) pairs each one with its gates.
 
 | File | Purpose |
 | --- | --- |
 | `no-invention.md` | The hard prohibitions; the spec is the contract |
 | `prop-vocabulary.md` | One canonical name/type/value set per concept (`variant`, `size`, `disabled`…) |
 | `naming.md` | One naming standard for every surface; retired names never come back |
+| `naming-api.md` | Naming § 5 to § 16: props, values, events, slots, types, attributes, i18n keys, tokens |
+| `naming-repo.md` | Naming § 12 and § 17 to § 25: icons, files, scripts, tools, website pieces, group words |
 | `imports.md` | Flat public export name; the category lives in the folder only |
 | `compound-api.md` | Composition: `index.ts` compound + tree-shakeable `-root`; companion parts stay unattached |
 | `styling.md` | Classes on the root (or one `ROOT_CLASS`), variants via `data-*`; no JS class presets, no `<style>` block |
+| `styling-utilities.md` | Transitions and the classes that compile and do nothing |
+| `styling-boxes.md` | One line between boxes, one border, one height per kind of element |
+| `styling-page.md` | Space between regions, one start line, text off lines, textures, the brand orange |
 | `dependencies.md` | **No external positioning/animation libs.** CSS + Vue primitives only |
 | `migration.md` | **Never inherit artifacts as-is.** Rewrite to our conventions |
 | `release-types.md` | Commit type → release effect, identical across four sources |

@@ -90,7 +90,7 @@ const TOKEN_CHECKS = [
       'Malformed token shorthand — the style NEVER applies (Tailwind emits nothing for a space ' +
       'inside the parens; an inverted `[--(token)]` emits an invalid value the browser ' +
       'discards). Write `prop-(--token)` / `prop-(type:--token)` with no whitespace inside the ' +
-      'parens, and `[--token:value]` to DECLARE a custom property (contributing/rules/styling.md).'
+      'parens, and `[--token:value]` to DECLARE a custom property (contributing/rules/styling-utilities.md).'
   },
   {
     id: 'container-query-on-container',
@@ -98,7 +98,7 @@ const TOKEN_CHECKS = [
     message:
       'Container-query variant on the element that declares the container. A container query ' +
       'never matches its own container, so `@xl/name:` on the `@container/name` element NEVER ' +
-      'applies. Put the variant on a child of the container (contributing/rules/styling.md).'
+      'applies. Put the variant on a child of the container (contributing/rules/styling-utilities.md).'
   },
   {
     id: 'nth-child-of-selector',
@@ -108,7 +108,7 @@ const TOKEN_CHECKS = [
       'selector list against every sibling whenever one is inserted, so on a list or a virtual ' +
       'table body each mounted row restyles all its siblings (the composed Table body went from ' +
       '196 ms to 672 ms of scroll style recalc). Use a plain `:last-child` / `:first-child`, ' +
-      'move the odd row out of the list, or mark it with a data attribute (contributing/rules/styling.md).'
+      'move the odd row out of the list, or mark it with a data attribute (contributing/rules/styling-utilities.md).'
   },
   {
     id: 'has-on-scroll-frame',
@@ -119,7 +119,7 @@ const TOKEN_CHECKS = [
       'whole table on every scroll frame (the 10k-row virtual DataTable went from 228 ms to ' +
       '3,580 ms of style recalc). Get the result from the stacking order (the table scroll cue ' +
       'sits below the frozen cells), or measure the state in script, set a data attribute on ' +
-      'the frame and read it with `group-data-[…]/scroll:` (contributing/rules/styling.md).'
+      'the frame and read it with `group-data-[…]/scroll:` (contributing/rules/styling-utilities.md).'
   },
   {
     id: 'universal-sibling-selector',
@@ -131,7 +131,7 @@ const TOKEN_CHECKS = [
       'inserted anywhere the stylesheet applies against it (one such rule made each scroll frame ' +
       'of the virtual DataTable restyle three quarters of the table). Put the spacing on the ' +
       'element itself with `not-last:` or `not-first:`, use `[&>*:not(:first-child)]:`, or name ' +
-      'the sibling (contributing/rules/styling.md).'
+      'the sibling (contributing/rules/styling-utilities.md).'
   },
   {
     id: 'rtl-double-flip',
@@ -142,7 +142,7 @@ const TOKEN_CHECKS = [
       'rtl:rotate-180 on a directional icon. `@aziontech/ui/styles` already mirrors every ' +
       'directional `az-*` glyph under RTL with `scale: -1 1`; adding a rotation composes with ' +
       'it and the arrow points the WRONG way. Drop the rotation (or use `rtl:-scale-x-100`, ' +
-      'which sets the same scale) (contributing/rules/styling.md).'
+      'which sets the same scale) (contributing/rules/styling-utilities.md).'
   },
   {
     id: 'truncate-tight-code',
@@ -154,7 +154,7 @@ const TOKEN_CHECKS = [
       'the overflow clip of truncate or line-clamp cuts the descenders (g, p, y, the underscore) ' +
       'off a single line. Keep the truncate and swap the role for the code body role of the same ' +
       'size (text-label-code-sm to text-body-code-sm, -md to text-body-code-md, -lg to ' +
-      'text-body-code-lg), which has a real line height (contributing/rules/styling.md).'
+      'text-body-code-lg), which has a real line height (contributing/rules/styling-utilities.md).'
   },
   {
     id: 'off-brand-orange',

@@ -173,7 +173,7 @@ from an agent without slash commands or hooks (Codex, Cursor, Copilot, Gemini), 
 | Slash commands | [`contributing/commands/`](commands/) (`component-new`, `block-new`, `spec-create`, `component-create`, `component-verify`, `animation-add`, `branch-create`, `pr-open`, `icons-add`, `baselines-regenerate`) |
 | Focused skills (one per phase) | [`contributing/skills/`](skills/) — `spec-create`, `spec-validate`, `figma-extract`, `token-map`, `reuse-audit`, `structure-decide`, `component-scaffold`, `code-connect-write`, `component-validate`, `echo-report`, plus `ui-craft` (review gate), `animation-add`, `asset-create`, `audit-fix`, `baselines-regenerate` |
 | Isolated sub-agent prompts | [`contributing/agents/`](agents/) — one per skill, plus `spec-reviewer` (second-agent spec review); no chat history, no cross-talk |
-| Construction standards | [`contributing/rules/`](rules/) — 29 rules, indexed in [`rules/README.md`](rules/README.md) and registered in [`standards.mjs`](hooks/lib/standards.mjs) |
+| Construction standards | [`contributing/rules/`](rules/) — 34 rules, indexed in [`rules/README.md`](rules/README.md) and registered in [`standards.mjs`](hooks/lib/standards.mjs) |
 | Design sources of truth | [`contributing/docs/`](docs/) — `BUILD_GUIDE.md` (the guide), `TOKENS.md` (tokens, animations, forbidden list), `CODE_QUALITY.md` (size, extension points) |
 | Owner decisions | [`contributing/docs/DECISIONS.md`](docs/DECISIONS.md) — one row per owner decision (date, decision, status, where it lives); a change that records or implements one updates its row |
 | Run logs (audit trail) | `contributing/logs/<run-id>.jsonl` (gitignored, written per run) |

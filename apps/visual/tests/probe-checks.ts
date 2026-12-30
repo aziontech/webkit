@@ -56,7 +56,7 @@ export async function expectAlignedStarts(page: Page, assert: Assert = expect) {
         ),
       {
         message:
-          'a box starts a few pixels off the line the page content starts on: every visible box of a page column starts on the same line (contributing/rules/styling.md, One start line per page)',
+          'a box starts a few pixels off the line the page content starts on: every visible box of a page column starts on the same line (contributing/rules/styling-page.md, One start line per page)',
         timeout: 10_000
       }
     )
@@ -168,7 +168,7 @@ export async function expectNoGraphicOnTexture(page: Page, assert: Assert = expe
   const found = await page.evaluate(findGraphicsOnTexture, undefined)
   assert(
     found.map((hit) => `${hit.graphic} on ${hit.texture} (${hit.area}px²)`),
-    'a chart, diagram, map or stat lies on a texture: a texture is a backdrop for text only (contributing/rules/styling.md)'
+    'a chart, diagram, map or stat lies on a texture: a texture is a backdrop for text only (contributing/rules/styling-page.md)'
   ).toEqual([])
 }
 

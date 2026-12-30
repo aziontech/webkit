@@ -33,7 +33,7 @@ not apply is `pass` with the reason (e.g. "no built-in strings").
    - The name is kebab-case English and uses the shadcn/Radix vocabulary when one exists
      (`dialog`, not `modal`; `separator`, not `divider`; `drawer`, never `sheet`; `popover`,
      `combobox`), modifier first and noun last (`icon-button`), `doc-` first for a `docs/` piece and
-     `-section` last for a page section (`contributing/rules/naming.md` § 1, § 24).
+     `-section` last for a page section (`contributing/rules/naming.md` § 1, `naming-repo.md` § 24).
    - It passes the rules `scripts/check-naming.mjs` applies (`packages/ui/scripts/lib/naming-rules.mjs`):
      not a market alias, not a retired v6 name (`src/cli/migrations/`), not a synonym of an existing
      export. Check `catalog.json#aliases`: if the name or an alias points at an existing export,
@@ -62,7 +62,7 @@ not apply is `pass` with the reason (e.g. "no built-in strings").
    marks required with the lone `*` after its label and `required` / `aria-required` (REQ-1).
 5. **Internationalization.** `## Internationalization` lists every built-in string (visible text,
    `aria-label`, live-region text, placeholder) as a message key with its English source and the
-   override prop. Keys sit in the camelCase component namespace (`naming.md` § 13; shared words in
+   override prop. Keys sit in the camelCase component namespace (`naming-api.md` § 13; shared words in
    `common`) and will go into `src/locales/en/<component>.ts`, `pt-BR.ts` and `es.ts`. No string is hard-coded
    in the description of the markup. Dates, numbers, currency, relative time and plurals use `Intl`
    with the provider locale; a language is named by its BCP 47 tag (LS-TAG).

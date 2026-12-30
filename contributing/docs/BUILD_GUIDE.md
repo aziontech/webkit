@@ -436,7 +436,7 @@ block is a block.
   ([`testid`](../rules/testid.md)).
 - Classes inline on the root, variants on `data-*`, never a doubled line, two filled rows never
   touch, one orange, a container query never on its own container
-  ([`styling`](../rules/styling.md); `validate-tokens`, `stylelint`, visual suite).
+  ([`styling`](../rules/styling.md) and the three rules it names; `validate-tokens`, `stylelint`, visual suite).
 - Accessibility: WCAG 2.2 AA and APCA together, the accepted exceptions in `a11y-accepted.json`,
   visible focus, touch targets on a coarse pointer, `aria-*` attributes written kebab, no zoom on a
   phone input, required on the label and invalid only after a failed submit

@@ -7,7 +7,7 @@ This document is the **map of the whole system**, in two parts:
 - **[Part 2 — Implementation](#part-2--implementation)**: how a product team _adopts and
   uses_ Azion UI — one `init`, then guided (MCP + docs) and enforced (lint + CI) usage.
 
-Both parts run on the same **rule system**: 29 standards, each one a rule document paired
+Both parts run on the same **rule system**: 34 standards, each one a rule document paired
 with a blocking gate. Rules are scoped **`general`** (they apply to any Vue codebase and
 ship to consumer projects) or **`ui`** (internal to authoring the design system). The
 [roadmap](#roadmap--the-standards-pack) is to extract the `general` set into a standalone
@@ -510,8 +510,8 @@ and the [invariant test](#the-invariant) fails CI if a rule and its gate ever dr
 | `ci` | fails the PR | governance jobs / ratchet / commitlint / size-limit / branch protection |
 | `review` | cannot merge without the required approvals | humans |
 
-**Scopes.** 17 standards are `general`: construction patterns for any Vue component, which ship to
-consumer projects and are the future [standards pack](#roadmap--the-standards-pack). 11 are `ui`: how
+**Scopes.** 20 standards are `general`: construction patterns for any Vue component, which ship to
+consumer projects and are the future [standards pack](#roadmap--the-standards-pack). 14 are `ui`: how
 this repo authors, documents and releases; they never ship. The one list, with one line per rule and
 what blocks it, is [`rules/README.md`](../rules/README.md).
 
@@ -519,7 +519,7 @@ what blocks it, is [`rules/README.md`](../rules/README.md).
 
 ## Roadmap — the standards pack
 
-The `general`/`ui` split exists **on purpose**: the 17 `general` standards are not
+The `general`/`ui` split exists **on purpose**: the 20 `general` standards are not
 azion-ui-specific — they describe how to build a good Vue component anywhere. The plan is to
 extract them into a standalone package: our **governance system for patterns and best
 practices**, adoptable by any project (with or without Azion UI components).
@@ -531,7 +531,7 @@ practices**, adoptable by any project (with or without Azion UI components).
 
 | Asset | Today | In the pack |
 | --- | --- | --- |
-| The 17 `general` rule docs | `contributing/rules/*.md` | the pack's `rules/` (source of truth) |
+| The 20 `general` rule docs | `contributing/rules/*.md` | the pack's `rules/` (source of truth) |
 | Construction engine | `src/eslint-plugin/lib/authoring-checks.js` | pack engine |
 | Token discipline engine | `src/eslint-plugin/lib/token-checks.js` | pack engine (token source configurable) |
 | ESLint preset | `@aziontech/ui/eslint-plugin` (standards subset) | the pack's eslint plugin |

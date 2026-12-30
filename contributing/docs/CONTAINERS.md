@@ -114,7 +114,7 @@ the drawn backdrops — and it wins over the prop when both are given.
 
 **A texture is named by its kind.** `texture` takes `dots`, `grid`, `lines`, `dither`, `pixelate` or
 `none`. `HeroSection` `variant="center"` paints the dot field for you. A
-texture is a backdrop for text only ([`styling.md`](../rules/styling.md)).
+texture is a backdrop for text only ([`styling-page.md`](../rules/styling-page.md)).
 
 When a page dresses a hero with something heavier than a texture, the recipe is layered bottom-up:
 

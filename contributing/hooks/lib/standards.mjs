@@ -49,6 +49,31 @@ export const STANDARDS = [
     note: 'check-spelling (typos, root pnpm check:spelling, _typos.toml lists each accepted word with its reason) keeps every name and doc whole English words. One engine, packages/ui/scripts/lib/naming-rules.mjs (RULES registry, one id per checkable rule of decisions N1-N18): check-naming runs it in CI (gate `naming`, toolkit job) and validate-naming write-time on the file a write produces (only added violations block). Every rule blocks. no-deprecated-name carries the old→new maps (src/cli/migrations/v6*.json, the ones azion-ui migrate applies) to consumer code. What a machine cannot decide is listed review-only in naming.md.'
   },
   {
+    id: 'naming-api',
+    kind: 'foundational',
+    scope: 'ui',
+    enforce: [
+      { surface: 'write-time', by: 'validate-naming' },
+      { surface: 'write-time', by: 'validate-spec-compliance' },
+      { surface: 'ci', by: 'check-naming' },
+      { surface: 'ci', by: 'check-authoring' },
+      { surface: 'lint', by: 'no-deprecated-name' }
+    ],
+    note: 'Sections 5 to 11 and 13 to 16 of the naming standard: the names inside a component, its locale keys, code and tokens. Same engine as naming.'
+  },
+  {
+    id: 'naming-repo',
+    kind: 'foundational',
+    scope: 'ui',
+    enforce: [
+      { surface: 'write-time', by: 'validate-naming' },
+      { surface: 'ci', by: 'check-naming' },
+      { surface: 'ci', by: 'check-spelling' },
+      { surface: 'review', by: 'required-approval' }
+    ],
+    note: 'Sections 12 and 17 to 25 of the naming standard: category folders, icons, files, scripts, tools, workflows, website pieces and group words. Same engine as naming.'
+  },
+  {
     id: 'imports',
     kind: 'foundational',
     scope: 'ui',
@@ -87,19 +112,55 @@ export const STANDARDS = [
       { surface: 'lint', by: 'no-hardcoded-motion' },
       { surface: 'lint', by: 'no-style-override' },
       { surface: 'lint', by: 'no-physical-direction' },
+      { surface: 'lint', by: 'no-output-in-command' },
+      { surface: 'lint', by: 'no-link-in-sentence' },
+      { surface: 'lint', by: 'no-link-button-with-href' },
+      { surface: 'ci', by: 'visual' }
+    ],
+    note: 'The ratchet runs the same token-checks engine repo-wide, so an editor push cannot bypass the hook; consumers get the color/motion/override lints. The detail and its own checks sit in styling-utilities, styling-boxes and styling-page.'
+  },
+  {
+    id: 'styling-utilities',
+    kind: 'foundational',
+    scope: 'general',
+    enforce: [
+      { surface: 'write-time', by: 'validate-tokens' },
+      { surface: 'ci', by: 'check-authoring' },
+      { surface: 'lint', by: 'no-hardcoded-motion' },
+      { surface: 'lint', by: 'no-physical-direction' },
+      { surface: 'ci', by: 'vitest' }
+    ],
+    note: 'The utilities that compile and still do nothing: arbitrary transitions, container queries on their own container, flex-1 bodies in anchored panels, :has() on scroll frames, universal sibling subjects, double-flipped icons, truncated code, malformed shorthands. The token-checks engine blocks each at write time and in the ratchet; the toolkit tests hold logical shifts, isolated values, field direction and the directional glyph list, and table-scroll-performance.test.ts the style recalc of a scroll.'
+  },
+  {
+    id: 'styling-boxes',
+    kind: 'foundational',
+    scope: 'general',
+    enforce: [
+      { surface: 'lint', by: 'consistent-box-scale' },
+      { surface: 'lint', by: 'consistent-header-action-size' },
+      { surface: 'lint', by: 'require-input-group-field' },
+      { surface: 'ci', by: 'lint-quality' },
+      { surface: 'ci', by: 'vitest' },
+      { surface: 'ci', by: 'visual' }
+    ],
+    note: 'On examples and blocks the rendered detectors below run from one page load each in apps/visual/tests/probes.spec.ts; the specs named keep the docs pages. Never double a line is a rendered property no static check can see: the visual job runs apps/visual/tests/doubled-lines.spec.ts (the findDoubledLines detector, once per page in the browser) over every first example, every block primary state and the docs home and foundation pages, and fails on any two visible borders flush or 1px apart.'
+  },
+  {
+    id: 'styling-page',
+    kind: 'foundational',
+    scope: 'general',
+    enforce: [
+      { surface: 'write-time', by: 'validate-tokens' },
+      { surface: 'write-time', by: 'validate-authoring' },
+      { surface: 'ci', by: 'check-authoring' },
       { surface: 'lint', by: 'require-container-width' },
       { surface: 'lint', by: 'no-wrapped-page-chrome' },
       { surface: 'lint', by: 'no-gap-after-closing-section' },
       { surface: 'lint', by: 'no-viewport-height-calc' },
-      { surface: 'lint', by: 'no-output-in-command' },
-      { surface: 'lint', by: 'no-link-in-sentence' },
-      { surface: 'lint', by: 'no-link-button-with-href' },
-      { surface: 'lint', by: 'consistent-box-scale' },
-      { surface: 'lint', by: 'consistent-header-action-size' },
-      { surface: 'lint', by: 'require-input-group-field' },
       { surface: 'ci', by: 'visual' }
     ],
-    note: 'The ratchet runs the same token-checks engine repo-wide, so an editor push cannot bypass the hook; consumers get the color/motion/override lints. On examples and blocks the rendered detectors below run from one page load each in apps/visual/tests/probes.spec.ts; the specs named keep the docs pages. One start line per page: apps/visual/tests/left-edges.ts, on every example, block and demo page. Never double a line is a rendered property no static check can see: the visual job runs apps/visual/tests/doubled-lines.spec.ts (the findDoubledLines detector, once per page in the browser) over every first example, every block primary state and the docs home and foundation pages, and fails on any two visible borders flush or 1px apart. Never stack regions flush is gated the same way: apps/visual/tests/region-gaps.spec.ts (findTightRegions) fails when two consecutive page regions (a surface over a surface or a heading, outside any card, overlay, list item or article) sit closer than --layout-group-gap. A texture is a backdrop for text only: the texture-backdrop engine (validate-authoring at write time, check-authoring in CI) blocks a chart, diagram, map or stat placed on a Texture or in a slot a section paints a texture under, in a .vue or page JSON; Texture hides itself when the content beside it holds a [data-plain-ground]; and apps/visual/tests/texture-backdrop.spec.ts (findGraphicsOnTexture) fails when a painted texture lies under a graphic.'
+    note: 'One start line per page: apps/visual/tests/left-edges.ts, on every example, block and demo page. Never stack regions flush is gated the same way: apps/visual/tests/region-gaps.spec.ts (findTightRegions) fails when two consecutive page regions (a surface over a surface or a heading, outside any card, overlay, list item or article) sit closer than --layout-group-gap. A texture is a backdrop for text only: the texture-backdrop engine (validate-authoring at write time, check-authoring in CI) blocks a chart, diagram, map or stat placed on a Texture or in a slot a section paints a texture under, in a .vue or page JSON; Texture hides itself when the content beside it holds a [data-plain-ground]; and apps/visual/tests/texture-backdrop.spec.ts (findGraphicsOnTexture) fails when a painted texture lies under a graphic.'
   },
   {
     id: 'dependencies',

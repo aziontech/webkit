@@ -26,7 +26,7 @@ The group is the job, never the surface: `block.json#surface` says where the scr
 `docs` or `site`). The `<name>` starts with the group word, once: `<group>-<what>`
 (`dashboard/dashboard-alerts`, `view/view-table`; `check:naming` rule `block-group-first`). The
 docs sidebar lists its full title ("Dashboard Alerts" under Dashboard); see
-`contributing/rules/naming.md` § 3 and § 25.
+`contributing/rules/naming.md` § 3 and `naming-repo.md` § 25.
 
 ```
 <folder>/

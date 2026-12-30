@@ -15,7 +15,7 @@ instead, and edit the rules, not this file.
 | Props, v-model, events, slots                          | [`props`](../rules/props.md), [`v-model`](../rules/v-model.md), [`emits`](../rules/emits.md), [`slots`](../rules/slots.md)     |
 | `data-testid`, root element, `cn`, `data-state`        | [`testid`](../rules/testid.md), [`root-element`](../rules/root-element.md), [`component-states`](../rules/component-states.md) |
 | Composition anatomy and folders                        | [`compound-api`](../rules/compound-api.md)                                                                                     |
-| Styling discipline, hover and active layers            | [`styling`](../rules/styling.md), [`TOKENS.md`](./TOKENS.md)                                                                   |
+| Styling discipline, hover and active layers | [`styling`](../rules/styling.md), [`styling-utilities`](../rules/styling-utilities.md), [`styling-boxes`](../rules/styling-boxes.md), [`styling-page`](../rules/styling-page.md), [`TOKENS.md`](./TOKENS.md) |
 | Accessibility and usability                            | [`accessibility`](../rules/accessibility.md)                                                                                   |
 | Examples discipline                                    | the guide, step 7, and [`example-data`](../rules/example-data.md)                                                              |
 | Form fields (`Field` around a plain control)           | `.specs/field.md` and the `azion-ui-form` skill                                                                                |
