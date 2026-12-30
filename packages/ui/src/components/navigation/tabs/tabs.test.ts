@@ -1034,6 +1034,21 @@ describe('Tabs', () => {
       }
     )
 
+    it('keeps a pressed tab under the pointer, so the click selects it', async () => {
+      const { container } = render(
+        defineComponent({
+          components: { Scrollable },
+          template: `<div style="width: 300px"><Scrollable /></div>`
+        })
+      )
+      await settle()
+      for (const tab of container.querySelectorAll<HTMLElement>('[role="tab"]')) {
+        await keyboardUser.click(tab)
+        await settle()
+        expect(tab).toHaveAttribute('aria-selected', 'true')
+      }
+    })
+
     it('fades its own tabs with a mask, so the fade suits any surface', async () => {
       const { container } = render(
         defineComponent({

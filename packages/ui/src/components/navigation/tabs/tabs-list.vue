@@ -176,7 +176,7 @@
 
   const onFocusin = (event: globalThis.FocusEvent) => {
     const tabEl = context.tabs.value.find((entry) => entry.el.value === event.target)?.el.value
-    if (!tabEl) return
+    if (!tabEl?.matches(':focus-visible')) return
     void settleReveal(() => tabEl)
   }
 
