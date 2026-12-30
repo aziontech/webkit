@@ -1,71 +1,250 @@
 import { render, screen, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 
 import DashboardAnalytics from '../../../blocks/dashboard/dashboard-analytics/dashboard-analytics.vue'
+import SummaryZones from '../../../blocks/dashboard/dashboard-home/parts/summary-zones.vue'
+import { sampleSummaryZones } from '../../../blocks/dashboard/dashboard-home/sample'
 import DeploymentPage from '../../../blocks/detail/detail-deployment-logs/parts/deployment-page.vue'
 import DetailDnsZone from '../../../blocks/detail/detail-dns-zone/detail-dns-zone.vue'
 import { sampleZone } from '../../../blocks/detail/detail-dns-zone/sample'
+import DetailDomainsCard from '../../../blocks/detail/detail-domains-card/detail-domains-card.vue'
+import { sampleDomains } from '../../../blocks/detail/detail-domains-card/sample'
+import DetailInvocations from '../../../blocks/detail/detail-invocations/detail-invocations.vue'
+import { sampleFunction, sampleInvocations } from '../../../blocks/detail/detail-invocations/sample'
 import DetailResource from '../../../blocks/detail/detail-resource/detail-resource.vue'
-import ResourceTabBar from '../../../blocks/detail/detail-resource/parts/resource-tab-bar.vue'
-import { sampleResource } from '../../../blocks/detail/detail-resource/sample'
+import ApplicationBuildPage from '../../../blocks/detail/detail-resource/parts/application-build-page.vue'
+import FirstDeployServiceCard from '../../../blocks/detail/detail-resource/parts/first-deploy-service-card.vue'
+import {
+  buildApplication,
+  firstDeployServices,
+  sampleResource
+} from '../../../blocks/detail/detail-resource/sample'
+import ApplicationTabs from '../../../blocks/detail/detail-resource/variants/application.vue'
+import Policy from '../../../blocks/detail/detail-resource/variants/policy.vue'
+import ServicePage from '../../../blocks/detail/detail-resource/variants/service.vue'
+import ServiceOverview from '../../../blocks/detail/detail-resource/variants/service-overview.vue'
+import DataStreamPage from '../../../blocks/edit/edit-resource/parts/data-stream-page.vue'
+import { sampleDataStream } from '../../../blocks/edit/edit-resource/sample'
+import { sampleApplications } from '../../../blocks/view/view-card/sample'
+import ViewCard from '../../../blocks/view/view-card/view-card.vue'
 import ConnectorForm from '../../../blocks/view/view-connectors/parts/connector-form.vue'
-import { sampleBuckets, sampleConnector } from '../../../blocks/view/view-connectors/sample'
+import {
+  sampleBuckets as connectorBuckets,
+  sampleConnector,
+  sampleConnectors
+} from '../../../blocks/view/view-connectors/sample'
+import ViewConnectors from '../../../blocks/view/view-connectors/view-connectors.vue'
+import CustomPageForm from '../../../blocks/view/view-custom-pages/parts/custom-page-form.vue'
+import {
+  sampleConnectorOptions,
+  sampleCustomPage,
+  sampleCustomPages
+} from '../../../blocks/view/view-custom-pages/sample'
+import ViewCustomPages from '../../../blocks/view/view-custom-pages/view-custom-pages.vue'
+import BucketList from '../../../blocks/view/view-file-browser/parts/bucket-list.vue'
+import {
+  sampleBuckets,
+  sampleFolders,
+  sampleStorageName
+} from '../../../blocks/view/view-file-browser/sample'
+import ViewFileBrowser from '../../../blocks/view/view-file-browser/view-file-browser.vue'
+import NetworkListDetail from '../../../blocks/view/view-network-lists/parts/network-list-detail.vue'
+import { sampleNetworkLists } from '../../../blocks/view/view-network-lists/sample'
+import ViewNetworkLists from '../../../blocks/view/view-network-lists/view-network-lists.vue'
+import { sampleDatabaseName, sampleTables } from '../../../blocks/view/view-query-editor/sample'
+import ViewQueryEditor from '../../../blocks/view/view-query-editor/view-query-editor.vue'
+import RevocationListDetail from '../../../blocks/view/view-revocation-lists/parts/revocation-list-detail.vue'
+import {
+  sampleReferenceTime,
+  sampleRevocationListDetail,
+  sampleRevocationLists
+} from '../../../blocks/view/view-revocation-lists/sample'
+import ViewRevocationLists from '../../../blocks/view/view-revocation-lists/view-revocation-lists.vue'
+import {
+  sampleApplicationRules,
+  sampleFirewallRules
+} from '../../../blocks/view/view-rule-list/sample'
 import ViewRuleList from '../../../blocks/view/view-rule-list/view-rule-list.vue'
+import DeploymentsPage from '../../../blocks/view/view-table/parts/deployments-page.vue'
+import { sampleDeployments, sampleResources } from '../../../blocks/view/view-table/sample'
+import ViewTable from '../../../blocks/view/view-table/view-table.vue'
+import { sampleMatches } from '../../../blocks/view/view-waf-tuning/sample'
+import ViewWafTuning from '../../../blocks/view/view-waf-tuning/view-waf-tuning.vue'
 
-const eventsHref = '/real-time-events?resource=storefront'
+const eventsHref = '/real-time-events?resource=storefront&period=15m'
+const now = new Date(sampleReferenceTime)
 
-const PAGES: [string, object, Record<string, unknown>][] = [
-  ['a resource', DetailResource, { resource: sampleResource }],
+type Case = [name: string, block: object, props: Record<string, unknown>]
+
+const PAGES: [...Case, menu: string][] = [
+  ['a resource', DetailResource, { resource: sampleResource }, 'Resource actions'],
   [
-    'the tab row of an application, a service or a function',
-    ResourceTabBar,
-    { heading: 'web-app', modelValue: 'overview', tabs: [{ value: 'overview', label: 'Overview' }] }
+    'an application',
+    ApplicationBuildPage,
+    { application: buildApplication, versions: [], deployments: [], token: '' },
+    'Application actions'
   ],
-  ['a DNS zone', DetailDnsZone, { zone: sampleZone }],
-  ['the rules of a firewall', ViewRuleList, { subject: 'firewall', rules: [] }],
+  [
+    'a service that waits for its first deploy',
+    FirstDeployServiceCard,
+    { service: firstDeployServices[0] },
+    'Service actions'
+  ],
+  [
+    'an invocation of a function',
+    DetailInvocations,
+    { functionDetail: sampleFunction, invocations: sampleInvocations },
+    'Invocation actions'
+  ],
+  [
+    'a deployment',
+    DeploymentPage,
+    {
+      severity: 'success',
+      message: 'Published.',
+      author: 'Taylor Reed',
+      createdOn: '2026-11-03T12:00:00Z',
+      status: { severity: 'success', label: 'Ready' },
+      environment: 'Production',
+      trigger: { label: 'CLI', icon: 'az az-code', command: 'azion deploy' }
+    },
+    'Deployment actions'
+  ],
+  ['a DNS zone', DetailDnsZone, { zone: sampleZone }, 'Zone actions'],
+  [
+    'a firewall',
+    ViewRuleList,
+    { subject: 'firewall', rules: sampleFirewallRules },
+    'Firewall actions'
+  ],
+  [
+    'the rules of an application',
+    ViewRuleList,
+    { rules: sampleApplicationRules },
+    'Application actions'
+  ],
+  ['a WAF', ViewWafTuning, { matches: sampleMatches }, 'WAF actions'],
   [
     'a connector',
     ConnectorForm,
-    { connector: sampleConnector, connectorId: '1742108', buckets: sampleBuckets }
+    { connector: sampleConnector, connectorId: '1742108', buckets: connectorBuckets },
+    'Connector actions'
   ],
-  ['the analytics', DashboardAnalytics, {}]
+  [
+    'a custom page',
+    CustomPageForm,
+    { customPage: sampleCustomPage, customPageId: '30418', connectors: sampleConnectorOptions },
+    'Custom Page actions'
+  ],
+  ['a network list', NetworkListDetail, { list: sampleNetworkLists[0] }, 'Network list actions'],
+  [
+    'a revocation list',
+    RevocationListDetail,
+    { list: sampleRevocationListDetail, now },
+    'Revocation list actions'
+  ],
+  [
+    'a bucket',
+    ViewFileBrowser,
+    { storageName: sampleStorageName, entries: sampleFolders[''] },
+    'Bucket actions'
+  ],
+  [
+    'a database',
+    ViewQueryEditor,
+    { name: sampleDatabaseName, tables: sampleTables },
+    'Database actions'
+  ],
+  ['a data stream', DataStreamPage, { stream: sampleDataStream }, 'Data Stream actions']
 ]
 
+const LISTS: Case[] = [
+  ['resources', ViewTable, { resources: sampleResources }],
+  ['applications', ViewCard, { applications: sampleApplications }],
+  ['deployments', DeploymentsPage, { deployments: sampleDeployments }],
+  ['connectors', ViewConnectors, { connectors: sampleConnectors }],
+  ['custom pages', ViewCustomPages, { customPages: sampleCustomPages }],
+  ['network lists', ViewNetworkLists, { networkLists: sampleNetworkLists }],
+  ['revocation lists', ViewRevocationLists, { revocationLists: sampleRevocationLists, now }],
+  ['domains', DetailDomainsCard, { domains: sampleDomains }],
+  ['buckets', BucketList, { buckets: sampleBuckets, bucketsHref: '/object-storage' }],
+  ['DNS zones on Home', SummaryZones, { zones: sampleSummaryZones }]
+]
+
+const PREVIEWS: [name: string, block: object, menu: string, href: string][] = [
+  [
+    'the tabs of an application',
+    ApplicationTabs,
+    'Application actions',
+    '/real-time-events?application='
+  ],
+  ['a service page', ServicePage, 'Service actions', '/real-time-events?service=service-01'],
+  [
+    'a service with its topology',
+    ServiceOverview,
+    'Service actions',
+    '/real-time-events?service=service-01'
+  ],
+  ['a policy', Policy, 'Policy actions', '/real-time-events?firewall=web-app']
+]
+
+const item = () => screen.getByRole('menuitem', { name: 'View in Events' })
+
+async function open(trigger: HTMLElement) {
+  await userEvent.click(trigger)
+  await waitFor(() => expect(item()).toBeVisible())
+}
+
+function expectStandardItem() {
+  expect(item().querySelector('.az-real-time-events')).not.toBeNull()
+  const items = screen.getAllByRole('menuitem')
+  for (const after of items.slice(items.indexOf(item()) + 1))
+    expect(after).toHaveAccessibleName(/^(Delete|Remove)/)
+}
+
 describe('View in Events', () => {
+  beforeEach(() => page.viewport(1280, 800))
+  afterEach(() => page.viewport(414, 896))
+
   it.each(PAGES)(
-    'links %s to its events, and shows no link without an address',
-    (_, page, props) => {
-      const view = render(page, { props: { ...props, eventsHref } })
-      expect(screen.getByRole('link', { name: 'View in Events' })).toHaveAttribute(
-        'href',
-        eventsHref
-      )
-      view.unmount()
-      render(page, { props })
+    'is in the actions menu of %s, and nowhere else',
+    async (_, block, props, menu) => {
+      render(block, { props: { ...props, eventsHref } })
       expect(screen.queryByText('View in Events')).toBeNull()
+      await open(await screen.findByRole('button', { name: menu }))
+      expect(item()).toHaveAttribute('href', eventsHref)
+      expectStandardItem()
     }
   )
 
-  it('links a deployment to its events from the actions menu', async () => {
-    render(DeploymentPage, {
-      props: {
-        eventsHref,
-        severity: 'success',
-        message: 'Published.',
-        author: 'Taylor Reed',
-        createdOn: '2026-11-03T12:00:00Z',
-        status: { severity: 'success', label: 'Ready' },
-        environment: 'Production',
-        trigger: { label: 'CLI', icon: 'az az-code', command: 'azion deploy' }
-      }
-    })
-    await userEvent.click(screen.getByRole('button', { name: 'Deployment actions' }))
-    await waitFor(() =>
-      expect(screen.getByRole('menuitem', { name: 'View in Events' })).toHaveAttribute(
-        'href',
-        eventsHref
-      )
-    )
+  it.each(PAGES)('leaves the item out of %s without an address', async (_, block, props, menu) => {
+    render(block, { props })
+    const trigger = screen.queryByRole('button', { name: menu })
+    if (!trigger) return
+    await userEvent.click(trigger)
+    await screen.findByRole('menu')
+    expect(screen.queryByRole('menuitem', { name: 'View in Events' })).toBeNull()
+  })
+
+  it.each(LISTS)('is in the row menu of the list of %s', async (_, block, props) => {
+    render(block, { props: { ...props, eventsHref: () => eventsHref } })
+    const [trigger] = await screen.findAllByRole('button', { name: /^Actions for / })
+    await open(trigger!)
+    expect(item()).toHaveAttribute('href', eventsHref)
+    expectStandardItem()
+  })
+
+  it.each(PREVIEWS)('is in the actions menu of %s', async (_, block, menu, href) => {
+    render(block)
+    await open((await screen.findAllByRole('button', { name: menu }))[0]!)
+    expect(item().getAttribute('href')).toContain(href)
+    expect(item().getAttribute('href')).toMatch(/&period=15m$/)
+    expectStandardItem()
+  })
+
+  it('stays a button beside the period of the metrics, which are not one resource', () => {
+    render(DashboardAnalytics, { props: { eventsHref } })
+    expect(screen.getByRole('link', { name: 'View in Events' })).toHaveAttribute('href', eventsHref)
   })
 })

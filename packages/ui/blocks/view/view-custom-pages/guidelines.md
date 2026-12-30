@@ -33,7 +33,7 @@ Name links to `/custom-pages/:id`. Status reads its label and severity from the 
 
 ### E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
 
-`parts/custom-page-row-actions.vue` draws Edit and Clone, then Delete alone in the last group, in danger. Delete opens a `ConfirmDialog` with the definition's sentence of consequence and the page name as the confirmation phrase; `deleting` keeps it open, `deleteError` replaces the warning.
+`parts/custom-page-row-actions.vue` draws Edit, Clone and, with `eventsHref`, View in Events, then Delete alone in the last group, in danger. Delete opens a `ConfirmDialog` with the definition's sentence of consequence and the page name as the confirmation phrase; `deleting` keeps it open, `deleteError` replaces the warning.
 
 ### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 
@@ -41,7 +41,7 @@ Loading keeps the heading and shows skeleton rows. A failed load swaps the table
 
 ### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar` (required)
 
-`parts/custom-page-form.vue`, one page body in two modes. Create: a small `PageHeader` Create custom page and a persistent centred `SaveBar` with Cancel and Create custom page; Escape cancels. Settings: the small `PageHeader` carries the page's name, how many error pages it holds and its status `StatusIndicator` and ID; a floating `SaveBar` with Discard and Save (⌘ S) mounts only once a field changes. Every exit of a changed form asks first through `useLeaveGuard`: Cancel, Escape, and, with `installLeaveGuard(router)` in the app entry, a route change.
+`parts/custom-page-form.vue`, one page body in two modes. Create: a small `PageHeader` Create custom page and a persistent centred `SaveBar` with Cancel and Create custom page; Escape cancels. Settings: the small `PageHeader` carries the page's name, how many error pages it holds its status `StatusIndicator` and ID, and, with `eventsHref`, a … menu with View in Events; a floating `SaveBar` with Discard and Save (⌘ S) mounts only once a field changes. Every exit of a changed form asks first through `useLeaveGuard`: Cancel, Escape, and, with `installLeaveGuard(router)` in the app entry, a route change.
 
 ### H. General band — `Input`, `Switch` (required)
 
@@ -59,16 +59,17 @@ Fields turn invalid only after a save press: a `FieldError` under each field, th
 
 The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; the page and the form never read it. With `customPages` left out the list is empty; the form in edit mode with no `customPage` and nothing loading opens blank, so check that the set exists before you render it. `lib/custom-page-resource.ts` holds `customPageResourceOf` (the resource, built from the copy), the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
 
-| Prop          | Type                                    | What it does                                                                       |
-| ------------- | --------------------------------------- | ---------------------------------------------------------------------------------- |
-| `customPages` | `ViewCustomPagesRecord[]`               | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
-| `loading`     | `boolean`                               | A request is in flight.                                                            |
-| `error`       | `string`                                | Why the load failed; the danger `Alert` with Try again replaces the table.         |
-| `defaultText` | `string`                                | Search text the filter starts with.                                                |
-| `deleting`    | `boolean`                               | The delete is in flight.                                                           |
-| `deleteError` | `string`                                | Why the delete was refused.                                                        |
-| `fetch`       | `(params) => Promise<{ items, total }>` | Server mode, in place of `customPages`.                                            |
-| `labels`      | `ViewCustomPagesLabels`                 | Copy that replaces the English defaults, key by key.                               |
+| Prop          | Type                                    | What it does                                                                                                                                |
+| ------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `customPages` | `ViewCustomPagesRecord[]`               | The rows, filtered, sorted and paged in the browser. `[]` is an account with none.                                                          |
+| `loading`     | `boolean`                               | A request is in flight.                                                                                                                     |
+| `error`       | `string`                                | Why the load failed; the danger `Alert` with Try again replaces the table.                                                                  |
+| `defaultText` | `string`                                | Search text the filter starts with.                                                                                                         |
+| `deleting`    | `boolean`                               | The delete is in flight.                                                                                                                    |
+| `deleteError` | `string`                                | Why the delete was refused.                                                                                                                 |
+| `fetch`       | `(params) => Promise<{ items, total }>` | Server mode, in place of `customPages`.                                                                                                     |
+| `eventsHref`  | `(customPage) => string`                | Builds the Events page filtered to a custom page over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `labels`      | `ViewCustomPagesLabels`                 | Copy that replaces the English defaults, key by key.                                                                                        |
 
 | Event        | Payload                          | When                                                      |
 | ------------ | -------------------------------- | --------------------------------------------------------- |

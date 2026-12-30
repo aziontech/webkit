@@ -64,6 +64,7 @@
   <DeploymentsPage
     docs-href="https://example.com/docs/deployments"
     :deployments="deployments"
+    :events-href="(row) => `/real-time-events?deployment=${row.id}&period=15m`"
     :loading="loading"
     :promoting="promoting"
     @refresh="refresh"

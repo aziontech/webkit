@@ -26,6 +26,7 @@
   <ViewFileBrowser
     v-model:path="path"
     :storage-name="sampleStorageName"
+    :events-href="`/real-time-events?bucket=${sampleStorageName}&period=15m`"
     :entries="entries"
     :destinations="sampleDestinations"
     :deleting="deleting"

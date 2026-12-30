@@ -47,6 +47,7 @@ export const DNS_ZONE_COPY = {
   recordsTitle: 'Records',
   recordsDescription: 'The authoritative records this zone answers with.',
   documentation: 'Documentation',
+  pageActions: 'Zone actions',
   viewInEvents: 'View in Events',
   documentationLabel: 'Documentation (opens in a new tab)',
   importZoneFile: 'Import zone file',

@@ -7,7 +7,7 @@
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
-  import { hintSegments, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import { eventsMenuItem, hintSegments, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import type { BuildApplication } from '../resource-types'
   import SummaryCreated from './summary-created.vue'
   import SummaryFact from './summary-fact.vue'
@@ -20,11 +20,16 @@
     application: BuildApplication
     /** The production branch, named in the facts and the state band. */
     branch: string
+    /** Address of the Events page filtered to this application; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ApplicationBuildOverviewProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ApplicationBuildOverviewProps>(), {
+    eventsHref: undefined,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** Choose folder was pressed beside the CLI hint. */
@@ -37,7 +42,10 @@
 
   const menu = computed(() => [
     [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
+    [
+      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' },
+      ...eventsMenuItem(copy.value, props.eventsHref)
+    ]
   ])
 </script>
 

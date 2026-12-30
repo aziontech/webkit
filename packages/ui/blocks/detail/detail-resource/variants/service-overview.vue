@@ -79,6 +79,7 @@
         v-model:environment="environment"
         :staging="staging"
         :service="sampleService"
+        events-href="/real-time-events?service=service-01&period=15m"
         :nodes="serviceTopology"
         :steps="productionSteps"
       />

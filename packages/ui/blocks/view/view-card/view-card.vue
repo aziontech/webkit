@@ -55,6 +55,8 @@
     deleting?: boolean
     /** Why the delete was refused, shown in the dialog, which stays open for another try. */
     deleteError?: string
+    /** Builds the address of the Events page filtered to one application; left out, the row menu has no View in Events. */
+    eventsHref?: (application: CardViewApplication) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CardViewLabels
   }
@@ -67,6 +69,7 @@
     deleteError: '',
     defaultText: '',
     applicationHref: undefined,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -224,6 +227,7 @@
             :fields="shownFields"
             :loading="loading"
             :application-href="applicationHref"
+            :events-href="eventsHref"
             :labels="labels"
           >
             <template #empty>
@@ -241,6 +245,7 @@
             :pagination-props="paginationProps"
             :loading="loading"
             :application-href="applicationHref"
+            :events-href="eventsHref"
             :labels="labels"
           >
             <template #empty>

@@ -36,13 +36,16 @@
     removing?: boolean
     /** Why the remove was refused, shown in the dialog, which stays open for another try. */
     removeError?: string
+    /** Address of the Events page filtered to this application; left out, View in Events is hidden. */
+    eventsHref?: string
   }
 
   const props = withDefaults(defineProps<ApplicationTabPanelsProps>(), {
     versions: () => [],
     deployments: () => [],
     removing: false,
-    removeError: ''
+    removeError: '',
+    eventsHref: undefined
   })
 
   const activeTab = defineModel<string>({ required: true })
@@ -80,6 +83,7 @@
       <template v-if="activeTab === 'overview'">
         <ApplicationOverview
           :application="application"
+          :events-href="eventsHref"
           @open-version="activeTab = 'versions'"
           @application-action="(event, value) => emit('application-action', event, value)"
         />

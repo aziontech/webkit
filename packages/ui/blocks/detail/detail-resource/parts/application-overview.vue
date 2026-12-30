@@ -7,7 +7,7 @@
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import { eventsMenuItem, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import SummaryCreated from './summary-created.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
@@ -40,11 +40,14 @@
   export interface ApplicationOverviewProps {
     /** The application to show. */
     application: ApplicationOverviewApplication
+    /** Address of the Events page filtered to this application; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ApplicationOverviewProps>(), {
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -65,7 +68,10 @@
 
   const menu = computed(() => [
     [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
+    [
+      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' },
+      ...eventsMenuItem(copy.value, props.eventsHref)
+    ]
   ])
 </script>
 
@@ -83,7 +89,6 @@
           :actions-label="copy.applicationActions"
           :menu="menu"
           :labels="labels"
-          :show-menu-icons="false"
           @select="(event, value) => emit('application-action', event, value)"
         />
 

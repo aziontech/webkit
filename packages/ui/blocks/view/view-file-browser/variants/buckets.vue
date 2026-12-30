@@ -25,6 +25,7 @@
   <BucketList
     buckets-href="/object-storage"
     :buckets="buckets"
+    :events-href="(bucket) => `/real-time-events?bucket=${bucket.name}&period=15m`"
     :deleting="deleting"
     @delete="onDelete"
   />

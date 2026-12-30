@@ -44,7 +44,7 @@ The last controls of the row, the same pair as `view/view-table`, both applying 
 
 ### F. List — `DataTable`, `TableCellStatus` (default view)
 
-A `DataTable` bound with `v-bind="tableProps"` inside a flush `Card :padded="false"`, `:bordered="false"`: selectable rows, Name, Status, Domain, Region and Requests in 24h as sortable columns (Domain not sortable), the status through `TableCellStatus`, the domain in `bdi`, the request count in compact notation. `DataTablePagination` sits in its `#pagination` slot.
+A `DataTable` bound with `v-bind="tableProps"` inside a flush `Card :padded="false"`, `:bordered="false"`: selectable rows, Name, Status, Domain, Region and Requests in 24h as sortable columns (Domain not sortable), the status through `TableCellStatus`, the domain in `bdi`, the request count in compact notation. `DataTablePagination` sits in its `#pagination` slot. With `eventsHref` each row ends with a … menu that holds View in Events; Cards draws the same menu at the bottom end of the card.
 
 Every row and card names the application with the same part (`parts/application-name.vue`): the glyph and the name. In the list the glyph stands alone at `text-body-lg`, `--spacing-xs` from the name, so it lines up with the other cells of the row; the card header sets `framed`, which puts it in a 32px tile (`--bg-surface-raised`, a `--border-muted` hairline, `--shape-control` corners). With `applicationHref` set (a function from the record to its page address), the name is a link to the application page in both views: a `TableCellLink` in default text that wraps onto two lines, underlined on hover, with the focus ring; left out, the name is plain text. The glyph is the colour logo of the application's framework preset (`framework`: `next`, `vue`, `astro`, `react` and the rest of `frameworks.ts`), or the monochrome application glyph `az az-applications` when it has none or the preset has no logo. The glyph is decorative (`aria-hidden`, the framework name as its `title`), so the row's and the card's checkbox are named by the application name alone. Add a preset to `frameworks.ts` with its whole class (`az-color az-<name>`); never build the class from the preset at runtime.
 
@@ -77,6 +77,7 @@ The block takes its records through props and emits every action; it fetches not
 | `applicationHref` | `(application) => string` | Builds the address of an application's page; set, the name in every row and card is a link to it.                                            |
 | `deleting`        | `boolean`                 | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.              |
 | `deleteError`     | `string`                  | Why the delete was refused, shown in the dialog, which stays open for another try.                                                           |
+| `eventsHref`      | `(application) => string` | Builds the Events page filtered to an application over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
 | `labels`          | `CardViewLabels`          | Copy that replaces the English defaults, key by key.                                                                                         |
 
 Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
@@ -143,7 +144,7 @@ Then you may delete `sample.ts` with the variants: the page imports neither.
 
 - Don't add a search `Input`, a filter popover or a row of `Select`s beside the `PropertyFilter`.
 - Don't make the whole card a link or a click target when it is also selectable; the checkbox selects it and the name is the link.
-- Don't put row-style action menus on every card for actions the bulk action already covers.
+- Don't put row-style action menus on every card for actions the bulk action already covers; the … menu holds View in Events and nothing the bulk action does.
 - Don't vary a card's height or field order from one card to the next; every card shows the same fields in the same order, with a dash for a missing value.
 - Don't truncate the name in the header to fit a badge; the status lives in the fields.
 - Don't hide Delete when nothing is selected; disable it so its place in the row stays put.

@@ -28,6 +28,8 @@
     nodes?: Partial<Record<ServiceTopologyNode, FlowDiagramNodeData>>
     /** The production checklist; left out or empty, its card is hidden. */
     steps?: ProductionStep[]
+    /** Address of the Events page filtered to this service; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -35,6 +37,7 @@
   const props = withDefaults(defineProps<ServiceOverviewTabProps>(), {
     nodes: () => ({}),
     steps: () => [],
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -89,6 +92,7 @@
         <ServiceSummaryCard
           v-model:environment="environment"
           :service="service"
+          :events-href="eventsHref"
           :labels="labels"
           @select="(event, value) => emit('select', event, value)"
           @add-domain="(event) => emit('add-domain', event)"

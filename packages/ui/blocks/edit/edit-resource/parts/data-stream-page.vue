@@ -1,10 +1,13 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import IconButton from '@aziontech/ui/icon-button'
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
@@ -24,6 +27,8 @@
     loading?: boolean
     /** Why the destination refused the test record, shown on the first field of the chosen connector; the edits are kept. */
     error?: string
+    /** Address of the Events page filtered to this stream; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -32,6 +37,7 @@
     stream: undefined,
     loading: false,
     error: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -41,6 +47,15 @@
   }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const headingMenu = computed(() => [
+    {
+      value: 'events',
+      label: copy.value.viewInEvents,
+      icon: 'az az-real-time-events',
+      href: props.eventsHref
+    }
+  ])
 
   const { form, saving, dirty, save, discard, leave } = provideDataStream({
     stream: () => props.stream,
@@ -66,11 +81,31 @@
     @submit.prevent="save"
   >
     <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
-      <PageHeader
-        :title="copy.settingsTitle"
-        :description="copy.dataStreamDescription"
-        size="small"
-      />
+      <div class="flex min-w-0 items-start gap-(--spacing-sm)">
+        <PageHeader
+          class="min-w-0 flex-1"
+          :title="copy.settingsTitle"
+          :description="copy.dataStreamDescription"
+          size="small"
+        />
+        <DropdownMenu
+          v-if="eventsHref"
+          :items="headingMenu"
+          side="bottom"
+          align="end"
+        >
+          <DropdownMenu.Trigger>
+            <Tooltip :content="copy.pageActions">
+              <IconButton
+                icon="az az-ellipsis"
+                variant="outline"
+                size="medium"
+                :aria-label="copy.pageActions"
+              />
+            </Tooltip>
+          </DropdownMenu.Trigger>
+        </DropdownMenu>
+      </div>
 
       <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
         <legend class="sr-only">{{ copy.dataStreamFormLabel }}</legend>

@@ -10,7 +10,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import { eventsMenuItem, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import ServiceDeploymentSettings, {
     type ServiceDeploymentSetting
   } from './service-deployment-settings.vue'
@@ -54,11 +54,16 @@
   export interface ServiceSummaryCardProps {
     /** The service the card sums up. */
     service: ServiceSummary
+    /** Address of the Events page filtered to this service; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ServiceSummaryCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ServiceSummaryCardProps>(), {
+    eventsHref: undefined,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<ServiceSummaryEmits>()
 
@@ -77,7 +82,8 @@
     [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
     [
       { value: 'manage-domains', label: copy.value.manageDomains, icon: 'az az-globe' },
-      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' }
+      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' },
+      ...eventsMenuItem(copy.value, props.eventsHref)
     ]
   ])
 

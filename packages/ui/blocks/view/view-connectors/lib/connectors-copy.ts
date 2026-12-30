@@ -5,6 +5,7 @@ export const CONNECTORS_COPY = {
   nounPluralLower: 'connectors',
   description: 'Point your applications at the origins, buckets and streams they read from.',
   documentation: 'Documentation',
+  pageActions: 'Connector actions',
   viewInEvents: 'View in Events',
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   createConnector: 'Create connector',

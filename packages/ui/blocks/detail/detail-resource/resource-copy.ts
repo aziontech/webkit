@@ -288,6 +288,9 @@ export const resourceTabsOf = (
   { value: 'settings', label: copy.tabSettings }
 ]
 
+export const eventsMenuItem = (copy: ResourceCopy, href?: string) =>
+  href ? [{ value: 'events', label: copy.viewInEvents, icon: 'az az-real-time-events', href }] : []
+
 /** One run of a hint sentence: plain text, or the slot a placeholder marks. */
 export interface ResourceHintSegment {
   /** The placeholder this run stands for, or text for plain words. */

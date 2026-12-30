@@ -4,5 +4,8 @@
 </script>
 
 <template>
-  <ViewWafTuning :matches="sampleMatches" />
+  <ViewWafTuning
+    :matches="sampleMatches"
+    events-href="/real-time-events?waf=production-waf&period=15m"
+  />
 </template>

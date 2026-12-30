@@ -24,6 +24,7 @@
 <template>
   <ViewCard
     :applications="applications"
+    :events-href="(application) => `/real-time-events?application=${application.name}&period=15m`"
     :deleting="deleting"
     @delete="onDelete"
   />

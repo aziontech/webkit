@@ -59,6 +59,7 @@
   <ViewQueryEditor
     v-model:sql="sql"
     :name="sampleDatabaseName"
+    :events-href="`/real-time-events?database=${sampleDatabaseName}&period=15m`"
     :tables="tables"
     :history="history"
     :templates="sampleTemplates"

@@ -44,6 +44,8 @@
     disconnecting?: boolean
     /** Why the disconnect was refused, shown in the dialog, which stays open for another try. */
     disconnectError?: string
+    /** Address of the Events page filtered to this application; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -58,6 +60,7 @@
     deploying: false,
     disconnecting: false,
     disconnectError: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -280,6 +283,7 @@
           v-if="activeTab === 'overview'"
           :application="application"
           :branch="build.productionBranch"
+          :events-href="eventsHref"
           :labels="labels"
           @select="(event, value) => emit('application-action', event, value)"
           @choose-folder="chooseFolder"

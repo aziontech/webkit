@@ -23,6 +23,7 @@
 <template>
   <ViewCustomPages
     :custom-pages="customPages"
+    :events-href="(page) => `/real-time-events?customPage=${page.name}&period=15m`"
     :deleting="deleting"
     @delete="onDelete"
   />

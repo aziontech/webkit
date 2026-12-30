@@ -12,6 +12,7 @@
   import SummaryModified from '../parts/summary-modified.vue'
   import SummaryStateBand from '../parts/summary-state-band.vue'
   import SummarySubjectBand from '../parts/summary-subject-band.vue'
+  import { eventsMenuItem, RESOURCE_COPY } from '../resource-copy'
   import { ethanBrooks, policyModules, sampleNow } from '../sample'
 
   const emit = defineEmits<{
@@ -23,7 +24,10 @@
 
   const menu = [
     [{ value: 'copy-id', label: 'Copy ID', icon: 'az az-copy' }],
-    [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
+    [
+      { value: 'settings', label: 'Settings', icon: 'az az-settings' },
+      ...eventsMenuItem(RESOURCE_COPY, '/real-time-events?firewall=web-app&period=15m')
+    ]
   ]
 </script>
 

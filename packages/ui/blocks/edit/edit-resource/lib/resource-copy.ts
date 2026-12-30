@@ -3,6 +3,8 @@ import { RESOURCE_OPTIONS_COPY } from './resource-options-copy'
 export const RESOURCE_COPY = {
   ...RESOURCE_OPTIONS_COPY,
 
+  pageActions: 'Data Stream actions',
+  viewInEvents: 'View in Events',
   save: 'Save',
   savingChanges: 'Saving changes…',
   discard: 'Discard',

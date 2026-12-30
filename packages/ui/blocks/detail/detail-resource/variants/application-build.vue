@@ -66,6 +66,7 @@
 <template>
   <ApplicationBuildPage
     :application="buildApplication"
+    :events-href="`/real-time-events?application=${buildApplication.name}&period=15m`"
     :versions="buildApplicationVersions"
     :deployments="buildApplicationDeployments"
     :token="buildToken"

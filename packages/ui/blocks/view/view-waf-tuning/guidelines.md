@@ -20,7 +20,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Header — `PageHeader`, `Button` (required)
 
-`PageHeader` at `size="small"` titled Tuning, with a description that says what the list is and what to do with it. Actions: outlined Download CSV (disabled while loading or empty) and the allow action, which reads Allow selected and is disabled until rows are checked, then reads "Allow 2 selected".
+`PageHeader` at `size="small"` titled Tuning, with a description that says what the list is and what to do with it. Actions: outlined Download CSV (disabled while loading or empty) and the allow action, which reads Allow selected and is disabled until rows are checked, then reads "Allow 2 selected", then, with `eventsHref`, the outlined … `IconButton` (its name in a `Tooltip`) that opens a `DropdownMenu` with View in Events (`parts/waf-actions.vue`).
 
 ### B. Threshold settings and filter — `Field`, `Select`, `NumberInput`, `PropertyFilter`, `IconButton`, `Tooltip` (required)
 
@@ -54,6 +54,7 @@ The block takes its matches through props and emits every action; it fetches not
 | `allowing`            | `boolean`               | The allow request is in flight: the dialog locks and Allow rules spins. When it turns off with no `allowError`, the dialog closes and the success toast shows. |
 | `allowError`          | `string`                | Why the allowed rules were not created, shown at the top of the dialog; the submit reads Try again.                                                            |
 | `defaultSearch`       | `string`                | The free-text filter the table opens with.                                                                                                                     |
+| `eventsHref`          | `string`                | The Events page filtered to this WAF over the last 15 minutes; shows View in Events in the … menu that ends the heading actions. Left out, the menu is hidden. |
 | `labels`              | `WafTuningLabels`       | Copy that replaces the English defaults, key by key.                                                                                                           |
 
 | Event          | Payload                        | When                               |

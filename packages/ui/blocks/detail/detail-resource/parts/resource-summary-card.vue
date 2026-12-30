@@ -7,7 +7,7 @@
   import { computed } from 'vue'
 
   import type { ResourceDetailFact, ResourceDetailResource } from '../detail-resource.vue'
-  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import { eventsMenuItem, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import SummaryCreated from './summary-created.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
@@ -18,11 +18,16 @@
   export interface ResourceSummaryCardProps {
     /** The resource the card sums up. */
     resource: ResourceDetailResource
+    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ResourceSummaryCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ResourceSummaryCardProps>(), {
+    eventsHref: undefined,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     action: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
@@ -43,7 +48,10 @@
 
   const menu = computed(() => [
     [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
+    [
+      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' },
+      ...eventsMenuItem(copy.value, props.eventsHref)
+    ]
   ])
 </script>
 

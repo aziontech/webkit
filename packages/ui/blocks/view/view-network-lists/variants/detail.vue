@@ -4,5 +4,8 @@
 </script>
 
 <template>
-  <NetworkListDetail :list="sampleNetworkLists[0]" />
+  <NetworkListDetail
+    :list="sampleNetworkLists[0]"
+    :events-href="`/real-time-events?networkList=${sampleNetworkLists[0]?.name}&period=15m`"
+  />
 </template>

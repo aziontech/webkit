@@ -6,6 +6,6 @@
 <template>
   <DetailResource
     :resource="sampleResource"
-    events-href="/real-time-events?workload=web-app"
+    events-href="/real-time-events?workload=web-app&period=15m"
   />
 </template>

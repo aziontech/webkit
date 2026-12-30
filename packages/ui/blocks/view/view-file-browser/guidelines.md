@@ -42,7 +42,7 @@ The row ends with the two preference controls `CollectionControls` draws with `p
 
 ### E. Path header — `Breadcrumb`, `SplitButton` (required)
 
-The page opens on its header row: a `Breadcrumb` of the folder path, named `aria-label="Folder path"` so its landmark never shares the name of the layout's own breadcrumb, that starts at the storage name (each crumb jumps back to that depth), and the primary medium Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned with it at the inline end, where a list page puts its create action. While the row is narrower than `--container-md` the breadcrumb takes its own row above the button, so the current folder is never cut to a few letters. It is the page's only primary action; while the folder could not load it is disabled.
+The page opens on its header row: a `Breadcrumb` of the folder path, named `aria-label="Folder path"` so its landmark never shares the name of the layout's own breadcrumb, that starts at the storage name (each crumb jumps back to that depth), and the primary medium Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned with it at the inline end, where a list page puts its create action. With `eventsHref` an outlined … menu with View in Events follows it. While the row is narrower than `--container-md` the breadcrumb takes its own row above the button, so the current folder is never cut to a few letters. It is the page's only primary action; while the folder could not load it is disabled.
 
 ### F. Cell recipes — `TableCellTime`, `FileSize` (optional)
 
@@ -80,7 +80,7 @@ With `movable`, `selectable` with `v-model:selected-keys` adds the checkbox colu
 
 ### M. Bucket list — `PageHeader`, `CollectionControls`, `Card`, `DataTable`, `TableCellLink`, `FileSize`, `TableCellTime`, `ConfirmDialog` (optional)
 
-The Buckets part is the Object Storage list page, the same shape as `view/view-table`: a medium `PageHeader` with Documentation and Create bucket, the `CollectionControls` row (a `PropertyFilter` over Name and Region, Refresh, Download CSV, the column preferences) on one `useCollection` with the filter, the sort and the page in the URL, then a flush `Card` with a borderless `DataTable`. Columns: Name, a `TableCellLink` to `bucketsHref` plus the bucket name with the bucket glyph and the tooltip `Open <name> in Object Storage`; Size, a muted `FileSize` sorted on bytes; Region; Created, a `TableCellTime` sorted on the timestamp. The row menu holds Open, then Delete in its own group, which opens a `ConfirmDialog` with a warning `Alert` and the bucket name as its typed confirmation phrase. A filter with no match shows No matching buckets with Clear filters in the table; an account with no buckets keeps the heading and the controls row, and a flush `Card` holds a medium `EmptyState` with the only Create bucket.
+The Buckets part is the Object Storage list page, the same shape as `view/view-table`: a medium `PageHeader` with Documentation and Create bucket, the `CollectionControls` row (a `PropertyFilter` over Name and Region, Refresh, Download CSV, the column preferences) on one `useCollection` with the filter, the sort and the page in the URL, then a flush `Card` with a borderless `DataTable`. Columns: Name, a `TableCellLink` to `bucketsHref` plus the bucket name with the bucket glyph and the tooltip `Open <name> in Object Storage`; Size, a muted `FileSize` sorted on bytes; Region; Created, a `TableCellTime` sorted on the timestamp. The row menu holds Open and, with `eventsHref`, View in Events, then Delete in its own group, which opens a `ConfirmDialog` with a warning `Alert` and the bucket name as its typed confirmation phrase. A filter with no match shows No matching buckets with Clear filters in the table; an account with no buckets keeps the heading and the controls row, and a flush `Card` holds a medium `EmptyState` with the only Create bucket.
 
 ## Data
 
@@ -88,25 +88,26 @@ The block takes the open folder through props and emits every action; it fetches
 
 The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, the page says there are no buckets yet. After a confirmed delete the parent removes the row and closes the dialog by ending `deleting` with no `deleteError`.
 
-| Prop / model            | Type                    | What it does                                                                                                                    |
-| ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `storageName`           | `string`                | The storage name: the page heading, the first crumb and the default destination in the drawers.                                 |
-| `v-model:path`          | `string`                | The open folder as a key prefix (`site/css/`, empty for the root). The block sets it; the page loads that folder.               |
-| `entries`               | `FileBrowserEntry[]`    | The open folder's folders (name ending in `/`) and files (`bytes`, `modifiedAt`, `editor`). Pass `[]` for an empty one.         |
-| `loading`               | `boolean`               | The listing is loading: the table shows its loading rows and Refresh spins.                                                     |
-| `error`                 | `string`                | Why the folder could not load, shown in the danger `Alert` with Try again that replaces the table.                              |
-| `destinations`          | `string[]`              | Every folder path the Move drawer offers; left out, the folders among `entries`.                                                |
-| `movable`               | `boolean`               | Files can be selected and moved.                                                                                                |
-| `v-model:selected-keys` | `string[]`              | The selected file names.                                                                                                        |
-| `defaultMoveOpen`       | `boolean`               | Opens the Move drawer on mount for the selected files.                                                                          |
-| `transfers`             | `FileBrowserTransfer[]` | The files in the transfer card (`UploadProgressItem` plus the `target` folder); empty hides it.                                 |
-| `transferOperation`     | `'upload' \| 'move'`    | What the transfer card is running.                                                                                              |
-| `defaultSearch`         | `string`                | The free-text filter token the table opens with.                                                                                |
-| `creatingFolder`        | `boolean`               | The create-folder request is in flight: the New folder drawer locks and Create folder spins.                                    |
-| `folderError`           | `string`                | Why the folder was not created; shown under the name when the request ends, and the drawer stays open.                          |
-| `deleting`              | `boolean`               | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
-| `deleteError`           | `string`                | Why the delete was refused, shown in the dialog, which stays open for another try.                                              |
-| `labels`                | `FileBrowserLabels`     | Copy that replaces the English defaults of `lib/file-browser-copy.ts`, key by key.                                              |
+| Prop / model            | Type                    | What it does                                                                                                                                                      |
+| ----------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storageName`           | `string`                | The storage name: the page heading, the first crumb and the default destination in the drawers.                                                                   |
+| `v-model:path`          | `string`                | The open folder as a key prefix (`site/css/`, empty for the root). The block sets it; the page loads that folder.                                                 |
+| `entries`               | `FileBrowserEntry[]`    | The open folder's folders (name ending in `/`) and files (`bytes`, `modifiedAt`, `editor`). Pass `[]` for an empty one.                                           |
+| `loading`               | `boolean`               | The listing is loading: the table shows its loading rows and Refresh spins.                                                                                       |
+| `error`                 | `string`                | Why the folder could not load, shown in the danger `Alert` with Try again that replaces the table.                                                                |
+| `destinations`          | `string[]`              | Every folder path the Move drawer offers; left out, the folders among `entries`.                                                                                  |
+| `movable`               | `boolean`               | Files can be selected and moved.                                                                                                                                  |
+| `v-model:selected-keys` | `string[]`              | The selected file names.                                                                                                                                          |
+| `defaultMoveOpen`       | `boolean`               | Opens the Move drawer on mount for the selected files.                                                                                                            |
+| `transfers`             | `FileBrowserTransfer[]` | The files in the transfer card (`UploadProgressItem` plus the `target` folder); empty hides it.                                                                   |
+| `transferOperation`     | `'upload' \| 'move'`    | What the transfer card is running.                                                                                                                                |
+| `defaultSearch`         | `string`                | The free-text filter token the table opens with.                                                                                                                  |
+| `creatingFolder`        | `boolean`               | The create-folder request is in flight: the New folder drawer locks and Create folder spins.                                                                      |
+| `folderError`           | `string`                | Why the folder was not created; shown under the name when the request ends, and the drawer stays open.                                                            |
+| `deleting`              | `boolean`               | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.                                   |
+| `deleteError`           | `string`                | Why the delete was refused, shown in the dialog, which stays open for another try.                                                                                |
+| `eventsHref`            | `string`                | The Events page filtered to this bucket over the last 15 minutes; shows View in Events in the … menu that ends the heading actions. Left out, the menu is hidden. |
+| `labels`                | `FileBrowserLabels`     | Copy that replaces the English defaults of `lib/file-browser-copy.ts`, key by key.                                                                                |
 
 | Event             | Payload                             | When                                                                       |
 | ----------------- | ----------------------------------- | -------------------------------------------------------------------------- |

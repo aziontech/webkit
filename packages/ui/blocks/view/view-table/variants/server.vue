@@ -10,6 +10,7 @@
 <template>
   <ViewTable
     :fetch="fetchPage"
+    :events-href="(row) => `/real-time-events?resource=${row.name}&period=15m`"
     :export-all="exportAll"
   />
 </template>

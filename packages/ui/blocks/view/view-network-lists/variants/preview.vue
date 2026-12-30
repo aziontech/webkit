@@ -23,6 +23,7 @@
 <template>
   <ViewNetworkLists
     :network-lists="lists"
+    :events-href="(list) => `/real-time-events?networkList=${list.name}&period=15m`"
     :deleting="deleting"
     @delete="onDelete"
   />

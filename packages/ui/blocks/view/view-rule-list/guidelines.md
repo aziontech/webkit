@@ -18,9 +18,9 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-### A. Header — `PageHeader`, `Button` (required)
+### A. Header — `PageHeader`, `Button`, `DropdownMenu`, `IconButton`, `Tooltip` (required)
 
-`PageHeader` at `size="small"` titled Rules, with a one-sentence description that says order is behavior and that an inactive rule keeps its place. Actions: outlined Documentation, then outlined Add rule on the outer edge.
+`PageHeader` at `size="small"` titled Rules, with a one-sentence description that says order is behavior and that an inactive rule keeps its place. Actions: outlined Documentation, then outlined Add rule, then, with `eventsHref`, the outlined … `IconButton` (its name in a `Tooltip`) that opens a `DropdownMenu` with View in Events.
 
 ### B. Filter — `PropertyFilter`, `Alert` (required)
 
@@ -70,23 +70,23 @@ With `scrollable`, the block's root is a `ScrollArea` named Rules, with fading e
 
 The block takes its rules through props and emits every action; it fetches nothing. `RuleListRule`, `RuleListEdit` and `RuleListProps` are exported from `view-rule-list.vue`, and `sample.ts` holds the application and firewall rules the preview and the variants pass. With `rules` left out each phase says it has no rules. Moves and switches stay a local draft until Save. A new `rules` list (a rule edited or added elsewhere) updates the rows and keeps the unsaved moves and switches on top of it; a rule that was not there before lands where the list puts it and opens its phase.
 
-| Prop                | Type                          | What it does                                                                                                           |
-| ------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `subject`           | `'application' \| 'firewall'` | What runs the rules: an application has Request and Response phases, a firewall one list. Sets the copy.               |
-| `rules`             | `RuleListRule[]`              | The saved rules, each phase in run order. Pass `[]` for none.                                                          |
-| `loading`           | `boolean`                     | The rules are loading: each phase reads Loading and shows skeleton rows; the filter and Add rule disable.              |
-| `error`             | `string`                      | Why the rules failed to load, shown in the danger `Alert` with Try again that replaces the phases.                     |
-| `saving`            | `boolean`                     | The save is in flight. When it turns off with no `saveError`, the draft becomes the saved order.                       |
-| `saveError`         | `string`                      | Why the save failed, shown at the top of the review dialog; Save reads Save again.                                     |
-| `readonly`          | `boolean`                     | The rules belong to a version that cannot change: Read-only tag and notice, no reorder, switch, edit or add.           |
-| `readonlyReason`    | `string`                      | Why the rules cannot change, shown in the read-only notice. Empty uses a generic line.                                 |
-| `eventsHref`        | `string`                      | The Events page filtered to this application or firewall; shows View in Events in the heading. Left out, it is hidden. |
-| `showStatus`        | `boolean`                     | Whether the rules carry a status the user can switch (default `true`); `false` drops the Status column.                |
-| `scrollable`        | `boolean`                     | The list sits in a tab or a panel of fixed height and scrolls in a `ScrollArea` that fills it.                         |
-| `defaultEdits`      | `RuleListEdit[]`              | Unsaved moves and switches the list opens with.                                                                        |
-| `defaultSearch`     | `string`                      | The free-text filter the list opens with.                                                                              |
-| `defaultReviewOpen` | `boolean`                     | Opens the Review changes dialog.                                                                                       |
-| `labels`            | `Partial<RuleListCopy>`       | Copy that replaces the English defaults, key by key.                                                                   |
+| Prop                | Type                          | What it does                                                                                                                                      |
+| ------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `subject`           | `'application' \| 'firewall'` | What runs the rules: an application has Request and Response phases, a firewall one list. Sets the copy.                                          |
+| `rules`             | `RuleListRule[]`              | The saved rules, each phase in run order. Pass `[]` for none.                                                                                     |
+| `loading`           | `boolean`                     | The rules are loading: each phase reads Loading and shows skeleton rows; the filter and Add rule disable.                                         |
+| `error`             | `string`                      | Why the rules failed to load, shown in the danger `Alert` with Try again that replaces the phases.                                                |
+| `saving`            | `boolean`                     | The save is in flight. When it turns off with no `saveError`, the draft becomes the saved order.                                                  |
+| `saveError`         | `string`                      | Why the save failed, shown at the top of the review dialog; Save reads Save again.                                                                |
+| `readonly`          | `boolean`                     | The rules belong to a version that cannot change: Read-only tag and notice, no reorder, switch, edit or add.                                      |
+| `readonlyReason`    | `string`                      | Why the rules cannot change, shown in the read-only notice. Empty uses a generic line.                                                            |
+| `eventsHref`        | `string`                      | The Events page filtered to this application or firewall; shows View in Events in the … menu that ends the heading. Left out, the menu is hidden. |
+| `showStatus`        | `boolean`                     | Whether the rules carry a status the user can switch (default `true`); `false` drops the Status column.                                           |
+| `scrollable`        | `boolean`                     | The list sits in a tab or a panel of fixed height and scrolls in a `ScrollArea` that fills it.                                                    |
+| `defaultEdits`      | `RuleListEdit[]`              | Unsaved moves and switches the list opens with.                                                                                                   |
+| `defaultSearch`     | `string`                      | The free-text filter the list opens with.                                                                                                         |
+| `defaultReviewOpen` | `boolean`                     | Opens the Review changes dialog.                                                                                                                  |
+| `labels`            | `Partial<RuleListCopy>`       | Copy that replaces the English defaults, key by key.                                                                                              |
 
 | Event    | Payload           | When                                                            |
 | -------- | ----------------- | --------------------------------------------------------------- |

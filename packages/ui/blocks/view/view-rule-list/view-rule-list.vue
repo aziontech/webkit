@@ -1,11 +1,14 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import { computed, reactive, ref, watch } from 'vue'
 
@@ -129,6 +132,15 @@
     props.subject === 'firewall' ? { ...FIREWALL_RULE_LIST_COPY, ...props.labels } : props.labels
   )
   const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...subjectLabels.value }))
+
+  const headingMenu = computed(() => [
+    {
+      value: 'events',
+      label: copy.value.viewInEvents,
+      icon: 'az az-real-time-events',
+      href: props.eventsHref
+    }
+  ])
   const subjectName = computed(() => subjectNameOf(props.subject, copy.value))
   const PHASES = computed(() => phasesFor(props.subject, copy.value))
 
@@ -302,14 +314,6 @@
           </template>
           <template #actions>
             <Button
-              v-if="eventsHref"
-              :label="copy.viewInEvents"
-              variant="outline"
-              size="medium"
-              icon="az az-real-time-events"
-              :href="eventsHref"
-            />
-            <Button
               :label="copy.documentation"
               :aria-label="copy.documentationAriaLabel"
               icon="az az-book"
@@ -318,16 +322,39 @@
               href="https://example.com/docs/rules"
               target="_blank"
             />
-            <Button
-              key="button-2"
-              v-if="!readonly"
-              :label="copy.addRule"
-              icon="az az-plus"
-              variant="outline"
-              size="medium"
-              :disabled="loading || loadFailed"
-              @click="(event: MouseEvent) => emit('create', event)"
-            />
+            <div
+              v-if="!readonly || eventsHref"
+              class="flex min-w-0 items-center gap-(--spacing-sm)"
+            >
+              <Button
+                class="min-w-0 flex-1"
+                key="button-2"
+                v-if="!readonly"
+                :label="copy.addRule"
+                icon="az az-plus"
+                variant="outline"
+                size="medium"
+                :disabled="loading || loadFailed"
+                @click="(event: MouseEvent) => emit('create', event)"
+              />
+              <DropdownMenu
+                v-if="eventsHref"
+                :items="headingMenu"
+                side="bottom"
+                align="end"
+              >
+                <DropdownMenu.Trigger>
+                  <Tooltip :content="copy.pageActions">
+                    <IconButton
+                      icon="az az-ellipsis"
+                      variant="outline"
+                      size="medium"
+                      :aria-label="copy.pageActions"
+                    />
+                  </Tooltip>
+                </DropdownMenu.Trigger>
+              </DropdownMenu>
+            </div>
           </template>
         </PageHeader>
 

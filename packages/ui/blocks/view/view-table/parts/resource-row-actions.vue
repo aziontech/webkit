@@ -10,11 +10,14 @@
   export interface ViewTableRowActionsProps {
     /** The resource the menu acts on, read in the menu's accessible name. */
     name: string
+    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<TableCopy>
   }
 
   const props = withDefaults(defineProps<ViewTableRowActionsProps>(), {
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -58,6 +61,18 @@
         <template #leading
           ><i
             class="az az-copy"
+            aria-hidden="true"
+        /></template>
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        v-if="eventsHref"
+        value="events"
+        :label="copy.viewInEvents"
+        :href="eventsHref"
+      >
+        <template #leading
+          ><i
+            class="az az-real-time-events"
             aria-hidden="true"
         /></template>
       </DropdownMenuItem>

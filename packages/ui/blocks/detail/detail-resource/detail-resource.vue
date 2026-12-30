@@ -149,8 +149,6 @@
         v-model="activeTab"
         :heading="resource.name"
         :tabs="resourceTabs"
-        :events-href="eventsHref"
-        :labels="labels"
       />
 
       <Transition
@@ -174,6 +172,7 @@
                 >
                   <ResourceSummaryCard
                     :resource="resource"
+                    :events-href="eventsHref"
                     :labels="labels"
                     @action="(event, value) => emit('resource-action', event, value)"
                   >

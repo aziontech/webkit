@@ -23,6 +23,7 @@
 <template>
   <ViewConnectors
     :connectors="connectors"
+    :events-href="(connector) => `/real-time-events?connector=${connector.name}&period=15m`"
     :deleting="deleting"
     @delete="onDelete"
   />

@@ -130,20 +130,6 @@
               />
             </Tooltip>
           </DropdownMenu.Trigger>
-          <DropdownMenu.Group v-if="eventsHref">
-            <DropdownMenu.Item
-              value="events"
-              :label="copy.viewInEvents"
-              :href="eventsHref"
-            >
-              <template #leading>
-                <i
-                  class="az az-real-time-events"
-                  aria-hidden="true"
-                />
-              </template>
-            </DropdownMenu.Item>
-          </DropdownMenu.Group>
           <DropdownMenu.Group>
             <DropdownMenu.Item
               value="redeploy"
@@ -152,6 +138,19 @@
               <template #leading>
                 <i
                   class="az az-refresh"
+                  aria-hidden="true"
+                />
+              </template>
+            </DropdownMenu.Item>
+            <DropdownMenu.Item
+              v-if="eventsHref"
+              value="events"
+              :label="copy.viewInEvents"
+              :href="eventsHref"
+            >
+              <template #leading>
+                <i
+                  class="az az-real-time-events"
                   aria-hidden="true"
                 />
               </template>

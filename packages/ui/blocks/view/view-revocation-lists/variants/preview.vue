@@ -56,6 +56,7 @@
 <template>
   <ViewRevocationLists
     :revocation-lists="lists"
+    :events-href="(list) => `/real-time-events?revocationList=${list.name}&period=15m`"
     :now="now"
     :saving="saving"
     :deleting="deleting"

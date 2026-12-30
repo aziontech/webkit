@@ -3,12 +3,15 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfigProvider from '@aziontech/ui/config-provider'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
+  import IconButton from '@aziontech/ui/icon-button'
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Subheader from '@aziontech/ui/subheader'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
@@ -45,6 +48,8 @@
     deleteError?: string
     /** The list pasted when the replace drawer opens, for a preview. */
     defaultPem?: string
+    /** Address of the Events page filtered to this revocation list; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<RevocationListsCopy>
   }
@@ -59,6 +64,7 @@
     deleting: false,
     deleteError: '',
     defaultPem: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -74,6 +80,15 @@
 
   const { formatDate } = useLocale()
   const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
+
+  const headingMenu = computed(() => [
+    {
+      value: 'events',
+      label: copy.value.viewInEvents,
+      icon: 'az az-real-time-events',
+      href: props.eventsHref
+    }
+  ])
 
   useCloseOnSuccess(
     replaceOpen,
@@ -126,14 +141,34 @@
             :disabled="!record"
             @click="(event: MouseEvent) => record && emit('download', event, record)"
           />
-          <Button
-            :label="copy.replaceList"
-            icon="az az-upload"
-            variant="primary"
-            size="medium"
-            :disabled="!record"
-            @click="replaceOpen = true"
-          />
+          <div class="flex min-w-0 items-center gap-(--spacing-sm)">
+            <Button
+              class="min-w-0 flex-1"
+              :label="copy.replaceList"
+              icon="az az-upload"
+              variant="primary"
+              size="medium"
+              :disabled="!record"
+              @click="replaceOpen = true"
+            />
+            <DropdownMenu
+              v-if="eventsHref && record"
+              :items="headingMenu"
+              side="bottom"
+              align="end"
+            >
+              <DropdownMenu.Trigger>
+                <Tooltip :content="copy.pageActions">
+                  <IconButton
+                    icon="az az-ellipsis"
+                    variant="outline"
+                    size="medium"
+                    :aria-label="copy.pageActions"
+                  />
+                </Tooltip>
+              </DropdownMenu.Trigger>
+            </DropdownMenu>
+          </div>
         </template>
       </PageHeader>
 

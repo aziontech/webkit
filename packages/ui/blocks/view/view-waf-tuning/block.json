@@ -31,7 +31,13 @@
     "file": "view-waf-tuning.vue",
     "preview": "variants/preview.vue"
   },
-  "files": ["sample.ts", "waf-tuning-copy.ts", "parts/allow-dialog.vue"],
+  "files": [
+    "sample.ts",
+    "waf-tuning-copy.ts",
+    "waf-tuning-filter.ts",
+    "parts/allow-dialog.vue",
+    "parts/waf-actions.vue"
+  ],
   "variants": [
     {
       "name": "Allow",

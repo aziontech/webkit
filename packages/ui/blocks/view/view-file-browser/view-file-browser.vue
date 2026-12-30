@@ -113,6 +113,8 @@
     deleting?: boolean
     /** Why the delete was refused, shown in the dialog, which stays open for another try. */
     deleteError?: string
+    /** Address of the Events page filtered to this bucket; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: FileBrowserLabels
   }
@@ -132,6 +134,7 @@
     folderError: '',
     deleting: false,
     deleteError: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -156,9 +159,7 @@
 
   const sorting = ref<FileBrowserSort[]>([])
   const query = ref(fileFilterOf(props.defaultSearch))
-  watch(path, () => {
-    query.value = fileFilterOf()
-  })
+  watch(path, () => (query.value = fileFilterOf()))
   const tableEl = ref<TableExposed<FileRow> | null>(null)
   const headerEl = ref<InstanceType<typeof PathHeader> | null>(null)
   const controlsEl = ref<HTMLElement | null>(null)
@@ -286,6 +287,7 @@
         :root-name="rootName"
         :crumbs="pathCrumbs"
         :disabled="!!error"
+        :events-href="eventsHref"
         :labels="labels"
         @navigate="onCrumb"
         @add="openUpload()"

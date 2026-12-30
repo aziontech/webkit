@@ -44,6 +44,7 @@
         />
         <SummaryZones
           :zones="sampleSummaryZones"
+          :events-href="(zone) => `/real-time-events?zone=${zone.domain}&period=15m`"
           @row-action="onZoneAction"
         />
         <SummaryActivity :activity="sampleSummaryActivity" />

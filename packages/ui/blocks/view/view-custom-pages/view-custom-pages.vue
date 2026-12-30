@@ -79,6 +79,8 @@
     deleteError?: string
     /** Server mode: loads one page for the filter, sort and page, in place of `customPages`. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<ViewCustomPagesRecord>>
+    /** Builds the address of the Events page filtered to one custom page; left out, the row menu has no View in Events. */
+    eventsHref?: (customPage: ViewCustomPagesRecord) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ViewCustomPagesLabels
   }
@@ -91,6 +93,7 @@
     deleting: false,
     deleteError: '',
     fetch: undefined,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -374,6 +377,8 @@
                 <CustomPageRowActions
                   :name="row.name"
                   :actions="definition.rowActions"
+                  :events-href="eventsHref?.(row)"
+                  :labels="labels"
                   @select="(event, value) => onRowAction(event, value, row)"
                 />
               </template>

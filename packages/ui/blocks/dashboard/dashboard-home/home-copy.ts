@@ -1,5 +1,6 @@
 export const HOME_COPY = {
   greeting: 'Good morning',
+  viewInEvents: 'View in Events',
   comparison: 'vs previous 24 hours',
 
   dataTransferred: 'Data transferred',

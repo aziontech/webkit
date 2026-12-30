@@ -45,7 +45,7 @@ Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Current
 
 ### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
-`parts/revocation-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details, Replace and Download in one group and Delete alone in the last. Replace opens the drawer for that row (the `replaceKey` model); Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
+`parts/revocation-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details, Replace, Download and, with `eventsHref`, View in Events in one group and Delete alone in the last. Replace opens the drawer for that row (the `replaceKey` model); Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
 
 ### H. Create and Replace drawer — `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `Textarea`, `Kbd` (required)
 
@@ -71,20 +71,21 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the preview and the variants pass; the block never reads it. With `revocationLists` and `fetch` left out the page says No revocation lists yet, and the detail part with no `list`, nothing loading and no `error` says Revocation list not found. Status is never a field of the record: the page computes it from `nextUpdate` and `now`. The relative times of the tables (Next update, Revoked) read the same clock through a `ConfigProvider` with that `now`, so a row never reads Current beside a next update in the past.
 
-| Prop              | Type                                    | What it does                                                                                                                           |
-| ----------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `revocationLists` | `RevocationList[]`                      | The rows, filtered, sorted and paged in the browser. `[]` is an account with none.                                                     |
-| `loading`         | `boolean`                               | With no rows, the first load (skeleton rows, disabled controls); with rows, a refresh.                                                 |
-| `error`           | `string`                                | Why the load failed, in the danger `Alert` with Try again.                                                                             |
-| `defaultText`     | `string`                                | Search text the filter starts with.                                                                                                    |
-| `now`             | `Date`                                  | The time statuses are computed against. Left out, the page reads the clock when it opens; pass it when the page renders on the server. |
-| `saving`          | `boolean`                               | The create or replace request is in flight; the drawer locks and closes when it ends with no `saveError`.                              |
-| `saveError`       | `string`                                | Why the save failed, shown in the drawer with the values kept.                                                                         |
-| `deleting`        | `boolean`                               | The delete request is in flight; the dialog closes when it ends with no `deleteError`.                                                 |
-| `deleteError`     | `string`                                | Why the delete was refused.                                                                                                            |
-| `defaultPem`      | `string`                                | The PEM the drawer opens with.                                                                                                         |
-| `fetch`           | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Try again and a finished create, replace or delete call it again.                 |
-| `labels`          | `ViewRevocationListsLabels`             | Copy that replaces the English defaults of `lib/revocation-lists-copy.ts`, key by key; the detail part takes the same prop.            |
+| Prop              | Type                                    | What it does                                                                                                                                    |
+| ----------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `revocationLists` | `RevocationList[]`                      | The rows, filtered, sorted and paged in the browser. `[]` is an account with none.                                                              |
+| `loading`         | `boolean`                               | With no rows, the first load (skeleton rows, disabled controls); with rows, a refresh.                                                          |
+| `error`           | `string`                                | Why the load failed, in the danger `Alert` with Try again.                                                                                      |
+| `defaultText`     | `string`                                | Search text the filter starts with.                                                                                                             |
+| `now`             | `Date`                                  | The time statuses are computed against. Left out, the page reads the clock when it opens; pass it when the page renders on the server.          |
+| `saving`          | `boolean`                               | The create or replace request is in flight; the drawer locks and closes when it ends with no `saveError`.                                       |
+| `saveError`       | `string`                                | Why the save failed, shown in the drawer with the values kept.                                                                                  |
+| `deleting`        | `boolean`                               | The delete request is in flight; the dialog closes when it ends with no `deleteError`.                                                          |
+| `deleteError`     | `string`                                | Why the delete was refused.                                                                                                                     |
+| `defaultPem`      | `string`                                | The PEM the drawer opens with.                                                                                                                  |
+| `fetch`           | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Try again and a finished create, replace or delete call it again.                          |
+| `eventsHref`      | `(list) => string`                      | Builds the Events page filtered to a revocation list over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `labels`          | `ViewRevocationListsLabels`             | Copy that replaces the English defaults of `lib/revocation-lists-copy.ts`, key by key; the detail part takes the same prop.                     |
 
 | Model                | Type             | What it holds                                    |
 | -------------------- | ---------------- | ------------------------------------------------ |

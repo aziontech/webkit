@@ -1,6 +1,8 @@
 const rows = (count: number) => (count === 1 ? 'row' : 'rows')
 
 export const QUERY_EDITOR_COPY = {
+  pageActions: 'Database actions',
+  viewInEvents: 'View in Events',
   fallbackName: 'Database',
   tabTables: 'Tables',
   tabEditor: 'Editor',

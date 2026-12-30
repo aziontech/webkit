@@ -24,7 +24,7 @@ A medium `PageHeader` titled Invocation, singular because the page is one run, w
 
 ### B. Invocation summary — `Card`, `TableCellLink`, `Tooltip`, `CopyText`, `StatusIndicator`, `Button`, `DropdownMenu`, `IconButton` (required)
 
-`Card :padded="false"` with three bands. The subject band holds the function `TableCellLink` (its `Tooltip` says where it goes), the invocation ID in code type in a `CopyText`, and the run's `StatusIndicator` (loading while it runs); then Replay as a secondary `Button` (disabled while the run is still going), the Recent switcher, an outlined medium `Button` with the history glyph inside `DropdownMenu.Trigger` (its `Tooltip` inside the trigger, like the actions menu) that opens a `DropdownMenu` of the recent invocations with their status and start that swaps the page to the picked run, and the Invocation actions `IconButton` menu with Open in Real-Time Events and Function settings. The facts band lists Started, Completed, Duration and Location. The state band, on the canvas fill, shows the request that triggered the run in a `CopyText` and its outcome, in danger color when it failed.
+`Card :padded="false"` with three bands. The subject band holds the function `TableCellLink` (its `Tooltip` says where it goes), the invocation ID in code type in a `CopyText`, and the run's `StatusIndicator` (loading while it runs); then Replay as a secondary `Button` (disabled while the run is still going), the Recent switcher, an outlined medium `Button` with the history glyph inside `DropdownMenu.Trigger` (its `Tooltip` inside the trigger, like the actions menu) that opens a `DropdownMenu` of the recent invocations with their status and start that swaps the page to the picked run, and the Invocation actions `IconButton` menu with Function settings and, last, View in Events (a link, `eventsHref`). The facts band lists Started, Completed, Duration and Location. The state band, on the canvas fill, shows the request that triggered the run in a `CopyText` and its outcome, in danger color when it failed.
 
 ### C. Request path — `Subheader`, `FlowDiagram`, `StatusIndicator` (required)
 
@@ -46,21 +46,22 @@ While `loading` is set, the page heading stays over `Skeleton` blocks for the su
 
 The block takes the function and its recent invocations through props, owns the open invocation and the selected span as models, and emits its actions; it fetches nothing. `InvocationsFunction`, `InvocationsInvocation`, `InvocationsLog` and `InvocationsProps` are exported from `detail-invocations.vue`, and `sample.ts` holds the function and runs `variants/preview.vue` passes. The block never reads it: with either prop left out it shows its empty state.
 
-| Prop / model         | Type                      | What it does                                                                                       |
-| -------------------- | ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `functionDetail`     | `InvocationsFunction`     | The function (name, ID, runtime) and the path its requests take (service, resource, rule, origin). |
-| `invocations`        | `InvocationsInvocation[]` | Recent runs, newest first: their status, times, request, outcome, logs and trace spans.            |
-| `v-model:invocation` | `string`                  | The ID of the open run; empty opens the first. Picking one in Recent updates it.                   |
-| `v-model:span`       | `string`                  | The selected trace span; empty selects none. A request path node's jump sets it.                   |
-| `loading`            | `boolean`                 | The runs are loading: skeletons hold the summary, the path and the logs.                           |
-| `error`              | `string`                  | Why the runs could not load: a danger `Alert` with Try again under the heading.                    |
-| `labels`             | `InvocationsLabels`       | Copy that replaces the English defaults, key by key.                                               |
+| Prop / model         | Type                      | What it does                                                                                                                               |
+| -------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `functionDetail`     | `InvocationsFunction`     | The function (name, ID, runtime) and the path its requests take (service, resource, rule, origin).                                         |
+| `invocations`        | `InvocationsInvocation[]` | Recent runs, newest first: their status, times, request, outcome, logs and trace spans.                                                    |
+| `v-model:invocation` | `string`                  | The ID of the open run; empty opens the first. Picking one in Recent updates it.                                                           |
+| `v-model:span`       | `string`                  | The selected trace span; empty selects none. A request path node's jump sets it.                                                           |
+| `loading`            | `boolean`                 | The runs are loading: skeletons hold the summary, the path and the logs.                                                                   |
+| `error`              | `string`                  | Why the runs could not load: a danger `Alert` with Try again under the heading.                                                            |
+| `eventsHref`         | `string`                  | The Events page filtered to this function over the last 15 minutes; adds View in Events to the actions menu. Left out, the item is hidden. |
+| `labels`             | `InvocationsLabels`       | Copy that replaces the English defaults, key by key.                                                                                       |
 
-| Event               | Payload               | When                                                            |
-| ------------------- | --------------------- | --------------------------------------------------------------- |
-| `replay`            | `(event, invocation)` | Replay; the page starts the run and reports it through `toast`. |
-| `invocation-action` | `(event, value)`      | View in Events (`events`) or Function settings (`settings`).    |
-| `retry`             | `(event)`             | Try again in the load error alert; fetch the runs again.        |
+| Event               | Payload               | When                                                                        |
+| ------------------- | --------------------- | --------------------------------------------------------------------------- |
+| `replay`            | `(event, invocation)` | Replay; the page starts the run and reports it through `toast`.             |
+| `invocation-action` | `(event, value)`      | Function settings (`settings`); View in Events (`events`) follows its link. |
+| `retry`             | `(event)`             | Try again in the load error alert; fetch the runs again.                    |
 
 To go live, render the block from a page that owns the request and the route:
 
@@ -119,7 +120,7 @@ Then delete `sample.ts` and `variants/`; nothing else imports the sample.
 - **Durations:** milliseconds under a second ("412 ms"), seconds with two decimals above ("1.24 s"); log times relative ("+16 ms").
 - **Outcome:** the status code and one sentence, e.g. "502, the origin did not answer within the 1 s budget."
 - **Node actions:** "Show <name> in the trace".
-- **Menu:** "Open in Real-Time Events", "Function settings"; switcher "Recent", group "Recent invocations".
+- **Menu:** "Function settings", "View in Events"; switcher "Recent", group "Recent invocations".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility

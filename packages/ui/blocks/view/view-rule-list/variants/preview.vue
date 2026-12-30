@@ -23,6 +23,7 @@
 <template>
   <ViewRuleList
     :rules="rules"
+    events-href="/real-time-events?application=acme-store&period=15m"
     :saving="saving"
     @save="onSave"
   />

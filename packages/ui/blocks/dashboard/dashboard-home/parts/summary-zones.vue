@@ -20,11 +20,14 @@
   export interface SummaryZonesProps {
     /** The resources changed last. */
     zones: SummaryZone[]
+    /** Builds the address of the Events page filtered to one zone; left out, the row menu has no View in Events. */
+    eventsHref?: (zone: SummaryZone) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HomeCopy>
   }
 
   const props = withDefaults(defineProps<SummaryZonesProps>(), {
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -117,18 +120,48 @@
                 <DropdownMenuItem
                   value="view"
                   :label="copy.viewDetails"
-                />
+                >
+                  <template #leading
+                    ><i
+                      class="az az-eye"
+                      aria-hidden="true"
+                  /></template>
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   value="edit"
                   :label="copy.edit"
-                />
+                >
+                  <template #leading
+                    ><i
+                      class="az az-pencil"
+                      aria-hidden="true"
+                  /></template>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  v-if="eventsHref"
+                  value="events"
+                  :label="copy.viewInEvents"
+                  :href="eventsHref(row)"
+                >
+                  <template #leading
+                    ><i
+                      class="az az-real-time-events"
+                      aria-hidden="true"
+                  /></template>
+                </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   value="delete"
                   :label="copy.delete"
                   severity="danger"
-                />
+                >
+                  <template #leading
+                    ><i
+                      class="az az-trash"
+                      aria-hidden="true"
+                  /></template>
+                </DropdownMenuItem>
               </DropdownMenuGroup>
             </TableCellActions>
           </template>

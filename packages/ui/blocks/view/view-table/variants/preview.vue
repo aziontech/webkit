@@ -23,6 +23,7 @@
 <template>
   <ViewTable
     :resources="resources"
+    :events-href="(row) => `/real-time-events?resource=${row.name}&period=15m`"
     :deleting="deleting"
     @delete="onDelete"
   />

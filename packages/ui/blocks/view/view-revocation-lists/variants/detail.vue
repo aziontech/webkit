@@ -8,6 +8,7 @@
 <template>
   <RevocationListDetail
     :list="sampleRevocationListDetail"
+    :events-href="`/real-time-events?revocationList=${sampleRevocationListDetail.name}&period=15m`"
     :now="now"
   />
 </template>

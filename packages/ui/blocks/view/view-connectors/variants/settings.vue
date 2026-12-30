@@ -6,6 +6,7 @@
 <template>
   <ConnectorForm
     :connector="sampleConnector"
+    :events-href="`/real-time-events?connector=${sampleConnector.name}&period=15m`"
     connector-id="1742108"
     :buckets="sampleBuckets"
   />

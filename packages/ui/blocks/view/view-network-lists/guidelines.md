@@ -43,7 +43,7 @@ Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Active 
 
 ### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
-`parts/network-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details and Clone in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
+`parts/network-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details, Clone and, with `eventsHref`, View in Events in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
 
 ### H. Delete confirmation — `ConfirmDialog` (required)
 
@@ -65,16 +65,17 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 `networkLists` takes `NetworkList` records (`id`, `name`, `type`, `entries`, `active`, `modifiedAt`, `modifiedBy`); left out, the page says No network lists yet. The block only emits; the app removes the row and ends `deleting`, which closes the dialog. `sample.ts` holds the lists the preview and the variants pass. The detail part takes one record as `list` and emits `delete` and `retry`. With no `list` and nothing loading or failed, it says Network list not found. It reads `loading`, `error`, `deleting` and `deleteError` as the page does.
 
-| Prop                   | Type                     | What it does                                                                                                                    |
-| ---------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `networkLists`         | `NetworkList[]`          | The lists; filtered, sorted and paged in the browser. Left out, the list is empty.                                              |
-| `loading`              | `boolean`                | A request is in flight: with no rows it is the first load, with rows a refresh.                                                 |
-| `error`                | `string`                 | Why the lists could not load; a danger alert with Try again replaces the table.                                                 |
-| `defaultText`          | `string`                 | Search text the filter starts with, shown as a free-text token.                                                                 |
-| `deleting`             | `boolean`                | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
-| `deleteError`          | `string`                 | Why the delete was refused, shown in the dialog in place of the warning.                                                        |
-| `createDisabledReason` | `string`                 | Why creating a list is unavailable; set, Create network list stays focusable, disabled, with this text as its reason.           |
-| `labels`               | `ViewNetworkListsLabels` | Copy that replaces the English defaults, key by key.                                                                            |
+| Prop                   | Type                     | What it does                                                                                                                                 |
+| ---------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `networkLists`         | `NetworkList[]`          | The lists; filtered, sorted and paged in the browser. Left out, the list is empty.                                                           |
+| `loading`              | `boolean`                | A request is in flight: with no rows it is the first load, with rows a refresh.                                                              |
+| `error`                | `string`                 | Why the lists could not load; a danger alert with Try again replaces the table.                                                              |
+| `defaultText`          | `string`                 | Search text the filter starts with, shown as a free-text token.                                                                              |
+| `deleting`             | `boolean`                | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.              |
+| `deleteError`          | `string`                 | Why the delete was refused, shown in the dialog in place of the warning.                                                                     |
+| `createDisabledReason` | `string`                 | Why creating a list is unavailable; set, Create network list stays focusable, disabled, with this text as its reason.                        |
+| `eventsHref`           | `(list) => string`       | Builds the Events page filtered to a network list over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `labels`               | `ViewNetworkListsLabels` | Copy that replaces the English defaults, key by key.                                                                                         |
 
 | Event        | Payload                    | When                                                    |
 | ------------ | -------------------------- | ------------------------------------------------------- |

@@ -16,6 +16,8 @@
     label: string
     /** The leading glyph class. */
     icon: string
+    /** Where the item goes; set, it is a link. */
+    href?: string
   }
 
   export interface SummarySubjectBandProps {
@@ -35,8 +37,6 @@
     actionsLabel: string
     /** The groups of the actions menu. */
     menu: SummaryMenuItem[][]
-    /** Whether the items of the actions menu carry their glyph. */
-    showMenuIcons?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -47,7 +47,6 @@
     destination: '',
     visit: '',
     visitDisabledReason: '',
-    showMenuIcons: true,
     labels: () => ({})
   })
 
@@ -131,11 +130,9 @@
             :key="item.value"
             :value="item.value"
             :label="item.label"
+            :href="item.href"
           >
-            <template
-              v-if="showMenuIcons"
-              #leading
-            >
+            <template #leading>
               <i
                 :class="item.icon"
                 aria-hidden="true"

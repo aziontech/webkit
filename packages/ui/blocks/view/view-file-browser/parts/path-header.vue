@@ -1,6 +1,9 @@
 <script setup lang="ts">
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import IconButton from '@aziontech/ui/icon-button'
   import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
   import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
@@ -14,12 +17,15 @@
     crumbs: FileBrowserCrumb[]
     /** Add to files is unavailable, while the folder could not load. */
     disabled?: boolean
+    /** Address of the Events page filtered to this bucket; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<FileBrowserCopy>
   }
 
   const props = withDefaults(defineProps<PathHeaderProps>(), {
     disabled: false,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -30,6 +36,15 @@
   }>()
 
   const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
+
+  const headingMenu = computed(() => [
+    {
+      value: 'events',
+      label: copy.value.viewInEvents,
+      icon: 'az az-real-time-events',
+      href: props.eventsHref
+    }
+  ])
   const addHostEl = ref<HTMLElement | null>(null)
 
   defineExpose({
@@ -53,7 +68,7 @@
     </div>
     <div
       ref="addHostEl"
-      class="shrink-0"
+      class="flex grow items-center justify-between gap-(--spacing-xs) @md/path-header:grow-0"
     >
       <SplitButton
         :label="copy.addToFiles"
@@ -65,6 +80,23 @@
         @click="(event) => emit('add', event)"
         @item-click="(event, item) => emit('add-item', event, item)"
       />
+      <DropdownMenu
+        v-if="eventsHref"
+        :items="headingMenu"
+        side="bottom"
+        align="end"
+      >
+        <DropdownMenu.Trigger>
+          <Tooltip :content="copy.pageActions">
+            <IconButton
+              icon="az az-ellipsis"
+              variant="outline"
+              size="medium"
+              :aria-label="copy.pageActions"
+            />
+          </Tooltip>
+        </DropdownMenu.Trigger>
+      </DropdownMenu>
     </div>
   </header>
 </template>

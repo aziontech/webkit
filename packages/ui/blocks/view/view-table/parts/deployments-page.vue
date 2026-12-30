@@ -29,6 +29,8 @@
     promoting?: boolean
     /** Why the promotion was refused, shown in a danger alert in the dialog, which stays open. */
     promoteError?: string
+    /** Builds the address of the Events page filtered to one deployment; left out, the row menu has no View in Events. */
+    eventsHref?: (deployment: Deployment) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<TableCopy>
   }
@@ -40,6 +42,7 @@
     docsHref: '',
     promoting: false,
     promoteError: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -204,6 +207,7 @@
                 :pagination-props="paginationProps"
                 :loading="firstLoad || (fetching && items.length === 0)"
                 :filtered="filtersActive"
+                :events-href="eventsHref"
                 :labels="labels"
                 @open="(event, row) => emit('open', event, row)"
                 @action="(event, { value, row }) => onRowAction(event, value, row)"

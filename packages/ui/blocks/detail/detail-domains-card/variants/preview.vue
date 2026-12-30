@@ -4,5 +4,8 @@
 </script>
 
 <template>
-  <DetailDomainsCard :domains="sampleDomains" />
+  <DetailDomainsCard
+    :domains="sampleDomains"
+    :events-href="(row) => `/real-time-events?host=${row.domain}&period=15m`"
+  />
 </template>

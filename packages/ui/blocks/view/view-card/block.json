@@ -44,6 +44,7 @@
     "use-view-card.ts",
     "frameworks.ts",
     "parts/delete-applications-dialog.vue",
+    "parts/application-actions.vue",
     "parts/application-fields.vue",
     "parts/application-name.vue",
     "parts/application-table.vue",

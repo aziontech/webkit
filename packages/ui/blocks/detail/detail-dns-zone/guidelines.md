@@ -17,9 +17,9 @@ The detail page of a resource that owns a long list of records, here a DNS zone.
 
 ## Building blocks
 
-### A. Tab bar — `PageTabs`, `Tabs` (required)
+### A. Tab bar — `PageTabs`, `Tabs`, `DropdownMenu`, `IconButton`, `Tooltip` (required)
 
-A full-bleed `PageTabs` with one `Tabs.Trigger` per tab, Main settings first and Records second, in a `sticky top-0` wrapper on the canvas fill: each tab panel scrolls in the layout's content region under the bar, and only the open tab is mounted. See `skills/azion-ui-navigation`.
+A full-bleed `PageTabs` with one `Tabs.Trigger` per tab, Main settings first and Records second, in a `sticky top-0` wrapper on the canvas fill: each tab panel scrolls in the layout's content region under the bar, and only the open tab is mounted. With `eventsHref` the bar ends with the zone's … menu, an outlined `IconButton` named by a `Tooltip` that opens a `DropdownMenu` with View in Events, on every tab. See `skills/azion-ui-navigation`.
 
 ### B. Settings sections — `SettingsGroup`, `Card`, `ItemList`, `SettingsRow`, `Input`, `FieldDescription`, `FieldError` (required)
 
@@ -83,7 +83,7 @@ The page takes the zone, its records and both requests' state through props and 
 | `importable`           | `boolean`                      | Shows Import zone file beside Add record in the Records heading.                                                                              |
 | `createDisabledReason` | `string`                       | Why Add record is unavailable; set, Add record (heading and empty state) stays focusable, disabled, with this text as its reason.             |
 | `editDisabledReason`   | `string`                       | Why editing a record is unavailable; set, Edit in the row menu is disabled with this text as its reason.                                      |
-| `eventsHref`           | `string`                       | The Events page filtered to this zone; shows View in Events on the tab row. Left out, it is hidden.                                           |
+| `eventsHref`           | `string`                       | The Events page filtered to this zone; shows View in Events in the … menu at the end of the tab row. Left out, the menu is hidden.            |
 | `v-model:tab`          | `'main-settings' \| 'records'` | The open tab.                                                                                                                                 |
 | `labels`               | `DnsZoneDetailLabels`          | Copy that replaces the English defaults, key by key.                                                                                          |
 
