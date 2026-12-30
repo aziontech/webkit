@@ -109,7 +109,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "80.25 KB",
+    "limit": "80.3 KB",
     "entryOnly": true
   },
   {

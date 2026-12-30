@@ -9304,7 +9304,7 @@ Budget-raise: copy-text 6.65 KB → 8.15 KB (measured 8.10 KB): a value to copy 
 Budget-raise: table 16.55 KB → 17.15 KB (measured 17.10 KB): a header is named by its label and its width buttons share one Tab stop (A12-TBL-1).
 Budget-raise: table-head-cell 8.4 KB → 8.95 KB (measured 8.91 KB): a header is named by its label and its width buttons share one Tab stop (A12-TBL-1).
 Budget-raise: css-console 31.1 KB → 31.65 KB (measured 31.60 KB): a value to copy scrolls on one line, with the edge fade and the keyboard stop (A12-COPY-1).
-Budget-raise: data-table 80.1 KB → 80.25 KB (measured 80.19 KB): the width handle of the last column shown on a phone stays inside the table (A12-TBL-1).
+Budget-raise: data-table 80.1 KB → 80.3 KB (measured 80.25 KB): the width handle of the last column shown on a phone stays inside the table (A12-TBL-1).
 Budget-raise: console-application-scene 144.05 KB → 144.15 KB (measured 144.10 KB): the width handle of the last column shown on a phone stays inside the table (A12-TBL-1).
 Budget-raise: listing-index-section 61.7 KB → 61.75 KB (measured 61.72 KB): the width handle of the last column shown on a phone stays inside the table (A12-TBL-1).
 Budget-raise: listing-table-section 36 KB → 36.1 KB (measured 36.05 KB): the width handle of the last column shown on a phone stays inside the table (A12-TBL-1).
