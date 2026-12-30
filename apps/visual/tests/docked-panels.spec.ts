@@ -272,6 +272,113 @@ test.describe('docked panels of the console', () => {
     await expect(page.getByTestId('chart')).toHaveCount(0)
   })
 
+  test('a reload keeps every value of a filter, and the panel still finds events', async ({
+    page
+  }) => {
+    await page.goto(`${DEMOS}/console`)
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'azion-ui-demos:panel-events-filters',
+        JSON.stringify({ period: ['24h'], level: ['Error', 'Warning'] })
+      )
+      localStorage.setItem(
+        'azion-ui-demos:panel-events',
+        JSON.stringify({ open: true, dock: { pinned: true } })
+      )
+    })
+    await page.reload()
+    const events = panel(page, EVENTS)
+    await expect(events.getByText('Level = Error')).toBeVisible()
+    await expect(events.getByText('Level = Warning')).toBeVisible()
+    await expect(events.getByRole('button', { name: /^Open event:/ }).first()).toBeVisible()
+  })
+
+  test('a narrow window hides a pinned panel and a wide one brings it back, also after a reload', async ({
+    page
+  }) => {
+    await page.goto(`${DEMOS}${WORKLOAD}`)
+    await agent(page).click()
+    await pin(page, CHAT)
+    await page.setViewportSize({ width: 820, height: 800 })
+    await expect(panel(page, CHAT)).toHaveCount(0)
+    await page.reload()
+    await expect(actions(page)).toBeVisible()
+    await expect(panel(page, CHAT)).toHaveCount(0)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(panel(page, CHAT)).toBeVisible()
+    await expect(panel(page, CHAT)).toHaveAttribute('data-pinned', 'true')
+  })
+
+  test('an Events link inside the full-screen assistant hands the console to Events', async ({
+    page
+  }) => {
+    await page.goto(`${DEMOS}${WORKLOAD}`)
+    await agent(page).click()
+    const chat = panel(page, CHAT)
+    await chat.getByRole('button', { name: /in full screen$/ }).click()
+    await expect(chat).toHaveAttribute('data-full-screen', 'true')
+    await chat.getByRole('textbox', { name: 'Prompt' }).evaluate((prompt) => {
+      const link = document.createElement('a')
+      link.href = '/console/real-time-events?workload=resource-01&level=Error&level=Warning'
+      link.textContent = 'See the events'
+      prompt.closest('form, [data-slot="prompt-input"]')!.before(link)
+    })
+    await chat.getByRole('link', { name: 'See the events' }).click()
+    const events = panel(page, EVENTS)
+    await expect(events).toBeVisible()
+    await expect(events).toBeFocused()
+    await expect(events.getByText('Level = Error')).toBeVisible()
+    await expect(events.getByText('Level = Warning')).toBeVisible()
+    await expect(chat).toBeVisible()
+    await expect(chat).not.toHaveAttribute('data-full-screen')
+    await expect(page.locator('main').first()).toBeVisible()
+    expect(
+      await page
+        .locator('main')
+        .first()
+        .evaluate((el) => !el.closest('[inert]'))
+    ).toBe(true)
+  })
+
+  test('Open page carries the period of the chart, what is left out and the search', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(`${DEMOS}/console`)
+    const narrowing = {
+      period: ['2026-11-10T09:00:00.000Z/2026-11-10T11:00:00.000Z'],
+      'not.level': ['Info'],
+      search: ['get']
+    }
+    await page.evaluate((stored) => {
+      localStorage.setItem('azion-ui-demos:panel-events-filters', JSON.stringify(stored))
+      localStorage.setItem(
+        'azion-ui-demos:panel-events',
+        JSON.stringify({ open: true, dock: { pinned: true } })
+      )
+    }, narrowing)
+    await page.reload()
+    const events = panel(page, EVENTS)
+    await expect(events.getByText('Level != Info')).toBeVisible()
+    const box = (await events.getByTestId('chart').boundingBox())!
+    await page.mouse.move(box.x + box.width * 0.3, box.y + 40)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.5, box.y + 40)
+    await page.mouse.move(box.x + box.width * 0.7, box.y + 40)
+    await page.mouse.up()
+    const link = page.getByTestId('events-panel__page')
+    await expect(link).not.toHaveAttribute('href', new RegExp('T09%3A00%3A00'))
+    const facts = events.locator('dl').first()
+    const found = await facts.innerText()
+    await link.click()
+    await expect(page).toHaveURL(/period=2026.*not\.level=Info.*search=get/)
+    await expect(page.getByText('Level != Info')).toBeVisible()
+    await expect(page.locator('[data-block="view/view-events-explorer"] dl').first()).toHaveText(
+      found,
+      { useInnerText: true }
+    )
+  })
+
   test('Open page leads to Events with the same filter, and the panel steps aside', async ({
     page
   }) => {

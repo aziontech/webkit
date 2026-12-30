@@ -1,4 +1,5 @@
 import type { DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
+import type { FilterMenuValue as EventFilterValue } from '@aziontech/ui/filter-menu'
 import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
 import { computed, reactive, readonly, type Ref, ref, watch } from 'vue'
 import type { LocationQuery, LocationQueryRaw } from 'vue-router'
@@ -259,15 +260,57 @@ const incidentValue = (value: string) => {
   return incident ? incidentLabel(incident) : value
 }
 
+export interface EventsNarrowing {
+  filters: EventsExplorerFilters
+  exclusions: EventsExplorerFilters
+  search: string
+}
+
+const EXCLUDED = 'not.'
+const SEARCH = 'search'
+
+const textsOf = (value: unknown): string[] =>
+  [value]
+    .flat()
+    .filter((entry) => typeof entry === 'string' || typeof entry === 'number')
+    .map(String)
+    .filter(Boolean)
+
+const momentOf = (text = '') => {
+  const moment = new Date(text)
+  return text && !Number.isNaN(moment.getTime()) ? moment : null
+}
+
+const periodOf = (text: string): EventFilterValue => {
+  const [from, to] = text.split('/')
+  const [start, end] = [momentOf(from), momentOf(to)]
+  if (start && end ? start <= end : start || end) return { start, end }
+  return ['15m', '1h', '6h', '24h'].includes(text) ? text : defaultPeriod
+}
+
+const numericFields = new Set(
+  logFields
+    .filter((field) => recordedEvents.some((event) => typeof event[field.id] === 'number'))
+    .map((field) => field.id)
+)
+
+const valueOf = (key: string, text: string): EventFilterValue => {
+  if (key === 'period') return periodOf(text)
+  if (key === 'incident') return incidentValue(text)
+  const number = Number(text)
+  return numericFields.has(key) && Number.isFinite(number) ? number : text
+}
+
+const filtersAt = (query: LocationQueryRaw, prefix = '') =>
+  Object.fromEntries(
+    [...new Set(eventFilterKeys)].flatMap((key) => {
+      const values = textsOf(query[prefix + key]).map((text) => valueOf(key, text))
+      return values.length ? [[key, values]] : []
+    })
+  ) as EventsExplorerFilters
+
 export const eventFilters = (query: LocationQueryRaw): EventsExplorerFilters => {
-  const filters: EventsExplorerFilters = { period: [defaultPeriod] }
-  for (const key of new Set(eventFilterKeys)) {
-    const values = [query[key]].flat().filter((value) => typeof value === 'string' && value !== '')
-    if (values.length)
-      filters[key] = values.map((value) =>
-        key === 'incident' ? incidentValue(String(value)) : String(value)
-      )
-  }
+  const filters: EventsExplorerFilters = { period: [defaultPeriod], ...filtersAt(query) }
   for (const key of Object.keys(subjects) as EventSubject[]) {
     const [name] = filters[key] ?? []
     if (typeof name === 'string') subjects[key] = name
@@ -275,22 +318,37 @@ export const eventFilters = (query: LocationQueryRaw): EventsExplorerFilters => 
   return filters
 }
 
+export const eventsNarrowing = (query: LocationQueryRaw): EventsNarrowing => ({
+  filters: eventFilters(query),
+  exclusions: filtersAt(query, EXCLUDED),
+  search: textsOf(query[SEARCH])[0] ?? ''
+})
+
 export const filteredEventsQuery = (query: LocationQueryRaw) =>
   eventFilterKeys.some((key) => query[key])
 
-export const eventsQuery = (filters: EventsExplorerFilters): Record<string, string[]> =>
-  Object.fromEntries(
-    Object.entries(filters)
-      .map(([key, values]) => [
-        key,
-        (values ?? []).filter((value) => typeof value !== 'object').map(String)
-      ])
-      .filter(([, values]) => values.length)
-  )
+const textOf = (value: EventFilterValue): string => {
+  if (!value || typeof value !== 'object') return String(value ?? '')
+  const { start, end } = value
+  return `${start?.toISOString() ?? ''}/${end?.toISOString() ?? ''}`
+}
 
-export const eventsAddress = (filters: EventsExplorerFilters) =>
+const queryOf = (filters: EventsExplorerFilters, prefix = '') =>
+  Object.entries(filters).flatMap(([key, values]) => {
+    const texts = (values ?? []).map(textOf).filter(Boolean)
+    return texts.length ? [[prefix + key, texts] as const] : []
+  })
+
+export const eventsQuery = (narrowing: EventsNarrowing): Record<string, string[]> =>
+  Object.fromEntries([
+    ...queryOf(narrowing.filters),
+    ...queryOf(narrowing.exclusions, EXCLUDED),
+    ...(narrowing.search ? [[SEARCH, [narrowing.search]] as const] : [])
+  ])
+
+export const eventsAddress = (narrowing: EventsNarrowing) =>
   new URLSearchParams(
-    Object.entries(eventsQuery(filters)).flatMap(([key, values]) =>
+    Object.entries(eventsQuery(narrowing)).flatMap(([key, values]) =>
       values.map((value) => [key, value])
     )
   ).toString()
@@ -307,7 +365,13 @@ export const resourceEvents = (path: string, name: string) =>
   eventsOf(pathSubjects[path.split('/')[2] ?? ''] ?? 'resource', name)
 
 export const withoutEventFilters = (query: LocationQuery): LocationQuery =>
-  Object.fromEntries(Object.entries(query).filter(([key]) => !eventFilterKeys.includes(key)))
+  Object.fromEntries(
+    Object.entries(query).filter(
+      ([key]) =>
+        key !== SEARCH &&
+        !eventFilterKeys.includes(key.startsWith(EXCLUDED) ? key.slice(EXCLUDED.length) : key)
+    )
+  )
 
 const productSources: Record<string, string> = {
   applications: 'http',

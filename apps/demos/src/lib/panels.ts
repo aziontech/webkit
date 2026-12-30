@@ -3,9 +3,8 @@ import { leavingLink } from '@aziontech/ui/utils/leave-link'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { LocationQueryRaw, Router } from 'vue-router'
 
-import type { EventsExplorerFilters } from '../blocks/view-events-explorer.vue'
 import type { EventsPanelDock } from '../blocks/view-events-explorer-events-panel.vue'
-import { eventFilters, eventsAddress, eventsQuery, filteredEventsQuery } from './observe'
+import { eventsAddress, eventsNarrowing, eventsQuery, filteredEventsQuery } from './observe'
 import { readSetting, writeSetting } from './settings'
 
 export type ConsolePanel = 'assistant' | 'events'
@@ -52,17 +51,11 @@ export const panels = reactive<Record<ConsolePanel, PanelState>>({
 })
 
 export const eventsView = reactive({
-  filters: eventFilters(
-    Object.fromEntries(
-      Object.entries(stored('panel-events-filters')).map(([key, value]) => [key, String(value)])
-    )
-  ),
-  exclusions: {} as EventsExplorerFilters,
-  search: '',
+  ...eventsNarrowing(stored('panel-events-filters') as LocationQueryRaw),
   selectedKey: ''
 })
 
-export const eventsHref = computed(() => `${EVENTS_PATH}?${eventsAddress(eventsView.filters)}`)
+export const eventsHref = computed(() => `${EVENTS_PATH}?${eventsAddress(eventsView)}`)
 
 export type EventsPlace = 'page' | 'panel'
 
@@ -79,7 +72,7 @@ for (const name of ['assistant', 'events'] as const)
     ({ open, ...dock }) => writeSetting(`panel-${name}`, JSON.stringify({ open, dock }))
   )
 watch(
-  () => eventsQuery(eventsView.filters),
+  () => eventsQuery(eventsView),
   (query) => writeSetting('panel-events-filters', JSON.stringify(query))
 )
 
@@ -120,12 +113,7 @@ export const panelChat = reactive({
 export const eventsDocked = ref(false)
 
 function openEvents(query: LocationQueryRaw) {
-  Object.assign(eventsView, {
-    filters: eventFilters(query),
-    exclusions: {},
-    search: '',
-    selectedKey: ''
-  })
+  Object.assign(eventsView, eventsNarrowing(query), { selectedKey: '' })
   setPanel('events', true)
 }
 
@@ -147,7 +135,9 @@ export function useEventsLinks() {
       /^\/console/,
       ''
     )
-    const query = Object.fromEntries(searchParams)
+    const query = Object.fromEntries(
+      [...searchParams.keys()].map((key) => [key, searchParams.getAll(key)])
+    )
     if (path !== '/real-time-events') return
     if (!filteredEventsQuery(query)) return
     event.preventDefault()

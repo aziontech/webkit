@@ -1,24 +1,28 @@
 <script setup lang="ts">
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import { sampleCategories, sampleNow } from '../blocks/view-events-explorer.sample'
-  import ViewEventsExplorer, {
-    type EventsExplorerFilters
-  } from '../blocks/view-events-explorer.vue'
+  import ViewEventsExplorer from '../blocks/view-events-explorer.vue'
   import { useMockRequest } from '../lib/mock-request'
-  import { eventFilters, logEvents, logFields, withoutEventFilters } from '../lib/observe'
+  import {
+    type EventsNarrowing,
+    eventsNarrowing,
+    logEvents,
+    logFields,
+    withoutEventFilters
+  } from '../lib/observe'
   import { eventsChart } from '../lib/panels'
 
   const route = useRoute()
   const router = useRouter()
   const { loading, run: refresh } = useMockRequest(600)
 
-  const filters = ref<EventsExplorerFilters>(eventFilters(route.query))
+  const narrowing = ref<EventsNarrowing>(eventsNarrowing(route.query))
   let edited = false
 
-  const onFilters = (next: EventsExplorerFilters) => {
-    filters.value = next
+  const narrow = (next: Partial<EventsNarrowing>) => {
+    narrowing.value = { ...narrowing.value, ...next }
     const query = withoutEventFilters(route.query)
     if (Object.keys(query).length === Object.keys(route.query).length) return
     edited = true
@@ -28,22 +32,32 @@
   watch(
     () => route.query,
     (query) => {
-      if (!edited) filters.value = eventFilters(query)
+      if (!edited) narrowing.value = eventsNarrowing(query)
       edited = false
     }
   )
+
+  const part = <Key extends keyof EventsNarrowing>(key: Key) =>
+    computed({
+      get: () => narrowing.value[key],
+      set: (value) => narrow({ [key]: value })
+    })
+  const filters = part('filters')
+  const exclusions = part('exclusions')
+  const search = part('search')
 </script>
 
 <template>
   <ViewEventsExplorer
     v-model:chart-open="eventsChart.page"
-    :filters="filters"
+    v-model:filters="filters"
+    v-model:exclusions="exclusions"
+    v-model:search="search"
     :events="logEvents"
     :fields="logFields"
     :categories="sampleCategories"
     :now="sampleNow"
     :loading="loading"
-    @update:filters="onFilters"
     @refresh="refresh()"
     @retry="refresh()"
   />
