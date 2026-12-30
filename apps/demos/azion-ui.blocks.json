@@ -2049,7 +2049,7 @@
           "imports": {
             "../sample": "./ai-chat-drawer.sample"
           },
-          "checksum": "sha256:88bc99c9a70dfd62d031a262cd180be2210594f2e0325855eed2074b7068c893"
+          "checksum": "sha256:64d949a1e083780776ee71fcf41912324f4b9598ee461cb195a1d4f1b80f5e10"
         },
         {
           "path": "src/blocks/ai-chat-drawer.chat-drawer-copy.ts",
@@ -2064,7 +2064,7 @@
           "imports": {
             "./parts/ai-chat-structured-fields.vue": "./ai-chat-drawer-ai-chat-structured-fields.vue"
           },
-          "checksum": "sha256:1d6750f7049403d26901b4dcfeef1ba3d599ef5d01f0bb6d3ec6c9ad9f4a4168"
+          "checksum": "sha256:2737dbc691ca6d1937d0efa96aa1f07a5505c60003834ed3dd5c7db2ad76dc40"
         },
         {
           "path": "src/blocks/ai-chat-drawer.use-drawer-composer-focus.ts",

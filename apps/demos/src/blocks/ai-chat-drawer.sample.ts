@@ -484,6 +484,7 @@ export const sampleDrawerProps = {
 export const sampleConsole = {
   name: 'storefront',
   description: 'Workload, Production',
+  agent: 'Agent',
   details: 'Workload details',
   status: 'Status',
   statusValue: 'Errors above 4%',
