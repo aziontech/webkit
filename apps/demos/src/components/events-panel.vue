@@ -20,9 +20,9 @@
       v-model:filters="eventsView.filters"
       v-model:exclusions="eventsView.exclusions"
       v-model:search="eventsView.search"
-      v-model:page="eventsView.page"
       v-model:selected-key="eventsView.selectedKey"
       contained
+      paging="more"
       :events="logEvents"
       :fields="logFields"
       :categories="sampleCategories"

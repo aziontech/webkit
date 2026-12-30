@@ -58,7 +58,6 @@ export const eventsView = reactive({
   ),
   exclusions: {} as EventsExplorerFilters,
   search: '',
-  page: 1,
   selectedKey: ''
 })
 
@@ -113,7 +112,6 @@ function openEvents(query: LocationQueryRaw) {
     filters: eventFilters(query),
     exclusions: {},
     search: '',
-    page: 1,
     selectedKey: ''
   })
   setPanel('events', true)
@@ -130,11 +128,15 @@ export function useEventsLinks() {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')
   const take = (event: MouseEvent) => {
     const link = eventsDocked.value ? leavingLink(event) : null
-    if (!link || inEventsPanel(link)) return
-    const url = new URL(link.href)
-    const query = Object.fromEntries(url.searchParams)
-    const path = url.pathname.slice(base.length).replace(/^\/console/, '')
-    if (url.origin !== globalThis.location.origin || path !== '/real-time-events') return
+    const href = link?.getAttribute('href') ?? ''
+    if (!link || inEventsPanel(link) || !href.startsWith('/')) return
+    const { pathname, searchParams } = new URL(href, 'https://example.com')
+    const path = (pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname).replace(
+      /^\/console/,
+      ''
+    )
+    const query = Object.fromEntries(searchParams)
+    if (path !== '/real-time-events') return
     if (!filteredEventsQuery(query)) return
     event.preventDefault()
     openEvents(query)
