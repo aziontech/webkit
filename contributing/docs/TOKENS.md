@@ -70,6 +70,7 @@ Reference: `packages/ui/src/components/action/button/button.vue`.
 | `text-title-nested` | The page title of a deeper console page (detail, settings tab, create step): 14px semibold (600). `PageHeader` picks it when the page has breadcrumbs. Console type set only (CT-1) |
 | `text-body-lg` … `text-body-2xs` | Body copy |
 | `text-body-prose-md` | Long-form prose — body copy at `--leading-relaxed` (1.625); the `text-body-*` set is `snug` (1.375) |
+| `text-field` / `text-field-code` | A field's text, typed or picked, and the options it opens: 12px on a mouse, 16px on touch, in every size. See [One text size per kind of element](#one-text-size-per-kind-of-element) |
 | `text-label-sm` / `text-label-md` / `text-label-lg` | Labels, compact UI text |
 | `text-label-code-sm` / `text-label-code-md` / `text-label-code-lg` | Monospace code labels (filename bar, code lines, line numbers) |
 | `text-body-code-sm` | Monospace prose — a mono paragraph that WRAPS (the `label-code-*` set is `leading-none`, made for one-row-per-line code) |
@@ -96,6 +97,32 @@ Data values (stat numbers, amounts, the device code) are data, not headings, and
 These classes are **mobile-first**: font sizes can change at `sm`, `md`, etc. Do not duplicate breakpoint logic in components.
 
 Every text class tracks by its size, in `em`, so the tracking shrinks and grows with the font (decisions TRK-1 and TRK-2): `+0.025em` at 12px, `+0.015em` at 14px, `+0.01em` at 16px, `+0.005em` at 18px, `0` from 20px to 36px, `-0.015em` at 48px and `-0.02em` at 56px. Small text gets more air and only the display headings close in: `text-heading-3xl` and `text-heading-2xl` are `0` on phones and close to `-0.015em` / `-0.02em` at their desktop size. A responsive class takes the step of each size it renders at (`text-heading-sm` is `0.015em` at 14px, `0.01em` at 16px, `0.005em` at 18px). The mono classes (`text-label-code-*`, `text-body-code-*`), the overlines and the amounts (`-0.08em`, from the design) keep their own tracking. A fixed `rem` tracking on a heading that steps down on phones runs the words together. On phones the two display headings also open their word spaces to `0.06em` (`0` from `md`), because the space glyph is narrow at 30px. Any heading, amount or big-number role with tracking uses `em` or `0`, never `rem` or `px` (`packages/theme/test/heading-tracking.test.mjs`).
+
+### One text size per kind of element
+
+The size of a text belongs to the **kind** of element, never to the component, the place it sits in or its `size` prop. Two controls side by side read at one size on every device. A field needs 16px on touch, because iOS Safari zooms the page into any smaller one, so everything that reads as a field takes that step with it. The step lives in the theme ([`typography.js`](../../packages/theme/src/tokens/semantic/typography.js)), so no component writes a `pointer-coarse:text-*` for a field:
+
+| What it is | Mouse | Touch | Class |
+| --- | --- | --- | --- |
+| **Field**: a typed value, a picked value, the placeholder, an addon or dial code, and every option or row it opens; the search trigger, a command row, the page numbers and the page size | 12 px | 16 px | `text-field`, `text-field-code` in the code face |
+| **Small control or note**: a small or medium button, a menu item, a chip, a tag, a field label, helper and error text, a table heading, a group heading, a count, a tooltip | 12 px | 12 px | `text-label-sm`, `text-body-xs`; the `size` prop of a button |
+| **Page control and reading text**: a large button, a tab, a breadcrumb and the ghost `Select` in one, a side menu row, a table cell | 14 px | 14 px | `text-label-md`, `text-body-sm`; the `size` prop of a button |
+
+```html
+<!-- ❌ the picked value stays at 12px on a phone, beside a typed field at 16px -->
+<button role="combobox" class="text-label-sm">Active</button>
+<input class="text-label-sm pointer-coarse:text-body-md" />
+
+<!-- ✅ one class for both: 12px on a mouse, 16px on touch -->
+<button role="combobox" class="text-field">Active</button>
+<input class="text-field" />
+```
+
+- **The `size` prop of a field changes its height, never its text.** A button is the one control whose large size reads larger.
+- **Text set in more than one line** (`Textarea`, the markdown editor, a code editor) keeps its body class, because its line height is part of it, and still steps up to 16px on touch.
+- **A new kind of text gets a row here first**, not a size.
+
+The standard is gated by the styled suite [`text-sizes.test.ts`](../../packages/ui/src/test/text-sizes.test.ts): it renders every field at every size with the list it opens, the small controls and the page controls, on a mouse and on touch, and fails on any text off the size of its kind. [`touch-text-size.test.mjs`](../../packages/ui/test/standards/touch-text-size.test.mjs) fails a typed field in the source whose class stays under 16px on touch.
 
 ### Do not declare typography primitives in components
 

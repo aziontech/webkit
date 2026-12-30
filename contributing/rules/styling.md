@@ -611,6 +611,7 @@ padding: 0 var(--spacing-md);
 
 - Never frame a box in anything but `--border-default` at 1px (a selected, invalid or hovered state aside): `--border-muted` is for dividers, `--border-mark` for an empty checkbox, radio or switch.
 - Never write the height of a control, a row or a bar by hand (`h-8`, `min-h-12`, `pointer-coarse:min-h-11`): take the step of its kind from the height scale. Controls side by side take the same `size`.
+- Never size a field's text by hand: [`text-field`](../docs/TOKENS.md#one-text-size-per-kind-of-element) is 12px on a mouse and 16px on touch.
 - Never double a line: no two visible borders flush side by side or 1px apart. The container draws the outer frame; the parts inside draw only the dividers between themselves.
 - Never let the fills of two neighbouring list rows touch: inset the fill with `border-y border-transparent bg-clip-padding forced-colors:border-y-0`, keeping the row height.
 - Never build a navigation or menu list row other than the menu row (32px, 44px on touch, the inset fill, no list gap), and never give some of its rows another height.

@@ -88,6 +88,18 @@ start, no next arrow at the end, neither when everything fits. It is never drawn
 - **Use the component.** A block or a demo that needs a scrolling strip uses `Tabs.List` or
   `Carousel`, never its own arrows.
 
+## Sideways scrollers stay in their frame
+
+iOS pulls the content of a scroller out of its frame at each edge, and passes the rest of the swipe to the page. A strip or a table holds still instead:
+
+- **Hold only an axis that scrolls.** `overscroll-x-none` (never `overscroll-x-contain`, which still bounces) on a scroller while it overflows. A scroller that may fit, or that scrolls on two axes, takes [`useOverscroll`](../../packages/ui/src/composables/use-overscroll/use-overscroll.ts) and writes `:data-overscroll`: some engines trap the page's own scroll on an axis that is held but has nothing to scroll.
+- **The vertical axis belongs to the page.** A vertical swipe that starts on a table scrolls the page, unless the table hides rows and nothing around it scrolls.
+- **Read the distance with [`inlineScrollOf`](../../packages/ui/src/utils/inline-scroll.ts)**, never `Math.abs(el.scrollLeft)`: while iOS stretches the start edge `scrollLeft` is negative, and an absolute value reads the pull as scrolled content, so a start arrow and a fade appear on a strip at rest.
+- **Mask a layer around the scroller, not the scroller.** Safari can repaint a scroller blank when its mask changes under a finger.
+- **Nothing scrolls a strip back on its own.** Bring the active item into view when it changes or takes focus, never on scroll or resize.
+
+A row of applied filters is one of these strips: one line, small chips, the Clear action outside it (`FilterMenuStrip` in `components/data/filter-menu/parts/`).
+
 ## One contract for lists
 
 Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable take the same state surface, on the root or one of its parts (`CODE_QUALITY.md` 3.7):
@@ -207,6 +219,7 @@ on the page:
 
 ## Hard prohibitions
 
+- Never read a scrolled distance with `Math.abs(el.scrollLeft)`, and never leave a sideways scroller without `overscroll-x-none` (see [Sideways scrollers stay in their frame](#sideways-scrollers-stay-in-their-frame)).
 - Do not place text and a `CopyButton` side by side by hand, and do not break, shorten or end with "…" a value people copy: `CopyText` or the part of its kind above.
 - Do not cut the value of a fact: no `truncate`, `line-clamp-*` or `text-ellipsis` inside a `KeyValueList.Item` or a `<dd>`.
 
@@ -228,6 +241,7 @@ on the page:
 - **A fact shows its whole value**: [`fact-values.test.mjs`](../../packages/ui/test/standards/fact-values.test.mjs) (the toolkit tests) fails `truncate`, `line-clamp-*` or `text-ellipsis` on the value of a `KeyValueList.Item`, a `SummaryFact` or a `<dd>` in components, blocks, examples and the docs and demos apps, pinned both ways; `key-value-list.test.ts` measures the long-values example at a phone, a drawer and a desktop width.
 - **A value to copy keeps one line**: [`copy-values.test.mjs`](../../packages/ui/test/standards/copy-values.test.mjs) (the toolkit tests) fails a `CopyButton` placed by hand after a plain text value in blocks, examples and the docs and demos apps, outside a table cell. [`copy-value-line.test.ts`](../../packages/ui/src/test/copy-value-line.test.ts) and its examples twin render every block and example at 390 and 1280 px, find each value beside a copy button and fail one that takes two lines or whose button is more than 1px off its middle.
 - **ListState for every list** is held in review (`ui-craft`) and by `check:contracts` for the nine list components above; a hand-placed `EmptyState` around a list in an app is a review finding.
+- **Sideways scrollers stay in their frame** is gated by [`sideways-scroll.test.mjs`](../../packages/ui/test/standards/sideways-scroll.test.mjs), which fails a `Math.abs(…scrollLeft)` in any source and a sideways scroller without `overscroll-x-none`, and by the styled suite [`sideways-swipe.test.ts`](../../packages/ui/src/test/sideways-swipe.test.ts), which swipes tabs, filters and tables with a finger: nothing pulls a strip back, and a vertical swipe scrolls the page.
 - **`idle-scroll-arrow`** in the styled visual suite: [`apps/visual/tests/scroll-arrows.ts`](../../apps/visual/tests/scroll-arrows.ts) fails a visible, disabled previous or next arrow on the row of a sideways scroller or inside a carousel. [`probes.spec.ts`](../../apps/visual/tests/probes.spec.ts) runs it on the first example of every component and the primary state of every block at 390 and 1280, [`demos.spec.ts`](../../apps/visual/tests/demos.spec.ts) on every demo route, and [`scroll-arrows-detector.spec.ts`](../../apps/visual/tests/scroll-arrows-detector.spec.ts) pins it both ways. `tabs.test.ts` and `carousel.test.ts` hold the two components.
 - Examples: each mutually-exclusive state is shown in an example (`examples/<name>/`, Loading / Disabled / Empty / Invalid), so the docs page and the visual suite show it.
 
