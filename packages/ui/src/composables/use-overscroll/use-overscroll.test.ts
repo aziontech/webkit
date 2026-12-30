@@ -97,4 +97,17 @@ describe('useOverscroll', () => {
     await settle()
     expect(held()).toBeNull()
   })
+  it.each(['touchstart', 'pointerenter'])(
+    'lets the page take the block axis at the next %s after the page grew',
+    async (gesture) => {
+      const { held, content } = mount(50, 400)
+      await settle()
+      expect(held()).toBe('block')
+      const scroller = content.parentElement!
+      scroller.parentElement!.style.paddingBottom = '3000px'
+      scroller.dispatchEvent(new Event(gesture))
+      await nextTick()
+      expect(held()).toBeNull()
+    }
+  )
 })

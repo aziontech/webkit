@@ -1,5 +1,7 @@
 import { type MaybeRefOrGetter, onScopeDispose, readonly, type Ref, ref, toValue, watch } from 'vue'
 
+import { useElementListener } from '../use-element-listener'
+
 /** The axes a scroller holds inside its frame, for `data-overscroll`. */
 export type OverscrollAxes = 'inline' | 'block' | 'inline block'
 
@@ -49,7 +51,6 @@ export function useOverscroll(
 ): UseOverscrollReturn {
   const overscroll = ref<OverscrollAxes | null>(null)
   let observer: ResizeObserver | null = null
-  let added: MutationObserver | null = null
 
   const measure = (): void => {
     const el = toValue(scroller)
@@ -63,24 +64,6 @@ export function useOverscroll(
   const stop = (): void => {
     observer?.disconnect()
     observer = null
-    added?.disconnect()
-    added = null
-  }
-
-  const watchAround = (el: HTMLElement, sizes: ResizeObserver): void => {
-    const around = scrollersAround(el)
-    const watchContent = (): void => {
-      for (const node of around)
-        for (const target of [node, ...node.children]) sizes.observe(target)
-    }
-    watchContent()
-    sizes.observe(document.body)
-    if (!around.length) return
-    added = new MutationObserver(() => {
-      watchContent()
-      measure()
-    })
-    for (const node of around) added.observe(node, { childList: true })
   }
 
   watch(
@@ -92,11 +75,12 @@ export function useOverscroll(
       observer = new ResizeObserver(measure)
       observer.observe(el)
       for (const child of el.children) observer.observe(child)
-      if (block) watchAround(el, observer)
     },
     { flush: 'post', immediate: true }
   )
   onScopeDispose(stop)
+  useElementListener(scroller, 'pointerenter', measure, { passive: true })
+  useElementListener(scroller, 'touchstart', measure, { passive: true })
 
   return { overscroll: readonly(overscroll) }
 }
