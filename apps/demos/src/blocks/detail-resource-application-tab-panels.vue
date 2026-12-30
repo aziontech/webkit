@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import type { FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
   import { computed } from 'vue'
 
@@ -53,8 +52,6 @@
     /** The remove was confirmed in its dialog, or a pick that was only staged was dropped. */
     remove: [key: string]
     create: [key: string]
-    /** An item of the application actions menu was picked, `copy-url` or `settings`. */
-    'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** New version was pressed on the Versions tab. */
     'add-version': [event: MouseEvent]
   }>()
@@ -81,7 +78,6 @@
         <ApplicationOverview
           :application="application"
           @open-version="activeTab = 'versions'"
-          @application-action="(event, value) => emit('application-action', event, value)"
         />
         <TopologyPanel
           v-model:open-keys="openKeys"

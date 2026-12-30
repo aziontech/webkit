@@ -91,7 +91,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `readonly` | `boolean` | `false` | Marks the field read-only: value is visible, focusable and copyable but not editable. Keeps the filled field (surface and solid border) with no hover border and a default cursor (`data-readonly`); distinct from the disabled field. |
 | `required` | `boolean` | `false` | Marks the field as required; sets native `required` and `aria-required`. Visual indicator (asterisk) is owned by the wrapping form-field, not by this component. |
 | `invalid` | `boolean` | `false` | Applies the invalid border + ring tokens and sets `aria-invalid`. |
-| `monospace` | `boolean` | `false` | Sets the value and placeholder in the monospace code face (`.text-label-code-sm`) for CLI commands, IDs, tokens and hashes (`data-monospace`). |
+| `monospace` | `boolean` | `false` | Sets the value and placeholder in the monospace code face (`.text-field-code`) for CLI commands, IDs, tokens and hashes (`data-monospace`). |
 
 Two-way values (`v-model`) are in [v-model](#v-model).
 
@@ -112,7 +112,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 - Visual states: `default`, `hover`, `focus-visible`, `filled`, `disabled`, `readonly`, `invalid`
 - Password managers: the `<input>` carries `data-1p-ignore`, `data-lpignore`, `data-bwignore` and `data-form-type="other"` unless it is a credential or identity field, `autocomplete` set to any token but `off`. `type="email"` alone does not count: a profile or settings address is not a sign-in, so a login or contact field states `autocomplete` (`username`, `email`). A read-only field always carries them. This keeps 1Password, LastPass, Bitwarden and Dashlane from offering a sign-in on ordinary fields (names, IDs, searches) while login fields stay fillable. A consumer attr (e.g. `data-1p-ignore="false"`) wins.
-- `data-monospace` mirrors the `monospace` prop: the value and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
+- `data-monospace` mirrors the `monospace` prop: the value and the placeholder render in `.text-field-code` instead of `.text-field`.
 - `data-slot="input"` marks the root, so an `InputGroup` that holds the field drops its border and radius and the group's own frame is the only line around it
 - `data-size` mirrors the `size` prop
 - `data-disabled` mirrors the `disabled` prop: the value, the placeholder and the leading and trailing adornments take `var(--text-disabled)`
@@ -134,7 +134,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 ## Responsive
 
-- Touch: on coarse pointers (`pointer-coarse:`) the typed text steps up to 16 px (`text-body-md`; `text-label-code-lg` in the code face), so iOS Safari does not zoom the page when the field takes focus; fine pointers keep the dense size.
+- Touch: `text-field` (`text-field-code` in the code face) draws the text at 12 px on a mouse and 16 px on a coarse pointer, at every `size`, so iOS Safari does not zoom the page when the field takes focus and a typed field reads like the picked fields beside it.
 
 ## Examples
 

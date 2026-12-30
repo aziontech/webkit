@@ -1,13 +1,12 @@
 <script setup lang="ts">
   import type { TableColumn } from '@aziontech/ui/data-table'
   import type { FilterMenuModel, FilterMenuValue } from '@aziontech/ui/filter-menu'
-  import IconButton from '@aziontech/ui/icon-button'
   import Resizable from '@aziontech/ui/resizable'
-  import Tooltip from '@aziontech/ui/tooltip'
   import type { TraceSpan, TraceView } from '@aziontech/ui/trace'
   import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref } from 'vue'
 
+  import { defaultPeriod } from './view-events-explorer.event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
   import { useEventsExplorerColumns } from './view-events-explorer.use-events-explorer-columns'
   import { useEventsExplorerDocument } from './view-events-explorer.use-events-explorer-document'
@@ -21,11 +20,13 @@
   import { useEventsExplorerSelection } from './view-events-explorer.use-events-explorer-selection'
   import { useEventsExplorerVolume } from './view-events-explorer.use-events-explorer-volume'
   import { useFieldsFold } from './view-events-explorer.use-fields-fold'
+  import { useLogPageScroll } from './view-events-explorer.use-log-page-scroll'
   import DocumentPanel from './view-events-explorer-document-panel.vue'
   import EventsError from './view-events-explorer-events-error.vue'
   import EventsTable from './view-events-explorer-events-table.vue'
   import EventsToolbar from './view-events-explorer-events-toolbar.vue'
   import FieldsPanel from './view-events-explorer-fields-panel.vue'
+  import FieldsToggle from './view-events-explorer-fields-toggle.vue'
   import LogSummary from './view-events-explorer-log-summary.vue'
 
   /** Severity of an event; it colors the level tag and stacks the volume chart. */
@@ -156,6 +157,8 @@
     error?: ResourceErrorInput
     /** IANA time zone the times, the chart and the period are written in. */
     timeZone?: string
+    /** The explorer sits in a panel of the console: the fields panel starts closed and an open event stays inside, beside the log or over it, never in a drawer. */
+    contained?: boolean
     /** An extra test every event must pass besides the filters, such as a typed query. */
     match?: (event: EventsExplorerEvent) => boolean
     /** Copy that replaces the English defaults, key by key. */
@@ -176,6 +179,7 @@
     loading: false,
     error: undefined,
     timeZone: 'UTC',
+    contained: false,
     match: undefined,
     labels: () => ({})
   })
@@ -188,12 +192,14 @@
   }>()
 
   const filters = defineModel<EventsExplorerFilters>('filters', {
-    default: () => ({ period: ['24h'] })
+    default: () => ({ period: [defaultPeriod] })
   })
   const search = defineModel<string>('search', { default: '' })
   const page = defineModel<number>('page', { default: 1 })
   const pageSize = defineModel<number>('pageSize', { default: 25 })
   const selectedKey = defineModel<string>('selectedKey', { default: '' })
+  /** The volume chart is shown; while unset it shows wherever there is height for it. */
+  const chartOpen = defineModel<boolean>('chartOpen', { default: undefined as never })
   const exclusions = defineModel<EventsExplorerFilters>('exclusions', {
     default: () => ({})
   })
@@ -231,29 +237,33 @@
     return period && typeof period === 'object' ? format.formatPeriod(period) : ''
   })
   const volume = useEventsExplorerVolume(props, filters, log, format, readCopy)
-  const busy = computed(() => props.loading)
 
-  const fieldsOpen = ref(true)
+  const fieldsOpen = ref(!props.contained)
   const fieldsWidth = ref(defaultFieldsWidth)
   const documentWidth = ref(400)
+  const rootEl = ref<HTMLElement | null>(null)
   const explorerEl = ref<HTMLElement | null>(null)
-  const { showFieldsPanel, isWide } = useEventsExplorerLayout({
+  const { showFieldsPanel, isWide, isNarrow, isPage, isShort } = useEventsExplorerLayout({
     fieldsOpen,
     fieldsWidth,
     documentWidth,
-    explorerEl
+    rootEl,
+    explorerEl,
+    contained: () => props.contained,
+    documentOpen: () => Boolean(selectedKey.value)
   })
   const compactLog = computed(() => !isWide.value)
+  useLogPageScroll({ rootEl, explorerEl, isPage, page })
 
-  const { shownColumns, toggleColumn, columns, genericColumns } = useEventsExplorerColumns(
-    log,
-    compactLog
-  )
+  const { shownColumns, toggleColumn, columns, genericColumns, foldedFields, shownFields } =
+    useEventsExplorerColumns(log, compactLog, isNarrow)
 
   const selection = useEventsExplorerSelection(selectedKey, matchedEvents, isWide, (event, row) =>
     emit('select', event, log.sourceEvents.value.find((record) => record.id === row.id) ?? row)
   )
   const { documentEvent, documentDrawerOpen, documentPaneExpanded, closeDocument } = selection
+
+  const covered = computed(() => props.contained && documentDrawerOpen.value)
 
   useFieldsFold(documentPaneExpanded, explorerEl, fieldsOpen)
   const { documentFields, documentRows, documentTabs } = useEventsExplorerDocument(
@@ -273,12 +283,16 @@
 
 <template>
   <div
+    ref="rootEl"
     data-block="view/view-events-explorer"
     data-layout-fill
-    class="flex h-dvh min-h-0 flex-col"
+    :data-contained="contained || null"
+    :data-narrow="isNarrow || null"
+    :data-page="isPage || null"
+    class="flex h-dvh min-h-0 flex-col data-page:overflow-y-auto data-page:overscroll-y-contain"
   >
     <header
-      class="flex shrink-0 flex-col gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-lg) py-(--spacing-sm)"
+      class="z-10 shrink-0 border-b border-(--border-default) bg-(--bg-canvas) px-(--spacing-lg) py-(--spacing-sm) in-data-page:top-0 in-data-page:[@media(height>=40rem)]:sticky"
     >
       <slot
         name="toolbar"
@@ -291,7 +305,7 @@
           :properties="filterProperties"
           :custom-period-label="customPeriodLabel"
           :time-zone="timeZone"
-          :loading="busy"
+          :loading="loading"
           :export-disabled="!tableEl"
           :disabled="!!error"
           :labels="labels"
@@ -303,7 +317,7 @@
 
     <section
       ref="explorerEl"
-      class="relative flex min-h-0 min-w-0 flex-1 overflow-hidden"
+      class="relative flex min-h-0 min-w-0 flex-1 overflow-hidden in-data-page:flex-[1_0_auto]"
     >
       <Resizable
         orientation="horizontal"
@@ -326,7 +340,7 @@
             :categories="eventFieldCategories"
             :events="matchedEvents"
             :shown-columns="shownColumns"
-            :count-state="busy ? 'loading' : error ? 'unknown' : 'ready'"
+            :count-state="loading ? 'loading' : error ? 'unknown' : 'ready'"
             :labels="labels"
             @toggle-column="toggleColumn"
           />
@@ -337,24 +351,20 @@
           :aria-label="copy.resizeFieldsAriaLabel"
         />
         <Resizable.Pane :aria-label="copy.eventsPaneAriaLabel">
-          <div class="flex h-full min-h-0 min-w-0 flex-1">
+          <div
+            class="isolate flex h-full min-h-0 min-w-0 flex-1"
+            :inert="covered || undefined"
+          >
             <div
               v-if="error"
               class="flex min-w-0 flex-1 flex-col overflow-hidden p-(--spacing-md)"
             >
-              <Tooltip
+              <FieldsToggle
                 v-if="showFieldsPanel && !fieldsOpen"
-                :content="copy.showFieldsAriaLabel"
+                v-model:open="fieldsOpen"
+                :labels="labels"
                 class="mb-(--spacing-sm) self-start"
-              >
-                <IconButton
-                  icon="az az-panel-left-open"
-                  variant="ghost"
-                  size="small"
-                  :aria-label="copy.showFieldsAriaLabel"
-                  @click="fieldsOpen = true"
-                />
-              </Tooltip>
+              />
               <EventsError
                 :error="error"
                 :labels="labels"
@@ -366,7 +376,9 @@
               class="flex min-w-0 flex-1 flex-col overflow-hidden"
             >
               <LogSummary
-                :loading="busy"
+                v-model:chart-open="chartOpen"
+                :loading="loading"
+                :short="isShort"
                 :summary="volume.summary.value"
                 :error-share-label="volume.errorShareLabel.value"
                 :series="volume.volumeSeries.value"
@@ -380,18 +392,10 @@
                   v-if="showFieldsPanel"
                   #leading
                 >
-                  <Tooltip
-                    :content="fieldsOpen ? copy.hideFieldsAriaLabel : copy.showFieldsAriaLabel"
-                  >
-                    <IconButton
-                      :icon="fieldsOpen ? 'az az-panel-left-close' : 'az az-panel-left-open'"
-                      variant="ghost"
-                      size="small"
-                      :aria-label="fieldsOpen ? copy.hideFieldsAriaLabel : copy.showFieldsAriaLabel"
-                      :aria-pressed="fieldsOpen"
-                      @click="fieldsOpen = !fieldsOpen"
-                    />
-                  </Tooltip>
+                  <FieldsToggle
+                    v-model:open="fieldsOpen"
+                    :labels="labels"
+                  />
                 </template>
               </LogSummary>
 
@@ -402,6 +406,9 @@
                 :events="matchedEvents"
                 :columns="columns"
                 :generic-columns="genericColumns"
+                :folded-fields="foldedFields"
+                :shown-fields="shownFields"
+                :grow="isPage"
                 :status-field="log.eventField('status')"
                 :selected-key="selectedKey"
                 :compact="compactLog"
@@ -409,7 +416,7 @@
                 :paging="paging"
                 :more-rows="moreRows"
                 :loading-more="loadingMore"
-                :loading="busy"
+                :loading="loading"
                 :no-traffic="noTraffic"
                 :filtered="filterActive || log.matchNarrows.value"
                 :format-clock="format.formatEventClockSeconds"
@@ -435,6 +442,7 @@
           :aria-label="copy.documentPaneAriaLabel"
         >
           <DocumentPanel
+            v-if="!covered"
             v-model:trace-view="traceView"
             variant="pane"
             :collapsed="!documentPaneExpanded"
@@ -457,27 +465,27 @@
           </DocumentPanel>
         </Resizable.Pane>
       </Resizable>
-    </section>
 
-    <DocumentPanel
-      v-model:open="documentDrawerOpen"
-      v-model:trace-view="traceView"
-      variant="drawer"
-      :event="documentEvent"
-      :fields="documentFields"
-      :rows="documentRows"
-      :tabs="documentTabs"
-      :labels="labels"
-    >
-      <template
-        v-if="$slots['document-fields']"
-        #document-fields="fieldsSlot"
+      <DocumentPanel
+        v-model:open="documentDrawerOpen"
+        v-model:trace-view="traceView"
+        :event="documentEvent"
+        :fields="documentFields"
+        :rows="documentRows"
+        :tabs="documentTabs"
+        :labels="labels"
+        :variant="contained ? 'cover' : 'drawer'"
       >
-        <slot
-          name="document-fields"
-          v-bind="fieldsSlot"
-        />
-      </template>
-    </DocumentPanel>
+        <template
+          v-if="$slots['document-fields']"
+          #document-fields="fieldsSlot"
+        >
+          <slot
+            name="document-fields"
+            v-bind="fieldsSlot"
+          />
+        </template>
+      </DocumentPanel>
+    </section>
   </div>
 </template>

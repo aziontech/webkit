@@ -16,6 +16,8 @@
     label: string
     /** The leading glyph class. */
     icon: string
+    /** Where the item goes; set, it is a link. */
+    href?: string
   }
 
   export interface SummarySubjectBandProps {
@@ -32,11 +34,9 @@
     /** Why Visit is unavailable yet; set, Visit stays in place but disabled with this reason. */
     visitDisabledReason?: string
     /** The accessible name and tooltip of the actions menu. */
-    actionsLabel: string
-    /** The groups of the actions menu. */
-    menu: SummaryMenuItem[][]
-    /** Whether the items of the actions menu carry their glyph. */
-    showMenuIcons?: boolean
+    actionsLabel?: string
+    /** The groups of the actions menu, on a page with no tabs; with tabs the menu is on the tabs line and this stays empty. */
+    menu?: SummaryMenuItem[][]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -47,7 +47,8 @@
     destination: '',
     visit: '',
     visitDisabledReason: '',
-    showMenuIcons: true,
+    actionsLabel: '',
+    menu: () => [],
     labels: () => ({})
   })
 
@@ -108,6 +109,7 @@
       </div>
       <slot name="actions" />
       <DropdownMenu
+        v-if="menu.length"
         side="bottom"
         align="end"
         @select="(event, value) => emit('select', event, value)"
@@ -131,11 +133,9 @@
             :key="item.value"
             :value="item.value"
             :label="item.label"
+            :href="item.href"
           >
-            <template
-              v-if="showMenuIcons"
-              #leading
-            >
+            <template #leading>
               <i
                 :class="item.icon"
                 aria-hidden="true"

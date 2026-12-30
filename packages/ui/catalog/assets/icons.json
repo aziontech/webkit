@@ -2654,6 +2654,15 @@
    "keywords": ["tiles","dashboard","objects column","th large"]
   },
   {
+   "name": "az-panel-bottom",
+   "class": "az az-panel-bottom",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "layout",
+   "label": "Move a panel to the bottom of the screen",
+   "keywords": ["layout"]
+  },
+  {
    "name": "az-panel-left",
    "class": "az az-panel-left",
    "set": "azionicons",
@@ -2678,6 +2687,15 @@
    "group": "interface",
    "category": "layout",
    "label": "Show the side panel",
+   "keywords": ["layout"]
+  },
+  {
+   "name": "az-panel-right",
+   "class": "az az-panel-right",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "layout",
+   "label": "Move a panel to the right side of the screen",
    "keywords": ["layout"]
   },
   {

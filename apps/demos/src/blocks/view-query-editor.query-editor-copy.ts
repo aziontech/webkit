@@ -1,6 +1,8 @@
 const rows = (count: number) => (count === 1 ? 'row' : 'rows')
 
 export const QUERY_EDITOR_COPY = {
+  pageActions: 'Database actions',
+  viewInEvents: 'View in Events',
   fallbackName: 'Database',
   tabTables: 'Tables',
   tabEditor: 'Editor',
@@ -196,3 +198,15 @@ export const QUERY_EDITOR_COPY = {
 }
 
 export type QueryEditorCopy = typeof QUERY_EDITOR_COPY
+
+export const databaseMenu = (copy: QueryEditorCopy, eventsHref = '') =>
+  eventsHref
+    ? [
+        {
+          value: 'events',
+          label: copy.viewInEvents,
+          icon: 'az az-real-time-events',
+          href: eventsHref
+        }
+      ]
+    : []

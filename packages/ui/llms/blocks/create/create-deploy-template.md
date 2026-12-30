@@ -119,7 +119,19 @@ Then delete `sample.ts` and every import of it.
 
 ## Copy
 
-In full on the API page: [create-deploy-template/api.md](create-deploy-template/api.md#copy).
+- **Translate or reword through `labels`:** every string lives in `deploy-template-copy.ts`; pass `labels` with any key (`{ connectTitle: 'Conecte um provedor Git' }`) to replace it.
+- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb.
+- **Breadcrumb:** the entry point, then the template name, e.g. "Start from a template" then "Nuxt E-commerce".
+- **Back control:** `aria-label` names the destination, e.g. "Back to Creation Center".
+- **Git step:** title states the task, e.g. "Connect a Git provider"; description one sentence saying what happens, e.g. "Nuxt E-commerce is cloned into a repository in your account, then deployed from it on every push."
+- **Provider buttons:** verb first, e.g. "Continue with GitHub"; the link names the place, e.g. "Manage connected providers".
+- **Form heading:** e.g. "Deploy your project"; settings labels 1 to 3 words with the constraint in the description, e.g. "You can find this token in the API credentials of your store."
+- **Groups:** "Build and output settings", "Environment variables"; rows "Key", "Value", "Secret"; the reveal control "Show value" or "Hide value".
+- **Errors:** "<label> is required.", e.g. "Root directory is required."
+- **Upload:** breadcrumb "Upload a project"; "Project files"; "Root (/)" with "Select a file".
+- **Import:** breadcrumb "Import from Git"; preview "Import and deploy the acme-web repository from GitHub."
+- **Commit:** "Deploy", the same verb on the button and in the run that follows.
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash in labels or `aria-label`s, no parentheses in labels.
 
 ## Accessibility
 

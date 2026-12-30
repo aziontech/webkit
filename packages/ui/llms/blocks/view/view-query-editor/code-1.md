@@ -21,6 +21,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-query-editor/types.ts`
 - `blocks/view/view-query-editor/parts/no-tables-state.vue`
 - `blocks/view/view-query-editor/composables/use-query-editor-deletes.ts`
+- `blocks/view/view-query-editor/composables/use-query-editor-results.ts`
 - `blocks/view/view-query-editor/composables/use-query-editor-tables.ts`
 - `blocks/view/view-query-editor/composables/use-side-panel.ts`
 - `blocks/view/view-query-editor/composables/use-import-drawer.ts`

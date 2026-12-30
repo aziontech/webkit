@@ -6,7 +6,13 @@
   import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed } from 'vue'
 
-  import { hintSegments, RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './detail-resource.resource-copy'
+  import {
+    hintSegments,
+    RESOURCE_COPY,
+    type ResourceCopy,
+    resourceMenu,
+    resourceTabsOf
+  } from './detail-resource.resource-copy'
   import ResourceErrorState from './detail-resource-resource-error-state.vue'
   import ResourceGetStarted from './detail-resource-resource-get-started.vue'
   import ResourcePageSkeleton from './detail-resource-resource-page-skeleton.vue'
@@ -68,6 +74,8 @@
     resourcesHref?: string
     /** Builds the address a tab with no slot content links to. Left out, the tab links to its route under the resources list (`/resources/web-app/versions`). */
     tabHref?: (tab: ResourceDetailTab) => string
+    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ResourceDetailLabels
   }
@@ -78,10 +86,12 @@
     error: '',
     resourcesHref: '/resources',
     tabHref: undefined,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
+    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
     'resource-action': [
       event: globalThis.MouseEvent | globalThis.KeyboardEvent,
       value: DropdownMenuItemValue
@@ -112,6 +122,17 @@
 
   const resourceTabs = computed(() => resourceTabsOf(copy.value))
   const { enterFrom } = useEnterFrom(() => resourceTabs.value.map((tab) => tab.value), activeTab)
+
+  const menu = computed(() => {
+    const { domain = '', deploymentId = '', unavailable = [] } = props.resource ?? {}
+    return resourceMenu(copy.value, {
+      addressed:
+        Boolean(domain && deploymentId) &&
+        !unavailable.includes('deployment') &&
+        !unavailable.includes('domains'),
+      eventsHref: props.eventsHref
+    })
+  })
 
   const tabAddress = computed(() =>
     props.tabHref
@@ -146,6 +167,9 @@
         v-model="activeTab"
         :heading="resource.name"
         :tabs="resourceTabs"
+        :menu="menu"
+        :menu-label="copy.resourceActions"
+        @menu-select="(event, value) => emit('resource-action', event, value)"
       />
 
       <Transition
@@ -170,7 +194,6 @@
                   <ResourceSummaryCard
                     :resource="resource"
                     :labels="labels"
-                    @action="(event, value) => emit('resource-action', event, value)"
                   >
                     <template #source>
                       <Button

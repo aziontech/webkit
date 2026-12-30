@@ -14,6 +14,13 @@
    "file": "examples/property-filter/disabled.vue"
   },
   {
+   "name": "ManyFilters",
+   "title": "Many filters",
+   "group": "Behavior",
+   "summary": "Use it to see a long query. The tokens stay on one line under the field and scroll sideways, with a fade on each side that has more and an arrow there on a mouse; the Tab and arrow keys bring each token into view. Clear filters stays beside the strip, always in reach.",
+   "file": "examples/property-filter/many-filters.vue"
+  },
+  {
    "name": "QueryMode",
    "title": "Query mode",
    "group": "Behavior",

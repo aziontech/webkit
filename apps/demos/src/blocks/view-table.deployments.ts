@@ -91,7 +91,7 @@ export const deploymentColumnsOf = (copy: TableCopy): TableColumn[] => [
     hideable: false
   },
   { accessorKey: 'id', header: copy.columnId, minWidth: 80 },
-  { accessorKey: 'status', header: copy.columnStatus, sortable: true, minWidth: 128 },
+  { accessorKey: 'status', header: copy.columnStatus, sortable: true, minWidth: 144 },
   { accessorKey: 'project', header: copy.columnProject, sortable: true, grow: 2 },
   {
     accessorKey: 'environment',
@@ -99,6 +99,6 @@ export const deploymentColumnsOf = (copy: TableCopy): TableColumn[] => [
     sortable: true,
     minWidth: 104
   },
-  { accessorKey: 'deployedAt', header: copy.columnDeployed, sortable: true, minWidth: 120 },
+  { accessorKey: 'deployedAt', header: copy.columnDeployed, sortable: true, minWidth: 144 },
   { id: 'actions', type: 'action', hideable: false }
 ]

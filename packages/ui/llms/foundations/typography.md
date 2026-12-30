@@ -25,6 +25,8 @@ Text uses the generated classes from `@aziontech/theme`. Each one bundles font f
 | `text-body-xs` | `0.75rem` |  | Captions and helper text. |
 | `text-button-lg` | `0.875rem` |  | The label of a large button. |
 | `text-button-md` | `0.75rem` |  | The label of a medium or small button. |
+| `text-field` | `0.75rem` |  | The text of a field, typed or picked, and of its options: 12px with a mouse, 16px on touch. |
+| `text-field-code` | `0.75rem` |  | The monospace value of a field: 12px with a mouse, 16px on touch. |
 | `text-heading-2xl` | `1.875rem` | sm: 2.25rem, md: 3rem -0.015em 0 | A marketing section heading. |
 | `text-heading-2xs` | `0.875rem` |  | A small title or a wordmark written in type, a flat 14px. |
 | `text-heading-3xl` | `1.875rem` | sm: 3rem -0.015em, md: 3.5rem -0.02em 0 | The largest page heading, for a marketing hero. |

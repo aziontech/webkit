@@ -23,5 +23,6 @@
     :target="sampleDeploymentTarget"
     :storage-version="sampleStorageVersion('20260722112530')"
     :steps="sampleDeploymentSteps"
+    events-href="/real-time-events?deployment=mh2saq&period=15m"
   />
 </template>

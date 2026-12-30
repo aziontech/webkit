@@ -23,6 +23,7 @@
  ],
  "related": [
   "`AppLayout`: the frame this layout fills, owning the compact drawers and the scrolling content region.",
+  "`DockedPanel`: a chat or events beside the page.",
   "`Sidebar`, `SidebarMenu`: the rail and the data-driven navigation tree (`navigation` maps onto its groups).",
   "`SearchTrigger`, `Command`: the header search and its palette, which lists every navigation page.",
   "`Breadcrumb`: the header trail (`breadcrumbs`), given the header start's free width.",
@@ -34,9 +35,9 @@
   "Other in-app links (`Button`, `IconButton`, `Link` with `href`, `<a href=\"/…\">`) go through `useRouterLinks` (`@aziontech/ui/use-router-links`): no reload, the leave guard runs; modified clicks, `target=\"_blank\"`, `download`, external URLs and `data-native` anchors stay native.",
   "Trail: static in `breadcrumbs` (from the route meta), none on first-level pages; a page owning its trail (a loaded name, a control crumb) renders `ConsoleLayout.Breadcrumb`, never `App.vue`'s `breadcrumbs` slot: `items` are the crumbs, the default slot the trailing controls (`Select` `variant=\"ghost\"` `size=\"small\"` with an `aria-label`, no `w-full`); it replaces the layout's trail while mounted, rendering nothing in place.",
   "Slots: `actions` for header actions (`Create`, `Agent`); `account-menu` for `DropdownMenu.Group`s; `sidebar-header` for an account switcher, `header-leading` for it while `compact`; `notifications` for page flash messages; `tools` for help or notifications, toggled by a bell in `actions` with `toggleTools`. No account in the header (no `Avatar`, `AppHeaderAccount` or profile menu in `actions` or `header-leading`), except a focused flow without navigation (`top-bar/top-bar-creation`).",
-  "Page help (level D of the in-product help standard): one `HelpPanel` per page in `tools`, opened by `ConsoleLayout.ToolsTrigger` first in `PageHeader`'s `meta` (`Info` right after the page title, on the same line); never a boxed `IconButton`, a typed `?`, a `Tooltip` or a `useConsoleLayout()` + `Button` toggle. Sections (`Subheader`, `SettingsGroup`, a `Card` header) take a `description` (level A) or a `Hint` (level C), never `Info`. It shares the region with that bell: set the topic in the trigger's `click` handler (run before the toggle); to switch topic while open, `event.preventDefault()` then `useConsoleLayout().openTools()`.",
-  "Workspace pages (editor, pinned panes) put `data-layout-fill` on their root, never `100dvh` or `calc(100dvh - var(--layout-header-height))` (lint `azion-ui/no-viewport-height-calc`, also in the authoring ratchet over blocks and examples).",
-  "Bind (and persist) `v-model:navigation-open` when rail state must survive a reload or be driven elsewhere (a `Collapse sidebar` / `Expand sidebar` command in `search`); the rail's controls work either way.",
+  "Page help (level D of the in-product help standard): one `HelpPanel` per page in `tools`, opened by `ConsoleLayout.ToolsTrigger` first in `PageHeader`'s `meta` (`Info` right after the page title); never a boxed `IconButton`, a typed `?`, a `Tooltip` or a `useConsoleLayout()` + `Button` toggle. Sections (`Subheader`, `SettingsGroup`, a `Card` header) take a `description` (level A) or a `Hint` (level C), never `Info`. It shares the region with that bell: set the topic in the trigger's `click` handler (run before the toggle); to switch topic while open, `event.preventDefault()` then `useConsoleLayout().openTools()`.",
+  "Workspace pages (editor, pinned panes) put `data-layout-fill` on their root, never `100dvh` or `calc(100dvh - var(--layout-header-height))` (lint `azion-ui/no-viewport-height-calc`).",
+  "Bind (and persist) `v-model:navigation-open` when rail state must survive a reload or be driven elsewhere (a command in `search`).",
   "Open the palette with `useConsoleLayout().openSearch()` (`@aziontech/ui/use-console-layout`), never a second `Command`. It throws outside a `ConsoleLayout`; a body also rendered alone (block preview, docs example, test) uses `useConsoleLayout({ optional: true })` (`null` there) and `layout?.openSearch()`, never `try` / `catch`.",
   "Route tabs: children of one nested route (`/resources/:id` with `''` and `edit`) keep breadcrumb, heading and `PageTabs` while the page's `RouterView` swaps under its `Transition` (`animate-content-enter`); sibling routes that each render the tab bar replay `animate-page-enter` on every tab, tab bar included. State outliving a path change (a filter, a draft) lives in the route query or the app's store; `KeepAlive` goes inside a page body (tabbed views), never around `RouterView`.",
   "One destination per screen (rule `azion-ui-navigation-levels`): a page body has `PageTabs`, never a `SidebarMenu`. Two rail levels at most: 3 or fewer resources on level 1, more as a drill row with its own level, no nested drill. In development (`import.meta.env.DEV`) the layout scans the `<main>`'s `SidebarMenu`s after mount, route changes and mutations, and `console.warn`s once per route (both labels, the route) when a row `href` path (query and hash ignored) matches an on-screen `navigation` row (top level, inline children, open drill level; never a closed one)."
@@ -208,6 +209,11 @@
    "name": "search",
    "scope": "{ query: string }",
    "notes": "Extra `Command.Group`s (recent resources, commands) listed before the navigation pages in the palette."
+  },
+  {
+   "name": "docked-panels",
+   "scope": "—",
+   "notes": "[`DockedPanel`](docked-panel.md)s, outside the `<main>`: a page change keeps them mounted."
   },
   {
    "name": "account-menu",

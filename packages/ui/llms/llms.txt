@@ -118,7 +118,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Demos
 
-- [Every demo flow, with what it shows](product-ui/demos.md): 26 flows of working pages built from blocks, at https://design.azion.run/demos. Install one with `npx @aziontech/ui add flow/<name>`.
+- [Every demo flow, with what it shows](product-ui/demos.md): 25 flows of working pages built from blocks, at https://design.azion.run/demos. Install one with `npx @aziontech/ui add flow/<name>`.
 
 ## Components
 
@@ -132,7 +132,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Documentation](components-documentation.md): DocAccordion, DocAccordionGroup, DocAgentCard, DocCallToAction, DocCallout, DocCard, DocCardGroup, DocChangelogEntry, DocCodeGroup, DocFrame, DocHeading, DocHero, DocItem, DocLayout, DocMarkdown, DocPageHeader, DocPager, DocPreviousNext, DocPrompt, DocProse, DocSteps, DocTableOfContents
 - [Feedback](components-feedback.md): Alert, EmptyState, ErrorBoundary, ListState, OutcomeIcon, Progress, Skeleton, Spinner, StatusIndicator, Toast, UploadProgress
 - [Inputs](components-inputs.md): AttributeEditor, Checkbox, Chip, ColorSwatchPicker, Combobox, DatePicker, DateRangePicker, Field, FileDropzone, FileTokenGroup, Hint, Input, InputGroup, LanguageSelect, MarkdownEditor, MultiSelect, NumberInput, OtpInput, PasswordInput, PasswordRequirements, PaymentCardForm, PhoneInput, RadioGroup, Rating, SchemaForm, Select, Slider, Switch, TagEditor, Textarea, ThemePicker, ThemeSwitcher
-- [Layout](components-layout.md): AppHeader, AppLayout, BentoGrid, CardGrid, ConfigProvider, ConsoleLayout, Container, DashboardGrid, Footer, Module, ModuleHeader, PageHeader, RegistrationFrame, Resizable, SaveBar, ScrollArea, Separator, SettingsGroup, SettingsRow, Sidebar, SiteLayout, Spacer, SplitStack, Subheader
+- [Layout](components-layout.md): AppHeader, AppLayout, BentoGrid, CardGrid, ConfigProvider, ConsoleLayout, Container, DashboardGrid, DockedPanel, Footer, Module, ModuleHeader, PageHeader, RegistrationFrame, Resizable, SaveBar, ScrollArea, Separator, SettingsGroup, SettingsRow, Sidebar, SiteLayout, Spacer, SplitStack, Subheader
 - [Marketing](components-marketing.md): Backdrop, CallToAction, Diagram, Faq, FeatureItem, Hero, LinkDirectory, LogoWall, Marquee, MediaScroll, MediaSplit, MediaTabs, MediaTile, Quote, QuoteTabs, SitePage, Stats
 - [Navigation](components-navigation.md): Breadcrumb, BreadcrumbItem, ContextMenu, DropdownMenu, Link, NavigationMenu, PageTabs, SidebarMenu, SkipLink, Stepper, Tabs, Wizard
 - [Overlay](components-overlay.md): Command, ConfirmDialog, Dialog, Drawer, HoverCard, Panel, Popover, ShortcutsDialog, Tooltip
@@ -173,6 +173,6 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Optional
 
 - [What is new in each version](releases.md): what changed, who it affects and what to do. Read it before and after you update the package; MCP: `list_releases`.
-- [llms-full.txt](llms-full.txt): 2847 KB. Every foundation, block, product (`app`) component and demo flow page in one file, cut short: block guidelines without their code, one example per component.
+- [llms-full.txt](llms-full.txt): 2888 KB. Every foundation, block, product (`app`) component and demo flow page in one file, cut short: block guidelines without their code, one example per component.
 - [llms-full-site.txt](llms-full-site.txt): 667 KB. The same cut for the site and docs components (surface `site` and `docs`).
 - [catalog.json](../catalog.json): the machine catalog the pages are generated from (exports, props, tokens, blocks).

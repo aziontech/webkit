@@ -49,6 +49,7 @@ The rules behind the groups, which no single token's purpose states:
 - **Two rhythm steps.** `--layout-section-gap` between the sections of a parent, `--layout-group-gap` between the parts of one section; tighter `--spacing-*` steps only inside one unit. The `--spacing-*` scale grows by breakpoint on its own, so never restate it per breakpoint.
 - **Radius by role.** `--shape-card` for cards, panels and dialogs, `--shape-button` for buttons, `--shape-control` for fields and chips, `--shape-cell` for tiny grid cells (a contribution-graph square), `--shape-flat` for a surface that meets an edge.
 - **Type by role.** A text class carries family, size, line height and tracking, and steps up by breakpoint (the headings and big numbers): choose the class for the job and never add a size, `leading-*` or `tracking-*` beside it.
+- **One text size per kind of element.** A field, its picked value and the options it opens read at `text-field` (12 px on a mouse, 16 px on touch, so iOS does not zoom), in every `size`. Small and medium buttons, menu items, chips, labels and table headings stay at 12 px; large buttons, tabs, crumbs and table cells at 14 px. Never add a `pointer-coarse:text-*` to a field.
 - **Every colour token is a plain colour.** No token is an opacity or a `color-mix()` of another, so canvas charts and contrast checks can read it; never fake a lighter step with `opacity`.
 
 ## Which color token does which job
@@ -130,12 +131,12 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 
 ## Token groups
 
-820 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+829 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 One page per group:
 
 ## Semantic tokens
 
-224 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
+226 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 On its own page: [tokens/semantic-tokens.md](tokens/semantic-tokens.md). It covers: Colours (light and dark); Spacing, layout, shape and layers; Utilities.

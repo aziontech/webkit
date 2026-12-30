@@ -1,12 +1,12 @@
 # ViewRuleList API (`view/view-rule-list`)
 
-> The sections of [ViewRuleList](../view-rule-list.md) this page holds in full: Building blocks, Copy, Variants.
+> The sections of [ViewRuleList](../view-rule-list.md) this page holds in full: Building blocks, Copy.
 
 ## Building blocks
 
-### A. Header — `PageHeader`, `Button` (required)
+### A. Header — `PageHeader`, `Button`, `DropdownMenu`, `IconButton`, `Tooltip` (required)
 
-`PageHeader` at `size="small"` titled Rules, with a one-sentence description that says order is behavior and that an inactive rule keeps its place. Actions: outlined Documentation, then outlined Add rule on the outer edge.
+`PageHeader` at `size="small"` titled Rules, with a one-sentence description that says order is behavior and that an inactive rule keeps its place. Actions: outlined Documentation, then outlined Add rule, then, with `eventsHref`, the outlined … `IconButton` (its name in a `Tooltip`) that opens a `DropdownMenu` with View in Events.
 
 ### B. Filter — `PropertyFilter`, `Alert` (required)
 
@@ -66,18 +66,3 @@ With `scrollable`, the block's root is a `ScrollArea` named Rules, with fading e
 - **Failure:** "The new order wasn't saved. The rules still run in the saved order; save again to apply it."
 - **Success toast:** "Rule order saved." with "The application runs its rules in the new order."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
-
-## Variants
-
-- `Application` — primary (the files of the block page)
-- `Firewall` — Use for a firewall: set `subject="firewall"`. One list with no phases, and no locked rule.
-- `ReviewChanges` — Use to check what saving asks: the dialog lists every rule that moves and every one turned on or off.
-- `SaveError` — Use when the save failed: pass the reason in `saveError`. The dialog stays open and Save reads Save again.
-- `NoMatch` — Use to check a filter that hides every rule. Reordering is off while a filter is set, and an alert says so.
-- `Empty` — Use when there are no rules: pass `[]`. Each phase offers Add rule.
-- `Loading` — Use while the rules load: pass `loading`.
-- `LoadError` — Use when the rules could not load: pass the message in `error`, and answer `retry`.
-- `Readonly` — Use for a version that cannot change: set `readonly` and say why in `readonlyReason`.
-- `NoStatus` — Use when the API has no active field: set `showStatus` to false, and only the order can change.
-
-Each variant is the same screen in another state: `get_block("view/view-rule-list", { variant })`, or the file under `blocks/view/view-rule-list/variants/`.

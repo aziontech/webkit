@@ -1,6 +1,8 @@
 <script setup lang="ts">
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY as copy, resourceMenu } from './detail-resource.resource-copy'
   import {
     productionSteps,
     sampleService,
@@ -17,11 +19,22 @@
   import TabRouteEmpty from './detail-resource-tab-route-empty.vue'
   import TopologyChanges from './detail-resource-topology-changes.vue'
 
+  const emit = defineEmits<{
+    /** An item of the … menu on the tabs line was picked, `copy-url`, `manage-domains` or `events`. */
+    'service-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+  }>()
+
   const tabs = [
     { value: 'overview', label: 'Overview' },
     { value: 'deployments', label: 'Deployments' },
     { value: 'settings', label: 'Settings' }
   ]
+
+  const menu = resourceMenu(copy, {
+    addressed: true,
+    items: [{ value: 'manage-domains', label: copy.manageDomains, icon: 'az az-globe' }],
+    eventsHref: '/real-time-events?service=service-01&period=15m'
+  })
 
   const activeTab = ref('overview')
   const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
@@ -60,6 +73,9 @@
       v-model="activeTab"
       heading="service-01"
       :tabs="tabs"
+      :menu="menu"
+      :menu-label="copy.serviceActions"
+      @menu-select="(event, value) => emit('service-action', event, value)"
     >
       <template #actions>
         <DeployAction

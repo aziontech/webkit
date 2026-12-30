@@ -20,6 +20,8 @@ json_url: https://design.azion.run/components/filter-menu.json
 
 Back returns to the fields, Clear removes the field's filter, and the panel takes each level's height in one step while the level content slides. `FilterMenu.ChipGroup` shows the applied fields as chips under the controls row: the field label in muted ink, an avatar stack, the first value and `+N`; activating a chip reopens the menu at that field, removing it clears the field. The value is a `Record<fieldId, values[]>` bound with `v-model`; the menu never filters anything itself. Inside a DataTable, `TableFilter type="menu"` renders it and `FilterMenu.ChipGroup` with no `fields` renders its chips, both mapped onto the table's `filters` model. It differs from `property-filter` (one text field that builds `property operator value` tokens and combines them with operators and and/or): this menu offers only the values a field has, one click each, which is what most lists need.
 
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
+
 ## Usage
 
 ```vue
@@ -135,7 +137,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 Import: `import FilterMenuChipGroup from '@aziontech/ui/filter-menu-chip-group'`
 
-One filled, clickable, removable `Chip` per applied field, in `fields` order, inside a `role="group"` named `Applied filters`. Each chip reads `<field label>` (muted) + up to three option avatars (when the picked options carry `avatar`; the next one overlaps a photo, and sits 2px after initials so it never covers them) + the first value's label + `+N` (muted) when more values are picked. Chips enter, leave and reflow with a `TransitionGroup`. Renders nothing when no field is applied.
+One filled, clickable, removable `Chip` per applied field, in `fields` order, inside a `role="group"` named `Applied filters`. Each chip reads `<field label>` (muted) + up to three option avatars (when the picked options carry `avatar`; the next one overlaps a photo, and sits 2px after initials so it never covers them) + the first value's label + `+N` (muted) when more values are picked. The chips are `size="small"` (24 px), smaller than the 32 px controls above them. All the chips sit on one line, whatever their number: the strip scrolls sideways inside the width of the filter, with no scrollbar and a fade on each edge that has more chips. On a mouse an arrow (`filterMenu.previous`, `filterMenu.next`) sits over each such edge and moves about one view on; a trackpad and a wheel with Shift scroll it too. On touch the arrows are hidden and a finger scrolls it. A new chip scrolls into view; removing one leaves the scroll position alone. Chips enter, leave and reflow with a `TransitionGroup`. Renders nothing when no field is applied.
 - Props: `fields?: FilterMenuField[]` (default `[]`: the same array the menu receives; empty inside a DataTable reads the table's filter fields and filters).
 - v-model: `Record<string, FilterMenuValue[]>` (default `{}`); removing a chip deletes the field's key.
 - Events: `edit: [event: MouseEvent | KeyboardEvent, field: FilterMenuField]` (a chip was activated; the linked menu opens at the field), `remove: [event: MouseEvent, field: FilterMenuField]` (a chip's remove button was pressed; the model loses the field).
@@ -171,6 +173,7 @@ One filled, clickable, removable `Chip` per applied field, in `fields` order, in
 - Pattern: a disclosure button that opens a non-modal dialog (`Popover`, named by a visually hidden `Popover.Title` with the trigger label). Fields are buttons; a `multiple` field's values are `role="checkbox"` buttons with `aria-checked` inside a `role="group"` named by the field; a `single` or `date` field's values are `role="radio"` buttons with `aria-checked` inside a `role="radiogroup"`. The Custom range row is a plain button.
 - Trigger name: the label, plus the count when filters apply (`Filter, 2 applied`); the badge is `aria-hidden`. Field rows read `<field> <summary>`.
 - Keyboard map: `Enter` / `Space` on the trigger toggles the panel; `ArrowDown` / `ArrowUp` move between the rows of the current level and wrap; `Enter` / `Space` on a field row opens its values, on a value row toggles it; focus moves to the first row of every new level; `Tab` / `Shift+Tab` cycle the search box, rows, Back and Clear inside the panel (Popover's trap); `Escape` closes the panel and returns focus to the trigger, or to the chip that opened it while that chip still exists. While the custom range calendar is open, `Escape` closes the calendar first. Clear moves focus to the first row of the level (the search box when no row matches). On a chip, `Enter` / `Space` reopen the menu at its field and the remove button clears it; focus then moves to the next chip's remove button, else the previous one, else the menu's trigger.
+- Keyboard map (chips): `Tab` reaches every chip and its remove button; `ArrowRight` / `ArrowLeft` (swapped under `rtl`), `Home` and `End` move between them, and the one that takes focus scrolls into view.
 
 ## Right-to-left
 
@@ -181,8 +184,8 @@ One filled, clickable, removable `Chip` per applied field, in `fields` order, in
 ## Responsive
 
 - Container queries: none; the trigger is a fixed-size button and the panel is sized by `Popover` (between `--container-3xs` and `--container-xs`).
-- Narrow (≤ 640 px or a narrow container): the panel keeps its width and `Popover` keeps it inside the viewport; long labels truncate with the full text in the accessible name; the value list scrolls inside a height cap. Chips wrap to new lines.
-- Touch: rows ≥ 32 px (44 px on `pointer: coarse`); the chips and the trigger use their components' targets; nothing is hover-only.
+- Narrow (≤ 640 px or a narrow container): the panel keeps its width and `Popover` keeps it inside the viewport; long labels truncate with the full text in the accessible name; the value list scrolls inside a height cap. The chips stay on one line and scroll sideways.
+- Touch: rows ≥ 32 px (44 px on `pointer: coarse`), their text `text-field` (12 px on a mouse, 16 px on a coarse pointer); a chip's remove button answers across 24 × 24 px with a mouse and 44 × 44 px on touch, and the gap between the chips keeps two targets apart; nothing is hover-only.
 
 ## Internationalization
 

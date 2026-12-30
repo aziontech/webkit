@@ -321,7 +321,7 @@ const sequence = (seed: number) => {
   }
 }
 
-const eventCount = 1500
+const eventCount = 8000
 const seedWindowMinutes = 1436
 
 const ageFraction = (u: number) => (4 - Math.sqrt(16 - 15 * u)) / 3
@@ -377,6 +377,30 @@ const seedEvents = (): EventsExplorerEvent[] => {
 
 export const sampleEvents: EventsExplorerEvent[] = seedEvents()
 
+const sampleWorkloads = ['storefront', 'storefront', 'help-center']
+
+export const sampleWorkloadFields: EventsExplorerField[] = [
+  ...sampleFields,
+  { id: 'workload', label: 'Workload', category: 'identifiers', minWidth: 144 }
+]
+
+export const sampleWorkloadEvents: EventsExplorerEvent[] = sampleEvents.map((event, index) => ({
+  ...event,
+  workload: sampleWorkloads[index % sampleWorkloads.length]
+}))
+
+export const sampleConsole = {
+  title: 'storefront',
+  description: 'Workload, Production',
+  actionsLabel: 'Workload actions',
+  actions: [{ value: 'events', label: 'View in Events', icon: 'az az-real-time-events' }],
+  detailsLabel: 'Workload details',
+  facts: [
+    { label: 'Domains', value: 'www.example.com, shop.example.com' },
+    { label: 'Last deployment', value: 'Today, 13:58' }
+  ]
+}
+
 export const sampleQuery: PropertyFilterQuery = {
   tokens: [
     { propertyKey: 'level', operator: '=', value: 'Error' },
@@ -424,7 +448,7 @@ export const sampleSavedQueries = (): SavedQuery[] => [
 ]
 
 export const sampleInvestigations: InvestigationSession[] = [
-  { id: 's1', name: 'All traffic', filters: { period: ['24h'] }, search: '' },
+  { id: 's1', name: 'All traffic', filters: { period: ['15m'] }, search: '' },
   {
     id: 's2',
     name: 'API errors',

@@ -204,6 +204,7 @@ Props, events and slots of each part: [log-viewer/api.md](log-viewer/api.md).
 
 - Container queries: none; the header stacks below `sm` and sits in one 48 px row from `sm`; the left group (line count, level toggles) stays on one row and scrolls sideways when it does not fit.
 - Narrow: log lines stop wrapping and the body scrolls horizontally inside the ScrollArea; the page never does.
+- Overscroll: the log body holds the axes it can scroll (`ScrollArea`), so it does not bounce at its edges.
 - Touch: level toggles keep their 28 px look and get a 44 px hit area on `pointer: coarse`; line hover is decoration only.
 - Reflow: no horizontal page scroll at 320 px; the log body scrolls in both axes inside its frame.
 

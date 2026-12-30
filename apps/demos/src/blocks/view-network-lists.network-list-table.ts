@@ -35,10 +35,10 @@ export const networkListColumns = (copy: NetworkListsCopy): TableColumn[] => [
     hideable: false
   },
   { accessorKey: 'statusLabel', header: copy.columnStatus, sortable: true, minWidth: 104 },
-  { accessorKey: 'id', header: copy.columnId, sortable: true, minWidth: 80 },
+  { accessorKey: 'id', header: copy.columnId, sortable: true, minWidth: 112 },
   { accessorKey: 'typeLabel', header: copy.columnType, sortable: true, minWidth: 104 },
   { accessorKey: 'entries', header: copy.columnEntries, grow: 2 },
-  { accessorKey: 'modifiedAt', header: copy.columnModified, sortable: true, minWidth: 80 },
+  { accessorKey: 'modifiedAt', header: copy.columnModified, sortable: true, minWidth: 144 },
   { id: 'actions', type: 'action', hideable: false }
 ]
 

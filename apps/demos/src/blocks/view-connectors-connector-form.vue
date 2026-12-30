@@ -2,11 +2,14 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import IconButton from '@aziontech/ui/icon-button'
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
@@ -98,6 +101,8 @@
     saving?: boolean
     /** Why the last save failed, shown under the title with Try again; the values stay. */
     saveError?: string
+    /** Address of the Events page filtered to this connector; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Replaces any string of the form's copy, key by key. */
     labels?: Partial<ConnectorsCopy>
   }
@@ -106,6 +111,7 @@
     mode: 'edit',
     connector: undefined,
     connectorId: '',
+    eventsHref: undefined,
     buckets: () => [],
     loading: false,
     error: '',
@@ -121,6 +127,15 @@
   }>()
 
   const copy = computed<ConnectorsCopy>(() => ({ ...CONNECTORS_COPY, ...props.labels }))
+
+  const headingMenu = computed(() => [
+    {
+      value: 'events',
+      label: copy.value.viewInEvents,
+      icon: 'az az-real-time-events',
+      href: props.eventsHref
+    }
+  ])
   const creating = computed(() => props.mode === 'create')
   const unread = computed(() => !creating.value && !props.connector)
   const seed = () => cloneConnector(props.connector ?? blankConnector())
@@ -189,26 +204,46 @@
     @submit.prevent="submit"
   >
     <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
-      <PageHeader
-        :title="title"
-        :description="description"
-        size="small"
-      >
-        <template
-          v-if="!creating && !unread && !loading && !error"
-          #meta
+      <div class="flex min-w-0 items-start gap-(--spacing-sm)">
+        <PageHeader
+          class="min-w-0 flex-1"
+          :title="title"
+          :description="description"
+          size="small"
         >
-          <StatusIndicator
-            :label="connectorLabel(copy, 'status', form.active ? 'active' : 'inactive')"
-            :severity="form.active ? 'success' : 'neutral'"
-          />
-          <span
-            v-if="connectorId"
-            class="text-body-sm text-(--text-muted)"
-            >{{ copy.idLabel(connectorId) }}</span
+          <template
+            v-if="!creating && !unread && !loading && !error"
+            #meta
           >
-        </template>
-      </PageHeader>
+            <StatusIndicator
+              :label="connectorLabel(copy, 'status', form.active ? 'active' : 'inactive')"
+              :severity="form.active ? 'success' : 'neutral'"
+            />
+            <span
+              v-if="connectorId"
+              class="text-body-sm text-(--text-muted)"
+              >{{ copy.idLabel(connectorId) }}</span
+            >
+          </template>
+        </PageHeader>
+        <DropdownMenu
+          v-if="eventsHref && !creating && !unread && !loading && !error"
+          :items="headingMenu"
+          side="bottom"
+          align="end"
+        >
+          <DropdownMenu.Trigger>
+            <Tooltip :content="copy.pageActions">
+              <IconButton
+                icon="az az-ellipsis"
+                variant="outline"
+                size="medium"
+                :aria-label="copy.pageActions"
+              />
+            </Tooltip>
+          </DropdownMenu.Trigger>
+        </DropdownMenu>
+      </div>
       <div
         v-if="loading"
         class="layout-section-start flex flex-col gap-(--layout-group-gap)"

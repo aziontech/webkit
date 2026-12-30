@@ -20,7 +20,7 @@ export const INVOCATIONS_COPY = {
   recentTooltip: 'Pick another invocation of this function',
   recentGroup: 'Recent invocations',
   actions: 'Invocation actions',
-  openEvents: 'Open in Real-Time Events',
+  viewInEvents: 'View in Events',
   functionSettings: 'Function settings',
   copyTrigger: 'Copy the request that triggered this invocation',
 

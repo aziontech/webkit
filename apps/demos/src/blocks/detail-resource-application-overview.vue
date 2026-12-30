@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
@@ -50,8 +49,6 @@
 
   const emit = defineEmits<{
     'open-version': [event: MouseEvent]
-    /** An item of the actions menu was picked, `copy-url` or `settings`. */
-    'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
@@ -62,11 +59,6 @@
       { label: copy.value.source, value: props.application.source, code: false }
     ].filter((fact) => fact.value)
   )
-
-  const menu = computed(() => [
-    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
-  ])
 </script>
 
 <template>
@@ -80,11 +72,7 @@
           :label="application.host"
           :href="`https://${application.host}`"
           :visit="`https://${application.host}`"
-          :actions-label="copy.applicationActions"
-          :menu="menu"
           :labels="labels"
-          :show-menu-icons="false"
-          @select="(event, value) => emit('application-action', event, value)"
         />
 
         <SummaryFacts>

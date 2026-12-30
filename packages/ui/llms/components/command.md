@@ -220,6 +220,7 @@ Props, events and slots of each part: [command/api.md](command/api.md).
 - The panel width and max height come from `Dialog`; the list scrolls inside `max-h-[24rem]`. From `md` up the panel sits 15% of the viewport height from the top (`15dvh`, a viewport-relative offset no spacing token expresses), so typing never moves its top edge; below `md` it is a top sheet, so the on-screen keyboard never covers the search field and the first results. Below `sm` the sheet shows a header row with the visible title (`Command menu` from the locale catalog) beside the close button, so the row is never an empty band; from `sm` up that row is hidden and the title stays the dialog's name.
 - The back control truncates a long page heading (`truncate`, `max-w-[40%]`) so the field keeps room to type.
 - Touch: rows are full-width, 44 px tall on a coarse pointer; the back control is 32px tall. No hover-only affordance: the highlight follows the active row and taps activate. The keycaps (the input's `Esc` hint and every item `shortcut` hint) hide on a coarse pointer (`pointer-coarse:hidden`), since a phone has no key to press.
+- Text size: the rows use `text-field`, 12 px on a mouse and 16 px on a coarse pointer, like the options of every other list.
 
 ## Internationalization
 

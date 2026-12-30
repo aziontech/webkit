@@ -2,7 +2,6 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
   import SettingsRow from '@aziontech/ui/settings-row'
@@ -46,6 +45,12 @@
     resetting?: boolean
     /** Why the reset was refused, shown in the dialog, which stays open for another try. */
     resetError?: string
+    /** Whether the account requires MFA; the Switch shows it, so it changes only when your data does. */
+    required?: boolean
+    /** The request that requires MFA is in flight: the dialog stays open and Require MFA spins; when it ends with no `requireError`, the dialog closes. */
+    requiring?: boolean
+    /** Why the account still does not require MFA, shown in the dialog, which stays open for another try. */
+    requireError?: string
     /** The request that stops requiring MFA is in flight: the dialog stays open and Stop requiring MFA spins; when it ends with no `relaxError`, the dialog closes. */
     relaxing?: boolean
     /** Why the account still requires MFA, shown in the dialog, which stays open for another try. */
@@ -60,6 +65,9 @@
     error: '',
     resetting: false,
     resetError: '',
+    required: false,
+    requiring: false,
+    requireError: '',
     relaxing: false,
     relaxError: '',
     labels: () => ({})
@@ -70,10 +78,11 @@
     retry: [event: MouseEvent]
     remind: [event: Event, member: MfaSettingsMember]
     reset: [event: MouseEvent, member: MfaSettingsMember]
+    /** Require MFA was confirmed; `required` stays off until your page changes it. */
+    require: [event: MouseEvent]
+    /** Stop requiring MFA was confirmed; `required` stays on until your page changes it. */
     relax: [event: MouseEvent]
   }>()
-
-  const required = defineModel<boolean>('required', { default: false })
 
   const copy = computed<MfaSettingsCopy>(() => ({ ...MFA_SETTINGS_COPY, ...props.labels }))
 
@@ -104,10 +113,6 @@
   const onRequire = (value: boolean) => {
     if (value) requireOpen.value = true
     else relaxOpen.value = true
-  }
-  const confirmRequire = () => {
-    required.value = true
-    requireOpen.value = false
   }
 
   const pending = ref<MfaSettingsMember | null>(null)
@@ -168,7 +173,7 @@
                 <Switch
                   :model-value="required"
                   :aria-label="copy.requireSwitchAriaLabel"
-                  :disabled="loading || loadFailed"
+                  :disabled="loading || loadFailed || requiring || relaxing"
                   @update:model-value="onRequire"
                 />
               </SettingsRow>
@@ -197,14 +202,16 @@
       </section>
     </div>
 
-    <ConfirmDialog
+    <MfaRequestDialog
       v-model:open="requireOpen"
       variant="primary"
       :title="copy.requireDialogTitle"
       :description="requireDescription"
       :confirm-label="copy.requireConfirm"
-      size="small"
-      @confirm="confirmRequire"
+      :loading="requiring"
+      :error="requireError"
+      :settled="required"
+      @confirm="(event: MouseEvent) => emit('require', event)"
     />
 
     <MfaRequestDialog

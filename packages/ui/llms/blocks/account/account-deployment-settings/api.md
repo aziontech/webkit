@@ -1,6 +1,6 @@
 # AccountDeploymentSettings API (`account/account-deployment-settings`)
 
-> The sections of [AccountDeploymentSettings](../account-deployment-settings.md) this page holds in full: Building blocks, Copy.
+> The sections of [AccountDeploymentSettings](../account-deployment-settings.md) this page holds in full: Building blocks.
 
 ## Building blocks
 
@@ -47,15 +47,3 @@ Saving defaults ends in a toast once `saving` turns off without `error`. A rebin
 ### J. Shortcut keycap — `Kbd` (optional)
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
-
-## Copy
-
-- **Translate or reword through `labels`:** every string lives in `deployment-settings-copy.ts`; pass `labels` with any key (`{ title: 'Build e implantação' }`) to replace it.
-- **Title:** `Build and deployment`. **Action:** `Create deployment setting`; the drawer titles `Create deployment setting` and `Edit deployment setting`, the submits `Create deployment setting` and `Save changes`. The label does not change on the way in.
-- **No match:** `No matching services`, `No service matches these filters.`, `Clear filters`.
-- **Tabs:** `Deployment Settings`, `Services`, `Service defaults`.
-- **Policies:** `Strict`, `Flexible`; `Single`, `Versioned`, `Always latest`.
-- **Tags:** `System`, `Shared`, `Linked automatically`, `Shared by 2 Services`, `1 on a Shared Setting`.
-- **Toasts:** `Deployment defaults saved.`, `checkout-api in Production now publishes with storefront-production.`, `preview-versioned created.`, `legacy-rollout deleted.`
-- **Errors:** `This field is required.`, `A Deployment Setting with this name already exists.`
-- Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.

@@ -76,7 +76,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Sets the value and placeholder in the monospace code face (`.text-label-code-sm`) for CLI commands, IDs, tokens and hashes (`data-monospace`)."
+   "doc": "Sets the value and placeholder in the monospace code face (`.text-field-code`) for CLI commands, IDs, tokens and hashes (`data-monospace`)."
   },
   {
    "name": "modelValue",

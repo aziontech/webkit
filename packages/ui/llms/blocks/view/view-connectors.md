@@ -6,7 +6,7 @@
 - Source: `blocks/view/view-connectors/view-connectors.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-connectors")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tooltip](../../components/tooltip.md), `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -28,19 +28,49 @@ The Connectors screens of the console: the list of connectors and the page that 
 
 ## Building blocks
 
-- A. Page heading — `PageHeader`, `Button` (required)
-- B. Controls row — `CollectionControls` (required)
-- C. Connectors table — `Card`, `DataTable`, `DataTablePagination` (required)
-- D. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTime` (required)
-- E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
-- F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
-- G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `SaveBar` (required)
-- H. General band — `Input`, `RadioGroup`, `Switch` (required)
-- I. Origin band — `AttributeEditor`, `NumberInput`, `Select`, `Input`, `Switch` (required)
-- J. Connection band — `SettingsGroup collapsible`, `RadioGroup`, `Input`, `NumberInput`, `Switch` (optional)
-- K. Validation and save failure — `FieldError`, `Alert` (required)
+### A. Page heading — `PageHeader`, `Button` (required)
 
-What each part takes: [view-connectors/api.md](view-connectors/api.md#building-blocks).
+Medium `PageHeader` with the definition's plural noun (Connectors) and description, the outlined medium Documentation (opens in a new tab) and the primary medium Create connector at the same height. While the list is empty the heading hides its own Create; the empty card holds the only one.
+
+### B. Controls row — `CollectionControls` (required)
+
+`CollectionControls`, the controls row of `view/view-table`: a `PropertyFilter` labelled Filter connectors over Name, Type, Status and Target (Type and Status suggest their values by label: HTTP, Object Storage, Live Ingest; Active, Inactive), then Refresh, Download CSV and `CollectionPreferences`, every control medium.
+
+### C. Connectors table — `Card`, `DataTable`, `DataTablePagination` (required)
+
+A flush `Card` around a borderless `DataTable` bound to `useCollection` (`url: true`, page sizes 10, 25 and 50, preferences saved under `connectors-table`). The columns come from the definition: Name (the principal column, never hidden), Type, Status, ID (hidden by default), Target and Last modified.
+
+### D. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTime` (required)
+
+Name is a `TableCellLink` to `/connectors/:id`. Type prints the definition's label, never the API code (`live_ingest` reads Live Ingest). Status is a `TableCellStatus` whose label and severity come from the definition. Target is a `TableCellLink` with the type's glyph: a bucket links to Object Storage; HTTP addresses show the first, copy it, and list the rest behind `+N`. Last modified is `TableCellTime` with the last editor. Type, Status and Last modified take a measured `minWidth` and Target grows (`connectorColumnSizes` in `lib/connector-resource.ts`), so at tablet width the host a person scans for keeps room beside its `+N` and copy button.
+
+### E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
+
+`parts/connector-row-actions.vue` draws the definition's `rowActions` (Edit, Clone and, with `eventsHref`, View in Events, then Delete alone in the last group, in danger). Delete opens a `ConfirmDialog` with the warning `Alert`, the definition's sentence of consequence and the connector name as the confirmation phrase; while `deleting` the dialog stays open, and a `deleteError` replaces the warning.
+
+### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
+
+Loading keeps the heading and shows skeleton rows with the controls disabled. A failed load swaps the table for a danger `Alert` with Try again. No match fills the table's empty slot with a no-match `ListState` (No matching connectors) and Clear filters. No connectors at all shows a flush `Card` with one medium `EmptyState` (the connectors glyph) and Create connector.
+
+### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `SaveBar` (required)
+
+`parts/connector-form.vue`, one page body in two modes. Create: a small `PageHeader` Create connector, and a persistent centred `SaveBar` with Cancel and Create connector; Escape cancels. Settings: the small `PageHeader` carries the connector's name, its type in the description and its status `StatusIndicator` and ID in the meta slot; a floating `SaveBar` with Discard and Save (⌘ S) mounts only once a field changes. Every exit of a changed form asks first through `useLeaveGuard` and its `ConfirmDialog` (Keep editing, Discard changes): Cancel, Escape, and, with `installLeaveGuard(router)` in the app entry, a route change.
+
+### H. General band — `Input`, `RadioGroup`, `Switch` (required)
+
+Name, the type as three card radios (HTTP, Object Storage, Live Ingest) and Active. On the settings page the type cannot change, so it is plain text at full contrast (its label and what it does) under a sentence that says why, never a set of disabled cards.
+
+### I. Origin band — `AttributeEditor`, `NumberInput`, `Select`, `Input`, `Switch` (required)
+
+By type. HTTP: an `AttributeEditor` of addresses (address, port, Primary or Backup role, weight from 1 to 10; at least one row), then the Load balancer switch, which unfolds Method (Round robin, Least connections, IP hash) and Retries one level deeper. Object Storage: the bucket `Select` of the account's buckets and the prefix. Live Ingest: the endpoint.
+
+### J. Connection band — `SettingsGroup collapsible`, `RadioGroup`, `Input`, `NumberInput`, `Switch` (optional)
+
+The Advanced band, closed on load: transport policy (Preserve, HTTPS only, HTTP only), host header, path prefix, connection and read timeouts (1 to 300 seconds) and Follow redirects. Its defaults are what the API applies when the fields are left out. A save press that finds an error in it unfolds it.
+
+### K. Validation and save failure — `FieldError`, `Alert` (required)
+
+Fields turn invalid only after a save press: a `FieldError` under each, the address cells marked in the `AttributeEditor`, focus on the first. A failed save shows a danger `Alert` under the title (The connector was not created, or Your changes were not saved) with Try again, and keeps every value.
 
 ## Data
 
@@ -55,6 +85,7 @@ The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `V
 | `deleting` | `boolean` | The delete is in flight; the dialog stays open and Delete spins. |
 | `deleteError` | `string` | Why the delete was refused; the dialog stays open and the row stays. |
 | `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `connectors`: the server filters, sorts and pages; Refresh calls it again. |
+| `eventsHref` | `(connector) => string` | Builds the Events page filtered to a connector over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
 | `labels` | `ViewConnectorsLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
@@ -72,6 +103,7 @@ The form, `parts/connector-form.vue`, takes:
 | `mode` | `'create' \| 'edit'` | The create page or the settings page. |
 | `connector` | `ViewConnectorsFormValues` | The saved connector (edit) or the starting values (create). A new value resets the form. |
 | `connectorId` | `string` | The ID shown beside the title. |
+| `eventsHref` | `string` | The Events page filtered to this connector; shows View in Events in the … menu that ends the heading. |
 | `buckets` | `string[]` | The account's buckets, for an Object Storage connector. |
 | `loading` | `boolean` | The connector is loading: skeleton bands. |
 | `error` | `string` | Why it could not load: a danger `Alert` with Try again. |

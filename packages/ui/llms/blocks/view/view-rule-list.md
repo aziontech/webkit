@@ -30,7 +30,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-- A. Header — `PageHeader`, `Button` (required)
+- A. Header — `PageHeader`, `Button`, `DropdownMenu`, `IconButton`, `Tooltip` (required)
 - B. Filter — `PropertyFilter`, `Alert` (required)
 - C. Phases — `Card`, `Accordion`, `Skeleton` (required)
 - D. Rules table — `DataTable`, `Tag`, `StatusIndicator`, `Field`, `Switch`, `TableCellTime` (required)
@@ -56,6 +56,7 @@ The block takes its rules through props and emits every action; it fetches nothi
 | `saveError` | `string` | Why the save failed, shown at the top of the review dialog; Save reads Save again. |
 | `readonly` | `boolean` | The rules belong to a version that cannot change: Read-only tag and notice, no reorder, switch, edit or add. |
 | `readonlyReason` | `string` | Why the rules cannot change, shown in the read-only notice. Empty uses a generic line. |
+| `eventsHref` | `string` | The Events page filtered to this application or firewall; shows View in Events in the … menu that ends the heading. Left out, the menu is hidden. |
 | `showStatus` | `boolean` | Whether the rules carry a status the user can switch (default `true`); `false` drops the Status column. |
 | `scrollable` | `boolean` | The list sits in a tab or a panel of fixed height and scrolls in a `ScrollArea` that fills it. |
 | `defaultEdits` | `RuleListEdit[]` | Unsaved moves and switches the list opens with. |
@@ -239,7 +240,18 @@ In full on the API page: [view-rule-list/api.md](view-rule-list/api.md#copy).
 
 ## Variants
 
-`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `Readonly` · `NoStatus`. What each one shows: [view-rule-list/api.md](view-rule-list/api.md#variants).
+- `Application` — primary (the files below)
+- `Firewall` — Use for a firewall: set `subject="firewall"`. One list with no phases, and no locked rule.
+- `ReviewChanges` — Use to check what saving asks: the dialog lists every rule that moves and every one turned on or off.
+- `SaveError` — Use when the save failed: pass the reason in `saveError`. The dialog stays open and Save reads Save again.
+- `NoMatch` — Use to check a filter that hides every rule. Reordering is off while a filter is set, and an alert says so.
+- `Empty` — Use when there are no rules: pass `[]`. Each phase offers Add rule.
+- `Loading` — Use while the rules load: pass `loading`.
+- `LoadError` — Use when the rules could not load: pass the message in `error`, and answer `retry`.
+- `Readonly` — Use for a version that cannot change: set `readonly` and say why in `readonlyReason`.
+- `NoStatus` — Use when the API has no active field: set `showStatus` to false, and only the order can change.
+
+Each variant is the same screen in another state: `get_block("view/view-rule-list", { variant })`, or the file under `blocks/view/view-rule-list/variants/`.
 
 ## Files
 

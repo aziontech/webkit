@@ -4,7 +4,6 @@ import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
 import type { AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
 import type { GenerativeTree } from '@aziontech/ui/utils/generative'
 
-import type { AiChatDrawerWorkload } from './ai-chat-drawer.chat-drawer-workload'
 import type { AiChatStructuredField } from './ai-chat-drawer-ai-chat-structured-fields.vue'
 
 const at = (time: string): Date => new Date(`2026-11-19T${time}:00`)
@@ -466,19 +465,8 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   }
 ]
 
-export const sampleWorkload: AiChatDrawerWorkload = {
-  name: 'storefront',
-  description: 'Workload, Production',
-  status: 'Errors above 4%',
-  severity: 'danger',
-  domains: 'www.example.com, shop.example.com',
-  origin: 'api.example.com',
-  cacheHitRatio: '91%',
-  lastDeployment: 'Today, 13:58',
-  region: 'US East (Washington)'
-}
-
 export const sampleDrawerProps = {
+  open: true,
   suggestions: sampleSuggestions,
   providers: sampleProviders,
   models: sampleModels,
@@ -488,8 +476,21 @@ export const sampleDrawerProps = {
   toggles: sampleToggles,
   accessModes: sampleAccessModes,
   toolOptions: sampleTools,
-  workload: sampleWorkload,
   modelKey: 'auto',
   contextKey: 'storefront',
   favoriteKeys: ['gemini-4-neon', 'claude-opus-4-5']
+}
+
+export const sampleConsole = {
+  name: 'storefront',
+  description: 'Workload, Production',
+  details: 'Workload details',
+  status: 'Status',
+  statusValue: 'Errors above 4%',
+  domains: 'Domains',
+  domainsValue: 'www.example.com, shop.example.com',
+  origin: 'Origin',
+  originValue: 'api.example.com',
+  deployment: 'Last deployment',
+  deploymentValue: 'Today, 13:58'
 }

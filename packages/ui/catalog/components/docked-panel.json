@@ -1,0 +1,69 @@
+{
+ "models": ["open","pinned","side","sizes","fullScreen"],
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Heading of the panel; it also names the panel, its controls and its separator."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  },
+  {
+   "name": "pinned",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model:pinned`)."
+  },
+  {
+   "name": "side",
+   "type": "DockedPanelSide",
+   "default": "'end'",
+   "required": "false",
+   "doc": "Two-way value (`v-model:side`)."
+  },
+  {
+   "name": "sizes",
+   "type": "DockedPanelSizes",
+   "default": "—",
+   "required": "false",
+   "doc": "Two-way value (`v-model:sizes`)."
+  },
+  {
+   "name": "fullScreen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model:fullScreen`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The content, in a column that fills the height under the header. It mounts on the first opening and stays."
+  },
+  {
+   "name": "title-trailing",
+   "scope": "—",
+   "notes": "A short mark after the title, such as a Preview tag."
+  },
+  {
+   "name": "header-actions",
+   "scope": "—",
+   "notes": "The content's own controls (New chat, a link to the full page), before the panel's controls."
+  }
+ ],
+ "purpose": "A panel docked at the inline end or at the bottom of the app shell, for a companion the reader keeps while moving between pages: an AI chat, the Events of the resource on screen, a terminal. The app renders it once in the `docked-panels` slot of `ConsoleLayout` (or `AppLayout`), outside the page, so its content survives a page change. The reader chooses how it shows: floating over the page like a drawer, or pinned beside it so the page reflows; at the side or at the bottom; wider or taller; full screen. Every choice is a model, so the app can store it.",
+ "useWhen": ["A companion that stays while the reader changes page: an AI assistant, live events, a console.","The reader decides where the panel sits (at the side or at the bottom), its size, and whether it stays pinned.","A resource page opens a log or an activity feed already filtered to that resource, without leaving the page."],
+ "avoidWhen": ["A task that belongs to one page and ends there (create, edit, the details of a row): use `drawer`.","The details of the selected row of a collection, inside the page: use the split panel of `app-layout`.","A division between two areas of one page: use `resizable`.","Help text about the page: use the tools region of `console-layout` with a `help-panel`."],
+ "related": ["`drawer`: a panel over the page for one task; it is also what this panel becomes on a compact layout.","`console-layout`: hosts the panel in its `docked-panels` slot.","`app-layout`: the frame under `console-layout`, with the same slot.","`resizable`: panes inside a page; its handle resizes this panel."],
+ "bestPractices": ["Render each panel once, in the `docked-panels` slot, never inside a page: a page unmounts when the route changes.","Store `pinned`, `side` and `sizes` when they change, and `open` only while `pinned`: a floating panel starts closed on the next visit.","Start a first-time visitor with the panel closed.","Give the control that opens it `aria-expanded`, and close the panel when it is pressed again.","Put at most two controls in `header-actions`; the panel adds its own four.","Make the content fill the height and scroll inside itself, and lay it out from its own width (a container query), because the reader changes both.","At most two panels at a time: one at the side and one at the bottom."]
+}

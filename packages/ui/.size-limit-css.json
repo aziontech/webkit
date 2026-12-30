@@ -2,7 +2,7 @@
   {
     "name": "css-button",
     "imports": ["button"],
-    "limit": "12.35 KB"
+    "limit": "12.45 KB"
   },
   {
     "name": "css-console",
@@ -22,13 +22,13 @@
       "empty-state",
       "chart"
     ],
-    "limit": "31.8 KB"
+    "limit": "31.85 KB"
   },
   {
     "name": "css-icons",
     "imports": ["button"],
     "entries": ["@aziontech/icons"],
     "markup": "<i class=\"az az-check\"></i><i class=\"az-color az-github\"></i>",
-    "limit": "16.95 KB"
+    "limit": "17 KB"
   }
 ]

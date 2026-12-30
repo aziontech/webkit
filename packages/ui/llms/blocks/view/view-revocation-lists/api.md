@@ -1,6 +1,6 @@
 # ViewRevocationLists API (`view/view-revocation-lists`)
 
-> The sections of [ViewRevocationLists](../view-revocation-lists.md) this page holds in full: Building blocks, Copy.
+> The sections of [ViewRevocationLists](../view-revocation-lists.md) this page holds in full: Building blocks.
 
 ## Building blocks
 
@@ -30,7 +30,7 @@ Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Current
 
 ### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
-`parts/revocation-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details, Replace and Download in one group and Delete alone in the last. Replace opens the drawer for that row (the `replaceKey` model); Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
+`parts/revocation-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details, Replace, Download and, with `eventsHref`, View in Events in one group and Delete alone in the last. Replace opens the drawer for that row (the `replaceKey` model); Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
 
 ### H. Create and Replace drawer — `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `Textarea`, `Kbd` (required)
 
@@ -51,14 +51,3 @@ Under a `Subheader`, `parts/revoked-certificates-table.vue`: a client-mode `useC
 ### L. Danger zone — `SettingsGroup`, `SettingsRow`, `Item` (required)
 
 The last band of the detail page: a "Danger zone" `SettingsGroup` with one `SettingsRow` that explains what deleting does and a danger Delete revocation list button that opens the same confirmation.
-
-## Copy
-
-- **Translate or reword through `labels`:** every string lives in `lib/revocation-lists-copy.ts`; pass `labels` with any key (`{ createRevocationList: 'Criar lista' }`) to replace it.
-- **Title:** "Certificate Revocation Lists", the product name. Description: "Lists of revoked client certificates that workloads reject during mutual TLS."
-- **Actions:** "Create revocation list", "Replace list", "Download", "Delete revocation list".
-- **Statuses:** "Current", "Expiring soon", "Expired"; on the detail page "Expires in 5 days", "Expired 3 days ago".
-- **Notices:** "Acme Devices CA publishes the next list on Nov 15, 2026. Replace this one when it does, or it expires."; "This list expired on Nov 15, 2026. Certificates Acme Devices CA revoked since then are still accepted. Replace it with the latest list."
-- **Field errors:** "Paste or upload the revocation list.", "This is not a certificate revocation list. A PEM list starts with -----BEGIN X509 CRL----- and ends with -----END X509 CRL-----.", "This list expired on Nov 1, 2026. Download the latest list from Acme Contractors CA and upload it.", "This list is issued by Acme Devices CA, not Acme Partners CA. Upload a list from Acme Partners CA, or create a new revocation list.", "This list is older than the one in use, published on Oct 25, 2026. Upload the latest list from Acme Partners CA."
-- **Empty:** "No revocation lists yet"; "No revoked certificates"; no match "No matching revocation lists".
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.

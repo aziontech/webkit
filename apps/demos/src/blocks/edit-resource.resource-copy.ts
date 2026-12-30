@@ -1,8 +1,16 @@
+import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
+
 import { RESOURCE_OPTIONS_COPY } from './edit-resource.resource-options-copy'
 
 export const RESOURCE_COPY = {
   ...RESOURCE_OPTIONS_COPY,
 
+  pageActions: 'Data Stream actions',
+  viewInEvents: 'View in Events',
+  copyUrl: 'Copy URL',
+  resourceActions: 'Resource actions',
+  policyActions: 'Policy actions',
+  wafActions: 'WAF actions',
   save: 'Save',
   savingChanges: 'Saving changes…',
   discard: 'Discard',
@@ -488,3 +496,20 @@ export const RESOURCE_COPY = {
 }
 
 export type ResourceCopy = typeof RESOURCE_COPY
+
+export const resourceMenu = (
+  copy: ResourceCopy,
+  { address = '', eventsHref = '' }: { address?: string; eventsHref?: string }
+): DropdownMenuItemData[] => [
+  ...(address ? [{ value: 'copy-url', label: copy.copyUrl, icon: 'az az-copy' }] : []),
+  ...(eventsHref
+    ? [
+        {
+          value: 'events',
+          label: copy.viewInEvents,
+          icon: 'az az-real-time-events',
+          href: eventsHref
+        }
+      ]
+    : [])
+]

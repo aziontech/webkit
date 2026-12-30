@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: [Alert](../../components/alert.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileSize](../../components/file-size.md), [FileTokenGroup](../../components/file-token-group.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SelectionBar](../../components/selection-bar.md), [SplitButton](../../components/split-button.md), `TableCellActions`, `TableCellLink`, `TableCellTime`, [Toast](../../components/toast.md), [UploadProgress](../../components/upload-progress.md), `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileSize](../../components/file-size.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SelectionBar](../../components/selection-bar.md), [SplitButton](../../components/split-button.md), `TableCellActions`, `TableCellLink`, `TableCellTime`, [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [UploadProgress](../../components/upload-progress.md), `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -58,9 +58,111 @@ The block takes the open folder through props and emits every action; it fetches
 
 The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, the page says there are no buckets yet. After a confirmed delete the parent removes the row and closes the dialog by ending `deleting` with no `deleteError`.
 
-Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`, `creatingFolder`, `folderError`, `deleting`, `deleteError`, `labels`.
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `storageName` | `string` | The storage name: the page heading, the first crumb and the default destination in the drawers. |
+| `v-model:path` | `string` | The open folder as a key prefix (`site/css/`, empty for the root). The block sets it; the page loads that folder. |
+| `entries` | `FileBrowserEntry[]` | The open folder's folders (name ending in `/`) and files (`bytes`, `modifiedAt`, `editor`). Pass `[]` for an empty one. |
+| `loading` | `boolean` | The listing is loading: the table shows its loading rows and Refresh spins. |
+| `error` | `string` | Why the folder could not load, shown in the danger `Alert` with Try again that replaces the table. |
+| `destinations` | `string[]` | Every folder path the Move drawer offers; left out, the folders among `entries`. |
+| `movable` | `boolean` | Files can be selected and moved. |
+| `v-model:selected-keys` | `string[]` | The selected file names. |
+| `defaultMoveOpen` | `boolean` | Opens the Move drawer on mount for the selected files. |
+| `transfers` | `FileBrowserTransfer[]` | The files in the transfer card (`UploadProgressItem` plus the `target` folder); empty hides it. |
+| `transferOperation` | `'upload' \| 'move'` | What the transfer card is running. |
+| `defaultSearch` | `string` | The free-text filter token the table opens with. |
+| `creatingFolder` | `boolean` | The create-folder request is in flight: the New folder drawer locks and Create folder spins. |
+| `folderError` | `string` | Why the folder was not created; shown under the name when the request ends, and the drawer stays open. |
+| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
+| `eventsHref` | `string` | The Events page filtered to this bucket over the last 15 minutes; shows View in Events in the … menu that ends the heading actions. Left out, the menu is hidden. |
+| `labels` | `FileBrowserLabels` | Copy that replaces the English defaults of `lib/file-browser-copy.ts`, key by key. |
 
-Event: `open`, `download`, `delete`, `upload`, `create-folder`, `move`, `refresh`, `retry`, `cancel-transfer`, `retry-transfer`, `close-transfer`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `open` | `(event, entry)` | A folder is opened (after `path` changes) or a file row is clicked. |
+| `download` | `(event, entry)` | Download in a file's row menu. |
+| `delete` | `(event, entry)` | The delete dialog was confirmed; the row stays until your page removes it. |
+| `upload` | `(event, { files, path })` | Upload in the upload drawer, or files dropped on the page. |
+| `create-folder` | `(event, { name, path })` | Create folder in the New folder drawer, with a valid name. |
+| `move` | `(event, { entries, destination })` | Move in the Move drawer, with a valid destination. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `cancel-transfer` | `(event, id?)` | Cancel on one file, or on the whole card without an id. |
+| `retry-transfer` | `(event, id?)` | Try again on one file, or on the whole card without an id. |
+| `close-transfer` | `(event)` | Close on the finished card; clear `transfers`. |
+
+A file's object key is `path + entry.name`. The page lists the objects of the bucket with its own client and passes the entries:
+
+```vue
+<script setup lang="ts">
+  import { ref, watch } from 'vue'
+
+  import { api } from '@/api'
+  import { type AzionStorageObject, toFileBrowserEntries } from './view-file-browser.azion-storage'
+  import ViewFileBrowser, { type FileBrowserEntry } from './view-file-browser.vue'
+
+  const bucket = 'acme-assets'
+  const path = ref('')
+  const entries = ref<FileBrowserEntry[]>([])
+  const loading = ref(false)
+  const error = ref('')
+
+  const load = async () => {
+    loading.value = true
+    error.value = ''
+    try {
+      const objects: AzionStorageObject[] = []
+      let token: string | null = null
+      do {
+        const query = new URLSearchParams({ prefix: path.value, max_object_count: '1000' })
+        if (token) query.set('continuation_token', token)
+        const body = await api.listObjects(bucket, query)
+        objects.push(...body.results)
+        token = body.continuation_token
+      } while (token)
+      entries.value = toFileBrowserEntries(objects, path.value)
+    } catch {
+      entries.value = []
+      error.value = "Could not load the files in this folder. Check your connection and retry."
+    } finally {
+      loading.value = false
+    }
+  }
+
+  watch(path, load, { immediate: true })
+
+  const deleting = ref(false)
+  const deleteError = ref('')
+  const onDelete = async (_event: Event, entry: FileBrowserEntry) => {
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await api.deleteObject(bucket, path.value + entry.name)
+      await load()
+    } catch {
+      deleteError.value = 'Could not delete the file. Try again.'
+    }
+    deleting.value = false
+  }
+</script>
+
+<template>
+  <ViewFileBrowser
+    v-model:path="path"
+    :storage-name="bucket"
+    :entries="entries"
+    :loading="loading"
+    :error="error"
+    @refresh="load"
+    :deleting="deleting"
+    :delete-error="deleteError"
+    @retry="load"
+    @delete="onDelete"
+  />
+</template>
+```
 
 `api.listObjects` and `api.deleteObject` stand for the app's own authenticated client (the list returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
 
@@ -68,11 +170,15 @@ Event: `open`, `download`, `delete`, `upload`, `create-folder`, `move`, `refresh
 
 `azion-storage.ts` maps one page of an Object Storage listing to entries:
 
-Block field (`FileBrowserEntry`): `name`, `kind`, `bytes`, `modifiedAt`, `editor`.
+| Block field (`FileBrowserEntry`) | Listing (`AzionStorageObject`) | When it is missing |
+| --- | --- | --- |
+| `name` | `key`, less the open folder's prefix | always present |
+| `kind` | a slash in the rest of `key`, or `is_folder` | a key with no slash is a file |
+| `bytes` | `size` | the Size cell stays empty |
+| `modifiedAt` | `last_modified` | the Last modified cell stays empty |
+| `editor` | none | the time renders without an avatar |
 
 A folder row shows no size and no editor, never a sum the page did not get. A folder is a key prefix, so `create-folder` needs no request until the first upload puts an object under it.
-
-Every prop, event and type, with the go-live code: [view-file-browser/api.md](view-file-browser/api.md#data).
 
 ## Do
 

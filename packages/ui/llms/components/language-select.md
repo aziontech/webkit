@@ -136,6 +136,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - Container queries: none: the `outline` trigger fills the width its container gives it, like `Select`; the `ghost` trigger sizes to its flag and code (about 64 px at `medium`), so it fits a 390 px header.
 - Narrow (≤ 640 px or a narrow container): the `outline` trigger truncates the name with an ellipsis; the open list keeps full names and is at least as wide as its widest row (at least `--container-3xs` under `ghost`).
 - Touch: targets ≥ 24 px (the rows are 32 px; `size="large"` gives a 40 px trigger); on `pointer: coarse` the trigger keeps its size and answers across 44 px, and every row grows to 44 px (`--height-touch`); no hover-only affordance.
+- Text size: the trigger and the rows of its list use `text-field`, 12 px on a mouse and 16 px on a coarse pointer at every `size`, the same as a typed field beside it.
 
 ## Internationalization
 

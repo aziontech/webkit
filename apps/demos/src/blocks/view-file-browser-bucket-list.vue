@@ -27,6 +27,8 @@
     deleteError?: string
     /** The address of this list; each bucket name links to it plus the bucket name. */
     bucketsHref?: string
+    /** Builds the address of the Events page filtered to one bucket; left out, the row menu has no View in Events. */
+    eventsHref?: (bucket: StorageBucket) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<BucketListCopy>
   }
@@ -38,6 +40,7 @@
     deleting: false,
     deleteError: '',
     bucketsHref: '/object-storage',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -206,6 +209,7 @@
                   :loading="firstLoad || (fetching && items.length === 0)"
                   :buckets-href="bucketsHref"
                   :filtered="filtersActive"
+                  :events-href="eventsHref"
                   :labels="labels"
                   @action="(event, { value, row }) => onRowAction(event, value, row)"
                   @clear-filters="clearFilters"

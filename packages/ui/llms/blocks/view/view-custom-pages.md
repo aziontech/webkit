@@ -6,7 +6,7 @@
 - Source: `blocks/view/view-custom-pages/view-custom-pages.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-custom-pages")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, [Tooltip](../../components/tooltip.md), `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -46,7 +46,7 @@ Name links to `/custom-pages/:id`. Status reads its label and severity from the 
 
 ### E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
 
-`parts/custom-page-row-actions.vue` draws Edit and Clone, then Delete alone in the last group, in danger. Delete opens a `ConfirmDialog` with the definition's sentence of consequence and the page name as the confirmation phrase; `deleting` keeps it open, `deleteError` replaces the warning.
+`parts/custom-page-row-actions.vue` draws Edit, Clone and, with `eventsHref`, View in Events, then Delete alone in the last group, in danger. Delete opens a `ConfirmDialog` with the definition's sentence of consequence and the page name as the confirmation phrase; `deleting` keeps it open, `deleteError` replaces the warning.
 
 ### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 
@@ -54,7 +54,7 @@ Loading keeps the heading and shows skeleton rows. A failed load swaps the table
 
 ### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar` (required)
 
-`parts/custom-page-form.vue`, one page body in two modes. Create: a small `PageHeader` Create custom page and a persistent centred `SaveBar` with Cancel and Create custom page; Escape cancels. Settings: the small `PageHeader` carries the page's name, how many error pages it holds and its status `StatusIndicator` and ID; a floating `SaveBar` with Discard and Save (⌘ S) mounts only once a field changes. Every exit of a changed form asks first through `useLeaveGuard`: Cancel, Escape, and, with `installLeaveGuard(router)` in the app entry, a route change.
+`parts/custom-page-form.vue`, one page body in two modes. Create: a small `PageHeader` Create custom page and a persistent centred `SaveBar` with Cancel and Create custom page; Escape cancels. Settings: the small `PageHeader` carries the page's name, how many error pages it holds its status `StatusIndicator` and ID, and, with `eventsHref`, a … menu with View in Events; a floating `SaveBar` with Discard and Save (⌘ S) mounts only once a field changes. Every exit of a changed form asks first through `useLeaveGuard`: Cancel, Escape, and, with `installLeaveGuard(router)` in the app entry, a route change.
 
 ### H. General band — `Input`, `Switch` (required)
 
@@ -81,6 +81,7 @@ The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`,
 | `deleting` | `boolean` | The delete is in flight. |
 | `deleteError` | `string` | Why the delete was refused. |
 | `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `customPages`. |
+| `eventsHref` | `(customPage) => string` | Builds the Events page filtered to a custom page over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
 | `labels` | `ViewCustomPagesLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |

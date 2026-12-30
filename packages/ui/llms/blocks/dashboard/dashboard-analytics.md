@@ -58,27 +58,85 @@ What each part takes: [dashboard-analytics/api.md](dashboard-analytics/api.md#bu
 
 The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it. The tile formats stay in the SFC; every string (tile labels and hints, card titles, period options, column headers, menus, toasts, empty states) is in `analytics-copy.ts`.
 
-Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`, `defaultSearch`, `labels`.
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `v-model:period` | `string` | The selected period (`1h`, `24h`, `7d`, `30d`); defaults to `24h`. Refetch when it changes. |
+| `kpis` | `AnalyticsDashboardKpis` | The value, delta and sparkline (`(number \| null)[]`, `null` is a gap) of each tile, keyed by tile id; a tile left out reads as a dash. `{}` is empty. |
+| `intervals` | `ChartLabel[]` | One label per interval of the two time series (a string, a number or a `Date`). |
+| `requestSeries` | `ChartSeries[]` | The Requests over time series. |
+| `statusSeries` | `ChartSeries[]` | The Status codes series, one per status class. |
+| `countries` | `AnalyticsDashboardCountry[]` | The Requests by country bars, top countries first. |
+| `hosts` | `AnalyticsDashboardHost[]` | The Top hosts rows; searched, sorted and paged in the browser. |
+| `changes` | `AnalyticsDashboardChanges` | The change tags of the two time-series cards, in percent; `null` hides a tag. |
+| `range` | `AnalyticsDashboardRange` | The period's window as ISO timestamps, written into the query each card menu copies. Left out, the selected period counted back from now. |
+| `defaultExpanded` | `AnalyticsDashboardCardId \| ''` | The card whose expanded dialog is open on first render. |
+| `loading` | `boolean` | The period is loading: every tile, chart and the table hold a `Skeleton`, Expand and Download CSV disable. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
+| `refetching` | `boolean` | The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity. |
+| `defaultSearch` | `string` | The free-text filter token Top hosts opens with. |
+| `eventsHref` | `string` | The Events page for the period on screen; shows View in Events before the Period `Select`. Left out, it is hidden. |
+| `labels` | `AnalyticsDashboardLabels` | Copy that replaces the English defaults, key by key. |
 
-Event: `update:period`, `retry`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `update:period` | `(value)` | The Period `Select` changed. |
+| `retry` | `(event)` | Try again in the page's error alert. |
 
 **Metrics (`parts/metrics-page.vue`).** The Metrics page takes its data the same way; `MetricsPageData`, `MetricsEventsFilters` and `useMetricsFigures` are exported from `metrics-figures.ts`, and the `Product` and `Period` shapes from `metrics-data.ts`. Left out, `products` and `periods` are the built-in catalog, `filterProperties` hides the filter bar, and `data` leaves the tiles as dashes and the charts empty. `sample-metrics.ts` holds the sample data the variants pass; you may delete it.
 
-Prop / model: `products`, `periods`, `data`, `filterProperties`, `customRange`, `loading`, `error`, `v-model:product`, `v-model:view`, `v-model:period`, `v-model:range`, `v-model:filters`.
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `products` | `Product[]` | The product tabs, each with its tiles (`description` is the tile Hint), panels (`hint` is the card Hint) and dashboards. |
+| `periods` | `Period[]` | The Period `Select` entries, each with its interval labels and comparison label. |
+| `data` | `MetricsPageData` | What the page loaded for the product, dashboard and period on screen: `labels`, `tiles` (value, delta, trend per tile id), `panels` (`ChartSeries[]` per panel id), `breakdowns` (rows per breakdown id). A tile or panel left out reads as a dash or an empty chart. |
+| `filterProperties` | `FilteringProperty[]` | The fields of the filter bar; `[]` hides it. |
+| `customRange` | `boolean` | Adds `Custom range` to the Period `Select`. |
+| `loading`, `error` | `boolean`, `string` | Skeletons while the first figures load (a reload over `data` dims the charts instead); one danger `Alert` with Try again under the header. |
+| `v-model:product` | `string` | The product tab; `applications` by default. |
+| `v-model:view` | `string` | The product dashboard; back to `overview` when the product changes. |
+| `v-model:period` | `string` | The period key, `custom` for a custom range. |
+| `v-model:range` | `DateRangeValue \| null` | The custom range, absolute. |
+| `v-model:filters` | `PropertyFilterQuery` | The filter bar tokens. |
 
-Event: `view-events`, `retry`.
+| Event | Payload | When |
+| --- | --- | --- |
+| `view-events` | `(event, filters)` | View in Events; `filters` is a `MetricsEventsFilters` of the slice shown. |
+| `retry` | `(event)` | Try again in the page's error alert. |
 
 **Overview landing (`parts/overview-page.vue`).** Its data type, `OverviewPageData`, is exported from `metrics-figures.ts`. It emits `refresh (event)` from the page heading and `retry (event)` from the error alert.
 
-Prop / model: `data`, `periods`, `refetching`, `loading`, `error`, `labels`, `v-model:period`.
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `data` | `OverviewPageData` | The `labels`, `tiles` and `panels` of the period. A tile or card left out reads as a dash or an empty chart. |
+| `periods` | `Period[]` | The Period `Select` entries. Left out, the four built-in periods. |
+| `refetching` | `boolean` | The period is reloading over figures already shown; the charts dim. |
+| `loading` | `boolean` | The first load of the period; every card holds a skeleton. |
+| `error` | `string` | Why the period could not load: an alert with Try again, figures as dashes and quiet bands in the cards. Empty hides it. |
+| `labels` | `AnalyticsDashboardLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:period` | `string` | The selected period; refetch when it changes. Defaults to `24h`. |
 
 **Usage (`parts/usage-page.vue`).** The record types are exported from `usage-figures.ts`. Anything left out reads as a dash or shows its empty state. It emits `retry (event)` from the error alert.
 
-Prop / model: `figures`, `comparison`, `ranking`, `projects`, `range`, `loading`, `error`, `labels`, `v-model:period`.
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `figures` | `UsageFigures` | The value, change and trend of each usage tile, by tile id. |
+| `comparison` | `UsageComparison` | This period against the previous one: `labels`, `series` and the `delta` of the card tag (`null` hides it). |
+| `ranking` | `UsageSeries` | The projects that used the most: `labels` and `series`. |
+| `projects` | `UsageProject[]` | The usage per project rows; searched, sorted and paged in the browser. |
+| `range` | `PeriodRange` | The period's window, written into the copied queries. Left out, the selected period counted back from now. |
+| `loading` | `boolean` | The first load of the period; every card holds a skeleton. |
+| `error` | `string` | Why the period could not load: an alert with Try again, figures as dashes and quiet bands in the cards. Empty hides it. |
+| `labels` | `AnalyticsDashboardLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:period` | `string` | The selected period; refetch when it changes. Defaults to `24h`. |
 
 The queries the card menus copy run as-is against the Azion Real-Time Metrics API (`POST /v4/metrics/graphql`). What the API expects, so a live page asks for the right shapes:
 
-Card: Requests over time, Status codes, Requests by country, Top hosts.
+| Card | Query | Maps to |
+| --- | --- | --- |
+| Requests over time | `workloadMetrics(aggregate: { sum: requests }, groupBy: [ts], orderBy: [ts_ASC]) { ts sum }` | `requestSeries` |
+| Status codes | `workloadMetrics(aggregate: { sum: requests }, groupBy: [ts, status], orderBy: [ts_ASC]) { ts status sum }` | `statusSeries` |
+| Requests by country | `workloadMetrics(aggregate: { sum: requests }, groupBy: [geolocCountryName], orderBy: [sum_DESC]) { geolocCountryName sum }` | `countries.country` |
+| Top hosts | `workloadMetrics(aggregate: { sum: requests }, groupBy: [host, configurationId], orderBy: [sum_DESC]) { host configurationId sum }` | `hosts`: `host`, `service` (the configuration's name, or its id) |
 
 - Every query takes `limit` and `filter: { tsRange: { begin, end } }`; an aggregate needs `groupBy`, and a ranked list orders by the aggregate (`sum_DESC`), never by the measured field (`requests_DESC` is rejected).
 - Timestamps are ISO 8601 in UTC **without** the trailing `Z` (`2026-11-13T11:00:00`); the block strips a `Z` and milliseconds from `range` before it writes the query.
@@ -86,9 +144,39 @@ Card: Requests over time, Status codes, Requests by country, Top hosts.
 - One query returns at most 10,000 rows (`limit: 10000`).
 - Data transferred is `aggregate: { sum: bytesSent }`; the Functions product reads `functionsMetrics` (`sum: invocations`) and Edge DNS reads `idnsQueriesMetrics`.
 
-The page never imports `sample.ts`, so you may delete it once your data is in place.
+Copy query and Download CSV run in the browser on the figures the block holds. To go live, render the block from a page that owns the request and pass what it returns:
 
-Every prop, event and type, with the go-live code: [dashboard-analytics/api.md](dashboard-analytics/api.md#data).
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue'
+
+  import { useWorkloadMetrics } from '@/api'
+  import DashboardAnalytics from './dashboard-analytics.vue'
+
+  const period = ref('24h')
+  const { data, pending, error, refresh } = useWorkloadMetrics(period)
+</script>
+
+<template>
+  <DashboardAnalytics
+    v-model:period="period"
+    :kpis="data?.kpis ?? {}"
+    :intervals="data?.intervals ?? []"
+    :request-series="data?.requests ?? []"
+    :status-series="data?.statusCodes ?? []"
+    :countries="data?.countries ?? []"
+    :hosts="data?.hosts ?? []"
+    :changes="data?.changes"
+    :range="data?.range"
+    :loading="pending && !data"
+    :refetching="pending && !!data"
+    :error="error ? 'Check your connection and retry.' : ''"
+    @retry="refresh"
+  />
+</template>
+```
+
+The page never imports `sample.ts`, so you may delete it once your data is in place.
 
 ## Do
 

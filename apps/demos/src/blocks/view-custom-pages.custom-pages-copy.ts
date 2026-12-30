@@ -1,4 +1,6 @@
 export const CUSTOM_PAGES_COPY = {
+  pageActions: 'Custom Page actions',
+  viewInEvents: 'View in Events',
   title: 'Custom Pages',
   nounSingular: 'Custom Page',
   nounLower: 'custom page',

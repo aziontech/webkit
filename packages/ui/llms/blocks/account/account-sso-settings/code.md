@@ -14,5 +14,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-sso-settings/parts/sso-page-state.vue`
 - `blocks/account/account-sso-settings/parts/sso-policy-card.vue`
 - `blocks/account/account-sso-settings/parts/sso-recovery-card.vue`
+- `blocks/account/account-sso-settings/parts/sso-request-dialog.vue`
 - `blocks/account/account-sso-settings/sample.ts`
+- `blocks/account/account-sso-settings/sample-requests.ts`
 - `blocks/account/account-sso-settings/sso-settings-copy.ts`

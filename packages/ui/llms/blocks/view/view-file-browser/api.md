@@ -1,8 +1,6 @@
 # ViewFileBrowser API (`view/view-file-browser`)
 
-> The sections of [ViewFileBrowser](../view-file-browser.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
-
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+> The sections of [ViewFileBrowser](../view-file-browser.md) this page holds in full: Asked as, Building blocks, Copy, Variants.
 
 ## Asked as
 
@@ -28,7 +26,7 @@ The row ends with the two preference controls `CollectionControls` draws with `p
 
 ### E. Path header — `Breadcrumb`, `SplitButton` (required)
 
-The page opens on its header row: a `Breadcrumb` of the folder path, named `aria-label="Folder path"` so its landmark never shares the name of the layout's own breadcrumb, that starts at the storage name (each crumb jumps back to that depth), and the primary medium Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned with it at the inline end, where a list page puts its create action. While the row is narrower than `--container-md` the breadcrumb takes its own row above the button, so the current folder is never cut to a few letters. It is the page's only primary action; while the folder could not load it is disabled.
+The page opens on its header row: a `Breadcrumb` of the folder path, named `aria-label="Folder path"` so its landmark never shares the name of the layout's own breadcrumb, that starts at the storage name (each crumb jumps back to that depth), and the primary medium Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned with it at the inline end, where a list page puts its create action. With `eventsHref` an outlined … menu with View in Events follows it. While the row is narrower than `--container-md` the breadcrumb takes its own row above the button, so the current folder is never cut to a few letters. It is the page's only primary action; while the folder could not load it is disabled.
 
 ### F. Cell recipes — `TableCellTime`, `FileSize` (optional)
 
@@ -66,134 +64,7 @@ With `movable`, `selectable` with `v-model:selected-keys` adds the checkbox colu
 
 ### M. Bucket list — `PageHeader`, `CollectionControls`, `Card`, `DataTable`, `TableCellLink`, `FileSize`, `TableCellTime`, `ConfirmDialog` (optional)
 
-The Buckets part is the Object Storage list page, the same shape as `view/view-table`: a medium `PageHeader` with Documentation and Create bucket, the `CollectionControls` row (a `PropertyFilter` over Name and Region, Refresh, Download CSV, the column preferences) on one `useCollection` with the filter, the sort and the page in the URL, then a flush `Card` with a borderless `DataTable`. Columns: Name, a `TableCellLink` to `bucketsHref` plus the bucket name with the bucket glyph and the tooltip `Open <name> in Object Storage`; Size, a muted `FileSize` sorted on bytes; Region; Created, a `TableCellTime` sorted on the timestamp. The row menu holds Open, then Delete in its own group, which opens a `ConfirmDialog` with a warning `Alert` and the bucket name as its typed confirmation phrase. A filter with no match shows No matching buckets with Clear filters in the table; an account with no buckets keeps the heading and the controls row, and a flush `Card` holds a medium `EmptyState` with the only Create bucket.
-
-## Data
-
-The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds the storage the preview and the variants browse. With `entries` left out the folder is empty, never a sample; the page owns `path` and passes the entries of each folder as it opens. `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, `use-view-file-browser.ts` holds the listing and the dialog state, `composables/use-file-table-view.ts` holds the table preferences, `composables/use-file-filter.ts` the filter and `composables/use-add-to-files.ts` the Add to files dialogs, and `use-transfer-space.ts` measures the transfer card so the page keeps clear of it; the regions are private parts in `parts/`: the path header, the page drop zone, the search row with its columns menu and view settings, the selection bar, the name cell, the row menu, the empty folder, the upload, move and delete dialogs, the new folder drawer and the transfer card.
-
-The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, the page says there are no buckets yet. After a confirmed delete the parent removes the row and closes the dialog by ending `deleting` with no `deleteError`.
-
-| Prop / model | Type | What it does |
-| --- | --- | --- |
-| `storageName` | `string` | The storage name: the page heading, the first crumb and the default destination in the drawers. |
-| `v-model:path` | `string` | The open folder as a key prefix (`site/css/`, empty for the root). The block sets it; the page loads that folder. |
-| `entries` | `FileBrowserEntry[]` | The open folder's folders (name ending in `/`) and files (`bytes`, `modifiedAt`, `editor`). Pass `[]` for an empty one. |
-| `loading` | `boolean` | The listing is loading: the table shows its loading rows and Refresh spins. |
-| `error` | `string` | Why the folder could not load, shown in the danger `Alert` with Try again that replaces the table. |
-| `destinations` | `string[]` | Every folder path the Move drawer offers; left out, the folders among `entries`. |
-| `movable` | `boolean` | Files can be selected and moved. |
-| `v-model:selected-keys` | `string[]` | The selected file names. |
-| `defaultMoveOpen` | `boolean` | Opens the Move drawer on mount for the selected files. |
-| `transfers` | `FileBrowserTransfer[]` | The files in the transfer card (`UploadProgressItem` plus the `target` folder); empty hides it. |
-| `transferOperation` | `'upload' \| 'move'` | What the transfer card is running. |
-| `defaultSearch` | `string` | The free-text filter token the table opens with. |
-| `creatingFolder` | `boolean` | The create-folder request is in flight: the New folder drawer locks and Create folder spins. |
-| `folderError` | `string` | Why the folder was not created; shown under the name when the request ends, and the drawer stays open. |
-| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
-| `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
-| `labels` | `FileBrowserLabels` | Copy that replaces the English defaults of `lib/file-browser-copy.ts`, key by key. |
-
-| Event | Payload | When |
-| --- | --- | --- |
-| `open` | `(event, entry)` | A folder is opened (after `path` changes) or a file row is clicked. |
-| `download` | `(event, entry)` | Download in a file's row menu. |
-| `delete` | `(event, entry)` | The delete dialog was confirmed; the row stays until your page removes it. |
-| `upload` | `(event, { files, path })` | Upload in the upload drawer, or files dropped on the page. |
-| `create-folder` | `(event, { name, path })` | Create folder in the New folder drawer, with a valid name. |
-| `move` | `(event, { entries, destination })` | Move in the Move drawer, with a valid destination. |
-| `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Try again in the error alert. |
-| `cancel-transfer` | `(event, id?)` | Cancel on one file, or on the whole card without an id. |
-| `retry-transfer` | `(event, id?)` | Try again on one file, or on the whole card without an id. |
-| `close-transfer` | `(event)` | Close on the finished card; clear `transfers`. |
-
-A file's object key is `path + entry.name`. The page lists the objects of the bucket with its own client and passes the entries:
-
-```vue
-<script setup lang="ts">
-  import { ref, watch } from 'vue'
-
-  import { api } from '@/api'
-  import { type AzionStorageObject, toFileBrowserEntries } from './view-file-browser.azion-storage'
-  import ViewFileBrowser, { type FileBrowserEntry } from './view-file-browser.vue'
-
-  const bucket = 'acme-assets'
-  const path = ref('')
-  const entries = ref<FileBrowserEntry[]>([])
-  const loading = ref(false)
-  const error = ref('')
-
-  const load = async () => {
-    loading.value = true
-    error.value = ''
-    try {
-      const objects: AzionStorageObject[] = []
-      let token: string | null = null
-      do {
-        const query = new URLSearchParams({ prefix: path.value, max_object_count: '1000' })
-        if (token) query.set('continuation_token', token)
-        const body = await api.listObjects(bucket, query)
-        objects.push(...body.results)
-        token = body.continuation_token
-      } while (token)
-      entries.value = toFileBrowserEntries(objects, path.value)
-    } catch {
-      entries.value = []
-      error.value = "Could not load the files in this folder. Check your connection and retry."
-    } finally {
-      loading.value = false
-    }
-  }
-
-  watch(path, load, { immediate: true })
-
-  const deleting = ref(false)
-  const deleteError = ref('')
-  const onDelete = async (_event: Event, entry: FileBrowserEntry) => {
-    deleting.value = true
-    deleteError.value = ''
-    try {
-      await api.deleteObject(bucket, path.value + entry.name)
-      await load()
-    } catch {
-      deleteError.value = 'Could not delete the file. Try again.'
-    }
-    deleting.value = false
-  }
-</script>
-
-<template>
-  <ViewFileBrowser
-    v-model:path="path"
-    :storage-name="bucket"
-    :entries="entries"
-    :loading="loading"
-    :error="error"
-    @refresh="load"
-    :deleting="deleting"
-    :delete-error="deleteError"
-    @retry="load"
-    @delete="onDelete"
-  />
-</template>
-```
-
-`api.listObjects` and `api.deleteObject` stand for the app's own authenticated client (the list returns the response body, `AzionStorageObjectsResponse`). Then you may delete `sample.ts` with the variants: the page imports neither.
-
-### When a value is missing
-
-`azion-storage.ts` maps one page of an Object Storage listing to entries:
-
-| Block field (`FileBrowserEntry`) | Listing (`AzionStorageObject`) | When it is missing |
-| --- | --- | --- |
-| `name` | `key`, less the open folder's prefix | always present |
-| `kind` | a slash in the rest of `key`, or `is_folder` | a key with no slash is a file |
-| `bytes` | `size` | the Size cell stays empty |
-| `modifiedAt` | `last_modified` | the Last modified cell stays empty |
-| `editor` | none | the time renders without an avatar |
-
-A folder row shows no size and no editor, never a sum the page did not get. A folder is a key prefix, so `create-folder` needs no request until the first upload puts an object under it.
+The Buckets part is the Object Storage list page, the same shape as `view/view-table`: a medium `PageHeader` with Documentation and Create bucket, the `CollectionControls` row (a `PropertyFilter` over Name and Region, Refresh, Download CSV, the column preferences) on one `useCollection` with the filter, the sort and the page in the URL, then a flush `Card` with a borderless `DataTable`. Columns: Name, a `TableCellLink` to `bucketsHref` plus the bucket name with the bucket glyph and the tooltip `Open <name> in Object Storage`; Size, a muted `FileSize` sorted on bytes; Region; Created, a `TableCellTime` sorted on the timestamp. The row menu holds Open and, with `eventsHref`, View in Events, then Delete in its own group, which opens a `ConfirmDialog` with a warning `Alert` and the bucket name as its typed confirmation phrase. A filter with no match shows No matching buckets with Clear filters in the table; an account with no buckets keeps the heading and the controls row, and a flush `Card` holds a medium `EmptyState` with the only Create bucket.
 
 ## Copy
 

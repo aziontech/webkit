@@ -46,7 +46,7 @@ The domain and its state. Until it is verified, the TXT record to add with a cop
 
 ### E. Sign-in policy — `Switch`, `ConfirmDialog` (required)
 
-Require SSO for everyone is off and disabled, with the reason under it, until the domain is verified, the last test worked and one owner has MFA. Turning it on asks first and says how many people change and which owners can still get in; with one such owner the note is a warning. Turning it off always works, and asks too.
+Require SSO for everyone is off and disabled, with the reason under it, until the domain is verified, the last test worked and one owner has MFA. Turning it on asks first and says how many people change and which owners can still get in; with one such owner the note is a warning. Turning it off always works, and asks too. Confirmed, it emits `require` or `relax` and waits for your page: the switch keeps its state, disabled, the dialog's button spins while `requiring` or `relaxing` is set, and `requireError` or `relaxError` shows in the dialog for another try.
 
 ### F. Owner recovery — `SettingsRow`, `StatusIndicator`, `CopyText` (required)
 
@@ -62,7 +62,7 @@ One form in the order the work happens: name and domain, protocol, the values to
 
 ## Data
 
-The block takes everything through props and emits every action; it fetches nothing. The types are exported from `account-sso-settings.vue`, and `sample.ts` holds what the variants pass.
+The block takes everything through props and emits every action; it fetches nothing. The types are exported from `account-sso-settings.vue`, and `sample.ts` holds what the variants pass; `sample-requests.ts` answers its events the way your app does.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -80,19 +80,24 @@ The block takes everything through props and emits every action; it fetches noth
 | `saveError` | `string` | Why the save failed, in the drawer; the form is kept. |
 | `deleting` | `boolean` | The disconnect request is in flight: the dialog stays open and Disconnect spins; when it ends with no `deleteError`, the dialog closes. |
 | `deleteError` | `string` | Why the disconnect was refused, shown in the dialog, which stays open for another try. |
-| `required` | `boolean` | `v-model:required`: whether everyone but the owners must use SSO. |
+| `required` | `boolean` | Whether everyone but the owners must use SSO; the switch shows it. Change it when the request ends well. |
+| `requiring` | `boolean` | The request that requires SSO is in flight: the dialog stays open and Require SSO spins; when it ends with no `requireError`, the dialog closes. |
+| `requireError` | `string` | Why the account still does not require SSO, shown in the dialog, which stays open for another try. |
+| `relaxing` | `boolean` | The request that stops requiring SSO is in flight: the dialog stays open and Stop requiring SSO spins; when it ends with no `relaxError`, the dialog closes. |
+| `relaxError` | `string` | Why the account still requires SSO, shown in the dialog, which stays open for another try. |
 | `editing` | `boolean` | `v-model:editing`: whether the details drawer is open. |
 | `labels` | `SsoSettingsLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `save` | `(event, value)` | Save details with a valid form. While SSO was required, `update:required` with `false` comes first. |
+| `save` | `(event, value)` | Save details with a valid form. While SSO is required the reader confirmed that it stops: save the details and turn it off in one request. |
 | `test` | `(event)` | Test connection. |
 | `verify-domain` | `(event)` | Check again. |
 | `disconnect` | `(event)` | The disconnect dialog was confirmed; the provider stays until your page removes it. |
 | `request-access` | `(event)` | Request single sign-on. |
 | `retry` | `(event)` | Try again after a failed load. |
-| `update:required` | `(value)` | A require or stop dialog was confirmed, or details were saved while SSO was required. |
+| `require` | `(event)` | The require dialog was confirmed; `required` stays `false` until your page changes it. |
+| `relax` | `(event)` | The stop dialog was confirmed; `required` stays `true` until your page changes it. |
 
 To go live, render the page from a route that owns the requests:
 
@@ -103,6 +108,34 @@ To go live, render the page from a route that owns the requests:
   import AccountSsoSettings from './account-sso-settings.vue'
 
   const { data, pending, error, refresh } = useSso()
+
+  const requiring = ref(false)
+  const requireError = ref('')
+  const requireSso = async () => {
+    requiring.value = true
+    requireError.value = ''
+    try {
+      await setRequired(true)
+      await refresh()
+    } catch {
+      requireError.value = 'Could not require SSO. Try again.'
+    }
+    requiring.value = false
+  }
+
+  const relaxing = ref(false)
+  const relaxError = ref('')
+  const relaxSso = async () => {
+    relaxing.value = true
+    relaxError.value = ''
+    try {
+      await setRequired(false)
+      await refresh()
+    } catch {
+      relaxError.value = 'Could not stop requiring SSO. Try again.'
+    }
+    relaxing.value = false
+  }
 
   const deleting = ref(false)
   const deleteError = ref('')
@@ -124,13 +157,18 @@ To go live, render the page from a route that owns the requests:
     v-bind="data"
     :loading="pending"
     :error="error"
+    :requiring="requiring"
+    :require-error="requireError"
+    :relaxing="relaxing"
+    :relax-error="relaxError"
     :deleting="deleting"
     :delete-error="deleteError"
     @save="(_event, value) => saveSso(value)"
     @test="testSso"
     @disconnect="disconnect"
+    @require="requireSso"
+    @relax="relaxSso"
     @retry="refresh"
-    @update:required="setRequired"
   />
 </template>
 ```
@@ -214,5 +252,7 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/account/account-sso-settings/parts/sso-page-state.vue`
 - `blocks/account/account-sso-settings/parts/sso-policy-card.vue`
 - `blocks/account/account-sso-settings/parts/sso-recovery-card.vue`
+- `blocks/account/account-sso-settings/parts/sso-request-dialog.vue`
 - `blocks/account/account-sso-settings/sample.ts`
+- `blocks/account/account-sso-settings/sample-requests.ts`
 - `blocks/account/account-sso-settings/sso-settings-copy.ts`

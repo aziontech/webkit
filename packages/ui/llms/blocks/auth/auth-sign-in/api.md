@@ -23,7 +23,7 @@ The bar above the card, labelled `aria-label="Console"`. Brand on the start side
 Three roles, never more on one step:
 
 - **Documentation** in the bar: `variant="outline"`, `size="medium"`, the only way out that needs no account.
-- **Continue with Google / GitHub** on the email step: `variant="outline"`, `size="large"`, full width, `type="button"` so they never submit the form.
+- **Continue with Google / GitHub** on the email step: `variant="outline"`, `size="large"`, full width, `type="button"` so they never submit the form and Enter in the email field submits the email.
 - **The primary action** at the foot of the card, `type="submit"`, full width, `size="large"`. Its label follows the step: `Continue with email`, `Sign in`, `Send reset link`, `Reset password`. On the `sent` step it drops to `variant="secondary"` with `Return to sign in`, because nothing is left to submit.
 
 ### D. The card — `Card`, `Link` (required)
@@ -34,18 +34,18 @@ One `Card` with `:padded="false"`, capped at `max-w-(--container-sm)` and centre
 
 The one place for every outcome no field can fix. It sits under the card heading and above the fields, always `size="small"`, always in the same slot:
 
-- **Session expired** (primary, `SessionExpired`): `severity="info"`, clears on the next action. Only for a person who had a session that ended: a 401 to a request that carried their token, or a server that reports the session cookie it received as ended. A first visit, or a cold load with no credential, opens the card with no notice.
+- **Session expired** (primary, `SessionExpired`): `severity="info"`, clears on the next action. Only for a person who had a session that ended (see Don't); a first visit opens the card with no notice.
 - **503** (`error="service-unavailable"`) and **no response** (`error="timeout"`): `warning`, with **Try again** in the `#actions` slot. Severity follows certainty: a timeout is an unknown.
 - **429** (`error="rate-limited"`): `warning`, with **Try again**: the credentials are kept and the same request works after a minute.
 - **Locked account** (`error="locked"`): `danger`, no Try again, because retrying cannot work; the message says the two ways out (reset the password, or wait 30 minutes).
 - **Expired reset link** (`LinkExpired`, `link-expired` notice): `warning` on the reset step, asking for the email so a new link goes out.
 - **500** (`ServerError`): `danger`, with **Try again**. Tied to no field, so where the console would toast, the card keeps it.
 - **409** (`error="email-taken"` on sign up): no error on screen. The card answers with the same `success` Check your inbox notice as a new sign-up, so the form never tells anyone which addresses have an account (account enumeration); the server emails the owner how to sign in or reset the password.
-- **Success** (signed in, account created, password updated, link resent): `success`, no action. Sign up reads `Check your inbox at jane.doe@example.com to finish.`, and how to sign in when the address already has an account. A resent link is confirmed only when `loading` ends with no `error` (with no `loading` at all, right after `resend`).
+- **Success** (signed in, account created, password updated, link resent): `success`, no action. A resent link is confirmed only when `loading` ends with no `error` (with no `loading` at all, right after `resend`).
 
 Put the copy in the default slot when it carries links; animate the entrance on a wrapper, not on the `Alert` itself.
 
-A **401** (`IncorrectCredentials`) is not a notice: it goes on the password field, the one field of the password step and the one the user acts on. The password is cleared, the field turns `invalid` with `Incorrect email or password. Check both and try again.` in its `Field.Error`, and it takes focus; no `Alert` shows. The words never say which half was wrong, so the form tells nobody which addresses have an account.
+A **401** (`IncorrectCredentials`) is not a notice: it goes on the password field, the one field of the password step and the one the user acts on. The password is cleared, the field turns `invalid` with `Incorrect email or password. Check both and try again.` in its `Field.Error`, and it takes focus; no `Alert` shows.
 
 ### F. Social divider — `Separator` (email step only)
 
@@ -93,7 +93,7 @@ Live checklist bound to the new password (`:value`), driven by `DEFAULT_PASSWORD
 
 ### Q. Provider placeholder — `Skeleton` (while `providersLoading`)
 
-Two bars of the provider buttons' height (`height="2.5rem"`) in a `role="status"` region named `Preparing sign-in providers`, in place of Google and GitHub over the `or` divider. The email field stays usable.
+Two bars of the provider buttons' height (`height="2.5rem"`) in a `role="status"` region named `Preparing sign-in providers`, in place of Google and GitHub over the `or` divider. The email field stays visible and usable, and no spinner replaces the provider buttons.
 
 ### R. Personal token — `PasswordInput` (PersonalToken)
 
@@ -105,7 +105,7 @@ The card checks nothing against the API itself: it emits `sign-in` with `(event,
 
 The page an invite link opens. The screen is its own file, `accept-invite.vue`, with the card in `parts/accept-invite-card.vue`; the two variants render it with props. The heading names the account (`Join Acme on Azion`) and its lead says who invited which address with which role. The form holds three fields: the invited address in a read-only `Input` with `autocomplete="username"`, so a password manager files the new password under the right account, and a `Field.Description` that says the invitation went to that address (a read-only field keeps the editable look, so its description says why it cannot change); `Full name` (`autocomplete="name"`); and a new password in the shared password field with `PasswordRequirements` (`autocomplete="new-password"`). Both editable fields are required and checked on Accept invitation only. Under the card sits the Already have an account? Sign in prompt and the terms line.
 
-The card checks nothing against a server: it emits `accept` with `(event, { name, password })`, the name trimmed, and the app answers with `loading`, then either navigates or sets `error` (any text, a danger notice with Try again that re-sends the same values). An expired invitation (`invitation.expired`) shows no form: a warning notice names who sent the invitation and to which address, so the person knows who to ask for a new link, and Return to sign in is the only action; the footer prompt is hidden.
+The card checks nothing against a server: it emits `accept` with `(event, { name, password })`, the name trimmed, and the app answers with `loading`, then either navigates or sets `error`. An expired invitation (`invitation.expired`) shows no form: a warning notice names who sent the invitation and to which address, so the person knows who to ask for a new link, and Return to sign in is the only action; the footer prompt is hidden.
 
 ## Data
 
@@ -138,7 +138,7 @@ The token card, `token-sign-in.vue` (`TokenSignInProps` and `TokenSignInFailure`
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `loading` | `boolean` | The token is being checked: the fieldset disables, the form is `aria-busy` and Sign in spins. |
-| `error` | `string` | Why the check failed. `rejected` (401) and `no-access` (403) show their reason on the field; `rate-limited` (429) and `unreachable` carry their own copy, severity and Try again; any other text is a danger notice with Try again. |
+| `error` | `string` | Why the check failed. `rejected` (401), `no-access` (403), `rate-limited` (429), `unreachable`, or any other text; section R says how each shows. |
 | `remember` (`v-model:remember`) | `boolean` | Remember for this tab, `false` by default. The block stores nothing; the app reads it to choose `sessionStorage` over memory. |
 | `homeHref`, `docsHref` | `string` | Where the product mark and Documentation lead. |
 
@@ -161,47 +161,16 @@ The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLab
 | --- | --- | --- |
 | `accept` | `(event, { name, password })` | Accept invitation passed validation, or Try again in the notice re-sends the same values. |
 
+Wire it as the go-live sample at the end of this section does: on `accept`, set `loading`, clear `error`, send the token of the route with `values`, then route to `/` or set `error` to what failed and what is kept.
+
 ```vue
-<script setup lang="ts">
-  import { computed, ref, watchEffect } from 'vue'
-  import { useRoute, useRouter } from 'vue-router'
-  import { invitations } from '@/api'
-  import AcceptInvite from './auth-sign-in-accept-invite.vue'
-  import type { AcceptInviteValues } from './auth-sign-in-accept-invite-card.vue'
-
-  const route = useRoute()
-  const router = useRouter()
-  const invitation = computed(() => invitations.find(String(route.params.token)))
-  watchEffect(() => {
-    if (!invitation.value) router.replace('/login')
-  })
-  const loading = ref(false)
-  const error = ref('')
-
-  const accept = async (_event: Event, values: AcceptInviteValues) => {
-    loading.value = true
-    error.value = ''
-    try {
-      await invitations.accept(String(route.params.token), values)
-      router.push('/')
-    } catch {
-      error.value = 'We could not create your user. Your entries are kept; retry in a moment.'
-    } finally {
-      loading.value = false
-    }
-  }
-</script>
-
-<template>
-  <AcceptInvite
-    v-if="invitation"
-    :invitation="invitation"
-    :loading="loading"
-    :error="error"
-    sign-in-href="/login"
-    @accept="accept"
-  />
-</template>
+<AcceptInvite
+  :invitation="invitation"
+  :loading="loading"
+  :error="error"
+  sign-in-href="/login"
+  @accept="accept"
+/>
 ```
 
 ```vue
@@ -250,7 +219,7 @@ Multi-factor authentication: the MfaCode and MfaSetup cards are the parts `parts
 | `otherAccountHref` | `string` | MfaCodeCard only: where Sign in with another account leads (default `/login`). |
 | `continueHref` | `string` | MfaSetupCard only: where Continue to Console leads (default `/home`). |
 | `loading` | `boolean` | The app is checking the code: the field locks and the button spins. |
-| `error` | `string` | The app's answer once `loading` ends: `rejected` clears the field and shows its reason on it, `unreachable` is a warning notice with Try again, any other text is a danger notice with Try again. |
+| `error` | `string` | The app's answer once `loading` ends: `rejected` clears the field, shows its reason on it and focuses it, `unreachable` is a warning notice with Try again, any other text is a danger notice with Try again. |
 | `verified` | `boolean` | The app accepted the code: MfaCodeCard shows Signed in and locks (the app routes on), MfaSetupCard moves on to the recovery codes. |
 | `verify` (event) | `(event, { code, type })` on MfaCodeCard, `(event, code)` on MfaSetupCard | A full code was entered or the button pressed. `type` is `app` or `recovery`. |
 
@@ -305,7 +274,7 @@ To go live, render the block from the route that owns the session and pass what 
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in the block's message files, `messages/en.json`, `messages/pt-BR.json` and `messages/es.json`, chosen by the Azion UI locale (the token screen ships in English). Pass `labels` with any key (`{ title: 'Welcome to Acme' }`) to replace that string, and leave the rest to the files. A string that holds a value keeps it in braces: on the invite screen `title`, `description` and `expired` take `{organization}`, `{inviter}`, `{email}` and `{role}` (`{ title: 'Join {organization}' }`).
+- **Translate or reword through `labels`:** every string lives in the block's message files, one per locale (see Languages; the token screen ships in English). Pass `labels` with any key (`{ title: 'Welcome to Acme' }`) to replace that string, and leave the rest to the files. A string that holds a value keeps it in braces: on the invite screen `title`, `description` and `expired` take `{organization}`, `{inviter}`, `{email}` and `{role}` (`{ title: 'Join {organization}' }`).
 - **Card heading:** names the step, sentence case, no punctuation: `Welcome back`, `Reset your password`, `Check your inbox`, `Sign up for a free account`. The lead under it is one full sentence: `Sign in to your account.`
 - **Primary action:** a verb for what happens: `Continue with email`, `Sign in`, `Send reset link`, `Reset password`, `Return to sign in`.
 - **Field labels:** one to two words, no colon, no parentheses: `Email`, `Work email`, `Password`, `New password`, `Confirm password`.
@@ -318,8 +287,8 @@ To go live, render the block from the route that owns the session and pass what 
 - **Locked notice:** says why and the two ways out: `This account is locked after too many failed sign-ins. Reset your password to unlock it now, or wait 30 minutes.`
 - **Rate limit notice:** `Too many sign-in attempts from this browser. Wait a minute and retry.`
 - **Expired reset link:** `This reset link expired or was already used. Enter your email and we'll send a new one.`
-- **Invite:** heading `Join Acme on Azion`; lead `Alex Morgan invited sam.lee@example.com to the Acme account as Developer.`; fields `Email`, `Full name`, `Password`; action `Accept invitation`; expired `This invitation expired. Ask Alex Morgan to send a new one to priya.patel@example.com, then open the new link.` The strings that hold the invitation name its fields in braces in `messages/<locale>.json`.
-- **409 on sign-up:** never said on screen, because it tells anyone which addresses have an account. The card answers exactly as for a new address, and the email sent to the owner explains how to sign in: `Check your inbox at jane.doe@example.com to finish. If this address already has an account, the email explains how to sign in instead.`
+- **Invite:** heading `Join Acme on Azion`; lead `Alex Morgan invited sam.lee@example.com to the Acme account as Developer.`; fields `Email`, `Full name`, `Password`; action `Accept invitation`; expired `This invitation expired. Ask Alex Morgan to send a new one to priya.patel@example.com, then open the new link.`
+- **409 on sign-up:** never said on screen (section E). The answer for every address: `Check your inbox at jane.doe@example.com to finish. If this address already has an account, the email explains how to sign in instead.`
 - **Session expired:** `Your session expired. Sign in again to pick up where you left off.`
 - **Providers loading:** the status name says what is happening, no ellipsis: `Preparing sign-in providers`.
 - **Action in a notice:** `Try again`, never "Retry" or "Reload" (the console and assistant blocks use the same word).

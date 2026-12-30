@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
@@ -22,11 +21,9 @@
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ResourceSummaryCardProps>(), { labels: () => ({}) })
-
-  const emit = defineEmits<{
-    action: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
-  }>()
+  const props = withDefaults(defineProps<ResourceSummaryCardProps>(), {
+    labels: () => ({})
+  })
 
   defineSlots<{
     source(): unknown
@@ -40,11 +37,6 @@
   const deployed = computed(() => !missing('deployment') && props.resource.deploymentId !== '')
   const addressed = computed(() => deployed.value && !missing('domains'))
   const createdKnown = computed(() => !missing('created'))
-
-  const menu = computed(() => [
-    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
-  ])
 </script>
 
 <template>
@@ -58,10 +50,7 @@
         :label="addressed ? resource.domain : ''"
         :href="addressed ? address : ''"
         :visit="addressed ? address : ''"
-        :actions-label="copy.resourceActions"
-        :menu="menu"
         :labels="labels"
-        @select="(event, value) => emit('action', event, value)"
       >
         <template
           v-if="!addressed"

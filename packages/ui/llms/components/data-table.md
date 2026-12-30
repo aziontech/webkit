@@ -161,7 +161,8 @@ Props, events and slots, with their types and defaults: [data-table/api.md](data
 ## Responsive
 
 - Container queries, narrow and reflow as on [Table](table.md#responsive); with `stackable`, below the table's `--container-lg` each row becomes a card by CSS alone.
-- Touch: sort buttons, checkboxes, grips and row action buttons are at least 24 px with a mouse and 44 px on touch; the sort glyph is always shown, as on [Table](table.md#states). The column grip hides on a coarse pointer and when stacked (a column drag is a mouse gesture).
+- Touch: sort, checkbox, grip and row buttons are at least 24 px with a mouse and 44 px on touch; the sort glyph is always shown, as on [Table](table.md#states). The column grip hides on a coarse pointer and when stacked (a column drag is a mouse gesture).
+- Overscroll: as on Table.
 
 ## Internationalization
 

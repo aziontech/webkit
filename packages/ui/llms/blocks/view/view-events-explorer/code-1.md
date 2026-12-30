@@ -1,4 +1,4 @@
-# ViewEventsExplorer code, page 1 of 2 (`view/view-events-explorer`)
+# ViewEventsExplorer code, page 1 of 3 (`view/view-events-explorer`)
 
 > Part of [the code of ViewEventsExplorer](code.md), the block on [ViewEventsExplorer](../view-events-explorer.md).
 
@@ -18,9 +18,10 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-events-explorer/composables/use-events-explorer-log.ts`
 - `blocks/view/view-events-explorer/composables/use-events-explorer-selection.ts`
 - `blocks/view/view-events-explorer/composables/use-events-explorer-volume.ts`
+- `blocks/view/view-events-explorer/composables/use-events-panel-size.ts`
 - `blocks/view/view-events-explorer/composables/use-field-row-focus.ts`
 - `blocks/view/view-events-explorer/composables/use-fields-fold.ts`
 - `blocks/view/view-events-explorer/composables/use-investigation-sessions.ts`
+- `blocks/view/view-events-explorer/composables/use-log-page-scroll.ts`
 - `blocks/view/view-events-explorer/composables/use-saved-queries.ts`
 - `blocks/view/view-events-explorer/lib/event-filter-query.ts`
-- `blocks/view/view-events-explorer/lib/event-log.ts`

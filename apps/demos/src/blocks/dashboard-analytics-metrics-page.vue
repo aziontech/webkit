@@ -276,6 +276,7 @@
           :label="copy.viewInEvents"
           variant="outline"
           size="medium"
+          icon="az az-real-time-events"
           class="ms-auto"
           data-testid="metrics-page__view-events"
           @click="viewEvents"

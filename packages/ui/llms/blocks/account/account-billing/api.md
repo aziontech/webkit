@@ -1,6 +1,6 @@
 # AccountBilling API (`account/account-billing`)
 
-> The sections of [AccountBilling](../account-billing.md) this page holds in full: Building blocks, Copy.
+> The sections of [AccountBilling](../account-billing.md) this page holds in full: Building blocks.
 
 ## Building blocks
 
@@ -58,13 +58,3 @@ The first invalid field takes focus. The drawer waits for `saving`: its fields l
 ### Outcomes — through `toast`
 
 Set as default emits and waits: while the app's request runs it sets `pending`, and when `pending` drops the page shows a success toast that names the card, or, when `actionError` is set, an error toast with that message and Try again, which emits the same event again. Remove waits in its dialog: it stays open while `deleting` is set and shows `deleteError` in a danger `Alert` so the person can try again; when `deleting` ends with no error the dialog closes and a success toast names the card. The card stays in the table until the app takes it out of `paymentMethods`. The drawers' saves only emit: the page toasts once its request resolves, so nothing claims success before the server does. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root), so the page never renders a `Toaster`.
-
-## Copy
-
-- **Translate or reword through `labels`:** every string lives in `billing-copy.ts`; pass `labels` with any key (`{ tabInvoices: 'Faturas' }`) to replace it, and a function for a string that holds a value (`planName`, `usageResets`).
-- **Title:** `Billing`. **Tabs:** `Plan`, `Invoices`, `Payment methods`.
-- **Plan card:** `Pro plan`, `No plan yet`, `Current Plan`, `Invoices`, `Usage`, `Change plan`, `Choose a plan`, `Each invoice includes all usage up to the last day of the month.`, `Upgrade to Enterprise`, `Learn more about`, `Pricing and plans`, `Contact sales`, `This account has no subscription yet. Choose a plan to start deploying beyond the free limits.`; facts `Plan start date`, `Next charge date`, `Next charge value`, `Payment method`.
-- **Invoices:** `Filter invoices`; statuses `Paid`, `Refunded`, `Overdue`; empty `No invoices yet`, `Your first invoice appears here when the first billing cycle closes.`; no match `No matching invoices`, `Clear filters`.
-- **Payment methods:** `Set as default`, `Remove`; confirm `Remove payment method`; toasts `Mastercard •••• 1702 is now the default.`, `Visa •••• 4431 removed.`
-- **Payment drawers:** `Update payment information`, `Save changes`, `Payment information updated.`; `Add payment method`, `Name on card`, `Card number`, `Expiration date`, `Security code`, `Make this the default card`, `Visa •••• 4242 added.`; failures `The payment information wasn't saved.`, `The card wasn't added.`
-- Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.

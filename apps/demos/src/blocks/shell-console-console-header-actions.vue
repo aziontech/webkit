@@ -17,6 +17,8 @@
       createHref?: string
       /** Where Agent links; empty leaves Agent out. */
       agentHref?: string
+      /** Agent opens and closes the assistant beside the page while the header is not compact. */
+      agentPanel?: boolean
       /** Entries of the Create menu; empty keeps Create a single link. */
       createItems?: ShellConsoleCreateItem[]
       /** Copy that replaces the English defaults, key by key. */
@@ -26,6 +28,7 @@
       compact: false,
       createHref: '/create',
       agentHref: '/assistant',
+      agentPanel: false,
       createItems: () => [],
       labels: () => ({})
     }
@@ -35,6 +38,8 @@
     create: [event: MouseEvent | KeyboardEvent]
     'create-select': [event: MouseEvent | KeyboardEvent, value: string]
   }>()
+
+  const agentOpen = defineModel<boolean>('agentOpen', { default: false })
 
   const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
   const hasMenu = computed(() => props.createItems.length > 0)
@@ -119,6 +124,16 @@
       />
     </Tooltip>
     <HighlightButton
+      key="highlight-button-1"
+      v-else-if="agentPanel"
+      :label="copy.agent"
+      size="medium"
+      icon="az az-ask-azion"
+      :aria-expanded="agentOpen"
+      @click="agentOpen = !agentOpen"
+    />
+    <HighlightButton
+      key="highlight-button-2"
       v-else
       :label="copy.agent"
       size="medium"

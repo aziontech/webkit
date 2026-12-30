@@ -27,6 +27,7 @@
   "`sidebar`: the navigation rail that goes in the `navigation` slot; it owns its own width, resize and collapse.",
   "`app-header`: the bar that goes in the `header` slot.",
   "`help-panel`: the content of the tools region.",
+  "`docked-panel`: what goes in the `docked-panels` slot, a companion that outlives the page.",
   "`drawer`: what the navigation and tools regions become below `compactBelow`.",
   "`resizable`: a split between panes inside a page, without the shell.",
   "`alert`: the flash messages composed into the `notifications` slot."
@@ -37,6 +38,7 @@
   "Put the control that opens the navigation drawer in the header, and show it only when the header scope's `compact` is true.",
   "Put a help button in the header that calls `toggleTools`; the tools region carries its own close button. In the console, `ConsoleLayout` wraps this layout and a page opens its own help from `ConsoleLayout.ToolsTrigger`, the `Info` link after the page title.",
   "Use the split panel for the selected item of a collection. Close it when the selection clears.",
+  "Put a companion that must survive a page change (an AI chat, live events) in `docked-panels` as a `DockedPanel`; the split panel belongs to the page and closes with it.",
   "Pass `storageKey` when the reader's choices (split panel size and position, navigation and tools open) should survive a reload.",
   "Flash notifications belong in the `notifications` slot, one `Alert` per message, dismissible. Use toasts for results of actions that finish in the background.",
   "Give the page body the page's side inset (`layout-boundary`, or `px-(--layout-boundary-inline)` on the `<main>`), so it starts on the same edge as the notifications, the breadcrumbs and the header.",
@@ -162,6 +164,11 @@
    "name": "split-panel",
    "scope": "—",
    "notes": "The split panel's body."
+  },
+  {
+   "name": "docked-panels",
+   "scope": "—",
+   "notes": "One or two `DockedPanel`s, outside the page: at the inline end over the full height, or at the bottom under the header, the content, the tools and the split panel. Pinned, they take their size from the layout; floating, they sit over it."
   }
  ],
  "styleSeam": false,

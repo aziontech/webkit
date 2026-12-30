@@ -33,7 +33,7 @@ The second-level page of one resource, opened from a list row or a deploy flow, 
 ## Building blocks
 
 - A. Tab bar — `PageTabs`, `Tabs`, `EmptyState` (required)
-- B. Summary subject band — `Card`, `TableCellLink`, `Button`, `DropdownMenu`, `IconButton` (required)
+- B. Summary subject band — `Card`, `TableCellLink`, `Button` (required)
 - C. Summary facts band — `TableCellLink`, `Tag`, `StatusIndicator`, `Avatar` (required)
 - D. Summary state band — `Button` (optional)
 - E. Get started — `Subheader`, `ToggleGroup`, `Card`, `CodeBlock` (optional)

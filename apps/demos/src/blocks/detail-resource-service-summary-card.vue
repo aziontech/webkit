@@ -43,8 +43,6 @@
 
   /** The events the service summary raises, re-emitted by the overview tab. */
   export type ServiceSummaryEmits = {
-    /** An item of the service actions menu was picked. */
-    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** Add custom domain was pressed. */
     'add-domain': [event: MouseEvent]
     /** Add environment was picked in the environment menu. */
@@ -58,7 +56,9 @@
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ServiceSummaryCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ServiceSummaryCardProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<ServiceSummaryEmits>()
 
@@ -72,14 +72,6 @@
     if (value === '__add-environment__') emit('add-environment', event)
     else environment.value = String(value)
   }
-
-  const menu = computed(() => [
-    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [
-      { value: 'manage-domains', label: copy.value.manageDomains, icon: 'az az-globe' },
-      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' }
-    ]
-  ])
 
   const MENU_TRIGGER_CLASS =
     'flex h-(--height-control-md) min-w-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) text-label-sm ' +
@@ -98,10 +90,7 @@
         :label="domains[0]"
         :href="`https://${domains[0]}`"
         :visit="`https://${domains[0]}`"
-        :actions-label="copy.serviceActions"
-        :menu="menu"
         :labels="labels"
-        @select="(event, value) => emit('select', event, value)"
       >
         <template #subject-trailing>
           <Popover

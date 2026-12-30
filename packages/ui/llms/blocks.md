@@ -23,7 +23,7 @@
 
 - [ai/ai-action-approval](blocks/ai/ai-action-approval.md): Preview. The moment an assistant needs permission.
 - [ai/ai-chat](blocks/ai/ai-chat.md): Preview. A full page where a person talks with the generative AI assistant about their account.
-- [ai/ai-chat-drawer](blocks/ai/ai-chat-drawer.md): Preview. The generative AI assistant beside the work: the reader is on a resource page and opens the assistant in a drawer to ask about what they see, without losing the page.
+- [ai/ai-chat-drawer](blocks/ai/ai-chat-drawer.md): Preview. The generative AI assistant beside the work: the reader is on a resource page and opens the assistant in a panel to ask about what they see, without losing the page.
 
 ## Auth
 

@@ -747,6 +747,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/filter-menu/lib/range.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/filter-menu/lib/row-class.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/filter-menu/parts/filter-menu-rows.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/filter-menu/parts/filter-menu-strip.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/filter-menu/summarize.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/filter-menu/types.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/composables/use-flow-diagram-arrange.ts";
@@ -1129,7 +1130,9 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/config-provider/config-provider.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-activity.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-nav-audit.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-rail.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-sections.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-trails.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/console-layout-breadcrumb/console-layout-breadcrumb.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/console-layout-tools-trigger/console-layout-tools-trigger.vue";
@@ -1152,6 +1155,15 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/dashboard-grid/dashboard-grid.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/dashboard-grid/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/dashboard-grid/injection-key.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/composables/use-docked-panel-entry.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/composables/use-docked-panel-escape.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/composables/use-docked-panel-focus.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/composables/use-docked-panel-size.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/composables/use-docked-panels.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/docked-panel.vue";
+@source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/injection-key.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/lib/docked-panels.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/parts/docked-panel-header.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/footer/composables/use-footer-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/footer/footer-column/footer-column.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/footer/footer-link/footer-link.vue";
@@ -1290,6 +1302,7 @@
 @source "../node_modules/@aziontech/ui/src/components/navigation/navigation-menu/parts/navigation-menu-viewport-frame.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/navigation-menu/presets/animations.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/page-tabs/page-tabs.vue";
+@source "../node_modules/@aziontech/ui/src/components/navigation/page-tabs/parts/page-tabs-menu.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/composables/use-sidebar-menu-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/composables/use-sidebar-menu-expanded.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/composables/use-sidebar-menu-filter-state.ts";
@@ -1663,6 +1676,8 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-overlay-layer/use-overlay-layer.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-overlay-presence/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-overlay-presence/use-overlay-presence.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-overscroll/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-overscroll/use-overscroll.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-page-scroll-lock/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-page-scroll-lock/use-page-scroll-lock.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-pinned-row/index.ts";
@@ -1731,6 +1746,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/generative.ts";
 @source "../node_modules/@aziontech/ui/src/utils/id-token.ts";
 @source "../node_modules/@aziontech/ui/src/utils/initials.ts";
+@source "../node_modules/@aziontech/ui/src/utils/inline-scroll.ts";
 @source "../node_modules/@aziontech/ui/src/utils/item-scenes.ts";
 @source "../node_modules/@aziontech/ui/src/utils/leave-link.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-attachments.ts";

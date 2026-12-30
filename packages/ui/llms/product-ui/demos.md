@@ -13,7 +13,6 @@
 - [Profile](demos/profile.md): The signed-in person's profile, security and notifications. 5 steps. Install: `npx @aziontech/ui add flow/profile`.
 - [Agent](demos/assistant.md): A full-page agent chat with history, tool views and an MCP app. 4 steps. Install: `npx @aziontech/ui add flow/assistant`.
 - [Chat](demos/chat.md): A full-screen chat app: the conversation history beside the agent chat. 2 steps. Install: `npx @aziontech/ui add flow/chat`.
-- [Workload with an agent drawer](demos/workload.md): A workload page that opens the agent in a drawer. 1 step. Install: `npx @aziontech/ui add flow/workload`.
 - [Support](demos/support.md): Ticket inbox, ticket, customer, new ticket and canned responses. 7 steps. Install: `npx @aziontech/ui add flow/support`.
 - [Sign in](demos/sign-in.md): Sign in, sign up, reset the password, verify, two-step and invitations. 7 steps. Install: `npx @aziontech/ui add flow/sign-in`.
 - [Secure](demos/secure.md): Firewall rules, an Edge DNS zone, WAF tuning, the rules engine and Certificate Manager's revocation lists. 11 steps. Install: `npx @aziontech/ui add flow/secure`.

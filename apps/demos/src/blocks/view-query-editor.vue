@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import CodeEditor, { type CodeEditorMarker } from '@aziontech/ui/code-editor'
+  import CodeEditor from '@aziontech/ui/code-editor'
   import PageTabs from '@aziontech/ui/page-tabs'
   import Tabs from '@aziontech/ui/tabs'
   import ToggleGroup from '@aziontech/ui/toggle-group'
@@ -8,7 +8,7 @@
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, watch } from 'vue'
 
-  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './view-query-editor.query-editor-copy'
+  import { databaseMenu, QUERY_EDITOR_COPY, type QueryEditorCopy } from './view-query-editor.query-editor-copy'
   import type {
     QueryEditorHistoryEntry,
     QueryEditorResult,
@@ -19,6 +19,7 @@
     QueryEditorTemplate
   } from './view-query-editor.types'
   import { useQueryEditorDeletes } from './view-query-editor.use-query-editor-deletes'
+  import { useQueryEditorResults } from './view-query-editor.use-query-editor-results'
   import { useQueryEditorTables } from './view-query-editor.use-query-editor-tables'
   import { useSidePanel } from './view-query-editor.use-side-panel'
   import EditorToolbar from './view-query-editor-editor-toolbar.vue'
@@ -87,6 +88,8 @@
     deleting?: boolean
     /** Why the delete was refused, shown in the dialog, which stays open for another try. */
     deleteError?: string
+    /** Address of the Events page filtered to this database; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: QueryEditorLabels
   }
@@ -112,6 +115,7 @@
     addColumnDisabledReason: '',
     deleting: false,
     deleteError: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -135,6 +139,7 @@
   const editorSql = defineModel<string>('sql', { default: '' })
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+  const menu = computed(() => databaseMenu(copy.value, props.eventsHref))
 
   const tabs = computed(() => [
     { value: 'tables', label: copy.value.tabTables },
@@ -169,11 +174,6 @@
   watch(selectedTableId, () => {
     selectedKeys.value = []
   })
-  const editorMarkers = computed<CodeEditorMarker[]>(() =>
-    results.value?.type === 'error' && results.value.line
-      ? [{ line: results.value.line, severity: 'danger', message: results.value.text }]
-      : []
-  )
   const {
     deletion,
     deleteOpen,
@@ -197,11 +197,12 @@
     }
   })
 
-  const running = computed(() => props.running)
+  const {
+    results,
+    markers: editorMarkers,
+    status: resultStatus
+  } = useQueryEditorResults(props, copy)
   const templatesOpen = ref(props.defaultTemplatesOpen)
-  const results = computed<QueryEditorResult | null>(() =>
-    props.running ? null : (props.result ?? null)
-  )
   const chooseTemplate = (_event: MouseEvent, template: QueryEditorTemplate) => {
     editorSql.value = template.sql
   }
@@ -210,23 +211,16 @@
     activeTab.value = 'editor'
     closeOverlay()
   }
-  const resultStatus = computed(() => {
-    if (running.value) return copy.value.runningQuery
-    if (!results.value) return ''
-    if (results.value.type !== 'rows') return results.value.text
-    return copy.value.rowsReturned(results.value.rows.length)
-  })
-
   const runQuery = (event: Event) => {
     const sql = editorSql.value.trim()
-    if (!sql || running.value) return
+    if (!sql || props.running) return
     emit('run', event, sql)
   }
   useShortcuts({
     keys: 'meta+enter',
     label: copy.value.runQuery,
     group: copy.value.shortcutPageGroup,
-    when: () => !running.value,
+    when: () => !props.running,
     handler: (event) => runQuery(event)
   })
   const onHistoryAction = (event: Event, value: unknown, item: QueryEditorHistoryEntry) => {
@@ -249,7 +243,11 @@
     class="flex h-dvh min-h-0 flex-col"
   >
     <h1 class="sr-only">{{ name || copy.fallbackName }}</h1>
-    <PageTabs v-model="activeTab">
+    <PageTabs
+      v-model="activeTab"
+      :menu="menu"
+      :menu-label="copy.pageActions"
+    >
       <Tabs.Trigger
         v-for="tab in tabs"
         :key="tab.value"

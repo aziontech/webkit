@@ -541,6 +541,7 @@
     "doc-steps-root",
     "doc-steps-step",
     "doc-table-of-contents",
+    "docked-panel",
     "donut-chart",
     "drawer",
     "drawer-body",
@@ -4188,6 +4189,14 @@
         "small"
       ]
     },
+    "docked-panel": {
+      "fullScreen": null,
+      "open": null,
+      "pinned": null,
+      "side": null,
+      "sizes": null,
+      "title": null
+    },
     "app-layout": {
       "compactBelow": null,
       "navigationAriaLabel": null,
@@ -4795,6 +4804,8 @@
         "form",
         "full"
       ],
+      "menu": null,
+      "menuLabel": null,
       "modelValue": null
     },
     "stepper": {
@@ -5914,6 +5925,7 @@
     "conversation",
     "countdown",
     "doc-pager",
+    "docked-panel",
     "feedback-reason-dialog",
     "file-size",
     "generative-view",

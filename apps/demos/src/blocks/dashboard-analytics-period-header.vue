@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import DateRangePicker, { type DateRangeValue } from '@aziontech/ui/date-range-picker'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
@@ -31,6 +32,8 @@
     refetching?: boolean
     /** Adds Custom range to the Select; choosing it shows a DateRangePicker bound to v-model:range. */
     customRange?: boolean
+    /** Address of the Events page for the same slice; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<AnalyticsCopy>
   }
@@ -39,6 +42,7 @@
     refreshable: false,
     refetching: false,
     customRange: false,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -84,6 +88,14 @@
         <Spinner class="size-4" />
         {{ copy.updating }}
       </span>
+      <Button
+        v-if="eventsHref"
+        :label="copy.viewInEvents"
+        variant="outline"
+        size="medium"
+        icon="az az-real-time-events"
+        :href="eventsHref"
+      />
       <div class="shrink-0">
         <Select
           :options="choices"

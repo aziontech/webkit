@@ -10,6 +10,7 @@
   import { CARD_COPY, type CardCopy } from './view-card.card-copy'
   import type { CardViewField } from './view-card.use-view-card'
   import type { CardViewApplication } from './view-card.vue'
+  import ApplicationActions from './view-card-application-actions.vue'
   import ApplicationFields from './view-card-application-fields.vue'
   import ApplicationName from './view-card-application-name.vue'
 
@@ -24,6 +25,8 @@
     loading?: boolean
     /** Builds the address of an application's page; left out, the name is plain text. */
     applicationHref?: (application: CardViewApplication) => string
+    /** Builds the address of the Events page filtered to one application; left out, the row menu has no View in Events. */
+    eventsHref?: (application: CardViewApplication) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<CardCopy>
   }
@@ -31,6 +34,7 @@
   const props = withDefaults(defineProps<ApplicationCardsProps>(), {
     loading: false,
     applicationHref: undefined,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -59,11 +63,22 @@
       />
     </template>
     <template #default="{ item }">
-      <ApplicationFields
-        :item="item"
-        :fields="fields"
-        :labels="labels"
-      />
+      <div class="flex min-w-0 items-end gap-(--spacing-sm)">
+        <ApplicationFields
+          class="min-w-0 flex-1"
+          :item="item"
+          :fields="fields"
+          :labels="labels"
+        />
+        <ApplicationActions
+          v-if="eventsHref"
+          class="shrink-0"
+          :name="item.name"
+          :href="applicationHref?.(item)"
+          :events-href="eventsHref(item)"
+          :labels="labels"
+        />
+      </div>
     </template>
     <template #empty>
       <slot name="empty" />

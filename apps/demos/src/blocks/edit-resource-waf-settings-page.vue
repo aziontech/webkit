@@ -10,7 +10,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { computed, nextTick, ref, useId, watch } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
+  import { RESOURCE_COPY, type ResourceCopy, resourceMenu } from './edit-resource.resource-copy'
   import { useSettingsDraft } from './edit-resource.use-settings-draft'
   import SettingsNoRecord from './edit-resource-settings-no-record.vue'
   import SettingsTabPage from './edit-resource-settings-tab-page.vue'
@@ -60,6 +60,8 @@
     loading?: boolean
     /** Why the save failed; the edits are kept for a retry. */
     error?: string
+    /** Address of the Events page filtered to this rule set; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -68,6 +70,7 @@
     record: undefined,
     loading: false,
     error: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -159,6 +162,8 @@
     :tabs="tabs"
     :name="record.name || copy.wafTabMainSettings"
     :empty="!props.record"
+    :menu="resourceMenu(copy, { eventsHref })"
+    :menu-label="copy.wafActions"
     :title="copy.wafTabMainSettings"
     :description="copy.wafDescription"
     docs-href="https://example.com/docs/waf-rule-sets"

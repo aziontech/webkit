@@ -19,9 +19,11 @@
 | `az az-expand` | Expand or full screen | fullscreen, maximize |
 | `az az-layers` | Layers or stacked levels | stack |
 | `az az-layout-grid` | Grid view | tiles, dashboard, objects column, th large |
+| `az az-panel-bottom` | Move a panel to the bottom of the screen | layout |
 | `az az-panel-left` | Show or hide the side panel | layout |
 | `az az-panel-left-close` | Hide the side panel | layout |
 | `az az-panel-left-open` | Show the side panel | layout |
+| `az az-panel-right` | Move a panel to the right side of the screen | layout |
 | `az az-maximize` | Maximize or enter full screen | fullscreen, expand, enlarge, arrow up right and arrow down left from center |
 | `az az-menu` | Open the menu | hamburger, navigation, bars |
 | `az az-minimize` | Minimize or exit full screen | exit fullscreen, collapse, shrink, arrow down left and arrow up right to center |

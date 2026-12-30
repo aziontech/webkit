@@ -37,10 +37,12 @@
       loading: boolean
       /** A search or filter narrows the rows, so an empty table reads as no match. */
       filtered?: boolean
+      /** Builds the address of the Events page filtered to one deployment; left out, the row menu has no View in Events. */
+      eventsHref?: (deployment: Deployment) => string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<TableCopy>
     }>(),
-    { filtered: false, labels: () => ({}) }
+    { filtered: false, eventsHref: undefined, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -158,6 +160,18 @@
             <template #leading
               ><i
                 class="az az-circle-arrow-up"
+                aria-hidden="true"
+            /></template>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            v-if="eventsHref"
+            value="events"
+            :label="copy.viewInEvents"
+            :href="eventsHref(row)"
+          >
+            <template #leading
+              ><i
+                class="az az-real-time-events"
                 aria-hidden="true"
             /></template>
           </DropdownMenuItem>

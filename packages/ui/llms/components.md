@@ -60,7 +60,7 @@ AttributeEditor, Checkbox, Chip, ColorSwatchPicker, Combobox, DatePicker, DateRa
 
 What each one is for: [components-layout.md](components-layout.md).
 
-AppHeader, AppLayout, BentoGrid, CardGrid, ConfigProvider, ConsoleLayout, Container, DashboardGrid, Footer, Module, ModuleHeader, PageHeader, RegistrationFrame, Resizable, SaveBar, ScrollArea, Separator, SettingsGroup, SettingsRow, Sidebar, SiteLayout, Spacer, SplitStack, Subheader
+AppHeader, AppLayout, BentoGrid, CardGrid, ConfigProvider, ConsoleLayout, Container, DashboardGrid, DockedPanel, Footer, Module, ModuleHeader, PageHeader, RegistrationFrame, Resizable, SaveBar, ScrollArea, Separator, SettingsGroup, SettingsRow, Sidebar, SiteLayout, Spacer, SplitStack, Subheader
 
 ## Marketing
 

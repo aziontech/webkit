@@ -53,5 +53,5 @@
  ],
  "sfcFile": "blocks/account/account-sso-settings/account-sso-settings.vue",
  "guidelinesFile": "blocks/account/account-sso-settings/guidelines.md",
- "fileSources": ["lib/sso-form.ts","parts/sso-connection-card.vue","parts/sso-connection-drawer.vue","parts/sso-domain-card.vue","parts/sso-page-state.vue","parts/sso-policy-card.vue","parts/sso-recovery-card.vue","sample.ts","sso-settings-copy.ts"]
+ "fileSources": ["lib/sso-form.ts","parts/sso-connection-card.vue","parts/sso-connection-drawer.vue","parts/sso-domain-card.vue","parts/sso-page-state.vue","parts/sso-policy-card.vue","parts/sso-recovery-card.vue","parts/sso-request-dialog.vue","sample.ts","sample-requests.ts","sso-settings-copy.ts"]
 }

@@ -1,19 +1,19 @@
 # AiChatDrawer (`ai/ai-chat-drawer`)
 
-> The AI assistant in a drawer beside a resource page, so people ask about what they see and keep it in view; a button takes it to full screen and back. On a phone it covers the page. When the conversation is the page use `ai/ai-chat`; when the assistant only asks for permission, `ai/ai-action-approval`.
+> The AI assistant in a panel of the console, so people ask about what they see: it floats like a drawer or stays pinned, at the side or at the bottom, or in full screen. On a phone it covers the page. When the conversation is the page use `ai/ai-chat`; to ask only for permission, `ai/ai-action-approval`.
 
 - Surface: app
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [Conversation](../../components/conversation.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), [PageHeader](../../components/page-header.md), `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-entry-focus`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, [VideoPlayer](../../components/video-player.md)
+- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [AppLayout](../../components/app-layout.md), [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [Conversation](../../components/conversation.md), [DockedPanel](../../components/docked-panel.md), [EmptyState](../../components/empty-state.md), [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), [PageHeader](../../components/page-header.md), `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), [Tooltip](../../components/tooltip.md), `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-entry-focus`, `use-locale`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, [VideoPlayer](../../components/video-player.md)
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
-25 request phrases: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#asked-as).
+31 request phrases: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#asked-as).
 
-The generative AI assistant beside the work: the reader is on a resource page (here a workload whose error rate is up) and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+The generative AI assistant beside the work: the reader is on a resource page and opens the assistant in a panel to ask about what they see, without losing the page. The panel carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about the resource. The app renders it once, in the `docked-panels` slot of `ConsoleLayout` (or of `shell/shell-console`), outside the page, so the conversation, the draft and the place in the log stay while the reader changes page. The reader chooses how it shows: floating or pinned, at the side or at the bottom, wider, taller or full screen.
 
 ## When to use
 
@@ -25,28 +25,27 @@ The generative AI assistant beside the work: the reader is on a resource page (h
 ## When not to use
 
 - Long, open-ended work with the assistant as the main task: use `ai/ai-chat`.
-- Static help about the page that does not need a conversation: use `HelpPanel` in a drawer.
-- An action the assistant proposes: show `ai/ai-action-approval` inside this conversation; never let the drawer change the page on its own.
+- Static help about the page that does not need a conversation: use `HelpPanel` in the console's tools region.
+- An action the assistant proposes: show `ai/ai-action-approval` inside this conversation; never let the assistant change the page on its own.
 - A create or edit form: use `create/create-drawer`.
 
 ## Building blocks
 
-- A. Page behind — `PageHeader`, `Card`, `KeyValueList`, `StatusIndicator`
-- B. Entry point — `Button`
-- C. Drawer frame — `Drawer`, `DrawerContent`
-- D. Header — `PanelHeader`, `DrawerTitle`, `Tag`, `IconButton`
-- E. Empty state — `EmptyState`, `SuggestionGroup`
-- F. Message log — `Conversation`
-- G. Messages — `ChatMessage`, `Reasoning`, `StreamingResponse`, `Sources`, `ResponseBranches`, `FeedbackReasonDialog`
-- H. Follow-up questions — `SuggestionGroup`
-- I. Composer — `PromptInput`, `PromptInputAttachButton`, `PromptInputModelPicker`, `PromptInputDictateButton`
-- J. Tool calls — `ToolCall`, `ToolApproval`, `CodeBlock`
-- K. Media — `ImageGallery`, `AudioPlayer`, `VideoPlayer`, `FilePreview`
-- L. Agent work — `AgentActivity`, `SubagentCard`, `AgentQuestion`
-- M. Queue and connection — `PromptQueue`, `StatusIndicator`, `Alert`
-- N. Tool widgets — `McpAppFrame`
-- O. Structured answers — `CodeBlock`, `Alert`
-- P. Restoring — `Skeleton`
+- A. Panel frame — `DockedPanel`
+- B. Entry point — `DockedPanel`
+- C. Header — `Tag`, `IconButton`, `Tooltip`
+- D. Empty state — `EmptyState`, `SuggestionGroup`
+- E. Message log — `Conversation`
+- F. Messages — `ChatMessage`, `Reasoning`, `StreamingResponse`, `Sources`, `ResponseBranches`, `FeedbackReasonDialog`
+- G. Follow-up questions — `SuggestionGroup`
+- H. Composer — `PromptInput`, `PromptInputAttachButton`, `PromptInputModelPicker`, `PromptInputDictateButton`
+- I. Tool calls — `ToolCall`, `ToolApproval`, `CodeBlock`
+- J. Media — `ImageGallery`, `AudioPlayer`, `VideoPlayer`, `FilePreview`
+- K. Agent work — `AgentActivity`, `SubagentCard`, `AgentQuestion`
+- L. Queue and connection — `PromptQueue`, `StatusIndicator`, `Alert`
+- M. Tool widgets — `McpAppFrame`
+- N. Structured answers — `CodeBlock`, `Alert`
+- O. Restoring — `Skeleton`
 
 What each part takes: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#building-blocks).
 
@@ -109,29 +108,29 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `providers`, `modes`, `contexts`, `speeds`, `toggles`, `accessModes`, `workload`, `v-model:open`, `v-model:full-screen`, `labels`, `v-model:model-key`, `v-model:mode-key`, `v-model:context-key`, `v-model:tool-keys`, `v-model:access-key`, `v-model:speed-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `providers`, `modes`, `contexts`, `speeds`, `toggles`, `accessModes`, `v-model:open`, `v-model:dock`, `v-model:full-screen`, `labels`, `v-model:model-key`, `v-model:mode-key`, `v-model:context-key`, `v-model:tool-keys`, `v-model:access-key`, `v-model:speed-key`, `v-model:toggle-keys`, `v-model:favorite-keys`, `v-model:voice-active`.
 
 Event: `send`, `stop`, `retry`, `edit`, `version-change`, `share`, `branch`, `new-chat`, `feedback`, `approve`, `remove-queued`, `app-message`, `load-more`, `deny`, `answer-tool`, `answer-interrupt`, `retry-interrupts`, `voice-start`.
 
 Slot: `tool`, `structured`.
 
-A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.
+A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts`, `parts/sample-console.vue` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.
 
 Every prop, event and type, with the go-live code: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#data).
 
 ## Do
 
 - Write support prompts and the placeholder about the resource on screen.
-- Keep the page visible and unchanged while the drawer is open.
-- Keep the conversation when the drawer closes and reopens during the visit.
-- Use `layout="start"` for every message in the drawer.
+- Render it once in `docked-panels`, never inside a page: a page unmounts when the route changes.
+- Store the reader's choices of place, size and pin.
+- Use `layout="start"` for every message in the panel.
 - Leave the typed draft and its attached files in the composer when the reader picks a starter prompt or a follow-up: only the suggestion's text is sent.
 
 ## Don't
 
 - Don't change the page from a response; propose the change and ask for approval.
-- Don't stack a second drawer from the assistant; link to the page that does the job.
-- Don't open the drawer on its own; the reader opens it.
+- Don't open a drawer from the assistant; link to the page that does the job.
+- Don't open it on its own; the reader opens it, or left it pinned.
 - Don't repeat the page title in every response; the context is implied.
 
 ## Copy
@@ -140,36 +139,39 @@ In full on the API page: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#copy).
 
 ## Accessibility
 
-- On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing. On a touch screen no field takes focus on arrival, so the on-screen keyboard stays closed until the reader taps a field (`useEntryFocus`). When a response finishes, focus returns to the prompt only if it is idle or already in the composer, never away from the page beside the drawer. The drawer returns focus to Agent when it closes; `DrawerTitle` names the dialog.
-- Focus stays on the full screen button when it switches, and it names what it does next. In full screen the page behind is `inert`, Tab stays in the conversation, and Escape goes back to the drawer; an open menu or dialog takes Escape first.
+- On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing. On a touch screen no field takes focus on arrival, so the on-screen keyboard stays closed until the reader taps a field (`useEntryFocus`). When a response finishes, focus returns to the prompt only if it is idle or already in the composer, never away from the page beside it. Closing returns focus to Agent.
+- The panel is a region named AI assistant, and a dialog in full screen, with the page behind `inert`. Escape takes an open menu first, then full screen, then a floating panel; it never closes a pinned one.
 - Agent exposes `aria-expanded`.
 - The log is a named `role="log"` with live behavior off; finished responses are announced once through the conversation's polite region.
 - New chat is an icon button with an accessible name; it is disabled while the thread is empty.
-- Keyboard order inside the drawer: header controls, log, message actions, follow-ups, composer.
+- Keyboard order inside the panel: separator, header controls, log, message actions, follow-ups, composer.
 - Reconnecting is a polite status and Connection lost an alert; the queued messages are a list named Queued messages, each with Remove from queue; a question card is a group named by its question; the placeholders while restoring are a status named Loading the conversation.
 
 ## States
 
-- Empty: the drawer open with `messages` left out, on the empty state with the prompts in `suggestions`.
-- Streaming: `loading` with a response part-way written about the errors of the workload behind the drawer.
+- Empty: open with `messages` left out, on the empty state with the prompts in `suggestions`.
+- Streaming: `loading` with a response part-way written about the errors of the workload on the page.
 - Error: `error` set: a failed response with its partial text and Try again.
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
 - ToolViews: the app's own views: a metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis with `AiChatStructuredFields` in place of its JSON (`#tool`, `#structured`).
 - Generative: a `render_ui` call drawn with `GenerativeView` (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button whose action the app checks against its allow-list) and a structured diagnosis whose data is a tree.
-- FullScreen: `full-screen`; the conversation covers the screen in a centered reading column, over a page that is `inert`.
-- LongThread: six earlier turns as `messages` that overflow the drawer's log.
+- Pinned: `dock` with `pinned`; the page reflows beside the conversation.
+- Bottom: `dock` with `pinned` and `side: 'bottom'`; the conversation keeps its reading column in the middle.
+- FullScreen: `full-screen`; the conversation covers the console in a centered reading column, over a page that is `inert`.
+- LongThread: six earlier turns as `messages` that overflow the log.
 - Media and agent parts, attachments, structured answers, rich tool results, the queue, older messages, restoring and the connection draw as in `ai/ai-chat` (its Media and Agent variants).
 
 ## Related
 
 - `ai/ai-chat`: the full-page assistant.
 - `ai/ai-action-approval`: authorization of an action the assistant proposes.
-- `create/create-drawer`: the drawer for forms, not conversations.
+- `view/view-events-explorer`: the Events of a resource in the same kind of panel (`parts/events-panel.vue`).
+- `create/create-drawer`: the panel for forms, not conversations.
 - `skills/azion-ui-ai-surfaces`: the rules for generative AI surfaces.
 
 ## Variants
 
-`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `FullScreen` · `ToolViews` · `Generative`. What each one shows: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#variants).
+`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `Pinned` · `Bottom` · `FullScreen` · `ToolViews` · `Generative`. What each one shows: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#variants).
 
 ## Files
 

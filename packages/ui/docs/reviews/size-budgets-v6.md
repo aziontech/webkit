@@ -9312,3 +9312,85 @@ Budget-raise: table 17.15 KB → 17.2 KB (measured 17.17 KB): the width handle o
 Budget-raise: css-console 31.65 KB → 31.8 KB (measured 31.78 KB): the width handle of the last column shown on a phone stays inside the table (A12-TBL-1).
 Budget-raise: table-head-cell 8.95 KB → 9 KB (measured 8.96 KB): the width handle of the last column shown on a phone stays inside the table (A12-TBL-1).
 Budget-raise: ui-mcp generative view app 1,420,000 bytes → 1,430,000 bytes (measured 1,427,131): the one-line values to copy and the table width menu it bundles (A12-COPY-1, A12-TBL-1).
+Budget-raise: app-layout 30.1 KB → 30.4 KB (measured 30.35 KB): the docked panel, its slot in the layout and its texts (A12-DOCK-1).
+Budget-raise: console-layout-root 118.4 KB → 119.65 KB (measured 119.6 KB): the docked panel, its slot in the layout and its texts (A12-DOCK-1).
+Budget-raise: site-layout 109.55 KB → 109.9 KB (measured 109.88 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: doc-layout 99.45 KB → 100 KB (measured 99.94 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: browser-frame 14.7 KB → 14.75 KB (measured 14.71 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: table-root 6.7 KB → 7.2 KB (measured 7.16 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: data-table 80.3 KB → 80.7 KB (measured 80.68 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: data-grid 17.7 KB → 18.1 KB (measured 18.08 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: property-filter 41.9 KB → 45.65 KB (measured 45.61 KB): the one-line strip of applied filters with its fades and arrows (A12-CHIPS-1).
+Budget-raise: collection-controls 47.75 KB → 50.65 KB (measured 50.6 KB): the one-line strip of applied filters with its fades and arrows (A12-CHIPS-1).
+Budget-raise: collection-preferences 37.35 KB → 37.8 KB (measured 37.76 KB): the one-line strip of applied filters with its fades and arrows (A12-CHIPS-1).
+Budget-raise: doc-code-group 35.45 KB → 35.9 KB (measured 35.87 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: doc-page-header 46.05 KB → 46.1 KB (measured 46.08 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: console-application-scene 144.15 KB → 144.65 KB (measured 144.62 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: console-trace-scene 87.2 KB → 87.75 KB (measured 87.71 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: article-index-section 51.45 KB → 51.85 KB (measured 51.81 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: story-index-section 48.75 KB → 49.2 KB (measured 49.17 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: console-showcase-section 24.15 KB → 24.2 KB (measured 24.16 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: hero-form-section 67.6 KB → 68.05 KB (measured 67.99 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: site-header-section 73.85 KB → 74.3 KB (measured 74.26 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: plan-comparison-section 49.85 KB → 50.3 KB (measured 50.27 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: card-carousel-section 10.15 KB → 10.25 KB (measured 10.22 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: job-posting-section 74.95 KB → 75.4 KB (measured 75.38 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: listing-index-section 61.75 KB → 62.3 KB (measured 62.26 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: template-gallery-section 33.15 KB → 33.65 KB (measured 33.6 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: recognition-marquee-section 24.85 KB → 24.9 KB (measured 24.86 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: cli-terminal-section 48.9 KB → 49.85 KB (measured 49.79 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: feature-tabs-section 60.05 KB → 60.95 KB (measured 60.92 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: listing-table-section 36.1 KB → 36.6 KB (measured 36.55 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: site-footer-section 56.2 KB → 56.65 KB (measured 56.6 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: timeline 27.6 KB → 27.65 KB (measured 27.61 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: message-thread 40 KB → 40.05 KB (measured 40.01 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: message-thread-item 37.75 KB → 37.8 KB (measured 37.76 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: wizard 22.4 KB → 22.9 KB (measured 22.88 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: wizard-root 21.75 KB → 22.25 KB (measured 22.22 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: page-tabs 19.85 KB → 49.8 KB (measured 49.78 KB): the resource menu stays on the tabs line (A12-EVENTS-1).
+Budget-raise: confirm-dialog 36.15 KB → 36.55 KB (measured 36.5 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: config-provider 18.55 KB → 18.6 KB (measured 18.57 KB): the docked panel, its slot in the layout and its texts (A12-DOCK-1).
+Budget-raise: locales-pt-BR 17 KB → 17.05 KB (measured 17.02 KB): the docked panel, its slot in the layout and its texts (A12-DOCK-1).
+Budget-raise: locales-es 17.15 KB → 17.2 KB (measured 17.18 KB): the docked panel, its slot in the layout and its texts (A12-DOCK-1).
+Budget-raise: payment-card-form 57.5 KB → 57.95 KB (measured 57.91 KB): one text size per kind of field (A12-TEXT-1).
+Budget-raise: phone-input 49.9 KB → 50.3 KB (measured 50.27 KB): one text size per kind of field (A12-TEXT-1).
+Budget-raise: language-select 42.6 KB → 43.05 KB (measured 43.0 KB): one text size per kind of field (A12-TEXT-1).
+Budget-raise: select 37.2 KB → 37.65 KB (measured 37.63 KB): one text size per kind of field (A12-TEXT-1).
+Budget-raise: multi-select 45.5 KB → 46 KB (measured 45.95 KB): one text size per kind of field (A12-TEXT-1).
+Budget-raise: code-block 35 KB → 35.45 KB (measured 35.42 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: log-viewer-content 27.5 KB → 27.95 KB (measured 27.93 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: feedback-reason-dialog 38.45 KB → 38.95 KB (measured 38.89 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: agent-setup-card 56.1 KB → 56.55 KB (measured 56.53 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: schema-form 84 KB → 84.45 KB (measured 84.4 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: image-gallery 30.85 KB → 31.3 KB (measured 31.27 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: table-cell-time 24.85 KB → 24.9 KB (measured 24.85 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: filter-menu 44.1 KB → 46.9 KB (measured 46.86 KB): the one-line strip of applied filters with its fades and arrows (A12-CHIPS-1).
+Budget-raise: filter-menu-chip-group 23.1 KB → 25.15 KB (measured 25.12 KB): the one-line strip of applied filters with its fades and arrows (A12-CHIPS-1).
+Budget-raise: log-viewer 41 KB → 41.4 KB (measured 41.37 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: log-viewer-steps 36.85 KB → 37.3 KB (measured 37.25 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: table 17.2 KB → 17.7 KB (measured 17.66 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: flow-diagram 25.9 KB → 26 KB (measured 25.94 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: flow-diagram-root 22.65 KB → 22.7 KB (measured 22.68 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: multi-select-content 37.15 KB → 37.6 KB (measured 37.58 KB): one text size per kind of field (A12-TEXT-1).
+Budget-raise: select-content 34.05 KB → 34.5 KB (measured 34.46 KB): one text size per kind of field (A12-TEXT-1).
+Budget-raise: console-layout 119 KB → 120.25 KB (measured 120.2 KB): the docked panel, its slot in the layout and its texts (A12-DOCK-1).
+Budget-raise: scroll-area 13.8 KB → 14.25 KB (measured 14.23 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: sidebar 37.25 KB → 37.7 KB (measured 37.68 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: sidebar-root 36.95 KB → 37.45 KB (measured 37.39 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: sidebar-menu 25.9 KB → 26 KB (measured 25.94 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: sidebar-menu-sub-content 13.3 KB → 13.35 KB (measured 13.31 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: sidebar-menu-back 14.7 KB → 14.8 KB (measured 14.74 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: tabs 20.85 KB → 21 KB (measured 20.95 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: tabs-list 16.9 KB → 17 KB (measured 16.97 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: tabs-trigger 13.35 KB → 13.4 KB (measured 13.36 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: dialog 26.05 KB → 26.4 KB (measured 26.34 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: dialog-body 14.85 KB → 15.3 KB (measured 15.26 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: drawer 26.55 KB → 26.95 KB (measured 26.92 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: drawer-body 14.85 KB → 15.3 KB (measured 15.26 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: panel 15.7 KB → 16.15 KB (measured 16.11 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: panel-body 14.85 KB → 15.3 KB (measured 15.26 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: shortcuts-dialog 31.5 KB → 31.95 KB (measured 31.91 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: contribution-graph 11.95 KB → 12.05 KB (measured 12.03 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: css-button 12.35 KB → 12.45 KB (measured 12.4 KB): one text size per kind of field (A12-TEXT-1).
+Budget-raise: css-console 31.8 KB → 31.85 KB (measured 31.83 KB): one text size per kind of field (A12-TEXT-1).
+Budget-raise: css-icons 16.95 KB → 17 KB (measured 16.98 KB): one text size per kind of field (A12-TEXT-1).

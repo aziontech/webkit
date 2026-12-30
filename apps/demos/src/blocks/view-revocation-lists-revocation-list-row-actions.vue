@@ -10,11 +10,14 @@
   export interface RevocationListRowActionsProps {
     /** The list the menu acts on, read in the menu's accessible name. */
     name: string
+    /** Address of the Events page filtered to this revocation list; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<RevocationListsCopy>
   }
 
   const props = withDefaults(defineProps<RevocationListRowActionsProps>(), {
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -46,6 +49,18 @@
         <template #leading
           ><i
             :class="item.icon"
+            aria-hidden="true"
+        /></template>
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        v-if="eventsHref"
+        value="events"
+        :label="copy.viewInEvents"
+        :href="eventsHref"
+      >
+        <template #leading
+          ><i
+            class="az az-real-time-events"
             aria-hidden="true"
         /></template>
       </DropdownMenuItem>

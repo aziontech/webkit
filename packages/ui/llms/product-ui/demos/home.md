@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 > The first screen after sign-in. It gets people back to work: a short usage band, then the resources they use most, every row a link. A new account sees a first-access screen in its place.
 
-- Install: `npx @aziontech/ui add flow/home` (215 files)
+- Install: `npx @aziontech/ui add flow/home` (285 files)
 - Open: https://design.azion.run/demos/console
 - MCP: `search_demos("console home")`
 
@@ -28,12 +28,12 @@ demo_url: "https://design.azion.run/demos/console"
 
 ## Steps
 
-1. **Home**, `/console`. Read the usage band, then open a workload, an application, a domain or a recent item. View all opens the full list of workloads or applications. Page: `src/pages/console-home-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-home`](../../blocks/dashboard/dashboard-home.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-2. **A project**, `/console/projects/:id`. Open a workload from Home. The card at the top holds its address, status and latest deployment, and the steps below it deploy from the CLI or GitHub Actions. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-3. **Project versions**, `/console/projects/:id/versions`. See every version of the project, filter the list, and deploy a version from its row menu. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-4. **Project build**, `/console/projects/:id/build`. Connect a repository, then set its branches and the build command. The changes wait in a save bar until you save them. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-5. **Project deployments**, `/console/projects/:id/deployments`. See every deployment of the project with its version and status, and open one to read its logs. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-6. **Project settings**, `/console/projects/:id/settings`. Rename the project or turn it off. Save goes back to the project page. Page: `src/pages/edit-resource-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`edit/edit-resource`](../../blocks/edit/edit-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+1. **Home**, `/console`. Read the usage band, then open a workload, an application, a domain or a recent item. View all opens the full list of workloads or applications. Page: `src/pages/console-home-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`ai/ai-chat`](../../blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](../../blocks/ai/ai-chat-drawer.md), [`dashboard/dashboard-home`](../../blocks/dashboard/dashboard-home.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md).
+2. **A project**, `/console/projects/:id`. Open a workload from Home. The card at the top holds its address, status and latest deployment, and the steps below it deploy from the CLI or GitHub Actions. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`ai/ai-chat`](../../blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](../../blocks/ai/ai-chat-drawer.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md).
+3. **Project versions**, `/console/projects/:id/versions`. See every version of the project, filter the list, and deploy a version from its row menu. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`ai/ai-chat`](../../blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](../../blocks/ai/ai-chat-drawer.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md).
+4. **Project build**, `/console/projects/:id/build`. Connect a repository, then set its branches and the build command. The changes wait in a save bar until you save them. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`ai/ai-chat`](../../blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](../../blocks/ai/ai-chat-drawer.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md).
+5. **Project deployments**, `/console/projects/:id/deployments`. See every deployment of the project with its version and status, and open one to read its logs. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`ai/ai-chat`](../../blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](../../blocks/ai/ai-chat-drawer.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md).
+6. **Project settings**, `/console/projects/:id/settings`. Rename the project or turn it off. Save goes back to the project page. Page: `src/pages/edit-resource-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`ai/ai-chat`](../../blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](../../blocks/ai/ai-chat-drawer.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`edit/edit-resource`](../../blocks/edit/edit-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md).
 
 ## States
 
@@ -52,14 +52,17 @@ demo_url: "https://design.azion.run/demos/console"
 ## Blocks
 
 - [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md): Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it.
+- [`ai/ai-chat`](../../blocks/ai/ai-chat.md): The full-page chat with an AI assistant: the past conversations at the side, a welcome with prompts to start from, then the thread with its composer.
+- [`ai/ai-chat-drawer`](../../blocks/ai/ai-chat-drawer.md): The AI assistant in a panel of the console, so people ask about what they see: it floats like a drawer or stays pinned, at the side or at the bottom, or in full screen.
 - [`dashboard/dashboard-home`](../../blocks/dashboard/dashboard-home.md): The Home page body: usage tiles and the latest workloads, applications, domains and recents, or a first-access screen while the account owns nothing.
 - [`shell/shell-console`](../../blocks/shell/shell-console.md): The frame of a signed-in product: navigation, header, search palette and account menu around the page, composed once so a page is only its body.
+- [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md): A log people explore over time: a filter and a period drive the totals, a volume chart and the rows, and one event opens beside the log in full.
 - [`detail/detail-resource`](../../blocks/detail/detail-resource.md): The page of one resource, opened from a list row or a deploy flow: its concerns in tabs and an Overview that opens on one summary card of facts, then the next step.
 - [`edit/edit-resource`](../../blocks/edit/edit-resource.md): The settings page of one existing resource, as its Settings tab or as a page of its own: anchored sections of fields and a save bar that appears on the first edit.
 
 ## Files
 
-The command writes 215 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 285 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -74,23 +77,31 @@ The command writes 215 files: the pages and shared files below, the copies of 16
 
 ### Shared files
 
+- `src/components/assistant-panel.vue`
+- `src/components/events-panel.vue`
 - `src/components/group-create-drawer.vue`
 - `src/components/organization-create-drawer.vue`
 - `src/components/workspace-create-drawer.vue`
 - `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-actions.ts`
+- `src/lib/assistant-model.ts`
 - `src/lib/assistant-views.ts`
 - `src/lib/assistant.ts`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
 - `src/lib/demo-state.ts`
+- `src/lib/fake-model.ts`
 - `src/lib/home.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/leave.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
+- `src/lib/observe.ts`
 - `src/lib/organization-marks.ts`
+- `src/lib/panels.ts`
 - `src/lib/people.ts`
 - `src/lib/products.ts`
+- `src/lib/resource-actions.ts`
 - `src/lib/resource-tabs.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`

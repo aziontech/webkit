@@ -134,37 +134,11 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## API
 
-### Props
+Props, events and slots, with their types and defaults: [property-filter/api.md](property-filter/api.md).
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `properties` | `FilteringProperty[]` | `[]` | Properties the suggestions offer, with their operators and values. |
-| `totalCount` | `number` | `undefined` | Items that match the query, announced next to the tokens. Hidden when unset. |
-| `placeholder` | `string` | `''` | Placeholder of the field. Empty uses the locale catalog. |
-| `ariaLabel` | `string` | `''` | Accessible name of the field. Empty uses the locale catalog. |
-| `freeText` | `boolean` | `true` | Accepts typed text with no property as a free-text token. |
-| `disabled` | `boolean` | `false` | Disables the field and the tokens. |
-| `mode` | `'tokens' \| 'query'` | `'tokens'` | `tokens` turns each choice into a token; `query` edits one query string. |
-| `validate` | `(text: string) => string` | `undefined` | Checks the query string in query mode: '' when valid, else the message shown under the field. Replaces the built-in check. |
-| `suggest` | `(text: string, caret: number) => PropertyFilterQuerySuggestion[]` | `undefined` | Suggestions for the word at the caret in query mode. Replaces the built-in field, operator, value and AND / OR suggestions. |
-| `grouped` | `boolean` | `false` | Tokens mode: tokens go into groups with their own Match all / Match any; Add group starts the next one. |
-| `showOperations` | `boolean` | `true` | Shows the Match all / Match any toggle; false keeps the tokens combined with AND (a model that holds only AND conditions, such as a table's filters). |
-| `loadValues` | `(property: FilteringProperty, text: string) => Promise<PropertyFilterOption[]>` | `undefined` | Fetches the values of a property for the typed text, after the operator. Replaces its `options` in the suggestions. |
-| `showClear` | `boolean` | `true` | Shows the Clear filters button and the match count beside the tokens; false while the host shows its own no-match state with the way back, so the page offers one Clear filters, not two. |
-
-Two-way values (`v-model:query`, `v-model:text`) are in [v-model](#v-model).
-
-### Events
-
-| Event | Payload | Notes |
-| --- | --- | --- |
-| `submit` | `(event: KeyboardEvent, payload: PropertyFilterSubmit)` | Enter with no active suggestion and a valid query; `event` is the Enter keydown. Query mode only. |
-
-### Slots
-
-| Slot | Scope | Notes |
-| --- | --- | --- |
-| `value` | { property: FilteringProperty, operator: PropertyFilterOperator, apply: (value: string) => void } | Tokens mode. Rendered under the field, in a named `group`, once the typed text has a property marked `customValue` and an operator; `apply` adds the token and returns focus to the field. |
+- Props: `properties`, `totalCount`, `placeholder`, `ariaLabel`, `freeText`, `disabled`, `mode`, `validate`, `suggest`, `grouped`, `showOperations`, `loadValues`, `showClear`, `query`, `text`
+- Events: `submit`
+- Slots: `value`
 
 ## v-model
 
@@ -176,9 +150,12 @@ Two-way values (`v-model:query`, `v-model:text`) are in [v-model](#v-model).
 ## States
 
 - Visual states: `default`, `focus-visible`, `open` (suggestions shown), `disabled`, `invalid` (query mode: after Enter or blur on a query that fails the check, then live until it passes or is cleared)
+- `data-mode` on the field wrapper mirrors `mode`; query mode sets the typed text in the code type through the field's `monospace` prop (`text-field-code`, 12 px on a mouse and 16 px on coarse pointers)
 - `aria-expanded` on the field mirrors the open suggestions; `data-active` marks the active option
 - `data-disabled` mirrors the `disabled` prop; while disabled nothing is added, removed or submitted (no `update:query`, no `submit`)
 - `loading` (values): a `Loading values` row with a spinner in the suggestions while `loadValues` is pending, `aria-busy` on the listbox; `error`: a `Could not load values` row when it rejects. A newer call wins over a stale one.
+- Applied filters: All the chips sit on one line, whatever their number: the strip scrolls sideways inside the width of the filter, with no scrollbar and a fade on each edge that has more chips. On a mouse an arrow (`propertyFilter.previous`, `propertyFilter.next`) sits over each such edge and moves about one view on; a trackpad and a wheel with Shift scroll it too. On touch the arrows are hidden and a finger scrolls it. A new chip scrolls into view; removing one leaves the scroll position alone. Clear filters, Add group, the Match toggle and the count stay outside the scroller, so Clear filters is always in reach. The first chip lines up with the start edge of the field.
+- `data-overflow-start` / `data-overflow-end` on the strip's fade layer mark a side with more chips.
 - Grouped (`grouped`): each group is a bordered `group` (`data-testid="…__group"`); a pending new group shows a dashed `New group` chip until its first token.
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the suggestion panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
 
@@ -190,6 +167,7 @@ Two-way values (`v-model:query`, `v-model:text`) are in [v-model](#v-model).
 - In query mode an invalid query sets `aria-invalid` on the field and adds the message under the field to its `aria-describedby`, after any id the host passed, and the message is spoken through the page's one live region when it appears or changes; the token group is not rendered.
 - Keyboard map (tokens mode): typing opens the suggestions; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option or commits the typed text: the whole name of a property (its label or its key, any case, nothing after it) moves on to that property's operators as picking it would, a complete `property operator value` adds that token (with `=` and `!=`, the label of an option, any case, adds that option's value), and other text becomes a free-text token when `freeText`, also when it starts with a property's name (`Status page`); an unfinished operator (`Status !`) or a missing value (`Status =`) adds nothing. Adding a token (by `Enter`, a click or the `value` slot) closes the suggestions, so the list never covers the new token; typing or `ArrowDown` opens them again; `Escape` closes the suggestions, then clears the text; `Backspace` in an empty field removes the last token (with `grouped`: cancels a pending new group first, then removes the last token of the last group).
 - Operator suggestions sit in named `group`s (Equality, Comparison, Text match) inside the listbox; the arrows move across groups as one list.
+- Keyboard map (chip strip): `Tab` reaches every remove button; `ArrowRight` / `ArrowLeft` (swapped under `rtl`), `Home` and `End` move between them. The chip that takes focus scrolls into view. The arrows at the edges are out of the tab order. While the filter is `disabled` and some chips are out of view, the strip itself is a tab stop, so the browser's arrow keys scroll it.
 - Focus after a removal: removing a token moves focus to the remove button now at its place (or the last one); removing the last token and Clear filters return focus to the field with the suggestions closed.
 - `grouped`: each group is a `group` named `Filter group <n>`; its Match all / Match any toggle is named `Combine filters in group <n>`; Add group is a button that returns focus to the field.
 - `value` slot: its wrapper is a `group` named `Value of <property>`; the editor inside owns its own keyboard.
@@ -200,17 +178,17 @@ Two-way values (`v-model:query`, `v-model:text`) are in [v-model](#v-model).
 ## Right-to-left
 
 - Icons: the filter glyph is not mirrored.
-- Keyboard: `ArrowDown`/`ArrowUp` are not direction-dependent.
+- Keyboard: `ArrowDown`/`ArrowUp` are not direction-dependent; `ArrowLeft`/`ArrowRight` between chips follow the reading direction (`logicalArrowKey`). The chip strip starts on the right, and its fades and arrows follow.
 - User data: suggestion labels sit in `<bdi>` so a value in another script does not reorder the line.
 - Query mode: the query string keeps `dir="auto"` from `input`, so a Latin query stays left-to-right inside a right-to-left page; the message sits at the start and the match count at the end (`ms-auto`).
 - Teleported content: the teleported suggestions listbox binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 
 ## Responsive
 
-- Container queries: `@container/property-filter` on the root; the token row wraps.
-- Narrow (≤ 640 px or a narrow container): the field takes the full width, tokens wrap onto several lines, the count moves to the end of the last line.
-- Touch: options are 44 px high on `pointer: coarse`; on coarse pointers (`pointer-coarse:`) the typed text steps up to 16 px (`text-body-md`, `text-label-code-lg` in query mode), so iOS Safari does not zoom the page on focus; nothing depends on hover.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom; long tokens truncate inside the chip.
+- Container queries: `@container/property-filter` on the root; the row under the field wraps its controls below `--container-3xl`; the chips stay on one line.
+- Narrow (≤ 640 px or a narrow container): the field takes the full width, the chips scroll on one line with Clear filters beside them, and the Match toggle and the count take the next line.
+- Touch: options are 44 px high on `pointer: coarse`; the typed text and the options use `text-field` (`text-field-code` in query mode), 16 px on a coarse pointer, so iOS Safari does not zoom the page on focus. A chip's remove button answers across 24 × 24 px with a mouse and 44 × 44 px on touch, and the gap between the chips keeps two targets apart; nothing depends on hover.
+- Reflow: the page has no horizontal scroll at 320 px and 200 % zoom (only the chip strip scrolls); long tokens truncate inside the chip.
 
 ## Internationalization
 
@@ -224,6 +202,8 @@ Two-way values (`v-model:query`, `v-model:text`) are in [v-model](#v-model).
 | `propertyFilter.properties` | Properties | — |
 | `propertyFilter.values` | Values | — |
 | `propertyFilter.tokens` | Applied filters | — |
+| `propertyFilter.previous` | Previous filters | — |
+| `propertyFilter.next` | Next filters | — |
 | `propertyFilter.operation` | Combine filters | — |
 | `propertyFilter.matchAll` / `matchAny` | Match all / Match any | — |
 | `propertyFilter.and` / `or` | and / or | — |
@@ -246,4 +226,4 @@ Two-way values (`v-model:query`, `v-model:text`) are in [v-model](#v-model).
 
 ## Examples
 
-6 examples: Default, Disabled, Query mode, Groups, Async values, With collection. Each one with its summary and code: [property-filter/examples.md](property-filter/examples.md).
+7 examples: Default, Disabled, Many filters, Query mode, Groups, Async values, With collection. Each one with its summary and code: [property-filter/examples.md](property-filter/examples.md).

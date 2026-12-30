@@ -16,6 +16,16 @@
    "file": "blocks/ai/ai-chat-drawer/variants/long-thread.vue"
   },
   {
+   "name": "Pinned",
+   "summary": "Use when the reader pins the assistant: `dock` holds `pinned`; the page reflows beside it and a page change leaves it open.",
+   "file": "blocks/ai/ai-chat-drawer/variants/pinned.vue"
+  },
+  {
+   "name": "Bottom",
+   "summary": "Use when the reader moves the assistant to the bottom: `dock` holds its `side`; the conversation keeps a readable column in the middle.",
+   "file": "blocks/ai/ai-chat-drawer/variants/bottom.vue"
+  },
+  {
    "name": "FullScreen",
    "summary": "Use to open the conversation over the whole screen: pass `full-screen`; the messages and the composer keep a readable column in the middle.",
    "file": "blocks/ai/ai-chat-drawer/variants/full-screen.vue"
@@ -33,5 +43,5 @@
  ],
  "sfcFile": "blocks/ai/ai-chat-drawer/ai-chat-drawer.vue",
  "guidelinesFile": "blocks/ai/ai-chat-drawer/guidelines.md",
- "fileSources": ["sample.ts","parts/ai-chat-connection-status.vue","parts/ai-chat-media-segment.vue","parts/ai-chat-structured-fields.vue","parts/ai-chat-tool-segment.vue","parts/ai-chat-turn.vue","parts/drawer-chat-composer.vue","parts/drawer-chat-header.vue","parts/drawer-chat-start.vue","parts/workload-overview.vue","chat-drawer-copy.ts","chat-drawer-workload.ts","composables/use-drawer-composer-focus.ts","composables/use-drawer-full-screen.ts"]
+ "fileSources": ["sample.ts","parts/ai-chat-connection-status.vue","parts/ai-chat-media-segment.vue","parts/ai-chat-structured-fields.vue","parts/ai-chat-tool-segment.vue","parts/ai-chat-turn.vue","parts/drawer-chat-composer.vue","parts/drawer-chat-start.vue","parts/sample-console.vue","chat-drawer-copy.ts","composables/use-drawer-composer-focus.ts"]
 }

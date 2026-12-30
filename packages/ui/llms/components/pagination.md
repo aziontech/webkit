@@ -168,7 +168,7 @@ muted page-info text container (default slot), `.text-body-xs` / `var(--text-mut
 
 Import: `import PaginationPageSize from '@aziontech/ui/pagination-page-size'`
 
-rows-per-page selector (native `<select>`), a 28px content box inside its 1px border, so its outer height (30px) equals the bordered numbers strip, `var(--shape-control)` radius, `var(--bg-canvas)` frame over a `var(--bg-surface)` field with `var(--border-default)` border, value `.text-label-sm` muted, `az az-chevron-down`. Props `modelValue?: number`, `options?: number[]` (default `[10, 25, 50, 100]`). Emits `update:modelValue: [value: number]`. Placed in the Pagination `controls` slot.
+rows-per-page selector (native `<select>`), a 28px content box inside its 1px border, so its outer height (30px) equals the bordered numbers strip, `var(--shape-control)` radius, `var(--bg-canvas)` frame over a `var(--bg-surface)` field with `var(--border-default)` border, value `.text-field` muted, `az az-chevron-down`. Props `modelValue?: number`, `options?: number[]` (default `[10, 25, 50, 100]`). Emits `update:modelValue: [value: number]`. Placed in the Pagination `controls` slot.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

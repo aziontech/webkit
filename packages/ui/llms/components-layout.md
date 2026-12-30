@@ -10,6 +10,7 @@
 - [ConsoleLayout](components/console-layout.md): The console chrome, composed once in the app.
 - [Container](components/container.md): The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside.
 - [DashboardGrid](components/dashboard-grid.md): A configurable dashboard grid: the reader arranges the cards.
+- [DockedPanel](components/docked-panel.md): Preview. A panel docked at the inline end or at the bottom of the app shell, for a companion the reader keeps while moving between pages.
 - [Footer](components/footer.md): Page footer for marketing, docs and console surfaces: the bottom-of-page counterpart to `AppHeader`.
 - [Module](components/module.md): The brick of the page column: a section whose header row is divided from its body by a hairline and which is divided from the module above it by another.
 - [ModuleHeader](components/module-header.md): The framed header row that opens a page section.

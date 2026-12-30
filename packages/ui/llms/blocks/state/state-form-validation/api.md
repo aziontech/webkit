@@ -1,6 +1,6 @@
 # StateFormValidation API (`state/state-form-validation`)
 
-> The sections of [StateFormValidation](../state-form-validation.md) this page holds in full: Building blocks, Copy.
+> The sections of [StateFormValidation](../state-form-validation.md) this page holds in full: Building blocks.
 
 ## Building blocks
 
@@ -47,17 +47,3 @@ The Section variants add `AppHeader`, `IconButton`, `Tooltip`, `Brand`, `Breadcr
 ### Outcomes — through `toast`
 
 A toast shows the result of a save that no field owns: `toast.error` with **Try again** when the request failed and no field is to blame (row 3 of `skills/azion-ui-errors`), `toast.success` naming the new object when the save went through. Both use one `id`, and the previous result is dismissed when a new submit starts, so attempts never stack. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
-
-## Copy
-
-- **Translate or reword through `labels`:** every string lives in `form-validation-copy.ts`; pass `labels` with any key (`{ title: 'Criar variável' }`) to replace it.
-- **Page heading:** `Create` plus the entity, matching the page it lists: `Create variable`. Lead: one sentence on what it is for: `Add a key-value pair your services read at runtime.`
-- **Field labels:** one to three words, no colon, no parentheses: `Key`, `Value`, `Environment`, `Description`.
-- **Field descriptions:** a constraint or purpose, one sentence with a period: `Uppercase letters, digits and underscores, for example API_TOKEN.`, `Optional. Up to 200 characters.`
-- **Required message:** the one sentence every block uses: `This field is required.`; for a select, the action: `Select an environment.`
-- **Invalid message:** what is wrong and the rule: `Use uppercase letters, digits and underscores, starting with a letter.`
-- **Conflict message:** the fact, on the field: `A variable named API_TOKEN already exists.` The section `Alert` adds what happened and what to do: `A variable named API_TOKEN already exists in this account, so it wasn't created. Your entries are kept: change the key and press Create again.`
-- **Error toast:** what did not happen, then what was kept: title `The variable wasn't created.`, description `The request didn't reach the server. Your entries are kept.`, action `Try again`.
-- **Success toast:** past tense, names the object and where it applies: `API_TOKEN was created.` / `It is available in Production.`
-- **Section Alert:** the fact, the cause, what was not lost, what to do: `Origin "web-origin-prod" no longer exists. Another user deleted it while you were filling in this form, so the service wasn't created. Nothing else was lost: reload the origin list and select another one.` Field reasons: `This origin no longer exists.`, then `Select an origin to continue.`
-- **Actions:** `Cancel`, `Create`, `Try again`; on the long form `Cancel`, `Save`, `Reload origins`.

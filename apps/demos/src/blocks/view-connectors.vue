@@ -79,6 +79,8 @@
     deleteError?: string
     /** Server mode: loads one page for the filter, sort and page, in place of `connectors`. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<ViewConnectorsRecord>>
+    /** Builds the address of the Events page filtered to one connector; left out, the row menu has no View in Events. */
+    eventsHref?: (connector: ViewConnectorsRecord) => string
     /** Replaces any string of the page's copy, key by key. */
     labels?: ViewConnectorsLabels
   }
@@ -91,6 +93,7 @@
     deleting: false,
     deleteError: '',
     fetch: undefined,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -374,6 +377,8 @@
                 <ConnectorRowActions
                   :name="row.name"
                   :actions="definition.rowActions"
+                  :events-href="eventsHref?.(row)"
+                  :labels="labels"
                   @select="(event, value) => onRowAction(event, value, row)"
                 />
               </template>

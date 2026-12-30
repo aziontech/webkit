@@ -44,6 +44,8 @@
     steps?: LogViewerStep[]
     /** The run waits for a runner, so the empty log shows its loading state. */
     queued?: boolean
+    /** Address of the Events page filtered to this deployment; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeploymentLogsCopy>
   }
@@ -55,6 +57,7 @@
     duration: '',
     storageVersion: undefined,
     target: undefined,
+    eventsHref: undefined,
     steps: () => [],
     queued: false,
     labels: () => ({})
@@ -63,7 +66,7 @@
   const emit = defineEmits<{
     /** Redeploy was pressed on the failed deployment. */
     redeploy: [event: MouseEvent]
-    /** An item of the deployment actions menu was picked: logs, requests or redeploy. */
+    /** An item of the deployment actions menu was picked: events or redeploy. */
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
@@ -108,6 +111,7 @@
         :trigger="trigger"
         :storage-version="storageVersion"
         :target="target"
+        :events-href="eventsHref"
         :labels="labels"
         @select="(event, value) => emit('select', event, value)"
       />

@@ -90,7 +90,6 @@
           v-model:environment="environment"
           :service="service"
           :labels="labels"
-          @select="(event, value) => emit('select', event, value)"
           @add-domain="(event) => emit('add-domain', event)"
           @add-environment="(event) => emit('add-environment', event)"
         />

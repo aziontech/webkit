@@ -19,14 +19,16 @@ export interface CardViewField {
 
 /** A column of the list, and the card field of the same key. */
 export interface CardViewColumn {
-  /** The application key the column reads. */
-  id: 'name' | CardViewField['id']
-  /** The key the table reads the cell from. */
-  accessorKey: string
-  /** The column header and the card field label. */
-  header: string
+  /** The application key the column reads, or the row menu. */
+  id: 'name' | CardViewField['id'] | 'actions'
+  /** The key the table reads the cell from; the row menu has none. */
+  accessorKey?: string
+  /** The column header and the card field label; the row menu has none. */
+  header?: string
+  /** The kind of column; the row menu is an action column. */
+  type?: 'action'
   /** Sorts the list on header click. */
-  sortable: boolean
+  sortable?: boolean
   /** Whether the preferences can hide it; the name always shows. */
   hideable: boolean
   /** Smallest width in pixels the column shrinks to; left out, it shrinks to its header. */
@@ -47,15 +49,17 @@ const fieldsOf = (copy: CardCopy) =>
     header: copy[FIELD_KEYS[id]]
   }))
 
-const columnsOf = (copy: CardCopy): CardViewColumn[] => [
+const columnsOf = (copy: CardCopy, menu: boolean): CardViewColumn[] => [
   { id: 'name', accessorKey: 'name', header: copy.fieldName, sortable: true, hideable: false },
   ...fieldsOf(copy).map((field) => ({
     ...field,
     accessorKey: field.id,
     sortable: field.id !== 'domain',
     hideable: true,
-    ...(field.id === 'status' && { minWidth: 120 })
-  }))
+    ...(field.id === 'status' && { minWidth: 120 }),
+    ...(field.id === 'domain' && { minWidth: 168 })
+  })),
+  ...(menu ? [{ id: 'actions' as const, type: 'action' as const, hideable: false }] : [])
 ]
 
 const propertiesOf = (copy: CardCopy): FilteringProperty[] => [
@@ -90,7 +94,7 @@ export interface UseViewCardReturn {
 export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): UseViewCardReturn {
   const fields = computed(() => fieldsOf(copy()))
   const properties = computed(() => propertiesOf(copy()))
-  const columns = computed(() => columnsOf(copy()))
+  const columns = computed(() => columnsOf(copy(), source().eventsHref !== undefined))
   const items = computed<CardViewApplication[]>(() => source().applications ?? [])
 
   const blocked = computed(

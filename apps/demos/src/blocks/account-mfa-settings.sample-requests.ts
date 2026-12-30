@@ -7,6 +7,7 @@ interface SampleMfaPage {
   members: MfaSettingsMember[]
   required: boolean
   resetting: boolean
+  requiring: boolean
   relaxing: boolean
 }
 
@@ -15,11 +16,12 @@ export function useSampleMfaSettings(required = false) {
     members: sampleMembers,
     required,
     resetting: false,
+    requiring: false,
     relaxing: false
   })
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  const answer = (busy: 'resetting' | 'relaxing', done: () => void) => {
+  const answer = (busy: 'resetting' | 'requiring' | 'relaxing', done: () => void) => {
     page[busy] = true
     clearTimeout(timer)
     timer = setTimeout(() => {
@@ -35,16 +37,17 @@ export function useSampleMfaSettings(required = false) {
       )
     })
 
+  const requireAll = () =>
+    answer('requiring', () => {
+      page.required = true
+    })
+
   const relax = () =>
     answer('relaxing', () => {
       page.required = false
     })
 
-  const setRequired = (value: boolean) => {
-    page.required = value
-  }
-
   onScopeDispose(() => clearTimeout(timer))
 
-  return { page, on: { reset, relax, 'update:required': setRequired } }
+  return { page, on: { reset, require: requireAll, relax } }
 }

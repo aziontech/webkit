@@ -2,7 +2,7 @@
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { computed, ref } from 'vue'
 
-  import { RESOURCE_COPY, resourceTabsOf } from './detail-resource.resource-copy'
+  import { RESOURCE_COPY, resourceMenu, resourceTabsOf } from './detail-resource.resource-copy'
   import {
     application as sampleApplication,
     applicationDeployments,
@@ -28,7 +28,7 @@
   })
 
   const emit = defineEmits<{
-    /** An item of the application actions menu was picked, `copy-url` or `settings`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
     'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** New version was pressed on the Versions tab. */
     'add-version': [event: MouseEvent]
@@ -37,6 +37,12 @@
   const current = computed(() => props.application ?? sampleApplication)
 
   const tabs = resourceTabsOf(RESOURCE_COPY)
+  const menu = computed(() =>
+    resourceMenu(RESOURCE_COPY, {
+      addressed: true,
+      eventsHref: `/real-time-events?application=${current.value.name}&period=15m`
+    })
+  )
   const activeTab = ref('overview')
   const expanded = ref(['firewall'])
   const deployOpen = ref(false)
@@ -76,6 +82,9 @@
       v-model="activeTab"
       :heading="current.name"
       :tabs="tabs"
+      :menu="menu"
+      :menu-label="RESOURCE_COPY.applicationActions"
+      @menu-select="(event, value) => emit('application-action', event, value)"
     >
       <template #actions>
         <DeployAction
@@ -99,7 +108,6 @@
       @bind="staging.bind"
       @remove="staging.unbind"
       @create="staging.createTarget"
-      @application-action="(event, value) => emit('application-action', event, value)"
       @add-version="(event) => emit('add-version', event)"
     />
 

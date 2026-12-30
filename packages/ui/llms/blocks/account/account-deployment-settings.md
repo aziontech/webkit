@@ -120,7 +120,15 @@ Then delete `sample.ts` and `sample-requests.ts`; the page imports neither. Pass
 
 ## Copy
 
-In full on the API page: [account-deployment-settings/api.md](account-deployment-settings/api.md#copy).
+- **Translate or reword through `labels`:** every string lives in `deployment-settings-copy.ts`; pass `labels` with any key (`{ title: 'Build e implantação' }`) to replace it.
+- **Title:** `Build and deployment`. **Action:** `Create deployment setting`; the drawer titles `Create deployment setting` and `Edit deployment setting`, the submits `Create deployment setting` and `Save changes`. The label does not change on the way in.
+- **No match:** `No matching services`, `No service matches these filters.`, `Clear filters`.
+- **Tabs:** `Deployment Settings`, `Services`, `Service defaults`.
+- **Policies:** `Strict`, `Flexible`; `Single`, `Versioned`, `Always latest`.
+- **Tags:** `System`, `Shared`, `Linked automatically`, `Shared by 2 Services`, `1 on a Shared Setting`.
+- **Toasts:** `Deployment defaults saved.`, `checkout-api in Production now publishes with storefront-production.`, `preview-versioned created.`, `legacy-rollout deleted.`
+- **Errors:** `This field is required.`, `A Deployment Setting with this name already exists.`
+- Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 
 ## Accessibility
 
@@ -161,3 +169,16 @@ Each variant is the same screen in another state: `get_block("account/account-de
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-deployment-settings`, or read every file on [account-deployment-settings/code.md](account-deployment-settings/code.md).
+
+- `blocks/account/account-deployment-settings/account-deployment-settings.vue` (`Default`)
+- `blocks/account/account-deployment-settings/sample.ts`
+- `blocks/account/account-deployment-settings/sample-requests.ts`
+- `blocks/account/account-deployment-settings/deployment-policies.ts`
+- `blocks/account/account-deployment-settings/use-setting-actions.ts`
+- `blocks/account/account-deployment-settings/deployment-settings-copy.ts`
+- `blocks/account/account-deployment-settings/parts/deployment-defaults-group.vue`
+- `blocks/account/account-deployment-settings/parts/deployment-notices.vue`
+- `blocks/account/account-deployment-settings/parts/deployment-save-bar.vue`
+- `blocks/account/account-deployment-settings/parts/deployment-services-group.vue`
+- `blocks/account/account-deployment-settings/parts/deployment-setting-drawer.vue`
+- `blocks/account/account-deployment-settings/parts/deployment-settings-table.vue`

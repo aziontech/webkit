@@ -24,6 +24,7 @@
     EventsExplorerField,
     EventsExplorerPaging
   } from './view-events-explorer.vue'
+  import EventLines from './view-events-explorer-event-lines.vue'
 
   export interface EventsTableProps {
     /** The matching events. */
@@ -32,12 +33,18 @@
     columns: TableColumn[]
     /** The shown fields without a cell of their own. */
     genericColumns: EventsExplorerField[]
+    /** The shown fields that fold into the Event cell. */
+    foldedFields: EventsExplorerField[]
+    /** Every field shown, the columns of the CSV file. */
+    shownFields: EventsExplorerField[]
     /** The Status field, when the events have one. */
     statusField?: EventsExplorerField
     /** Id of the open event. */
     selectedKey: string
     /** Time, Level and Source fold into the Event cell. */
     compact: boolean
+    /** The rows take their own height and the page scrolls, instead of a scroll area here. */
+    grow?: boolean
     /** Every event that matches on the server. */
     total?: number
     /** Pages with a pagination footer, or one list that loads more at its end. */
@@ -60,6 +67,7 @@
 
   const props = withDefaults(defineProps<EventsTableProps>(), {
     labels: () => ({}),
+    grow: false,
     statusField: undefined,
     total: undefined
   })
@@ -88,9 +96,7 @@
     'data-[severity=danger]:text-(--text-danger)'
 
   const downloadLog = (_event: Event, rows: EventRow[]) => {
-    const columns = props.columns
-      .map(({ id, accessorKey, header }) => ({ id: id ?? accessorKey ?? '', header: header ?? '' }))
-      .filter((column) => column.header)
+    const columns = props.shownFields.map(({ id, label }) => ({ id, header: label }))
     downloadCsv('events.csv', toCsv({ columns, rows }))
   }
 
@@ -111,7 +117,7 @@
         sortable
         :bordered="false"
         density="compact"
-        max-height="100%"
+        :max-height="grow ? undefined : '100%'"
         class="w-full"
         :loading="loading"
         @export="downloadLog"
@@ -150,32 +156,12 @@
         </template>
 
         <template #cell-message="{ value, row }">
-          <div
+          <EventLines
             v-if="compact"
-            class="flex min-w-0 flex-col gap-(--spacing-2xs) py-(--spacing-2xs)"
-          >
-            <div
-              class="flex min-w-0 flex-wrap items-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs)"
-            >
-              <Tag
-                :label="String(row.level)"
-                :severity="eventLevelSeverity(row.level)"
-                size="small"
-                class="shrink-0"
-              />
-              <span class="shrink-0 text-label-code-sm tabular-nums text-(--text-muted)"
-                ><bdi>{{ formatClock(row.at) }}</bdi></span
-              >
-              <span class="min-w-0 truncate text-body-xs text-(--text-muted)">{{
-                row.sourceLabel
-              }}</span>
-            </div>
-            <span
-              dir="auto"
-              class="whitespace-normal break-words text-(--text-default) [text-align:-webkit-match-parent] [text-align:match-parent]"
-              >{{ value }}</span
-            >
-          </div>
+            :event="row"
+            :clock="formatClock(row.at)"
+            :fields="foldedFields"
+          />
           <span
             v-else
             dir="auto"

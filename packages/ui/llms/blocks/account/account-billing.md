@@ -149,7 +149,13 @@ Then delete `sample.ts` and `sample-requests.ts`; the page imports neither.
 
 ## Copy
 
-In full on the API page: [account-billing/api.md](account-billing/api.md#copy).
+- **Translate or reword through `labels`:** every string lives in `billing-copy.ts`; pass `labels` with any key (`{ tabInvoices: 'Faturas' }`) to replace it, and a function for a string that holds a value (`planName`, `usageResets`).
+- **Title:** `Billing`. **Tabs:** `Plan`, `Invoices`, `Payment methods`.
+- **Plan card:** `Pro plan`, `No plan yet`, `Current Plan`, `Invoices`, `Usage`, `Change plan`, `Choose a plan`, `Each invoice includes all usage up to the last day of the month.`, `Upgrade to Enterprise`, `Learn more about`, `Pricing and plans`, `Contact sales`, `This account has no subscription yet. Choose a plan to start deploying beyond the free limits.`; facts `Plan start date`, `Next charge date`, `Next charge value`, `Payment method`.
+- **Invoices:** `Filter invoices`; statuses `Paid`, `Refunded`, `Overdue`; empty `No invoices yet`, `Your first invoice appears here when the first billing cycle closes.`; no match `No matching invoices`, `Clear filters`.
+- **Payment methods:** `Set as default`, `Remove`; confirm `Remove payment method`; toasts `Mastercard •••• 1702 is now the default.`, `Visa •••• 4431 removed.`
+- **Payment drawers:** `Update payment information`, `Save changes`, `Payment information updated.`; `Add payment method`, `Name on card`, `Card number`, `Expiration date`, `Security code`, `Make this the default card`, `Visa •••• 4242 added.`; failures `The payment information wasn't saved.`, `The card wasn't added.`
+- Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 
 ## Accessibility
 
@@ -193,3 +199,22 @@ Each variant is the same screen in another state: `get_block("account/account-bi
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-billing`, or read every file on [account-billing/code.md](account-billing/code.md).
+
+- `blocks/account/account-billing/account-billing.vue` (`Default`)
+- `blocks/account/account-billing/billing-card.ts`
+- `blocks/account/account-billing/billing-format.ts`
+- `blocks/account/account-billing/sample.ts`
+- `blocks/account/account-billing/sample-requests.ts`
+- `blocks/account/account-billing/billing-copy.ts`
+- `blocks/account/account-billing/parts/billing-card-drawer.vue`
+- `blocks/account/account-billing/parts/billing-drawer.vue`
+- `blocks/account/account-billing/parts/billing-header.vue`
+- `blocks/account/account-billing/parts/billing-information-drawer.vue`
+- `blocks/account/account-billing/parts/billing-invoices.vue`
+- `blocks/account/account-billing/parts/billing-payment-details.vue`
+- `blocks/account/account-billing/parts/billing-payment-methods.vue`
+- `blocks/account/account-billing/parts/billing-plan-cards.vue`
+- `blocks/account/account-billing/parts/billing-plan-upgrade.vue`
+- `blocks/account/account-billing/parts/billing-load-error.vue`
+- `blocks/account/account-billing/composables/use-billing-method-actions.ts`
+- `blocks/account/account-billing/composables/use-close-when-saved.ts`

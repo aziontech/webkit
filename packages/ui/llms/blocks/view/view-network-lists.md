@@ -6,7 +6,7 @@
 - Source: `blocks/view/view-network-lists/view-network-lists.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-network-lists")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-locale`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -56,7 +56,7 @@ Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Active 
 
 ### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
-`parts/network-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details and Clone in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
+`parts/network-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details, Clone and, with `eventsHref`, View in Events in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
 
 ### H. Delete confirmation — `ConfirmDialog` (required)
 
@@ -87,6 +87,7 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 | `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
 | `deleteError` | `string` | Why the delete was refused, shown in the dialog in place of the warning. |
 | `createDisabledReason` | `string` | Why creating a list is unavailable; set, Create network list stays focusable, disabled, with this text as its reason. |
+| `eventsHref` | `(list) => string` | Builds the Events page filtered to a network list over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
 | `labels` | `ViewNetworkListsLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |

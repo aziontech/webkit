@@ -7,7 +7,7 @@
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './detail-resource.resource-copy'
+  import { RESOURCE_COPY, type ResourceCopy, resourceMenu, resourceTabsOf } from './detail-resource.resource-copy'
   import { BUILD_SETTINGS_DEFAULTS, DEPLOYMENT_SEVERITY } from './detail-resource.resource-defaults'
   import type { BuildApplication } from './detail-resource.resource-types'
   import ApplicationBuildForm, { type ApplicationBuildSettings } from './detail-resource-application-build-form.vue'
@@ -44,6 +44,8 @@
     disconnecting?: boolean
     /** Why the disconnect was refused, shown in the dialog, which stays open for another try. */
     disconnectError?: string
+    /** Address of the Events page filtered to this application; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -58,6 +60,7 @@
     deploying: false,
     disconnecting: false,
     disconnectError: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -68,7 +71,7 @@
     save: [event: Event | undefined, settings: ApplicationBuildSettings]
     /** Deploy was pressed in the deploy drawer, with the source it names. */
     deploy: [event: MouseEvent, source: string]
-    /** An item of the application actions menu was picked, `copy-url` or `settings`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
     'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** New version was pressed on the Versions tab. */
     'add-version': [event: MouseEvent]
@@ -80,6 +83,12 @@
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const tabs = computed(() => resourceTabsOf(copy.value))
+  const menu = computed(() =>
+    resourceMenu(copy.value, {
+      addressed: Boolean(props.application.host),
+      eventsHref: props.eventsHref
+    })
+  )
 
   const build = reactive<ApplicationBuildSettings>({
     ...BUILD_SETTINGS_DEFAULTS,
@@ -228,6 +237,9 @@
       :heading="application.name"
       :tabs="tabs"
       :dirty-tab="dirty ? 'build' : ''"
+      :menu="menu"
+      :menu-label="copy.applicationActions"
+      @menu-select="(event, value) => emit('application-action', event, value)"
     >
       <template #actions>
         <Button
@@ -281,7 +293,6 @@
           :application="application"
           :branch="build.productionBranch"
           :labels="labels"
-          @select="(event, value) => emit('application-action', event, value)"
           @choose-folder="chooseFolder"
         />
 

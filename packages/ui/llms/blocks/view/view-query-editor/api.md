@@ -1,18 +1,12 @@
 # ViewQueryEditor API (`view/view-query-editor`)
 
-> The sections of [ViewQueryEditor](../view-query-editor.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
-
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
-
-## Asked as
-
-query editor; sql editor; run query; query results; sql query page; query history; sql code editor; código sql; editor de consultas; editor sql; executar consulta; sql database; database tables; database detail; table schema; data grid; sql templates; banco de dados; banco de dados sql; tabelas do banco; create database; criar banco de dados; table rows; linhas da tabela; import csv; import data; csv import; importar csv; importar dados; tables not available
+> The sections of [ViewQueryEditor](../view-query-editor.md) this page holds in full: Building blocks, Copy, Variants.
 
 ## Building blocks
 
 ### A. Page tabs — `PageTabs`, `Tabs` (required)
 
-`PageTabs` bound with `v-model` holds two `Tabs.Trigger`s, Tables and Editor. The tabs are the page's top level; each one swaps the side panel and the working pane together.
+`PageTabs` bound with `v-model` holds two `Tabs.Trigger`s, Tables and Editor. The tabs are the page's top level; each one swaps the side panel and the working pane together. With `eventsHref` the bar ends with the database's … menu, which holds View in Events (the `menu` of `PageTabs`), on both tabs.
 
 ### B. Tables panel — `Sidebar`, `Tooltip`, `IconButton`, `Input`, `DropdownMenu` (required)
 
@@ -69,110 +63,6 @@ Validation runs on Insert, as the state-form-validation rule says: a table colum
 ### M. Shortcut keycap — `Kbd` (optional)
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
-
-## Data
-
-The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the tables, the history, the statement and the templates the preview and the variants pass. With `tables` left out the page says No tables yet; with `history` left out, No queries yet; with `sql` left out the editor is blank; with `templates` left out the drawer says No templates yet.
-
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `name` | `string` | The database name, the page's visually hidden `h1` above the tabs (a tab heading is an `h2`). |
-| `tables` | `QueryEditorTable[]` | The tables with their columns and rows. Pass `[]` for a database with none. |
-| `history` | `QueryEditorHistoryEntry[]` | Past queries, newest first. |
-| `result` | `QueryEditorResult \| null` | What the last run returned: `rows`, an `error` on a line, or a `message`. Left out, Results reads Ready to execute. |
-| `loading` | `boolean` | The tables and rows are loading: `Skeleton` lines hold the side panel, and the pane while `tables` is empty; the rows table shows its loading state. |
-| `running` | `boolean` | A query is in flight: Run query spins, the editor locks and `Skeleton` lines hold Results. |
-| `error` | `string` | Why the tables or the selected table's rows failed to load, shown in the danger `Alert` with Try again; with `tables` empty it takes the whole pane. |
-| `tablesUnavailableReason` | `string` | Why the tables cannot be listed; set, the Tables tab draws Tables not available with Open editor and Try again, and `tables` is ignored. |
-| `defaultTableView` | `'data' \| 'definition'` | The view of the selected table the pane opens on. |
-| `defaultSelectedKeys` | `string[]` | Rows selected when the page opens, by row key. |
-| `templates` | `QueryEditorTemplate[]` | The SQL quick templates the drawer offers (`title`, `description`, `icon`, `sql`), so an app supplies and translates its own. |
-| `defaultTemplatesOpen` | `boolean` | The SQL quick templates drawer starts open. |
-| `v-model:tab` | `'tables' \| 'editor'` | The open tab. |
-| `v-model:table` | `string \| null` | The id of the open table; the first table when `null`. |
-| `v-model:sql` | `string` | The statement in the editor. |
-| `defaultSearch` | `string` | The table search the side panel opens with. |
-| `defaultRowFilter` | `string` | The row filter the Data view opens with. |
-| `createTableDisabledReason` | `string` | Why creating a table is unavailable; set, Create table (side panel and empty database) stays focusable, disabled, with this text as its reason. |
-| `insertRowDisabledReason` | `string` | Why inserting a row is unavailable; set, Insert and Insert row stay focusable, disabled, with this text as their reason. |
-| `importCsvDisabledReason` | `string` | Why importing a CSV file is unavailable; set, Import data from CSV is disabled with this text as its reason and a dropped file is ignored. |
-| `addColumnDisabledReason` | `string` | Why adding a column is unavailable; set, Add column stays focusable, disabled, with this text as its reason. |
-| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
-| `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
-| `labels` | `QueryEditorLabels` | Copy that replaces the English defaults, key by key. |
-
-| Event | Payload | When |
-| --- | --- | --- |
-| `run` | `(event, sql)` | Run query, Refresh results, or Run query in a history row's menu. |
-| `refresh-tables` | `(event)` | Refresh tables in the side panel, or Try again in the Tables not available state. |
-| `create-table` | `(event)` | Create table, in the side panel or the empty database. |
-| `delete-table` | `(event, table)` | Delete table in a table's menu, once the table name is typed in its `ConfirmDialog`. |
-| `refresh` | `(event)` | Refresh in the Data toolbar. |
-| `retry` | `(event)` | Try again in the error alert of the pane or the rows. |
-| `insert-row` | `(event, table)` | Insert, or Insert row on an empty table. |
-| `import-csv` | `(event, table)` | Import data from CSV on an empty table. |
-| `add-column` | `(event, table)` | Add column in the Definition view. |
-| `delete-rows` | `(event, { table, rows })` | A confirmed Delete row or Delete N rows; the rows stay until your page removes them. |
-| `delete-query` | `(event, entry)` | A confirmed Delete query; the entry stays until your page removes it. |
-| `download-results` | `(event, result)` | Download results. |
-
-To go live, render the block from a page that owns the database and the query runner:
-
-```vue
-<script setup lang="ts">
-  import { ref } from 'vue'
-  import { deleteQuery, deleteRows, deleteTable, useDatabaseTables, useQueryRunner } from '@/api'
-  import ViewQueryEditor from './view-query-editor.vue'
-
-  const { tables, pending, error, refresh } = useDatabaseTables()
-  const { history, run, running, result } = useQueryRunner()
-  const loadError = "Could not load the tables. Check your connection and retry."
-  const deleting = ref(false)
-  const deleteError = ref('')
-  const onDelete = async (request: Promise<void>) => {
-    deleting.value = true
-    deleteError.value = ''
-    try {
-      await request
-      await refresh()
-    } catch {
-      deleteError.value = 'Could not delete it. Nothing was changed; try again.'
-    }
-    deleting.value = false
-  }
-</script>
-
-<template>
-  <ViewQueryEditor
-    :tables="tables ?? []"
-    :history="history"
-    :result="result"
-    :loading="pending"
-    :running="running"
-    :error="error ? loadError : ''"
-    @run="(_event, sql) => run(sql)"
-    @refresh-tables="refresh"
-    :deleting="deleting"
-    :delete-error="deleteError"
-    @retry="refresh"
-    @delete-table="(_event, table) => onDelete(deleteTable(table))"
-    @delete-rows="(_event, { table, rows }) => onDelete(deleteRows(table, rows))"
-    @delete-query="(_event, entry) => onDelete(deleteQuery(entry))"
-  />
-</template>
-```
-
-Then you may delete `sample.ts` with the variants: the page imports neither.
-
-### When a value is missing
-
-| Block field | When there is none |
-| --- | --- |
-| `QueryEditorColumn` (`type`, `primaryKey`, `notNull`) | the column shows its name with no type or key |
-| `QueryEditorTable.rows` | the rows table shows its loading and error states |
-| `history` (`QueryEditorHistoryEntry`) | the app keeps it, per database and person |
-
-When the app cannot list the tables of the database, pass `tables-unavailable-reason` (TablesUnavailable) so the Tables tab says they are not available, and open the page on the Editor tab (`v-model:tab="editor"`) so the editor and its history work at once. Do not pass `[]` as if the database were empty: No tables yet and Create table would claim a fact the page does not know.
 
 ## Copy
 

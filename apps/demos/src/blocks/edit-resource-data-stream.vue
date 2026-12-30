@@ -4,5 +4,8 @@
 </script>
 
 <template>
-  <DataStreamPage :stream="sampleDataStream" />
+  <DataStreamPage
+    :stream="sampleDataStream"
+    :events-href="`/real-time-events?stream=${sampleDataStream.name}&period=15m`"
+  />
 </template>

@@ -67,6 +67,8 @@
     storageVersion?: DeploymentTargetLink
     /** Where the deployment went and what it was built from; left out, its facts, the settings band and the Visit link are left out. */
     target?: DeploymentTarget
+    /** Address of the Events page filtered to this deployment; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeploymentLogsCopy>
   }
@@ -75,11 +77,12 @@
     authorAvatar: '',
     storageVersion: undefined,
     target: undefined,
+    eventsHref: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    /** An item of the deployment actions menu was picked: logs, requests or redeploy. */
+    /** An item of the deployment actions menu was picked: events or redeploy. */
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
@@ -129,36 +132,25 @@
           </DropdownMenu.Trigger>
           <DropdownMenu.Group>
             <DropdownMenu.Item
-              value="logs"
-              :label="copy.logs"
-            >
-              <template #leading>
-                <i
-                  class="az az-align-left"
-                  aria-hidden="true"
-                />
-              </template>
-            </DropdownMenu.Item>
-            <DropdownMenu.Item
-              value="requests"
-              :label="copy.requests"
-            >
-              <template #leading>
-                <i
-                  class="az az-arrow-right-left"
-                  aria-hidden="true"
-                />
-              </template>
-            </DropdownMenu.Item>
-          </DropdownMenu.Group>
-          <DropdownMenu.Group>
-            <DropdownMenu.Item
               value="redeploy"
               :label="copy.redeploy"
             >
               <template #leading>
                 <i
                   class="az az-refresh"
+                  aria-hidden="true"
+                />
+              </template>
+            </DropdownMenu.Item>
+            <DropdownMenu.Item
+              v-if="eventsHref"
+              value="events"
+              :label="copy.viewInEvents"
+              :href="eventsHref"
+            >
+              <template #leading>
+                <i
+                  class="az az-real-time-events"
                   aria-hidden="true"
                 />
               </template>

@@ -98,6 +98,8 @@
     createHref?: string
     /** Where Agent links; empty leaves Agent out, for a console with no assistant. */
     agentHref?: string
+    /** Agent opens and closes the assistant's panel in `docked-panels` (`v-model:agent-open`); while the header is compact it stays the link of `agentHref`. */
+    agentPanel?: boolean
     /** Entries of the Create menu; empty keeps Create a single link to createHref. */
     createItems?: ShellConsoleCreateItem[]
     /** The account menu's first group. Left out, Account settings and Personal Tokens render. */
@@ -133,6 +135,7 @@
     breadcrumbs: () => [],
     createHref: '/create',
     agentHref: '/assistant',
+    agentPanel: false,
     createItems: () => [],
     accountItems: undefined,
     docsHref: '',
@@ -172,6 +175,9 @@
 
   const toolsOpen = defineModel<boolean>('toolsOpen', { default: false })
 
+  /** Whether the assistant's panel is open; with `agent-panel`, Agent in the header opens and closes it. */
+  const agentOpen = defineModel<boolean>('agentOpen', { default: false })
+
   /** Whether the sidebar column is open on wide layouts; false leaves the activity bar alone. */
   const navigationOpen = defineModel<boolean>('navigationOpen', { default: true })
 
@@ -204,6 +210,8 @@
     notifications(): unknown
     /** The tools region beside the content. */
     tools(): unknown
+    /** The docked panels of the app, such as the assistant and Events: they stay while the page changes. */
+    'docked-panels'(): unknown
     /** Palette groups of the app, listed before Recents. */
     search(props: { query: string }): unknown
   }>()
@@ -326,7 +334,9 @@
       <ConsoleHeaderActions
         :compact="compact"
         :create-href="createHref"
+        v-model:agent-open="agentOpen"
         :agent-href="agentHref"
+        :agent-panel="agentPanel"
         :create-items="createItems"
         :labels="labels"
         @create="(event) => emit('create', event)"
@@ -414,6 +424,13 @@
       #tools
     >
       <slot name="tools" />
+    </template>
+
+    <template
+      v-if="$slots['docked-panels']"
+      #docked-panels
+    >
+      <slot name="docked-panels" />
     </template>
 
     <slot>

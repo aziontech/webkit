@@ -1,4 +1,6 @@
 export const FILE_BROWSER_COPY = {
+  pageActions: 'Bucket actions',
+  viewInEvents: 'View in Events',
   columnName: 'Name',
   columnSize: 'Size',
   columnModified: 'Last modified',

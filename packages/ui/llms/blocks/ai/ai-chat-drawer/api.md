@@ -6,75 +6,71 @@ On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [D
 
 ## Asked as
 
-ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; full screen chat; expand chat drawer; tanstack ai; usechat; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
+ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; full screen chat; expand chat drawer; tanstack ai; usechat; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components; pinned chat; docked chat; chat that stays between pages; chat at the bottom; chat fixo; fixar o chat
 
 ## Building blocks
 
-### A. Page behind — `PageHeader`, `Card`, `KeyValueList`, `StatusIndicator`
+### A. Panel frame — `DockedPanel`
 
-The resource page the reader is on, drawn from the `workload` prop (name, description, status and its `severity`, domains, origin, cache hit ratio, last deployment, region; left out, the page says the workload was not found). The assistant's support prompts and answers refer to it, so keep it visible and undimmed: the drawer has no overlay.
+The block is a `DockedPanel`: it opens floating at the side, over the page and with no backdrop, and the reader pins it, moves it to the bottom, resizes it or takes it to full screen from its header. Nothing mounts again on any of these, so the conversation, the draft and its files, the place in the log and a running response stay. Floating, it closes when the page changes; pinned, it stays. Below the desktop width of the console (1024 px), where there is no room beside the page, it is a modal drawer with no pin, move or resize, and it covers the screen on a phone.
 
-### B. Entry point — `Button`
+Bind `v-model:open` and `v-model:dock`, and store them so the reader finds the assistant where they left it: `dock` always, `open` only while pinned. A first-time visitor starts with it closed. A panel at the same side, such as Events, replaces it: the assistant closes and opens again as it was.
 
-An outlined Agent `Button` with the assistant mark in the page header actions, `aria-expanded` while the drawer is open. A console-wide entry point lives in the global header instead.
+The page stays usable and undimmed, because the support prompts and the answers talk about it. `parts/sample-console.vue` stands in for the console in the variants; delete it with `sample.ts`.
 
-### C. Drawer frame — `Drawer`, `DrawerContent`
+### B. Entry point — `DockedPanel`
 
-A medium end-side `Drawer` with no backdrop (`:modal="false"`), so the resource page beside it stays undimmed and readable while the reader asks about it. From the `lg` breakpoint the page reserves the drawer's width while it is open (`data-drawer-open` on the block root sets `padding-inline-end` to the medium drawer width), so nothing on the page sits under the conversation; below `lg` the drawer covers the page, so it turns modal there (`:modal="!wide"`): focus stays in the conversation and Tab never reaches the hidden page. Escape and the close button dismiss it. Inside `ConsoleLayout` on a wide screen, put the same conversation in the layout's tools region (`v-model:tools-open`, as the console Notifications do) and keep the drawer for narrow screens; the conversation survives closing and reopening during the visit.
+Agent in the header of `shell/shell-console` opens it (`agent-panel` and `v-model:agent-open`), with `aria-expanded`. The full page of the assistant, `ai/ai-chat`, hides the panel: the conversation is already on screen.
 
-#### Full screen: `v-model:full-screen`
+### C. Header — `Tag`, `IconButton`, `Tooltip`
 
-The button in the header sets `v-model:full-screen` and the same `Drawer` takes the whole screen (`:full-screen`): nothing mounts again, so the conversation, the draft and its files, the place in the log and a running response stay. The log and the composer keep the reading column of the full page (`Conversation`) in the middle. The page behind is covered, so the drawer is modal meanwhile at every width. Escape returns to the drawer first, and a second Escape closes it; the close button closes from either. The drawer opens again as the reader left it; an app that wants it to open as a drawer every time sets the model to `false`. Full screen shows no documents panel and no history: when a conversation needs those, open `ai/ai-chat`.
+The panel's own header: its title, a Preview `Tag` after it, New chat before the controls of the panel. Full screen keeps the reading column of the full page (`Conversation`) in the middle, and shows no documents panel and no history: when a conversation needs those, open `ai/ai-chat`.
 
-### D. Header — `PanelHeader`, `DrawerTitle`, `Tag`, `IconButton`
-
-A `PanelHeader` on the drawer's surface over the canvas of the thread: `DrawerTitle` with the assistant's name, a Preview `Tag`, New chat as an `IconButton`, the full screen button, then the drawer's own close button. The full screen button is always there from `sm` up (`az az-maximize`, Enter full screen; `az az-minimize`, Exit full screen) and is one element, so focus stays on it. On a phone the drawer already covers the screen, so the button would change nothing and does not show. The drawer has no history panel; the full-page `ai/ai-chat` keeps the history.
-
-### E. Empty state — `EmptyState`, `SuggestionGroup`
+### D. Empty state — `EmptyState`, `SuggestionGroup`
 
 A small `EmptyState` titled with the context picked in `v-model:contextKey` ("Ask about storefront", the label of that entry of `contexts`; "Ask the AI assistant" when none is picked; the composer placeholder says the same) and three support prompts about it, stacked, centered inside the log so the composer stays mounted when the thread starts.
 
-### F. Message log — `Conversation`
+### E. Message log — `Conversation`
 
-The same layout as the full page: the reader's prompts in a bubble at the inline end, responses as plain text across the panel, no avatars. It is the only part of the drawer that scrolls, and it sits on the drawer's own surface: the body sets `--conversation-composer-fade` to `--bg-surface` so the fade under the composer matches it, and the prompt bubbles (`--bg-selected`) stand apart from it in both themes; the composer floats over its foot. A sent prompt glides to the top of the log and the answer grows below it without scrolling the log; Scroll to the latest message appears once it runs past the composer, as on the full page.
+The same layout as the full page: the reader's prompts in a bubble at the inline end, responses as plain text across the panel, no avatars. It is the only part of the panel that scrolls, and it sits on the panel's own surface: the body sets `--conversation-composer-fade` to `--bg-surface` so the fade under the composer matches it, and the prompt bubbles (`--bg-selected`) stand apart from it in both themes; the composer floats over its foot. A sent prompt glides to the top of the log and the answer grows below it without scrolling the log; Scroll to the latest message appears once it runs past the composer, as on the full page.
 
-### G. Messages — `ChatMessage`, `Reasoning`, `StreamingResponse`, `Sources`, `ResponseBranches`, `FeedbackReasonDialog`
+### F. Messages — `ChatMessage`, `Reasoning`, `StreamingResponse`, `Sources`, `ResponseBranches`, `FeedbackReasonDialog`
 
-The same prompt and response anatomy as the full page: loading, thinking, streaming with site-name citation chips, and `ChatMessage.Actions` with Copy, Feedback (Good response and Bad response in a menu), Read aloud, Share, Try again and More (in the drawer's narrow column Good response, Bad response and Try again sit in More), the Sources pill at the end of the same row (the stacked marks, `Sources` and `+N`, opening its list in a panel), a `ResponseBranches` pager after Try again, and Copy and Edit under each prompt. The files a reader attached draw under their prompt as media does in a response (section K).
+The same prompt and response anatomy as the full page: loading, thinking, streaming with site-name citation chips, and `ChatMessage.Actions` with Copy, Feedback (Good response and Bad response in a menu), Read aloud, Share, Try again and More (in the panel's narrow column Good response, Bad response and Try again sit in More), the Sources pill at the end of the same row (the stacked marks, `Sources` and `+N`, opening its list in a panel), a `ResponseBranches` pager after Try again, and Copy and Edit under each prompt. The files a reader attached draw under their prompt as media does in a response (section J).
 
-### H. Follow-up questions — `SuggestionGroup`
+### G. Follow-up questions — `SuggestionGroup`
 
 After the last complete response, aligned with its text.
 
-### I. Composer — `PromptInput`, `PromptInputAttachButton`, `PromptInputModelPicker`, `PromptInputDictateButton`
+### H. Composer — `PromptInput`, `PromptInputAttachButton`, `PromptInputModelPicker`, `PromptInputDictateButton`
 
-The `#composer` of `Conversation`: one floating pill at the foot of the drawer, no divider, four rows at most, a placeholder that names the resource, Stop while generating, and the short disclaimer as its hint until the first message is sent, then no disclaimer. The "+" menu (`attachable`, `toolOptions`, `v-model:toolKeys`; pass the keys as `sendMessage(content, { body: { tools: toolKeys } })`), attachments (`accept`, `maxFiles`, `maxFileSize`), the multimodal `send` content, the model picker beside Dictate inside the pill (its icon alone in the drawer's width; its dialog holds the models, the Thinking Level, and at its foot the Standard / Fast speed, the Ultracode button and the access mode `PromptInputAccessPicker`) work as in `ai/ai-chat`. The composer is disabled while the conversation is restored. Every composer setting is a model the app owns: `v-model:modelKey`, `v-model:modeKey`, `v-model:contextKey`, `v-model:toolKeys`, `v-model:speedKey`, `v-model:toggleKeys`, `v-model:accessKey`, `v-model:favoriteKeys` and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
+The `#composer` of `Conversation`: one floating pill at the foot of the panel, no divider, four rows at most, a placeholder that names the resource, Stop while generating, and the short disclaimer as its hint until the first message is sent, then no disclaimer. The "+" menu (`attachable`, `toolOptions`, `v-model:toolKeys`; pass the keys as `sendMessage(content, { body: { tools: toolKeys } })`), attachments (`accept`, `maxFiles`, `maxFileSize`), the multimodal `send` content, the model picker beside Dictate inside the pill (its icon alone in the panel's width; its dialog holds the models, the Thinking Level, and at its foot the Standard / Fast speed, the Ultracode button and the access mode `PromptInputAccessPicker`) work as in `ai/ai-chat`. The composer is disabled while the conversation is restored. Every composer setting is a model the app owns: `v-model:modelKey`, `v-model:modeKey`, `v-model:contextKey`, `v-model:toolKeys`, `v-model:speedKey`, `v-model:toggleKeys`, `v-model:accessKey`, `v-model:favoriteKeys` and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
 
-### J. Tool calls — `ToolCall`, `ToolApproval`, `CodeBlock`
+### I. Tool calls — `ToolCall`, `ToolApproval`, `CodeBlock`
 
 A `tool-call` part draws in its place in the response as a `ToolCall` with the tool name in code, the `title` the `tools` prop gives it, and its input and output in a `CodeBlock` when opened; it reads streaming (its arguments arriving), running, completed, failed, canceled (a `cancelled` result) or denied from the call's `state` and its `tool-result`. A call that needs approval draws a `ToolApproval` card first, with the question, verb and danger variant from `tools` and the call's input in a `CodeBlock`; a tool with `editable` shows its arguments as JSON the reader can edit, Approve staying off while they do not parse. Deny and the approve button resolve the matching `useChat` interrupt (an edit as `{ editedArgs }`), and an approved call runs as a `ToolCall` under the card. The card stays busy until the run that asked for it ends. See `ai/ai-action-approval` for the whole approval flow. A `tool-result` whose `content` is a list of text and image parts draws as text and an `ImageGallery` in the output, not as JSON. A tool marked `answerable` in `tools` is one the reader answers (a client tool with no `execute`): until it has an output it draws as an `AgentQuestion` with its `question` and `options` (else a text field), and Submit emits `answer-tool` with the payload `addToolResult` takes.
 
-### K. Media — `ImageGallery`, `AudioPlayer`, `VideoPlayer`, `FilePreview`
+### J. Media — `ImageGallery`, `AudioPlayer`, `VideoPlayer`, `FilePreview`
 
 Media parts draw in their place in the response. Consecutive `image` parts are one `ImageGallery` (a URL becomes `src`, base64 data becomes `data` with its `mimeType`, `metadata.alt` its alternative text); an `audio` part is an `AudioPlayer` and a `video` part a `VideoPlayer`, each from its URL or a `data:` URL; a `document` part is a `FilePreview` from its URL or base64, named by `metadata.name` (else `Document`). A `file` source (a provider file handle) has no bytes to draw and is skipped. In an assistant message, a media or document part given as an `http` or `https` URL waits behind a Load button that names its host; parts the reader attached, base64 data and same-origin paths load as soon as they draw. The address still comes from the model or a tool, so before the parts reach the block, keep URLs only from origins the app trusts (its own, its storage bucket) and turn any other into a plain link the reader chooses to open. `FilePreview` accepts only `http(s)`, `blob:` and `data:` addresses; a policy with `object-src 'none'` stops its PDF viewer, so allow `object-src 'self' blob:` where documents preview.
 
-### L. Agent work — `AgentActivity`, `SubagentCard`, `AgentQuestion`
+### K. Agent work — `AgentActivity`, `SubagentCard`, `AgentQuestion`
 
 The `activity` parts of a response, and the `activity` messages between the reader's prompt and it, are one `AgentActivity` at the top of the response. A `subagent` part is a `SubagentCard` named by the helper, with its input in a `CodeBlock` and its own answer in `StreamingResponse` when opened: running is running, finished is completed, suspended waits, and an error reads canceled when its message is `Stopped`; Stop shows when the part carries `stop()` and calls it. A pending generic interrupt is an `AgentQuestion` in an assistant message after the turn it arrived in: its `message` is the question, `metadata.options` (or `payload.options`) the choices, else a text field; Submit calls `resolveInterrupt(answer)` and Skip calls `cancel()`. The card stays with the answer, or Skipped, after the interrupt leaves `interrupts`. An `unbound` interrupt (one the chat cannot resolve, such as a workflow engine's approval) is asked the same way without Skip; Submit emits `answer-interrupt` so the app routes the answer to whatever owns the pause, and the card shows it as sending until the interrupt leaves.
 
-### M. Queue and connection — `PromptQueue`, `StatusIndicator`, `Alert`
+### L. Queue and connection — `PromptQueue`, `StatusIndicator`, `Alert`
 
 With `queue` the composer keeps Submit beside Stop while a response runs (`queueable`), and the waiting messages show in a `PromptQueue` above it, each removable. Above the composer a warning `StatusIndicator` reads Reconnecting while `connection` is `connecting` or `resuming` is set, a danger `Alert` says the connection was lost while it is `disconnected` or `error`, and an info `StatusIndicator` reads Responding in another tab while `sessionGenerating` is set and this tab is not loading. When `interruptErrors` holds a failed answer, a danger `Alert` says Your answer was not sent with its reason, and Try again (shown when one is retryable) emits `retry-interrupts`.
 
-### N. Tool widgets — `McpAppFrame`
+### M. Tool widgets — `McpAppFrame`
 
 A `ui-resource` part (an MCP app a tool returned) draws as a `McpAppFrame` under its call: a sandboxed frame with no network and no reach into the page, titled from `tools` or the tool name. Inline HTML shows as it is; a widget given only by address shows when `resolveAppUrl` returns a trusted `https` address for it. Every message the widget sends reaches the app through `app-message` with a `reply` that answers the widget; the block never acts on one, so the app decides which tool a widget may call and sends sensitive ones through approval.
 
-### O. Structured answers — `CodeBlock`, `Alert`
+### N. Structured answers — `CodeBlock`, `Alert`
 
 A `structured-output` part (an answer against a schema) draws as a JSON `CodeBlock`: the progressive `partial` (else `raw`) while it streams, `data` once complete. Its `reasoning` joins the response's `Reasoning`. On `error` a danger `Alert` says The structured answer failed with its `errorMessage`.
 
-### P. Restoring — `Skeleton`
+### O. Restoring — `Skeleton`
 
 While `hydrating` (`isHydrating` of `useChat`) and no message is in place yet, three `Skeleton` rows stand in for the conversation in a status named Loading the conversation, instead of the empty state.
 
@@ -115,13 +111,13 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 | `models` | `PromptInputMenuOption[]` | The models of the model picker; left out, the composer has no model picker. The choice is `v-model:modelKey`. |
 | `providers` | `PromptInputMenuOption[]` | The makers of `models`, with their marks; each model names its own in `provider`. Left out, the picker shows no provider filter. |
 | `modes` | `PromptInputMenuOption[]` | The thinking levels of the model picker; left out, the picker shows none. The choice is `v-model:modeKey`. |
-| `contexts` | `PromptInputMenuOption[]` | The resources the drawer can be about; the picked one (`v-model:contextKey`) names the empty state and the placeholder. |
+| `contexts` | `PromptInputMenuOption[]` | The resources the conversation can be about; the picked one (`v-model:contextKey`) names the empty state and the placeholder. |
 | `speeds` | `PromptInputMenuOption[]` | The response speeds at the foot of the model picker, one chosen at a time, such as Standard and Fast; left out, none show. The choice is `v-model:speedKey`. |
 | `toggles` | `PromptInputMenuOption[]` | The on/off buttons at the foot of the model picker, such as Ultracode; left out, none show. The ones turned on are `v-model:toggleKeys`. |
 | `accessModes` | `PromptInputMenuOption[]` | The access modes at the foot of the model picker, or under the composer with no `models`; left out, the composer has no access picker. The choice is `v-model:accessKey`. |
-| `workload` | `AiChatDrawerWorkload` | The resource the page behind the drawer shows; left out, the page says the workload was not found. |
-| `v-model:open` | `boolean` | Whether the drawer is open (open by default); Agent opens it and its close button closes it. |
-| `v-model:full-screen` | `boolean` | The conversation covers the whole screen; the button in the header and Escape switch it back. Off by default; no effect below `sm`. |
+| `v-model:open` | `boolean` | Whether the assistant is open; closed by default. |
+| `v-model:dock` | `DockedPanelDock` | Where the reader keeps it: `pinned` (off), `side` (`end` or `bottom`) and `sizes` in pixels; store it. |
+| `v-model:full-screen` | `boolean` | The conversation covers the console; the button in the header and Escape bring it back. No effect below 640 px. |
 | `labels` | `AiChatDrawerLabels` | Copy that replaces the English defaults, key by key. |
 | `v-model:model-key` | `string` | The model chosen in the composer, one of `models`. |
 | `v-model:mode-key` | `string` | The thinking level chosen in the composer, one of `modes`. |
@@ -204,6 +200,8 @@ export async function POST(request: Request) {
     threadId: 'assistant'
   })
 
+  const open = defineModel<boolean>('open', { default: false })
+
   function edit(message: AiChatMessage, text: string) {
     setMessages(messages.value.slice(0, messages.value.findIndex((entry) => entry.id === message.id)))
     sendMessage(text)
@@ -212,6 +210,7 @@ export async function POST(request: Request) {
 
 <template>
   <AiChatDrawer
+    v-model:open="open"
     :messages="messages"
     :loading="isLoading"
     :error="error"
@@ -238,15 +237,15 @@ export async function POST(request: Request) {
 </template>
 ```
 
-A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.
+A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then you may delete `sample.ts`, `parts/sample-console.vue` and the variants: no other file imports it. To try the screen with no server and no key, run `useChat` on TanStack AI's `fakeText` model.
 
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `chat-drawer-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
 - **Entry point:** `Agent`, the name the console header's `HighlightButton` gives the same assistant; the panel title says what it is, `AI assistant`.
-- **Drawer title:** `AI assistant`, with the Preview tag while in preview.
-- **Full screen:** `Enter full screen` and `Exit full screen`, as on the video player.
-- **Empty state:** "Ask about <resource>" and one sentence saying the assistant reads this resource's settings and metrics.
+- **Panel title:** `AI assistant`, with the Preview tag while in preview.
+- **Panel controls:** `Pin AI assistant`, `Move AI assistant to the bottom` and the rest come from the catalog of `DockedPanel`, in the app's language.
+- **Empty state:** "Ask about <resource>" and one sentence saying the assistant reads the settings and metrics of the account's resources.
 - **Placeholder:** "Ask about <resource>".
 - **Disclaimer:** "The AI assistant can make mistakes. Check important information before you act on it.", word for word the one `ai/ai-chat` uses, shown only before the first message.
 - Errors, loading and feedback strings follow `ai/ai-chat` and `skills/azion-ui-microcopy`.
@@ -259,6 +258,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - `Streaming` — Use while an answer arrives: pass `loading`; the composer shows Stop until it ends.
 - `Error` — Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.
 - `LongThread` — Use to check a thread longer than the drawer: it opens on the newest answer and a button leads back to it.
+- `Pinned` — Use when the reader pins the assistant: `dock` holds `pinned`; the page reflows beside it and a page change leaves it open.
+- `Bottom` — Use when the reader moves the assistant to the bottom: `dock` holds its `side`; the conversation keeps a readable column in the middle.
 - `FullScreen` — Use to open the conversation over the whole screen: pass `full-screen`; the messages and the composer keep a readable column in the middle.
 - `ToolViews` — Use to show the result of a tool, or a structured answer, with the app's own components.
 - `Generative` — Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.

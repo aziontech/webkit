@@ -2,8 +2,6 @@
 
 > The sections of [CreateDeployDrawer](../create-deploy-drawer.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
 
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
-
 ## Asked as
 
 deploy drawer; deploy panel; deploy service; choose versions to deploy; dependencies before deploy; release drawer; gaveta de deploy; implantar serviço; escolher versão

@@ -1,5 +1,7 @@
 export const CARD_COPY = {
   title: 'Applications',
+  viewDetails: 'View details',
+  viewInEvents: 'View in Events',
   description: 'View and manage your applications.',
   documentation: 'Documentation',
   documentationAriaLabel: 'Documentation (opens in a new tab)',

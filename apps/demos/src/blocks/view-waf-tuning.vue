@@ -13,16 +13,14 @@
   import TableCellTags from '@aziontech/ui/table-cell-tags'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
-  import {
-    type FilteringProperty,
-    matchesQuery,
-    type PropertyFilterQuery
-  } from '@aziontech/ui/use-collection'
+  import { matchesQuery, type PropertyFilterQuery } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
   import { WAF_TUNING_COPY, type WafTuningCopy } from './view-waf-tuning.waf-tuning-copy'
+  import { filterPropertiesOf } from './view-waf-tuning.waf-tuning-filter'
   import AllowDialog from './view-waf-tuning-allow-dialog.vue'
+  import WafActions from './view-waf-tuning-waf-actions.vue'
 
   /** A time range the matches are counted over. */
   export type WafTuningRange = '1h' | '24h' | '7d'
@@ -73,6 +71,8 @@
     allowing?: boolean
     /** Why the allowed rules were not created, shown at the top of the dialog. */
     allowError?: string
+    /** Address of the Events page filtered to this WAF; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: WafTuningLabels
   }
@@ -87,6 +87,7 @@
     defaultSearch: '',
     allowing: false,
     allowError: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -189,26 +190,7 @@
       })
     }
   )
-  const distinct = (values: string[]) =>
-    [...new Set(values)]
-      .sort((a, b) => a.localeCompare(b))
-      .map((value) => ({ value, label: value }))
-  const filterProperties = computed<FilteringProperty[]>(() => [
-    { key: 'ruleId', label: copy.value.columnRuleId },
-    {
-      key: 'threat',
-      label: copy.value.columnThreat,
-      options: distinct(source.value.map((row) => row.threat))
-    },
-    { key: 'hits', label: copy.value.columnHits, type: 'number' },
-    { key: 'ips', label: copy.value.filterIp },
-    {
-      key: 'countries',
-      label: copy.value.filterCountry,
-      options: distinct(source.value.flatMap((row) => row.countries))
-    },
-    { key: 'paths', label: copy.value.filterPath }
-  ])
+  const filterProperties = computed(() => filterPropertiesOf(source.value, copy.value))
   const matchingRows = computed(() =>
     rows.value.filter((row) =>
       matchesQuery(
@@ -244,14 +226,24 @@
             :disabled="!matchingRows.length || loading || loadFailed"
             @click="exportCsv"
           />
-          <Button
-            :label="selected.length ? copy.allowSelectedCount(selected.length) : copy.allowSelected"
-            icon="az az-check"
-            variant="outline"
-            size="medium"
-            :disabled="!selected.length || loading || loadFailed"
-            @click="allowOpen = true"
-          />
+          <div class="flex min-w-0 items-center gap-(--spacing-sm)">
+            <Button
+              class="min-w-0 flex-1"
+              :label="
+                selected.length ? copy.allowSelectedCount(selected.length) : copy.allowSelected
+              "
+              icon="az az-check"
+              variant="outline"
+              size="medium"
+              :disabled="!selected.length || loading || loadFailed"
+              @click="allowOpen = true"
+            />
+            <WafActions
+              v-if="eventsHref"
+              :events-href="eventsHref"
+              :labels="labels"
+            />
+          </div>
         </template>
       </PageHeader>
 

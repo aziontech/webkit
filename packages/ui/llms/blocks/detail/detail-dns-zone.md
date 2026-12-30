@@ -58,6 +58,7 @@ The page takes the zone, its records and both requests' state through props and 
 | `importable` | `boolean` | Shows Import zone file beside Add record in the Records heading. |
 | `createDisabledReason` | `string` | Why Add record is unavailable; set, Add record (heading and empty state) stays focusable, disabled, with this text as its reason. |
 | `editDisabledReason` | `string` | Why editing a record is unavailable; set, Edit in the row menu is disabled with this text as its reason. |
+| `eventsHref` | `string` | The Events page filtered to this zone; shows View in Events in the … menu at the end of the tab row. Left out, the menu is hidden. |
 | `v-model:tab` | `'main-settings' \| 'records'` | The open tab. |
 | `labels` | `DnsZoneDetailLabels` | Copy that replaces the English defaults, key by key. |
 

@@ -5,7 +5,7 @@
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
+  import { eventsMenuItem, RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
   import type { FirstDeployService } from './detail-resource.resource-types'
   import SummaryCreated from './detail-resource-summary-created.vue'
   import SummaryFact from './detail-resource-summary-fact.vue'
@@ -15,11 +15,16 @@
   export interface FirstDeployServiceCardProps {
     /** The service the card sums up. */
     service: FirstDeployService
+    /** Address of the Events page filtered to this service; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<FirstDeployServiceCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<FirstDeployServiceCardProps>(), {
+    eventsHref: undefined,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** An item of the actions menu was picked, `copy-url` or `settings`. */
@@ -44,7 +49,10 @@
 
   const menu = computed(() => [
     [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
+    [
+      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' },
+      ...eventsMenuItem(copy.value, props.eventsHref)
+    ]
   ])
 </script>
 

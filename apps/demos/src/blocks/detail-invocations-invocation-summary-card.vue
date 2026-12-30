@@ -31,11 +31,14 @@
     running: boolean
     /** The started, completed, duration and location facts. */
     facts: { label: string; value: string }[]
+    /** Address of the Events page filtered to this invocation; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<InvocationsCopy>
   }
 
   const props = withDefaults(defineProps<InvocationSummaryCardProps>(), {
+    eventsHref: undefined,
     labels: () => ({})
   })
 
@@ -160,23 +163,25 @@
 
             <DropdownMenu.Group>
               <DropdownMenu.Item
-                value="events"
-                :label="copy.openEvents"
-              >
-                <template #leading>
-                  <i
-                    class="az az-real-time-events"
-                    aria-hidden="true"
-                  />
-                </template>
-              </DropdownMenu.Item>
-              <DropdownMenu.Item
                 value="settings"
                 :label="copy.functionSettings"
               >
                 <template #leading>
                   <i
                     class="az az-settings"
+                    aria-hidden="true"
+                  />
+                </template>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                v-if="eventsHref"
+                value="events"
+                :label="copy.viewInEvents"
+                :href="eventsHref"
+              >
+                <template #leading>
+                  <i
+                    class="az az-real-time-events"
                     aria-hidden="true"
                   />
                 </template>

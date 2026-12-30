@@ -20,7 +20,7 @@ The layout hides its breadcrumbs while compact, so the body opens on a row (`md:
 
 A horizontal `Resizable` named "Version workspace": the version settings pane, a handle named "Resize the version history", and the collapsible Version history pane. History is closed by default.
 
-### C. Version tab bar — `PageTabs`, `Tabs`, `StatusIndicator`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
+### C. Version tab bar — `PageTabs`, `Tabs`, `StatusIndicator`, `IconButton`, `EmptyState` (required)
 
 `PageTabs` with one `Tabs.Trigger` per entry of the `tabs` prop, by default Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `StatusIndicator` (Building and Deploying show its spinner) and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is a child route of the version page (`/applications/<id>/versions/<versionId>` for Settings, `/<versionId>/<tab>` for the others, as `detail/detail-resource` addresses its tabs, so focus stays on the tab list): the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), which receives `{ label, readonly }`. Left out, Source, Device Groups, Cache Settings and Functions Instances render the built-in list tabs (see List tabs) fed by the `lists` prop, and any other tab shows an `EmptyState` with an Open link to its own page.
 

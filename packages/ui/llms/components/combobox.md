@@ -192,6 +192,7 @@ Import: `import ComboboxLoadMore from '@aziontech/ui/combobox-load-more'`
 - Container queries: none; the field fills its container and the list is at least as wide as the field (`matchTriggerWidth` floor, may grow to the longest row within the viewport).
 - Narrow (≤ 640 px): the list flips above the field when there is no room below, and rows truncate with an ellipsis.
 - Touch: rows grow to 44 px on `pointer: coarse`; no hover-only affordance (the highlight follows the pointer and the keyboard).
+- Text size: the trigger and the rows of its list use `text-field`, 12 px on a mouse and 16 px on a coarse pointer at every `size`, the same as a typed field beside it.
 
 ## Internationalization
 

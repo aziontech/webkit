@@ -147,17 +147,17 @@
     },
     {
      "type": "new",
+     "names": ["shell-console"],
+     "text": "Agent in the console header can open the assistant beside the page instead of going to its page. On a small screen it still goes to the page.",
+     "who": "Consoles with an AI assistant.",
+     "todo": "Copy the block again, render `ai-chat-drawer` in the `docked-panels` slot, set `agent-panel` and bind `v-model:agent-open` to its `open`."
+    },
+    {
+     "type": "new",
      "names": ["AI chat"],
      "text": "The AI chat block shows the documents the assistant writes. On a computer the newest one opens beside the conversation; on a phone it opens when the reader taps Open.",
      "who": "Apps whose assistant writes documents, queries or configuration files.",
      "todo": "Pass the documents in `artifacts` and bind `v-model:artifactKey` when you want to know which one is open."
-    },
-    {
-     "type": "new",
-     "names": ["ai-chat-drawer","Drawer"],
-     "text": "A button in the header of the assistant drawer takes the chat to full screen and back. The conversation, the text being written and a running answer stay as they were.",
-     "who": "Apps with the AI assistant in a drawer.",
-     "todo": "Copy the block again to get the button. On your own Drawer, set `full-screen` where the person may enlarge it."
     },
     {
      "type": "new",
@@ -168,6 +168,20 @@
     },
     {
      "type": "new",
+     "names": ["DockedPanel","ConsoleLayout","AppLayout"],
+     "text": "A panel at the side or at the bottom of the console that the person can pin beside the page, resize, move and take to full screen. Its content survives a page change. On a small screen it is a drawer.",
+     "who": "Apps with a companion that stays while the person changes page, such as an AI chat or live events.",
+     "todo": "Render a `DockedPanel` in the new `docked-panels` slot of `ConsoleLayout`, and store its models if you want the choices kept."
+    },
+    {
+     "type": "new",
+     "names": ["view-events-explorer"],
+     "text": "The events explorer can open in a panel at the bottom or at the side of the console, already filtered to the resource on screen. The person can pin it, move it and resize it, and its filter and open event stay when the page changes. Showing the volume chart makes the panel at the bottom taller, so the rows stay in view, and hiding it gives the height back.",
+     "who": "Apps that show the events of a workload, an application or another resource.",
+     "todo": "Copy the block again, render `parts/events-panel.vue` in the `docked-panels` slot of `ConsoleLayout`, set `contained` on the explorer inside it and pass it the `chartOpen` of the slot."
+    },
+    {
+     "type": "new",
      "names": ["EditRuleBuilder","ViewRuleList"],
      "text": "The rule builder now writes firewall rules too: the same screen, with the firewall's own variables and behaviors (Set WAF, Set Rate Limit, Deny, Drop and others) and their settings. The rules list shows a firewall's rules in one table, with no phases.",
      "who": "Apps that list and edit the rules of a firewall.",
@@ -175,10 +189,31 @@
     },
     {
      "type": "new",
+     "names": ["panel-right","panel-bottom"],
+     "text": "Two icons for moving a panel to the right side or to the bottom of the screen, drawn as a pair with `panel-left`.",
+     "who": "Apps with a panel the person can move.",
+     "todo": "Nothing. Use `az az-panel-right` and `az az-panel-bottom` on the control that moves it."
+    },
+    {
+     "type": "new",
+     "names": ["PageTabs","detail-resource","edit-resource","edit-function","detail-dns-zone","detail-version","view-query-editor"],
+     "text": "The … menu of a resource ends the tabs line and stays there on every tab, on a phone too, where the other actions move under it. Before, it was only on Overview.",
+     "who": "Apps with a resource page that has tabs.",
+     "todo": "Pass the resource's actions to `menu` and `menu-label` of PageTabs and drop your own … button. Copy the blocks again; the summary cards of detail-resource no longer take `events-href` or emit the menu events, the page does."
+    },
+    {
+     "type": "new",
      "names": ["TutorialPanel"],
      "text": "A reader who opened another page in the middle of a tutorial gets a **Take me to this step** button in the panel. The button shows only when the app listens for `open-step`.",
      "who": "Apps with a tutorial that crosses pages.",
      "todo": "Listen for `open-step` on `TutorialPanel.Provider` and open the page that holds the step it carries."
+    },
+    {
+     "type": "new",
+     "names": ["detail-resource","edit-resource","edit-function","detail-dns-zone","detail-deployment-logs","detail-invocations","detail-domains-card","view-table","view-card","view-connectors","view-custom-pages","view-network-lists","view-revocation-lists","view-file-browser","view-query-editor","view-rule-list","view-waf-tuning","dashboard-analytics"],
+     "text": "View in Events is in the … menu of every resource page and of every row of a resource list: same place, same icon, same words. It opens the last 15 minutes of what is on screen.",
+     "who": "Apps with a page or a list of workloads, applications, functions, firewalls, zones, buckets or other resources.",
+     "todo": "Copy the block again and pass `events-href`, with the filter and `period=15m` in its query; a list takes a function of the row. On the deployment menu, `events` replaces the values `logs` and `requests`."
     },
     {
      "type": "improved",
@@ -231,6 +266,20 @@
     },
     {
      "type": "improved",
+     "names": ["ai-chat-drawer","Drawer"],
+     "text": "The AI assistant is now a panel the person can pin beside the page, move to the bottom, resize and take to full screen. The conversation, the text being written and a running answer stay as they were, also when the page changes. The block starts closed and no longer draws a page or an Agent button of its own.",
+     "who": "Apps with the AI assistant in a drawer.",
+     "todo": "Copy the block again, render it once in the `docked-panels` slot of `ConsoleLayout`, and bind `v-model:open` to your Agent button. Remove `workload`; your own page is the page behind it. On your own Drawer, set `full-screen` where the person may enlarge it."
+    },
+    {
+     "type": "improved",
+     "names": ["PropertyFilter","FilterMenu","DataTable"],
+     "text": "Applied filters are smaller and stay on one line. They scroll sideways, with a fade where there are more, and the Tab and arrow keys bring each one into view. Clear filters stays beside them.",
+     "who": "Lists people filter by more than two or three fields.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "improved",
      "names": ["ApplicationBuild"],
      "text": "The build page has a Choose folder button beside the command line hint, so a folder can be deployed without dragging it onto the page.",
      "who": "Apps built from the application build page.",
@@ -246,9 +295,9 @@
     {
      "type": "improved",
      "names": ["AccountUsers","AccountMfaSettings"],
-     "text": "Deactivating a user now asks first, and both this and Stop requiring MFA wait for your server. The dialog explains a refusal, so nobody loses access and no policy changes before it is really saved.",
+     "text": "Deactivating a user now asks first, and this, requiring MFA and no longer requiring it all wait for your server. The dialog explains a refusal, so nobody loses access and no policy changes before it is really saved.",
      "who": "Apps that copy one of these blocks again.",
-     "todo": "Set `deactivating` and `deactivateError` around the request that deactivates a user. In the MFA page, answer the new `relax` event to stop requiring MFA, with `relaxing` and `relaxError`; `update:required` now only turns it on."
+     "todo": "Set `deactivating` and `deactivateError` around the request that deactivates a user. In the MFA page, answer `require` and `relax` in place of `update:required`, with `requiring`, `requireError`, `relaxing` and `relaxError`."
     },
     {
      "type": "improved",
@@ -256,6 +305,13 @@
      "text": "Deleting or revoking now waits for your server. The dialog stays open with a spinner until the answer arrives, and a refusal is explained inside it, so nothing disappears before it is really gone.",
      "who": "Apps that copy one of these blocks again.",
      "todo": "Set `deleting` while your request runs and `deleteError` when it fails; for revoking a token, `revoking` and `revokeError`. Billing and deployment no longer use `pending` and `actionError` for a delete. The item leaves when your data does."
+    },
+    {
+     "type": "improved",
+     "names": ["view-events-explorer"],
+     "text": "On a phone the events log scrolls as one page and each event folds into one column, so nothing slides sideways. A button hides the chart at any size and gives its height to the log, the period lines up with the filter, and the log opens on the last 15 minutes.",
+     "who": "Apps that show an events log.",
+     "todo": "Copy the block again. To remember whether the chart shows, bind `v-model:chart-open` and store it."
     },
     {
      "type": "improved",
@@ -273,10 +329,24 @@
     },
     {
      "type": "improved",
+     "names": ["Select","MultiSelect","Combobox","DatePicker","DateRangePicker","Pagination","TransferList","text-field"],
+     "text": "A picked value and the options of a list now read at the same size as the text you type beside them: 12px with a mouse, 16px on touch, in every size of the field.",
+     "who": "Apps used on a phone or a tablet.",
+     "todo": "Nothing. In your own field, replace `text-label-sm pointer-coarse:text-body-md` with `text-field`."
+    },
+    {
+     "type": "improved",
      "names": ["AccountMfaSettings","AccountUserProfile","DetailVersion","DetailResource"],
      "text": "Resetting or turning off MFA, removing a version setting, a topology binding or a repository now asks first and waits for your server. The dialog explains a refusal, so nothing disappears before it is really gone.",
      "who": "Apps that copy one of these blocks again.",
      "todo": "Set the busy prop while your request runs and the error prop when it fails. `resetting` and `resetError` for MFA, `disablingMfa` and `disableMfaError` in the profile, `deleting` and `deleteError` in a version list, `disconnecting` and `disconnectError` for the repository, `removing` and `removeError` in the topology."
+    },
+    {
+     "type": "improved",
+     "names": ["view-table","view-connectors","view-network-lists","view-card","view-custom-pages","detail-resource"],
+     "text": "Names, domains, IDs and dates in the resource tables stay whole when the page is narrow, such as beside a pinned panel: the table scrolls sideways instead. In the resource summary, a long creator name wraps instead of being cut.",
+     "who": "Consoles that show these tables on a narrow page or beside a pinned panel.",
+     "todo": "Copy the blocks again; no prop changed."
     },
     {
      "type": "fixed",
@@ -301,6 +371,13 @@
     },
     {
      "type": "fixed",
+     "names": ["Tabs","PageTabs"],
+     "text": "A click on a tab cut by the edge of the line now always opens it. Before, the line could slide while the mouse button was down and the click missed.",
+     "who": "Pages with more tabs than fit on the line.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
      "names": ["DataTable"],
      "text": "Dragging a column wider now widens it and leaves the other columns alone. Before, letting go made the columns shrink, and so did a plain click on the divider.",
      "who": "Apps with tables wider than their box, such as any table on a phone.",
@@ -311,6 +388,13 @@
      "names": ["Table","DataTable"],
      "text": "The handle that moves a column no longer sits under the divider that changes the width of the column before it, so each one answers to its own click.",
      "who": "Tables with movable columns.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["Table","DataTable","DataGrid","Tabs","CodeBlock","ScrollArea","Carousel"],
+     "text": "Tables, tabs and code no longer float out of their frame when you pull them past an edge. The tab strip no longer shows a start arrow and a fade over its first tab while it is pulled.",
+     "who": "Apps opened on an iPhone or an iPad.",
      "todo": "Nothing."
     },
     {

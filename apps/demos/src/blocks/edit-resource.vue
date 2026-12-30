@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
@@ -16,7 +17,7 @@
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
+  import { RESOURCE_COPY, type ResourceCopy, resourceMenu } from './edit-resource.resource-copy'
   import { projectModules } from './edit-resource.resource-options'
   import ProjectStaleNotice from './edit-resource-project-stale-notice.vue'
   import ProjectSubscriptionGroup from './edit-resource-project-subscription-group.vue'
@@ -48,6 +49,10 @@
     error?: string
     /** Draws the resource's own tab bar and its hidden h1; false renders the page body alone, inside the app's own tabs. */
     pageTabs?: boolean
+    /** The live address, without the scheme; empty leaves Copy URL out of the … menu. */
+    domain?: string
+    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
+    eventsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: EditResourceLabels
   }
@@ -62,12 +67,19 @@
     loading: false,
     error: '',
     pageTabs: true,
+    domain: '',
+    eventsHref: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: EditResourceProject]
     discard: [event: MouseEvent]
+    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    'resource-action': [
+      event: globalThis.MouseEvent | globalThis.KeyboardEvent,
+      value: DropdownMenuItemValue
+    ]
   }>()
 
   const activeTab = defineModel<EditResourceTab>('tab', { default: 'settings' })
@@ -86,6 +98,10 @@
     { value: 'deployments', label: copy.value.tabDeployments },
     { value: 'settings', label: copy.value.tabSettings }
   ])
+
+  const menu = computed(() =>
+    resourceMenu(copy.value, { address: props.domain, eventsHref: props.eventsHref })
+  )
 
   const copyOf = (project: EditResourceProject) =>
     JSON.parse(JSON.stringify(project)) as EditResourceProject
@@ -242,7 +258,12 @@
       v-if="pageTabs"
       class="sticky top-0 z-10 bg-(--bg-canvas)"
     >
-      <PageTabs v-model="activeTab">
+      <PageTabs
+        v-model="activeTab"
+        :menu="menu"
+        :menu-label="copy.resourceActions"
+        @menu-select="(event, value) => emit('resource-action', event, value)"
+      >
         <Tabs.Trigger
           v-for="tab in resourceTabs"
           :key="tab.value"

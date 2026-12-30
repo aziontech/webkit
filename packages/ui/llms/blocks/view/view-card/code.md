@@ -12,6 +12,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-card/use-view-card.ts`
 - `blocks/view/view-card/frameworks.ts`
 - `blocks/view/view-card/parts/delete-applications-dialog.vue`
+- `blocks/view/view-card/parts/application-actions.vue`
 - `blocks/view/view-card/parts/application-fields.vue`
 - `blocks/view/view-card/parts/application-name.vue`
 - `blocks/view/view-card/parts/application-table.vue`

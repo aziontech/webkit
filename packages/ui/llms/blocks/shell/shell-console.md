@@ -50,9 +50,9 @@ What each part takes: [shell-console/api.md](shell-console/api.md#building-block
 
 `shell-console.vue` exports `ShellConsoleProps`, `ShellConsoleRecent`, `ShellConsoleCreateItem`, `ShellConsoleAccountItem`, `ShellConsoleSystemStatus` and `ShellConsoleLimit`. Every data prop starts empty: left out, the rail has no rows, the rail's foot shows no account and no account menu, the palette lists no recents, and the AI panel, Plan usage, the agent setup button and the Organization row stay empty or hidden, so a copy shows only what the app passes and never sample content. The sample data lives in `sample.ts` as `sampleShellConsole` (the tree, Applications as the active row, the account, the recents, the chats with their `now`, the limits, the agent prompt, the account tree and the workspace), which the states bind with `v-bind`; the app passes its navigation file, its signed-in user and its own data instead. The states render the shell and fill its slots instead of copying it:
 
-Slot: `actions`, `sidebar-header`, `activity-panel`, `sidebar-secondary`, `header-leading`, `search`, `notifications`, `tools`, `default`.
+Slot: `actions`, `sidebar-header`, `activity-panel`, `sidebar-secondary`, `header-leading`, `search`, `notifications`, `tools`, `docked-panels`, `default`.
 
-Prop: `activeKey`, `breadcrumbs`, `toolsLabel`, `navigation`, `createHref`, `agentHref`, `createItems`, `accountItems`, `docsHref`, `account`, `recents`, `systemStatus`, `chats`, `now`, `limits`, `usageHref`, `agentPrompt`, `hierarchy`, `labels`, `v-model:tools-open`, `v-model:navigation-open`, `v-model:activity-key`, `v-model:active-chat-key`, `v-model:workspace-key`, `v-model:agent-setup`.
+Prop: `activeKey`, `breadcrumbs`, `toolsLabel`, `navigation`, `createHref`, `agentHref`, `agentPanel`, `createItems`, `accountItems`, `docsHref`, `account`, `recents`, `systemStatus`, `chats`, `now`, `limits`, `usageHref`, `agentPrompt`, `hierarchy`, `labels`, `v-model:tools-open`, `v-model:agent-open`, `v-model:navigation-open`, `v-model:activity-key`, `v-model:active-chat-key`, `v-model:workspace-key`, `v-model:agent-setup`.
 
 Event: `sign-out`, `create`, `create-select`, `search-select`, `account-select`, `chat-create`, `upgrade`, `agent-prompt-copy`.
 
@@ -69,6 +69,7 @@ Every prop, event and type, with the go-live code: [shell-console/api.md](shell-
 - Open a page's help from `ConsoleLayout.ToolsTrigger` in its `PageHeader` `meta` slot, with the `HelpPanel` in `tools`.
 - Frame a list or form body with `layout-boundary` + `layout-column`; open a detail body flush on `PageTabs`.
 - Route `create-select`, `account-select` and `search-select` in the app, and leave `create-href` and `agent-href` plain links its router follows.
+- Render the assistant and Events once, in `docked-panels`, and store where the reader keeps them; a panel inside a page closes with it.
 - Put an agent page's chats in the `activity-panel` slot with the `AgentHistory` part, for the AI group.
 - Install `ToastPlugin` once in the app entry (`createApp(App).use(ToastPlugin)`, `bottom-end` by default); it mounts the app's one toast region, and the shell and its pages only call `toast`.
 

@@ -12,6 +12,8 @@ export const RULE_LIST_COPY = {
   readonlyNotice:
     'This version is read-only. Its rules keep this order and status, and none can be added or edited.',
   documentation: 'Documentation',
+  pageActions: 'Application actions',
+  viewInEvents: 'View in Events',
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   addRule: 'Add rule',
   subjectApplication: 'application',
@@ -105,6 +107,7 @@ export const RULE_LIST_COPY = {
 export type RuleListCopy = typeof RULE_LIST_COPY
 
 export const FIREWALL_RULE_LIST_COPY: Partial<RuleListCopy> = {
+  pageActions: 'Firewall actions',
   listAriaLabel: 'Firewall rules',
   phaseTitle: () => 'Rules',
   phaseEmptyTitle: () => 'No rules yet',
