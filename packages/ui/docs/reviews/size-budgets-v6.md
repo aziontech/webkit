@@ -9347,7 +9347,7 @@ Budget-raise: message-thread 40 KB → 40.05 KB (measured 40.01 KB): one helper 
 Budget-raise: message-thread-item 37.75 KB → 37.8 KB (measured 37.76 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
 Budget-raise: wizard 22.4 KB → 22.9 KB (measured 22.88 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
 Budget-raise: wizard-root 21.75 KB → 22.25 KB (measured 22.22 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
-Budget-raise: page-tabs 19.85 KB → 49.8 KB (measured 49.78 KB): the resource menu stays on the tabs line (A12-EVENTS-1).
+Budget-raise: page-tabs 19.85 KB → 21.5 KB (measured 21.42 KB, the entry only): the resource menu stays on the tabs line; the menu itself loads when it is needed (A12-EVENTS-1).
 Budget-raise: confirm-dialog 36.15 KB → 36.55 KB (measured 36.5 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
 Budget-raise: config-provider 18.55 KB → 18.6 KB (measured 18.57 KB): the docked panel, its slot in the layout and its texts (A12-DOCK-1).
 Budget-raise: locales-pt-BR 17 KB → 17.05 KB (measured 17.02 KB): the docked panel, its slot in the layout and its texts (A12-DOCK-1).
