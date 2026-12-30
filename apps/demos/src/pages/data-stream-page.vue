@@ -5,6 +5,7 @@
   import type { DataStreamRecord } from '../blocks/edit-resource.use-data-stream'
   import DataStreamPage from '../blocks/edit-resource-data-stream-page.vue'
   import { dataStream } from '../lib/data-stream'
+  import { eventsOf } from '../lib/observe'
 
   const saving = ref(false)
 
@@ -21,6 +22,7 @@
 <template>
   <DataStreamPage
     :stream="dataStream"
+    :events-href="eventsOf('stream', dataStream?.name ?? '')"
     :loading="saving"
     @submit="onSubmit"
   />

@@ -7,6 +7,7 @@
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
   import { cloneNetworkList, deleteNetworkList, networkLists } from '../lib/network-lists'
+  import { eventsOf } from '../lib/observe'
 
   const router = useRouter()
   const { state, clear } = useDemoState()
@@ -48,6 +49,7 @@
 <template>
   <NetworkLists
     :network-lists="lists"
+    :events-href="(list) => eventsOf('networkList', list.name)"
     :loading="loading"
     :error="error"
     :deleting="deleting"

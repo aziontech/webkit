@@ -63,6 +63,15 @@ export const eventsView = reactive({
 
 export const eventsHref = computed(() => `${EVENTS_PATH}?${eventsAddress(eventsView.filters)}`)
 
+export type EventsPlace = 'page' | 'panel'
+
+const chartOf = (value: unknown) => (typeof value === 'boolean' ? value : undefined)
+
+export const eventsChart = reactive<Record<EventsPlace, boolean | undefined>>({
+  page: chartOf(stored('events-chart').page),
+  panel: chartOf(stored('events-chart').panel)
+})
+
 for (const name of ['assistant', 'events'] as const)
   watch(
     () => ({ open: panels[name].open && panels[name].dock.pinned === true, ...panels[name].dock }),
@@ -72,6 +81,8 @@ watch(
   () => eventsQuery(eventsView.filters),
   (query) => writeSetting('panel-events-filters', JSON.stringify(query))
 )
+
+watch(eventsChart, (chart) => writeSetting('events-chart', JSON.stringify(chart)))
 
 const asked: Record<ConsolePanel, boolean> = { assistant: false, events: false }
 

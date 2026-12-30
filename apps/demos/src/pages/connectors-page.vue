@@ -7,6 +7,7 @@
   import { uniqueCopyName } from '../lib/copy-name'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import {
     connectorFormValues,
     connectors,
@@ -63,6 +64,7 @@
 <template>
   <ViewConnectors
     :connectors="rows"
+    :events-href="(connector) => eventsOf('connector', connector.name)"
     :loading="loading"
     :error="error"
     :deleting="deleting"

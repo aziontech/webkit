@@ -1,19 +1,22 @@
 <script setup lang="ts">
-  import CopyText from '@aziontech/ui/copy-text'
   import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
+  import CopyText from '@aziontech/ui/copy-text'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import OutcomeIcon from '@aziontech/ui/outcome-icon'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Timestamp from '@aziontech/ui/timestamp'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { eventsMenuItem, RESOURCE_COPY } from '../blocks/detail-resource.resource-copy'
   import SummaryFact from '../blocks/detail-resource-summary-fact.vue'
   import SummaryFacts from '../blocks/detail-resource-summary-facts.vue'
   import SummaryStateBand from '../blocks/detail-resource-summary-state-band.vue'
   import SummarySubjectBand from '../blocks/detail-resource-summary-subject-band.vue'
   import type { DomainRecord, DomainStatus } from '../lib/domains'
+  import { eventsOf } from '../lib/observe'
   import { avatarOf } from '../lib/people'
 
   export interface DomainSummaryCardProps {
@@ -21,7 +24,7 @@
     record: DomainRecord
   }
 
-  defineProps<DomainSummaryCardProps>()
+  const props = defineProps<DomainSummaryCardProps>()
 
   const emit = defineEmits<{
     action: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
@@ -37,13 +40,14 @@
     Inactive: 'neutral'
   }
 
-  const menu = [
+  const menu = computed(() => [
     [
       { value: 'copy-domain', label: 'Copy domain', icon: 'az az-copy' },
       { value: 'copy-id', label: 'Copy domain ID', icon: 'az az-copy' }
     ],
+    eventsMenuItem(RESOURCE_COPY, eventsOf('host', props.record.domain)),
     [{ value: 'delete', label: 'Delete domain', icon: 'az az-trash' }]
-  ]
+  ])
 </script>
 
 <template>

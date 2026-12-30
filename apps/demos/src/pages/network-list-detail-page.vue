@@ -11,6 +11,7 @@
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
   import { deleteNetworkList, findNetworkList } from '../lib/network-lists'
+  import { eventsOf } from '../lib/observe'
 
   const route = useRoute()
   const router = useRouter()
@@ -42,6 +43,7 @@
   <NetworkListDetail
     v-if="list"
     :list="loading || error ? undefined : list"
+    :events-href="eventsOf('networkList', list.name)"
     :loading="loading"
     :error="error"
     @retry="refresh(clear)"

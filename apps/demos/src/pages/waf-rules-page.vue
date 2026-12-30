@@ -6,6 +6,7 @@
     type WafTuningRange
   } from '../blocks/view-waf-tuning.vue'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import { allowWafMatches, useWafMatches } from '../lib/waf-matches'
 
   const range = ref<WafTuningRange>('24h')
@@ -22,6 +23,7 @@
   <ViewWafTuning
     v-model:range="range"
     :matches="matches"
+    :events-href="eventsOf('waf', 'production-waf')"
     :loading="loading"
     :allowing="allowing"
     @refresh="refresh()"

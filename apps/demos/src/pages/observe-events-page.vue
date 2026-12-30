@@ -7,6 +7,7 @@
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
   import { investigations, logEvents, logFields } from '../lib/observe'
+  import { eventsChart } from '../lib/panels'
 
   const { activeSession, currentSession, filters, notice, search, sessions } = investigations
 
@@ -40,6 +41,7 @@
       :key="activeSession"
       v-model:filters="filters"
       v-model:search="search"
+      v-model:chart-open="eventsChart.page"
       :events="events"
       :fields="logFields"
       :categories="sampleCategories"

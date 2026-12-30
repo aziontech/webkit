@@ -15,6 +15,7 @@
   import { useDemoState } from '../lib/demo-state'
   import { domainDetails, domainFormValues } from '../lib/domains'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import { domains, removeDomain, updateDomain } from '../lib/products'
 
   const router = useRouter()
@@ -86,6 +87,7 @@
       <section class="layout-section-start pb-(--layout-section-gap)">
         <DetailDomainsCard
           :domains="rows"
+          :events-href="(domain) => eventsOf('host', domain.domain)"
           :loading="loading"
           :error="error"
           :domain-href="(domain) => `/console/domains/${domain.id}`"

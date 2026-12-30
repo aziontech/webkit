@@ -8,6 +8,7 @@
   import TableViewDeploymentsPage from '../blocks/view-table-deployments-page.vue'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import { listDeployments, promoteDeployment, redeployDeployment } from '../lib/products'
 
   const router = useRouter()
@@ -43,6 +44,7 @@
   <TableViewDeploymentsPage
     docs-href="https://example.com/docs/deployments"
     :deployments="deployments"
+    :events-href="(row) => eventsOf('deployment', row.id)"
     :loading="loading"
     :error="error"
     :promoting="promoting.loading.value"

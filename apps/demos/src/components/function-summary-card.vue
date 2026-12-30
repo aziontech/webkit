@@ -8,11 +8,13 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
+  import { eventsMenuItem, RESOURCE_COPY } from '../blocks/detail-resource.resource-copy'
   import SummaryFact from '../blocks/detail-resource-summary-fact.vue'
   import SummaryFacts from '../blocks/detail-resource-summary-facts.vue'
   import SummaryStateBand from '../blocks/detail-resource-summary-state-band.vue'
   import SummarySubjectBand from '../blocks/detail-resource-summary-subject-band.vue'
   import { ENVIRONMENT_LABEL, functionPath, type FunctionRecord } from '../lib/functions'
+  import { eventsOf } from '../lib/observe'
   import { avatarOf } from '../lib/people'
 
   export interface FunctionSummaryCardProps {
@@ -37,14 +39,15 @@
       : `${formatNumber(props.record.instances)} instances`
   )
 
-  const menu = [
+  const menu = computed(() => [
     [{ value: 'copy-id', label: 'Copy function ID', icon: 'az az-copy' }],
     [
       { value: 'invocations', label: 'Invocations', icon: 'az az-wave-pulse' },
       { value: 'source', label: 'Source files', icon: 'az az-folder' },
-      { value: 'get-started', label: 'Deploy from the CLI', icon: 'az az-terminal' }
+      { value: 'get-started', label: 'Deploy from the CLI', icon: 'az az-terminal' },
+      ...eventsMenuItem(RESOURCE_COPY, eventsOf('function', props.record.name))
     ]
-  ]
+  ])
 </script>
 
 <template>

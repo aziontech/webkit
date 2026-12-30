@@ -6,6 +6,7 @@
   import TableView, { type TableViewResource } from '../blocks/view-table.vue'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import { focusLink } from '../lib/pages'
   import { cloneResource, deleteResource, resources } from '../lib/store'
 
@@ -56,6 +57,7 @@
   <TableView
     :resources="rows"
     base-path="/console/resources"
+    :events-href="(row) => eventsOf('resource', row.name)"
     docs-href="https://example.com/docs/resources"
     :loading="loading"
     :error="error"

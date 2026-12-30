@@ -10,7 +10,7 @@
   import { useDemoState } from '../lib/demo-state'
   import { findFunction, invocationsOf, replayInvocation } from '../lib/functions'
   import { useMockRequest, useMockSave } from '../lib/mock-request'
-  import { viewEvents } from '../lib/panels'
+  import { eventsOf } from '../lib/observe'
 
   const route = useRoute()
   const router = useRouter()
@@ -44,7 +44,6 @@
 
   const onInvocationAction = (_event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
     if (value === 'settings') router.push(`/console/functions/${name.value}/settings`)
-    if (value === 'events') viewEvents(router, { function: name.value })
   }
 </script>
 
@@ -54,6 +53,7 @@
     v-model:invocation="selected"
     :function-detail="functionDetail"
     :invocations="invocations"
+    :events-href="eventsOf('function', name)"
     :loading="loading"
     :error="error"
     @retry="refresh(clear)"

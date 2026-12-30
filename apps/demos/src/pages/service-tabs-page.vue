@@ -255,7 +255,6 @@
     <ResourceTabBar
       v-model="tabModel"
       :heading="service.name"
-      :events-href="eventsOf('serviceName', service.name)"
       :tabs="TAB_ITEMS"
     >
       <template #actions>
@@ -276,6 +275,7 @@
         v-model:environment="environment"
         :staging="staging"
         :service="summary"
+        :events-href="eventsOf('serviceName', service.name)"
         :nodes="nodes"
         :steps="steps"
         @select="onSelect"

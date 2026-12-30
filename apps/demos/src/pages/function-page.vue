@@ -15,7 +15,6 @@
     functions,
     saveFunction
   } from '../lib/functions'
-  import { eventsOf } from '../lib/observe'
 
   type FunctionTab = 'overview' | 'code' | 'settings'
 
@@ -94,7 +93,6 @@
   >
     <ResourceTabBar
       :heading="record.name"
-      :events-href="eventsOf('function', record.name)"
       :model-value="tab"
       :tabs="TABS"
       :dirty-tab="dirtyTab"

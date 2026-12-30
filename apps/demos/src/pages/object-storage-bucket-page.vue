@@ -16,6 +16,7 @@
   } from '../blocks/view-file-browser.vue'
   import { useMockRequest } from '../lib/mock-request'
   import { addEntry, addFile, downloadEntry, findBucket, removeEntry } from '../lib/object-storage'
+  import { eventsOf } from '../lib/observe'
   import { account } from '../lib/store'
 
   const route = useRoute()
@@ -154,6 +155,7 @@
     v-model:path="path"
     v-model:selected-keys="selectedKeys"
     :storage-name="bucket.name"
+    :events-href="eventsOf('bucket', bucket.name)"
     :entries="entries"
     :destinations="destinations"
     :loading="loading"

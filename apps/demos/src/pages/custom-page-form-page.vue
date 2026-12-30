@@ -7,6 +7,7 @@
     type ViewCustomPagesFormValues
   } from '../blocks/view-custom-pages-custom-page-form.vue'
   import { useSettledLeave } from '../lib/leave'
+  import { eventsOf } from '../lib/observe'
   import { connectors, customPageFormValues, findCustomPage, saveCustomPage } from '../lib/products'
   import NotFoundPage from './not-found-page.vue'
 
@@ -45,6 +46,7 @@
     :mode="creating ? 'create' : 'edit'"
     :custom-page="values"
     :custom-page-id="creating ? '' : id"
+    :events-href="eventsOf('customPage', values?.name ?? id)"
     :connectors="connectorOptions"
     :saving="saving"
     @submit="onSubmit"

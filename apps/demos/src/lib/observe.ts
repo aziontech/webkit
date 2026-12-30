@@ -11,6 +11,7 @@ import type {
 import { sampleIncidents } from '../blocks/dashboard-health-score.sample'
 import type { HealthScoreIncident } from '../blocks/dashboard-health-score.vue'
 import { sampleAlerts as sampleServiceAlerts } from '../blocks/dashboard-service-monitoring.sample'
+import { defaultPeriod } from '../blocks/view-events-explorer.event-log'
 import {
   sampleEvents,
   sampleFields,
@@ -93,7 +94,7 @@ export const alertQuery = (id: unknown): PropertyFilterQuery => {
 
 export const openIncidents: HealthScoreIncident[] = sampleIncidents.map((incident) => ({
   ...incident,
-  href: `/real-time-events?incident=${incident.id}`
+  href: `/real-time-events?incident=${incident.id}&period=24h`
 }))
 
 const incidentLabel = (incident: HealthScoreIncident) =>
@@ -145,6 +146,13 @@ export const logFields: EventsExplorerField[] = [
   { id: 'firewall', label: 'Firewall', category: 'security', minWidth: 144 },
   { id: 'connector', label: 'Connector', category: 'services', minWidth: 144 },
   { id: 'zone', label: 'DNS zone', category: 'request', minWidth: 144 },
+  { id: 'networkList', label: 'Network list', category: 'security', minWidth: 144 },
+  { id: 'waf', label: 'WAF', category: 'security', minWidth: 144 },
+  { id: 'revocationList', label: 'Revocation list', category: 'security', minWidth: 144 },
+  { id: 'customPage', label: 'Custom page', category: 'response', minWidth: 144 },
+  { id: 'bucket', label: 'Bucket', category: 'services', minWidth: 144, mono: true },
+  { id: 'database', label: 'Database', category: 'services', minWidth: 144, mono: true },
+  { id: 'stream', label: 'Data stream', category: 'services', minWidth: 144 },
   { id: 'incident', label: 'Incident', category: 'identifiers', minWidth: 200 }
 ]
 
@@ -159,6 +167,14 @@ export type EventSubject =
   | 'firewall'
   | 'connector'
   | 'zone'
+  | 'host'
+  | 'networkList'
+  | 'waf'
+  | 'revocationList'
+  | 'customPage'
+  | 'bucket'
+  | 'database'
+  | 'stream'
 
 const subjects = reactive<Record<EventSubject, string>>({
   workload: 'storefront',
@@ -170,12 +186,45 @@ const subjects = reactive<Record<EventSubject, string>>({
   serviceName: '',
   firewall: '',
   connector: '',
-  zone: ''
+  zone: '',
+  host: '',
+  networkList: '',
+  waf: '',
+  revocationList: '',
+  customPage: '',
+  bucket: '',
+  database: '',
+  stream: ''
 })
+
+const guarded = (event: EventsExplorerEvent) => ['security', 'access'].includes(event.source)
+const requested = (event: EventsExplorerEvent) => event.source === 'http'
+
+const reached: Partial<
+  Record<EventSubject, (event: EventsExplorerEvent, index: number) => boolean>
+> = {
+  connector: requested,
+  firewall: guarded,
+  networkList: guarded,
+  waf: guarded,
+  host: (event, index) => requested(event) && index % 3 < 2,
+  revocationList: (event, index) => requested(event) && index % 2 === 0,
+  customPage: (event) => Number(event.status) >= 400,
+  bucket: (event, index) => requested(event) && index % 3 < 2,
+  database: (event) => event.source === 'services',
+  stream: (_event, index) => index % 2 === 0
+}
+
+const subjectsOf = (event: EventsExplorerEvent, index: number) =>
+  Object.fromEntries(
+    Object.entries(reached)
+      .filter(([key, reaches]) => subjects[key as EventSubject] && reaches(event, index))
+      .map(([key]) => [key, subjects[key as EventSubject]])
+  )
 
 const withSubjects = (event: EventsExplorerEvent, index: number): EventsExplorerEvent => {
   const { workload, application, resource, project, deployment } = subjects
-  const { connector, firewall, zone } = subjects
+  const { zone } = subjects
   const called = String(event.serviceName ?? '')
   if (zone && event.source === 'http' && index % 5 === 0)
     return {
@@ -194,8 +243,7 @@ const withSubjects = (event: EventsExplorerEvent, index: number): EventsExplorer
     ...(served ? { workload, application, resource, project } : {}),
     ...(served && deployment ? { deployment } : {}),
     ...(served && !called && subjects.serviceName ? { serviceName: subjects.serviceName } : {}),
-    ...(connector && event.source === 'http' ? { connector } : {}),
-    ...(firewall && ['security', 'access'].includes(event.source) ? { firewall } : {})
+    ...subjectsOf(event, index)
   }
   if (!called) return next
   const name = served && subjects.function ? subjects.function : called
@@ -212,7 +260,7 @@ const incidentValue = (value: string) => {
 }
 
 export const eventFilters = (query: LocationQueryRaw): EventsExplorerFilters => {
-  const filters: EventsExplorerFilters = { period: ['24h'] }
+  const filters: EventsExplorerFilters = { period: [defaultPeriod] }
   for (const key of new Set(eventFilterKeys)) {
     const values = [query[key]].flat().filter((value) => typeof value === 'string' && value !== '')
     if (values.length)
@@ -248,7 +296,7 @@ export const eventsAddress = (filters: EventsExplorerFilters) =>
   ).toString()
 
 export const eventsOf = (subject: EventSubject, name: string) =>
-  `/console/real-time-events?${new URLSearchParams({ [subject]: name })}`
+  `/console/real-time-events?${new URLSearchParams({ [subject]: name, period: defaultPeriod })}`
 
 export const withoutEventFilters = (query: LocationQuery): LocationQuery =>
   Object.fromEntries(Object.entries(query).filter(([key]) => !eventFilterKeys.includes(key)))
@@ -260,6 +308,6 @@ const productSources: Record<string, string> = {
 }
 
 export const metricsEventsQuery = (product: string, period: string): Record<string, string> => ({
-  period: period === '1h' ? '1h' : '24h',
+  period: ['15m', '1h', '6h'].includes(period) ? period : '24h',
   ...(productSources[product] ? { source: productSources[product] } : {})
 })

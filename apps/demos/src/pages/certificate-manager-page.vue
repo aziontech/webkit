@@ -17,6 +17,7 @@
     revocationLists
   } from '../lib/certificates'
   import { useDemoState } from '../lib/demo-state'
+  import { eventsOf } from '../lib/observe'
 
   const router = useRouter()
   const now = new Date(sampleReferenceTime)
@@ -83,6 +84,7 @@
 <template>
   <ViewRevocationLists
     :revocation-lists="listed"
+    :events-href="(list) => eventsOf('revocationList', list.name)"
     :now="now"
     :loading="loading"
     :error="error"

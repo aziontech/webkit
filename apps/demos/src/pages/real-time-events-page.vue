@@ -8,6 +8,7 @@
   } from '../blocks/view-events-explorer.vue'
   import { useMockRequest } from '../lib/mock-request'
   import { eventFilters, logEvents, logFields, withoutEventFilters } from '../lib/observe'
+  import { eventsChart } from '../lib/panels'
 
   const route = useRoute()
   const router = useRouter()
@@ -35,6 +36,7 @@
 
 <template>
   <ViewEventsExplorer
+    v-model:chart-open="eventsChart.page"
     :filters="filters"
     :events="logEvents"
     :fields="logFields"

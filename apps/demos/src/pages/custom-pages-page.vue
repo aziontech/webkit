@@ -7,6 +7,7 @@
   import { uniqueCopyName } from '../lib/copy-name'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import {
     customPageFormValues,
     customPages,
@@ -63,6 +64,7 @@
 <template>
   <ViewCustomPages
     :custom-pages="rows"
+    :events-href="(customPage) => eventsOf('customPage', customPage.name)"
     :loading="loading"
     :error="error"
     :deleting="deleting"

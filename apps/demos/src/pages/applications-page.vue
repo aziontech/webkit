@@ -6,6 +6,7 @@
   import ViewCard, { type CardViewApplication } from '../blocks/view-card.vue'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import { applications, removeApplications } from '../lib/products'
 
   const router = useRouter()
@@ -33,6 +34,7 @@
 <template>
   <ViewCard
     :applications="rows"
+    :events-href="(application) => eventsOf('application', application.name)"
     :loading="loading"
     :error="error"
     :application-href="

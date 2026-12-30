@@ -8,6 +8,7 @@
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
   import { bucketRows, createBucket, nextBucketName, removeBucket } from '../lib/object-storage'
+  import { eventsOf } from '../lib/observe'
 
   const router = useRouter()
   const { state, clear } = useDemoState()
@@ -45,6 +46,7 @@
 <template>
   <BucketList
     :buckets="rows"
+    :events-href="(bucket) => eventsOf('bucket', bucket.name)"
     :loading="loading"
     :error="error"
     :deleting="deleting"

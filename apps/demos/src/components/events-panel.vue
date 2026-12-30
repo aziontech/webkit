@@ -4,7 +4,7 @@
   import EventsPanel from '../blocks/view-events-explorer-events-panel.vue'
   import { useMockRequest } from '../lib/mock-request'
   import { logEvents, logFields } from '../lib/observe'
-  import { eventsHref, eventsView, panels, usePanelOpen } from '../lib/panels'
+  import { eventsChart, eventsHref, eventsView, panels, usePanelOpen } from '../lib/panels'
 
   const open = usePanelOpen('events')
   const { loading, run: refresh } = useMockRequest(600)
@@ -21,6 +21,7 @@
       v-model:exclusions="eventsView.exclusions"
       v-model:search="eventsView.search"
       v-model:selected-key="eventsView.selectedKey"
+      v-model:chart-open="eventsChart.panel"
       contained
       paging="more"
       :events="logEvents"

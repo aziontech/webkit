@@ -16,6 +16,7 @@
     replaceRevocationList,
     revocationListDetail
   } from '../lib/certificates'
+  import { eventsOf } from '../lib/observe'
 
   const route = useRoute()
   const router = useRouter()
@@ -64,6 +65,7 @@
   <RevocationListDetailPage
     v-if="list"
     :list="list"
+    :events-href="eventsOf('revocationList', list.name)"
     :now="now"
     :saving="saving"
     :deleting="deleting"

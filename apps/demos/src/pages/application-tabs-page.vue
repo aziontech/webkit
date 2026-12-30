@@ -206,7 +206,6 @@
     <ResourceTabBar
       v-model="tab"
       :heading="application.name"
-      :events-href="eventsOf('application', application.name)"
       :tabs="tabs"
     >
       <template #actions>
@@ -226,6 +225,7 @@
       <div class="layout-column layout-boundary flex min-w-0 flex-col">
         <ApplicationOverview
           :application="overview"
+          :events-href="eventsOf('application', application.name)"
           @open-version="tab = 'versions'"
           @application-action="onApplicationAction"
         />

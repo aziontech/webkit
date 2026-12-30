@@ -14,6 +14,7 @@
   import ViewQueryEditor from '../blocks/view-query-editor.vue'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import {
     addHistory,
     deleteRows,
@@ -88,6 +89,7 @@
     v-model:table="sqlOpenTable"
     v-model:sql="sqlDraft"
     :name="sampleDatabaseName"
+    :events-href="eventsOf('database', sampleDatabaseName)"
     :tables="listed"
     :history="sqlHistory"
     :templates="sampleTemplates"

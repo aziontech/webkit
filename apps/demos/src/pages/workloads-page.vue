@@ -10,6 +10,7 @@
   } from '../blocks/view-table.vue'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
+  import { eventsOf } from '../lib/observe'
   import { cloneResource, deleteResource, resources } from '../lib/store'
 
   const NOUN: TableViewNoun = { singular: 'workload', plural: 'workloads' }
@@ -59,6 +60,7 @@
     :noun="NOUN"
     base-path="/console/workloads"
     :href-for="workloadPath"
+    :events-href="(row) => eventsOf('workload', row.name)"
     :loading="loading"
     :error="error"
     :labels="LABELS"

@@ -8,7 +8,11 @@ const EVENTS = 'events-panel'
 const CHAT = 'ai-chat-drawer'
 
 const panel = (page: Page, id: string) => page.getByTestId(id)
-const viewEvents = (page: Page) => page.getByRole('link', { name: 'View in Events' })
+const actions = (page: Page) => page.getByRole('button', { name: 'Resource actions' })
+const viewEvents = async (page: Page) => {
+  await actions(page).click()
+  await page.getByRole('menuitem', { name: 'View in Events' }).click()
+}
 const agent = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Agent' })
 const chip = (page: Page) => panel(page, EVENTS).getByText('Workload = resource-01')
 
@@ -19,7 +23,7 @@ test.describe('docked panels of the console', () => {
 
   test('a first visit opens no panel', async ({ page }) => {
     await page.goto(`${DEMOS}${WORKLOAD}`)
-    await expect(viewEvents(page)).toBeVisible()
+    await expect(actions(page)).toBeVisible()
     await expect(panel(page, EVENTS)).toHaveCount(0)
     await expect(panel(page, CHAT)).toHaveCount(0)
   })
@@ -29,7 +33,7 @@ test.describe('docked panels of the console', () => {
   }) => {
     const errors = watchErrors(page)
     await page.goto(`${DEMOS}${WORKLOAD}`)
-    await viewEvents(page).click()
+    await viewEvents(page)
     const events = panel(page, EVENTS)
     await expect(events).toBeVisible()
     await expect(events).toBeFocused()
@@ -48,7 +52,7 @@ test.describe('docked panels of the console', () => {
     page
   }) => {
     await page.goto(`${DEMOS}${WORKLOAD}`)
-    await viewEvents(page).click()
+    await viewEvents(page)
     const events = panel(page, EVENTS)
     await expect(events).toBeVisible()
     await page.getByRole('tab', { name: 'Versions' }).click()
@@ -57,7 +61,7 @@ test.describe('docked panels of the console', () => {
     await expect(events).toBeHidden()
 
     await page.goto(`${DEMOS}${WORKLOAD}`)
-    await viewEvents(page).click()
+    await viewEvents(page)
     await events.getByRole('button', { name: /^Pin/ }).click()
     await expect(events).toHaveAttribute('data-pinned', 'true')
     await events.locator('tbody tr').nth(2).click()
@@ -74,7 +78,7 @@ test.describe('docked panels of the console', () => {
     page
   }) => {
     await page.goto(`${DEMOS}${WORKLOAD}`)
-    await viewEvents(page).click()
+    await viewEvents(page)
     const events = panel(page, EVENTS)
     await events.getByRole('button', { name: /^Pin/ }).click()
     await events.getByRole('button', { name: /^Move/ }).click()
@@ -95,7 +99,7 @@ test.describe('docked panels of the console', () => {
     await chat.getByRole('button', { name: /^Pin/ }).click()
     const prompt = chat.getByRole('textbox', { name: 'Prompt' })
     await prompt.fill('Why did it slow down')
-    await viewEvents(page).click()
+    await viewEvents(page)
     await expect(panel(page, EVENTS)).toBeVisible()
     await expect(chat).toBeVisible()
     await page.getByRole('link', { name: 'Workloads' }).click()
@@ -115,11 +119,22 @@ test.describe('docked panels of the console', () => {
     await expect(events).toBeFocused()
   })
 
+  test('the chart button hides the chart and a reload remembers it', async ({ page }) => {
+    await page.goto(`${DEMOS}/console/real-time-events`)
+    const toggle = page.getByRole('button', { name: 'Volume chart' })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await toggle.click()
+    await expect(page.getByTestId('chart')).toHaveCount(0)
+    await page.reload()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByTestId('chart')).toHaveCount(0)
+  })
+
   test('Open page leads to Events with the same filter, and the panel steps aside', async ({
     page
   }) => {
     await page.goto(`${DEMOS}${WORKLOAD}`)
-    await viewEvents(page).click()
+    await viewEvents(page)
     await page.getByTestId('events-panel__page').click()
     await expect(page).toHaveURL(/real-time-events\?.*workload=/)
     await expect(panel(page, EVENTS)).toHaveCount(0)
@@ -129,7 +144,7 @@ test.describe('docked panels of the console', () => {
     test(`at ${width} px the links lead to the pages and no panel opens`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 })
       await page.goto(`${DEMOS}${WORKLOAD}`)
-      await viewEvents(page).click()
+      await viewEvents(page)
       await expect(page).toHaveURL(/real-time-events\?.*workload=/)
       await expect(panel(page, EVENTS)).toHaveCount(0)
       await page.goto(`${DEMOS}${WORKLOAD}`)

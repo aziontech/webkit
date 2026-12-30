@@ -19,11 +19,11 @@ The list of workloads, the page of one workload, and the domains they answer on.
 
 ### /console/workloads
 
-Filter the workloads and open one by its name. The row menu deploys, clones or deletes a workload, and Delete asks to confirm.
+Filter the workloads and open one by its name. The row menu deploys, clones or deletes a workload, or opens its events; Delete asks to confirm.
 
 ### /console/workloads/:id
 
-Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions. View in Events opens the workload's events in a panel under the page.
+Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions. View in Events, in the actions menu, opens the last 15 minutes of the workload in a panel under the page.
 
 ### /console/workloads/:id/versions
 
