@@ -288,7 +288,7 @@
       </div>
     </template>
     <template #table>
-      <div class="min-h-0 overflow-auto">
+      <div class="min-h-0 overflow-auto overscroll-x-none">
         <ChartDataTable
           :data-testid="`${testId}__table`"
           :caption="ariaLabel || summary"

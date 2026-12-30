@@ -151,7 +151,7 @@
         disabled ? (diff ? labelId : plainLabel ? undefined : fieldLabelId) : undefined
       "
       :data-testid="`${testId}__scroller`"
-      class="min-h-0 flex-1 overflow-auto overscroll-contain outline-none"
+      class="min-h-0 flex-1 overflow-auto overscroll-none outline-none"
     >
       <div class="flex min-h-full w-max min-w-full">
         <ol

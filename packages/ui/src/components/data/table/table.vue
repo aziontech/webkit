@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, defineAsyncComponent, provide, ref, useAttrs } from 'vue'
 
+  import { useOverscroll } from '../../../composables/use-overscroll'
   import { useScrollEdges } from '../../../composables/use-scroll-edges'
   import ListState from '../../feedback/list-state/parts/list-state-lazy.vue'
   import { useFrozenEndCue } from './composables/use-frozen-end-cue'
@@ -143,6 +144,10 @@
     startInset: frozenStartInset,
     measure: measureEdges
   } = useScrollEdges(viewportEl, { columns: 'th' })
+  const { overscroll } = useOverscroll(viewportEl, {
+    inline: true,
+    block: () => Boolean(props.maxHeight)
+  })
   const scrollEl = ref<HTMLElement | null>(null)
   useFrozenEndCue(scrollEl, overflowEnd)
 
@@ -159,6 +164,7 @@
   const VIEWPORT_CLASS =
     'relative min-h-0 min-w-0 max-h-(--table-viewport-height) overflow-x-auto overflow-y-hidden ' +
     'data-[scroll=both]:overflow-y-auto ' +
+    'data-[overscroll~=inline]:overscroll-x-none data-[overscroll~=block]:overscroll-y-none ' +
     '[scrollbar-width:thin] [scrollbar-color:var(--border-muted)_transparent] ' +
     'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1 focus-visible:ring-offset-(--border-default) motion-reduce:scroll-auto'
 
@@ -201,6 +207,7 @@
         ref="viewportEl"
         tabindex="0"
         :data-scroll="maxHeight ? 'both' : 'horizontal'"
+        :data-overscroll="overscroll"
         :data-testid="`${testId}__viewport`"
         :style="{
           scrollPaddingInlineStart: `${frozenStartInset}px`,

@@ -4,6 +4,7 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import { cn } from '../../../../utils/cn'
+  import { inlineScrollOf } from '../../../../utils/inline-scroll'
   import { safeHref } from '../../../../utils/safe-href'
   import { useSidebarMenuContext } from '../composables/use-sidebar-menu-context'
   import { useSidebarMenuTip } from '../composables/use-sidebar-menu-tip'
@@ -94,7 +95,7 @@
     'relative mb-(--spacing-sm) flex w-full min-w-0 shrink-0 ps-[calc(var(--spacing-sm)-var(--spacing-2xs))]'
 
   const LIST_CLASS =
-    'flex w-full min-w-0 flex-nowrap items-center overflow-x-auto [scrollbar-width:none] ' +
+    'flex w-full min-w-0 flex-nowrap items-center overflow-x-auto overscroll-x-none [scrollbar-width:none] ' +
     'mask-[linear-gradient(to_right,transparent,black_var(--sidebar-menu-back-fade-left),black_calc(100%-var(--sidebar-menu-back-fade-right)),transparent)]'
 
   const CRUMB_CLASS =
@@ -116,11 +117,10 @@
   const measure = () => {
     const el = trailEl.value
     if (!el) return
-    const left = Math.abs(el.scrollLeft)
-    const right = el.scrollWidth - el.clientWidth - left
+    const { start, end } = inlineScrollOf(el)
     const rtl = getComputedStyle(el).direction === 'rtl'
-    el.style.setProperty('--sidebar-menu-back-fade-left', fade(rtl ? right : left))
-    el.style.setProperty('--sidebar-menu-back-fade-right', fade(rtl ? left : right))
+    el.style.setProperty('--sidebar-menu-back-fade-left', fade(rtl ? end : start))
+    el.style.setProperty('--sidebar-menu-back-fade-right', fade(rtl ? start : end))
   }
 
   const showLast = async () => {

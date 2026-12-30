@@ -10,7 +10,7 @@ import { ariaSnapshot } from './src/test/aria-snapshot'
 import { keepConsoleLog } from './src/test/console-noise'
 import { DurationSequencer } from './src/test/duration-sequencer'
 import { emulateMedia } from './src/test/emulate-media'
-import { emulateTouch } from './src/test/emulate-touch'
+import { emulateTouch, touchPoint } from './src/test/emulate-touch'
 import { freePort } from './src/test/free-port'
 import { holdRequests, releaseRequests } from './src/test/hold-requests'
 import { LOAD_SENSITIVE_SUITES } from './src/test/load-sensitive'
@@ -92,7 +92,8 @@ export default defineConfig({
         releaseRequests,
         renderOnServer,
         styleTraceStart,
-        styleTraceStop
+        styleTraceStop,
+        touchPoint
       }
     },
     coverage: {

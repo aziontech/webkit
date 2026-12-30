@@ -57,7 +57,7 @@
     'sm:h-(--height-bar-md) sm:flex-row sm:items-center sm:justify-between sm:py-0'
 
   const START_CLASS =
-    '-my-2 flex w-full min-w-0 items-center gap-(--spacing-sm) overflow-x-auto py-2 ps-1 -ms-1 pe-1 -me-1 ' +
+    '-my-2 flex w-full min-w-0 items-center gap-(--spacing-sm) overflow-x-auto overscroll-x-none py-2 ps-1 -ms-1 pe-1 -me-1 ' +
     '[scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden'
 
   const LEVEL_CLASS =

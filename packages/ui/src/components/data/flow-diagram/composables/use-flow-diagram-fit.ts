@@ -11,6 +11,8 @@ import {
   watch
 } from 'vue'
 
+import { inlineScrollOf } from '../../../../utils/inline-scroll'
+
 export type FlowDiagramDirection = 'row' | 'column'
 
 export interface UseFlowDiagramFitReturn {
@@ -44,9 +46,9 @@ export const useFlowDiagramFit = (
   const measureEdges = (): void => {
     const el = scrollEl.value
     if (!el) return
-    const offset = Math.abs(el.scrollLeft)
-    overflowStart.value = offset > 1
-    overflowEnd.value = el.scrollWidth - el.clientWidth - offset > 1
+    const { start, end } = inlineScrollOf(el)
+    overflowStart.value = start > 1
+    overflowEnd.value = end > 1
     overflowBlock.value = el.scrollHeight - el.clientHeight > 1
   }
 

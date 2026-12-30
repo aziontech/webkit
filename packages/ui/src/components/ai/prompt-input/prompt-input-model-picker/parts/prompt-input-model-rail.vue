@@ -23,13 +23,17 @@
   function filterBy(value: string): void {
     activeKey.value = activeKey.value === value ? '' : value
   }
+
+  const GROUP_CLASS =
+    'flex shrink-0 flex-col items-center gap-(--spacing-2xs) border-e border-(--border-default) p-(--spacing-xs) ' +
+    'max-sm:flex-row max-sm:overflow-x-auto max-sm:overscroll-x-none max-sm:border-e-0 max-sm:border-b'
 </script>
 
 <template>
   <div
     role="group"
     :aria-label="t('promptInput.providers')"
-    class="flex shrink-0 flex-col items-center gap-(--spacing-2xs) border-e border-(--border-default) p-(--spacing-xs) max-sm:flex-row max-sm:overflow-x-auto max-sm:border-e-0 max-sm:border-b"
+    :class="GROUP_CLASS"
   >
     <span class="relative inline-flex">
       <IconButton

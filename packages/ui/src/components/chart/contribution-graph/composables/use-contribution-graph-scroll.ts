@@ -1,5 +1,7 @@
 import { type MaybeRefOrGetter, nextTick, readonly, type Ref, ref, toValue, watch } from 'vue'
 
+import { inlineScrollOf } from '../../../../utils/inline-scroll'
+
 /** What useContributionGraphScroll returns. */
 export interface UseContributionGraphScrollReturn {
   /** True while earlier weeks are scrolled out past the inline start edge. */
@@ -17,7 +19,7 @@ export function useContributionGraphScroll(
 
   const measure = (): void => {
     const el = scrollEl.value
-    overflowStart.value = el ? Math.abs(el.scrollLeft) > 4 : false
+    overflowStart.value = el ? inlineScrollOf(el).start > 4 : false
   }
 
   watch(

@@ -25,7 +25,8 @@
   const overflowEnd = computed(() => end.value > 0)
 
   const STRIP_CLASS =
-    'min-w-0 overflow-x-auto max-lg:pe-(--spacing-2xl) max-lg:[mask-image:linear-gradient(to_right,black_calc(100%-var(--spacing-2xl)*2),transparent_calc(100%-var(--spacing-xs)))] ' +
+    'min-w-0 overflow-x-auto data-[overflow-start]:overscroll-x-none data-[overflow-end]:overscroll-x-none ' +
+    'max-lg:pe-(--spacing-2xl) max-lg:[mask-image:linear-gradient(to_right,black_calc(100%-var(--spacing-2xl)*2),transparent_calc(100%-var(--spacing-xs)))] ' +
     'max-lg:rtl:[mask-image:linear-gradient(to_left,black_calc(100%-var(--spacing-2xl)*2),transparent_calc(100%-var(--spacing-xs)))] ' +
     '[--article-index-section-fade-start:0%] [--article-index-section-fade-end:0%] ' +
     'data-[overflow-start]:[--article-index-section-fade-start:var(--spacing-2xl)] ' +

@@ -3,14 +3,14 @@ name: log-viewer
 category: code
 structure: composition
 status: implemented
-spec_version: 24
+spec_version: 25
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3950-34695
   node_id: 3950:34695
-checksum: dac6e5e7e78f2cffcda9d9ed3f25bc3de224246a52949b20a441e97d76890391
+checksum: 24196a0d71b2f392bd4e7bce360aa00bae48afff5f286c11b3804ada9f6aadee
 created: 2026-05-26
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # LogViewer — Component Spec
@@ -308,6 +308,7 @@ the height of a single row the moment the root stopped stretching.
 
 - Container queries: none; the header stacks below `sm` and sits in one 48 px row from `sm`; the left group (line count, level toggles) stays on one row and scrolls sideways when it does not fit.
 - Narrow: log lines stop wrapping and the body scrolls horizontally inside the ScrollArea; the page never does.
+- Overscroll: the log body holds the axes it can scroll (`ScrollArea`), so it does not bounce at its edges.
 - Touch: level toggles keep their 28 px look and get a 44 px hit area on `pointer: coarse`; line hover is decoration only.
 - Reflow: no horizontal page scroll at 320 px; the log body scrolls in both axes inside its frame.
 

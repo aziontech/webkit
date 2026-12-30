@@ -3,12 +3,12 @@ name: scroll-area
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit
-checksum: b75a4dbf587ee2202dcaaf446ca71072d882681a18acf6b457d965f831b609fc
+checksum: fb32963bbe4b193cf36d43fee02886d8ecb20dbb1e6f51f190bb808031e71479
 created: 2026-05-22
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # ScrollArea — Component Spec
@@ -116,6 +116,7 @@ _none_
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: not applicable, the scroll region is a focus stop, not a control; it scrolls by touch.
+- Overscroll: the scroller holds only an axis it can scroll (`data-overscroll`, from `useOverscroll`), with `overscroll-behavior: none` on that axis: no bounce at its edges and no swipe passed to the page or the browser. The vertical axis is held only when nothing around the area scrolls, so a pull at its end still reaches the page.
 
 ## Examples
 

@@ -111,7 +111,7 @@
     'data-[motion=hidden]:data-[enter-from=none]:translate-x-0'
 
   const SIDE_CLASS =
-    'min-w-0 overflow-x-auto outline-none focus-ring-inset ' +
+    'min-w-0 overflow-x-auto overscroll-x-none outline-none focus-ring-inset ' +
     'data-[side=start]:border-e data-[side=start]:border-(--border-muted)'
 
   const LINE_MARKER_CLASS =

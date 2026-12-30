@@ -117,7 +117,7 @@
     'lg:motion-safe:group-data-[pinned]/process:h-[calc(100dvh-var(--process-scroll-section-offset))]'
 
   const VIEWPORT_CLASS =
-    'h-full snap-x snap-mandatory overflow-x-auto scrollbar-none focus-visible:outline-none ' +
+    'h-full snap-x snap-mandatory overflow-x-auto overscroll-x-none scrollbar-none focus-visible:outline-none ' +
     'lg:motion-safe:group-data-[pinned]/process:snap-none lg:motion-safe:group-data-[pinned]/process:overflow-hidden [&::-webkit-scrollbar]:hidden'
 
   const FOCUS_FRAME_CLASS =

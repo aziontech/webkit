@@ -10,6 +10,7 @@ import Centered from '../../../../examples/tabs/centered.vue'
 import Default from '../../../../examples/tabs/default.vue'
 import Scrollable from '../../../../examples/tabs/scrollable.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { overscroll } from '../../../test/overscroll'
 import { describeTabsPattern } from '../../../test/patterns'
 import Tabs from './index'
 import { getTabViewPanelTransitionStyle } from './presets/transitions'
@@ -1044,7 +1045,8 @@ describe('Tabs', () => {
       const list = container.querySelector<HTMLElement>('[role="tablist"]')!
       const edge = (side: 'start' | 'end') =>
         getComputedStyle(list).getPropertyValue(`--tabs-list-edge-${side}`).trim()
-      expect(getComputedStyle(list).maskImage).toContain('linear-gradient')
+      expect(getComputedStyle(list.parentElement!).maskImage).toContain('linear-gradient')
+      expect(getComputedStyle(list).maskImage).toBe('none')
       expect(edge('start')).toBe('0%')
       expect(edge('end')).not.toBe('0%')
       list.scrollLeft = list.scrollWidth
@@ -1088,6 +1090,33 @@ describe('Tabs', () => {
         expect(button('next')).toBeNull()
         await scrollTo(0)
         expect(button('previous')).toBeNull()
+      })
+
+      it('keeps the start arrow and fade away while iOS stretches the strip past its start', async () => {
+        const { list, button } = await mount()
+        overscroll(list, direction === 'rtl' ? 120 : -120)
+        await settle()
+        expect(button('previous')).toBeNull()
+        expect(button('next')).not.toBeNull()
+        expect(list.parentElement!.hasAttribute('data-fade-start')).toBe(false)
+        expect(list.parentElement!.hasAttribute('data-fade-end')).toBe(true)
+      })
+
+      it('keeps the end arrow and fade away while iOS stretches the strip past its end', async () => {
+        const { list, button } = await mount()
+        const past = list.scrollWidth - list.clientWidth + 120
+        overscroll(list, direction === 'rtl' ? -past : past)
+        await settle()
+        expect(button('previous')).not.toBeNull()
+        expect(button('next')).toBeNull()
+        expect(list.parentElement!.hasAttribute('data-fade-start')).toBe(true)
+        expect(list.parentElement!.hasAttribute('data-fade-end')).toBe(false)
+      })
+
+      it('holds the strip inside its frame at both ends', async () => {
+        const { list } = await mount()
+        expect(getComputedStyle(list).overscrollBehaviorX).toBe('none')
+        expect(getComputedStyle(list).overscrollBehaviorY).toBe('auto')
       })
 
       it('shows no arrow when every tab fits', async () => {

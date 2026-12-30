@@ -150,7 +150,7 @@
 
   const LIST_CLASS =
     'relative -mx-(--spacing-2xs) flex min-w-0 flex-1 items-center gap-(--spacing-2xs) self-stretch px-(--spacing-2xs) ' +
-    'data-[scrollable]:overflow-x-auto data-[scrollable]:overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+    'data-[scrollable]:overflow-x-auto data-[scrollable]:overscroll-x-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
   const INDICATOR_CLASS =
     'pointer-events-none absolute top-1/2 z-1 h-(--height-control-md) -translate-y-1/2 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-sm) ' +

@@ -3,14 +3,14 @@ name: code-block
 category: code
 structure: monolithic
 status: implemented
-spec_version: 23
+spec_version: 24
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: da52255847a3f95cc072cdee7cc79b8fa70c7eea471ddb2ba771932aab8889ed
+checksum: 2be8508869983ea91d5841d65d25988af52b393b70a190be1d7f2aba20d5f054
 created: 2026-05-28
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # CodeBlock — Component Spec
@@ -333,6 +333,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 
 - Container queries: the root is a size container (`@container`), so long lines scroll inside the block instead of widening the layout above it.
 - Narrow (≤ 640 px or a narrow container): the shell takes the container width; lines never wrap and scroll horizontally inside `scroll-area`; the tab strip keeps one row and scrolls sideways when its tabs are wider than the block (`data-scrollable`), with the selected or focused tab brought into view. The split view halves the width, so it suits wide containers; `unified` is the narrow form. Below `var(--container-sm)` of block width the lines keep a `var(--spacing-sm)` inline inset instead of `var(--spacing-lg)`, so a phone shows more of each line, and the label bar starts on that same inset. A one-line block with no header (an install command) keeps its copy control floating at the end of the row: on a phone a long command runs under the control and shows on either side of it, and scrolling to the end of the line brings the last character clear of it.
+- Overscroll: the code and the tab strip hold their sideways axis while they overflow (`overscroll-behavior-x: none`): no bounce at the edges and no swipe passed to the page. A vertical swipe that starts on them scrolls the page.
 - Touch: the tab strip, the file name bar and the label header are 40 px tall, 48 px on a coarse pointer; tabs are 32 px tall and answer across 44 px, and each tab carries a `data-slot="touch-target"` layer that a scaled-down `ConsoleMockup` frame scales back up; the layer is narrowed by the frame's scale first, so it grows only in height and never takes a neighbouring tab's taps. The copy control is a 28 px CopyButton with its own touch target.
 - Reflow: no page-level horizontal scroll at 320 px; the code region scrolls on its own (code is an allowed two-dimensional exception, WCAG 1.4.10).
 

@@ -26,6 +26,6 @@ export const FADE_CLASS =
   'rtl:data-[overflow]:[mask-image:linear-gradient(to_left,transparent,black_var(--prompt-input-fade-start),black_calc(100%-var(--prompt-input-fade-end)),transparent)]'
 
 export const FOOTER_CLASS =
-  'm-0 flex min-w-0 flex-nowrap items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) border-0 overflow-x-auto overflow-y-hidden ' +
+  'm-0 flex min-w-0 flex-nowrap items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) border-0 overflow-x-auto overflow-y-hidden data-[overflow]:overscroll-x-none ' +
   '-my-(--spacing-2xs) px-(--spacing-2xs) py-(--spacing-2xs) pointer-coarse:-my-(--spacing-xs) pointer-coarse:py-(--spacing-xs) [scrollbar-width:none] [&>*]:shrink-0 ' +
   FADE_CLASS

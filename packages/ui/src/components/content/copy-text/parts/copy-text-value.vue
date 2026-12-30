@@ -28,12 +28,12 @@
   )
 
   const SCROLLER_CLASS =
-    'flex min-w-0 items-center self-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-(--shape-control) text-start whitespace-pre ' +
+    'flex min-w-0 items-center self-stretch overflow-x-auto overflow-y-hidden rounded-(--shape-control) text-start whitespace-pre ' +
     '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-ring-inset'
 
   const FADE_CLASS =
     '[--copy-text-fade-start:0%] [--copy-text-fade-end:0%] ' +
-    'data-[overflow-start]:[--copy-text-fade-start:var(--spacing-lg)] data-[overflow-end]:[--copy-text-fade-end:var(--spacing-lg)] ' +
+    'overscroll-x-none data-[overflow-start]:[--copy-text-fade-start:var(--spacing-lg)] data-[overflow-end]:[--copy-text-fade-end:var(--spacing-lg)] ' +
     'not-focus-visible:mask-[linear-gradient(to_right,transparent,black_var(--copy-text-fade-start),black_calc(100%-var(--copy-text-fade-end)),transparent)]'
 </script>
 

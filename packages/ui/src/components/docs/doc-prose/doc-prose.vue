@@ -78,6 +78,7 @@
     '[&_pre:not([data-doc-chrome],[data-doc-chrome]_*)]:mt-(--spacing-md) [&_:is(th,td):not([data-doc-chrome],[data-doc-chrome]_*)]:text-body-sm ' +
     '[&_td:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-muted) [&_table:not([data-doc-chrome],[data-doc-chrome]_*)]:w-max ' +
     '[&_table:not([data-doc-chrome],[data-doc-chrome]_*)]:max-w-full [&_table:not([data-doc-chrome],[data-doc-chrome]_*)]:overflow-x-auto ' +
+    '[&_table:not([data-doc-chrome],[data-doc-chrome]_*)]:overscroll-x-none ' +
     '[&_table:not([data-doc-chrome],[data-doc-chrome]_*)]:outline-none [&_table:focus-visible:not([data-doc-chrome],[data-doc-chrome]_*)]:ring-2 ' +
     '[&_table:focus-visible:not([data-doc-chrome],[data-doc-chrome]_*)]:ring-(--ring-color) ' +
     '[&_table:not([data-doc-chrome],[data-doc-chrome]_*)]:border-collapse [&_:is(th,td):not([data-doc-chrome],[data-doc-chrome]_*)]:border-b ' +

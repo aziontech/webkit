@@ -1,5 +1,7 @@
 import { onScopeDispose, readonly, type Ref, ref, watch } from 'vue'
 
+import { inlineScrollOf } from '../../../../utils/inline-scroll'
+
 const FADE_MAX = 24
 
 const hidden = (px: number): number => (px > 1 ? Math.min(FADE_MAX, Math.round(px)) : 0)
@@ -21,9 +23,9 @@ export function usePromptInputFade(
     frame = 0
     const el = scrollerEl.value
     if (!el) return
-    const offset = Math.abs(el.scrollLeft)
-    const start = hidden(offset)
-    const end = hidden(el.scrollWidth - el.clientWidth - offset)
+    const scroll = inlineScrollOf(el)
+    const start = hidden(scroll.start)
+    const end = hidden(scroll.end)
     el.style.setProperty('--prompt-input-fade-start', `${start}px`)
     el.style.setProperty('--prompt-input-fade-end', `${end}px`)
     overflowing.value = start > 0 || end > 0

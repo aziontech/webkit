@@ -128,11 +128,11 @@
     'flex min-w-0 shrink flex-col items-start ' +
     'data-[copyable]:in-[dd]:-m-(--spacing-2xs) data-[copyable]:in-[dd]:p-(--spacing-2xs) ' +
     'pointer-coarse:data-[copyable]:in-[dd]:-my-(--spacing-sm) pointer-coarse:data-[copyable]:in-[dd]:py-(--spacing-sm) ' +
-    'data-[copyable]:in-[dd]:overflow-x-auto data-[copyable]:in-[dd]:overflow-y-hidden data-[copyable]:in-[dd]:overscroll-x-contain ' +
+    'data-[copyable]:in-[dd]:overflow-x-auto data-[copyable]:in-[dd]:overflow-y-hidden ' +
     'data-[copyable]:in-[dd]:[scrollbar-width:none] data-[copyable]:in-[dd]:[&::-webkit-scrollbar]:hidden'
 
   const FADE_CLASS =
-    'focus-ring-inset [--table-cell-link-fade-start:0%] [--table-cell-link-fade-end:0%] ' +
+    'overscroll-x-none focus-ring-inset [--table-cell-link-fade-start:0%] [--table-cell-link-fade-end:0%] ' +
     'data-[overflow-start]:[--table-cell-link-fade-start:var(--spacing-lg)] data-[overflow-end]:[--table-cell-link-fade-end:var(--spacing-lg)] ' +
     'not-focus-visible:not-has-focus-visible:mask-[linear-gradient(to_right,transparent,black_var(--table-cell-link-fade-start),black_calc(100%-var(--table-cell-link-fade-end)),transparent)] ' +
     'rtl:not-focus-visible:not-has-focus-visible:mask-[linear-gradient(to_left,transparent,black_var(--table-cell-link-fade-start),black_calc(100%-var(--table-cell-link-fade-end)),transparent)]'

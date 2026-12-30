@@ -177,7 +177,7 @@
   )
 
   const VIEWPORT_CLASS =
-    'w-full overflow-x-auto overscroll-x-contain p-(--spacing-md) outline-none data-[loading]:min-h-60 [scrollbar-width:thin] [scrollbar-color:var(--border-muted)_transparent] ' +
+    'w-full overflow-x-auto overscroll-x-none p-(--spacing-md) outline-none data-[loading]:min-h-60 [scrollbar-width:thin] [scrollbar-color:var(--border-muted)_transparent] ' +
     'focus-ring-inset ' +
     '[--flow-diagram-fade-direction:to_right] rtl:[--flow-diagram-fade-direction:to_left] ' +
     'data-[overflow-start]:[--flow-diagram-fade-start:transparent] ' +

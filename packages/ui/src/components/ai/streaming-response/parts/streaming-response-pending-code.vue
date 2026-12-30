@@ -31,7 +31,7 @@
   const lines = computed<string[]>(() => props.code.split('\n'))
 
   const CODE_CLASS =
-    'm-0 overflow-x-auto py-(--spacing-sm) text-label-code-md text-(--text-default) ' +
+    'm-0 overflow-x-auto overscroll-x-none py-(--spacing-sm) text-label-code-md text-(--text-default) ' +
     'outline-none focus-ring-inset'
 </script>
 

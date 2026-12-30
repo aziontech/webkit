@@ -88,7 +88,7 @@
   const LOOP_CLASS =
     'group/loop relative w-full overflow-hidden contain-inline-size focus-visible:outline-none ' +
     'data-[faded]:mask-[linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] ' +
-    'data-[reduced=scroll]:motion-reduce:overflow-x-auto data-[reduced=wrap]:motion-reduce:mask-none'
+    'data-[reduced=scroll]:motion-reduce:overflow-x-auto data-[reduced=scroll]:motion-reduce:overscroll-x-none data-[reduced=wrap]:motion-reduce:mask-none'
 
   const TRACK_CLASS =
     'flex w-max animate-brand-marquee group-focus-within/loop:[animation-play-state:paused] group-hover/loop:[animation-play-state:paused] ' +

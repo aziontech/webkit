@@ -13,6 +13,7 @@
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import { inlineScrollOf } from '../../../utils/inline-scroll'
   import Button from '../../action/button/button.vue'
   import CopyButton from '../../action/copy-button/copy-button.vue'
 
@@ -74,9 +75,9 @@
 
     if (props.variant === 'line') {
       lineDirection.value = globalThis.getComputedStyle(el).direction === 'rtl' ? 'rtl' : 'ltr'
-      const scrolled = Math.abs(el.scrollLeft)
-      const start = scrolled > 1
-      const end = Math.ceil(scrolled + el.clientWidth) < el.scrollWidth - 1
+      const scroll = inlineScrollOf(el)
+      const start = scroll.start > 1
+      const end = scroll.end > 1
       overflow.value = start && end ? 'both' : start ? 'start' : end ? 'end' : ''
       return
     }
@@ -145,7 +146,7 @@
   const PROMPT_CLASS =
     'm-0 text-body-code-sm text-(--text-default) ' +
     'data-[variant=block]:max-h-[3.5lh] data-[variant=block]:overflow-hidden data-[variant=block]:whitespace-pre-line ' +
-    'data-[variant=line]:overflow-x-auto data-[variant=line]:whitespace-nowrap ' +
+    'data-[variant=line]:overflow-x-auto data-[variant=line]:overscroll-x-none data-[variant=line]:whitespace-nowrap ' +
     'data-[variant=line]:rounded-(--shape-control) data-[variant=line]:[scrollbar-width:none] data-[variant=block]:data-[state=open]:max-h-none ' +
     'data-[variant=line]:focus-visible:outline-2 data-[variant=line]:focus-visible:outline-offset-2 ' +
     'data-[variant=line]:focus-visible:outline-(--ring-color) data-[variant=line]:[&::-webkit-scrollbar]:hidden ' +

@@ -16,6 +16,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
+  import { inlineScrollOf } from '../../../utils/inline-scroll'
   import IconButton from '../../action/icon-button/icon-button.vue'
   import { type TabsContext, TabsInjectionKey, type TabsValue } from './injection-key'
 
@@ -83,9 +84,9 @@
   const updateScrollAffordance = () => {
     const el = listEl.value
     if (!el) return
-    const scrolled = Math.abs(el.scrollLeft)
-    canScrollStart.value = scrolled > 1
-    canScrollEnd.value = Math.ceil(scrolled + el.clientWidth) < el.scrollWidth - 1
+    const { start, end } = inlineScrollOf(el)
+    canScrollStart.value = start > 1
+    canScrollEnd.value = end > 1
   }
 
   const EDGE_WIDTH = 56
@@ -105,7 +106,10 @@
 
   const LIST_CLASS =
     'relative flex w-full shrink-0 items-end gap-(--spacing-xs) overflow-x-auto bg-transparent [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[align=center]:justify-center-safe ' +
-    '[--tabs-list-edge-end:0%] [--tabs-list-edge-start:0%] data-fade-end:[--tabs-list-edge-end:var(--size-7)] data-fade-start:[--tabs-list-edge-start:var(--size-7)] ' +
+    'data-fade-start:overscroll-x-none data-fade-end:overscroll-x-none'
+
+  const FADE_CLASS =
+    'w-full min-w-0 [--tabs-list-edge-end:0%] [--tabs-list-edge-start:0%] data-fade-end:[--tabs-list-edge-end:var(--size-7)] data-fade-start:[--tabs-list-edge-start:var(--size-7)] ' +
     '[--tabs-list-edge-angle:90deg] rtl:[--tabs-list-edge-angle:270deg] ' +
     'mask-[linear-gradient(var(--tabs-list-edge-angle),transparent_var(--tabs-list-edge-start),black_calc(var(--tabs-list-edge-start)*2),black_calc(100%-var(--tabs-list-edge-end)*2),transparent_calc(100%-var(--tabs-list-edge-end)))]'
 
@@ -228,26 +232,32 @@
 <template>
   <div class="relative w-full min-w-0">
     <div
-      v-bind="passthroughAttrs"
-      ref="listEl"
-      role="tablist"
-      :class="cn(LIST_CLASS, attrs.class as string | undefined)"
-      :data-align="align"
-      :data-testid="testId"
-      data-slot="tabs-list"
+      :class="FADE_CLASS"
       :data-fade-start="canScrollStart || null"
       :data-fade-end="canScrollEnd || null"
-      @keydown="context.onListKeydown"
-      @focusin="onFocusin"
     >
-      <span
-        v-show="indicatorVisible"
-        ref="indicatorEl"
-        :class="INDICATOR_CLASS"
-        :data-testid="`${testId}__indicator`"
-        aria-hidden="true"
-      />
-      <slot />
+      <div
+        v-bind="passthroughAttrs"
+        ref="listEl"
+        role="tablist"
+        :class="cn(LIST_CLASS, attrs.class as string | undefined)"
+        :data-align="align"
+        :data-testid="testId"
+        data-slot="tabs-list"
+        :data-fade-start="canScrollStart || null"
+        :data-fade-end="canScrollEnd || null"
+        @keydown="context.onListKeydown"
+        @focusin="onFocusin"
+      >
+        <span
+          v-show="indicatorVisible"
+          ref="indicatorEl"
+          :class="INDICATOR_CLASS"
+          :data-testid="`${testId}__indicator`"
+          aria-hidden="true"
+        />
+        <slot />
+      </div>
     </div>
     <div
       v-if="canScrollStart"

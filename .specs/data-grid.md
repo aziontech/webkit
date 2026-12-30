@@ -3,14 +3,14 @@ name: data-grid
 category: data
 structure: monolithic
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 17148fa1f5fa8ad2c3f1f8490e1c7feb17e0b4c4b8842e81b68a96ceb99ad0f9
+checksum: b0bebe5b2efdf62c0b092528907edead2c6f6c42a9c51de49d7ef43f4732bd67
 created: 2026-11-15
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 ---
 
 # DataGrid — Component Spec
@@ -255,6 +255,7 @@ _none_
 
 - Container queries: none: the grid is a two-dimensional surface that keeps its columns at every width.
 - Narrow (≤ 640 px or a narrow container): the viewport scrolls sideways inside the grid, with the frozen first column still in view and the scroll cue on the edge that hides columns; the toolbar wraps.
+- Overscroll: the scroller holds only an axis it can scroll (`data-overscroll`, from `useOverscroll`), with `overscroll-behavior: none` on that axis: no bounce at its edges and no swipe passed to the page or the browser. A vertical swipe that starts on the grid scrolls the page unless the grid hides rows and nothing around it scrolls.
 - Touch: cells and headers are 44 px high under `pointer: coarse` (40 px otherwise); the resize handle's hit area is 44 px under `pointer: coarse` (24 px otherwise); editing opens on a second tap; nothing is hover-only.
 - Reflow: a data grid is the WCAG 1.4.10 exception for two-dimensional content: the grid scrolls horizontally inside its frame, never the page.
 - Touch: on coarse pointers (`pointer-coarse:`) the cell editor's text, the text field and the native `select` alike, steps up to 16 px (`text-body-md`), so iOS Safari does not zoom the page while editing a cell.

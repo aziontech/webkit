@@ -3,14 +3,14 @@ name: data-table
 category: data
 structure: monolithic
 status: implemented
-spec_version: 36
+spec_version: 37
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 92c4e83d0414990977033c867e7be83bf177b362a3151b4d3c72439c170bbf07
+checksum: d28c22bd7303788e0a3a063338ac9ad43cc04eedf0795a81a2b2d9d620cfb3b6
 created: 2026-11-15
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 ---
 
 # DataTable — Component Spec
@@ -284,7 +284,8 @@ Per-column slots are name-computed at runtime, one per column id, so they are ty
 ## Responsive
 
 - Container queries, narrow and reflow as on [Table](table.md#responsive); with `stackable`, below the table's `--container-lg` each row becomes a card by CSS alone.
-- Touch: sort buttons, checkboxes, grips and row action buttons are at least 24 px with a mouse and 44 px on touch; the sort glyph is always shown, as on [Table](table.md#states). The column grip hides on a coarse pointer and when stacked (a column drag is a mouse gesture).
+- Touch: sort, checkbox, grip and row buttons are at least 24 px with a mouse and 44 px on touch; the sort glyph is always shown, as on [Table](table.md#states). The column grip hides on a coarse pointer and when stacked (a column drag is a mouse gesture).
+- Overscroll: as on Table.
 
 ## Performance
 

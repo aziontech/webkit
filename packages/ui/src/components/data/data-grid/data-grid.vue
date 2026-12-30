@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="TRow extends object = Record<string, unknown>">
   import { computed, ref, useAttrs, useId } from 'vue'
 
+  import { useOverscroll } from '../../../composables/use-overscroll'
   import { useScrollEdges } from '../../../composables/use-scroll-edges'
   import { intlLocale, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -193,6 +194,7 @@
     endInset: overflowEndInset,
     measure: measureEdges
   } = useScrollEdges(viewportEl, { columns: '[role=columnheader]' })
+  const { overscroll } = useOverscroll(viewportEl, { inline: true, block: true })
 
   const { copyRange, onCopy, onPaste } = useDataGridClipboard(cells, {
     editing: () => Boolean(editing.value),
@@ -268,8 +270,9 @@
       <div
         ref="viewportEl"
         :data-testid="`${testId}__viewport`"
+        :data-overscroll="overscroll"
         :style="maxHeight ? { maxHeight } : undefined"
-        class="min-h-0 min-w-0 overflow-auto [scrollbar-width:thin]"
+        class="min-h-0 min-w-0 overflow-auto data-[overscroll~=inline]:overscroll-x-none data-[overscroll~=block]:overscroll-y-none [scrollbar-width:thin]"
         @scroll.passive="measureEdges"
       >
         <div

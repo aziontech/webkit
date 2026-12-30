@@ -15,6 +15,7 @@
   import { useItemRegistry } from '../../../composables/use-item-registry'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import { inlineScrollOf } from '../../../utils/inline-scroll'
   import { CarouselInjectionKey, type CarouselLayout } from './injection-key'
 
   defineOptions({
@@ -76,7 +77,7 @@
   function measure() {
     const element = trackEl.value
     if (!element) return
-    scrolled.value = Math.abs(element.scrollLeft)
+    scrolled.value = inlineScrollOf(element).start
     visibleWidth.value = element.clientWidth
     contentWidth.value = element.scrollWidth
     const box = element.getBoundingClientRect()
@@ -192,7 +193,7 @@
     'max-sm:data-[can-scroll-next]:[--carousel-fade-end:8%] max-sm:data-[can-scroll-prev]:[--carousel-fade-start:0%] ' +
     'data-[scrollable]:not-focus-visible:mask-[linear-gradient(to_right,transparent,black_var(--carousel-fade-start),black_calc(100%-var(--carousel-fade-end)),transparent)] ' +
     'rtl:data-[scrollable]:not-focus-visible:mask-[linear-gradient(to_left,transparent,black_var(--carousel-fade-start),black_calc(100%-var(--carousel-fade-end)),transparent)] ' +
-    'flex snap-x snap-mandatory overflow-x-auto scroll-smooth scrollbar-none ' +
+    'flex snap-x snap-mandatory overflow-x-auto data-[scrollable]:overscroll-x-none scroll-smooth scrollbar-none ' +
     '[&::-webkit-scrollbar]:hidden ' +
     'data-[dragging]:cursor-grabbing data-[dragging]:snap-none data-[dragging]:scroll-auto data-[dragging]:select-none ' +
     'data-[scrollable]:not-data-[dragging]:cursor-grab ' +

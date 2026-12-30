@@ -205,7 +205,7 @@
   const { frameStyle, canvasStyle } = useFlowDiagramCanvasStyle(measured)
 
   const VIEWPORT_CLASS =
-    'flex w-full overflow-auto overscroll-x-contain p-(--spacing-md) outline-none [scrollbar-color:var(--border-muted)_transparent] [scrollbar-width:thin] ' +
+    'flex w-full overflow-auto overscroll-x-none p-(--spacing-md) outline-none [scrollbar-color:var(--border-muted)_transparent] [scrollbar-width:thin] ' +
     'min-h-0 flex-1 group-data-[row]/flow-diagram:overflow-hidden data-[pannable]:cursor-grab data-[zoomable]:touch-pan-y data-[pannable]:touch-pan-y ' +
     'data-[panning]:cursor-grabbing data-[panning]:select-none group-data-[controls]/flow-diagram:pb-(--size-16) ' +
     'focus-ring-inset ' +

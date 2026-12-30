@@ -299,7 +299,7 @@
         >
           <div
             ref="scrollEl"
-            class="min-w-0 overflow-x-auto pb-(--spacing-2xs)"
+            class="min-w-0 overflow-x-auto overscroll-x-none pb-(--spacing-2xs)"
             @scroll.passive="measure"
           >
             <div class="inline-flex min-w-max flex-col gap-(--spacing-2xs)">
