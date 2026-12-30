@@ -57,7 +57,8 @@ test('hand-written source is not derived', () => {
     'packages/ui/src/locales/en/alert.ts',
     'apps/demos/src/pages/home.vue',
     'apps/demos/flows.json',
-    '.specs/button.md'
+    '.specs/button.md',
+    '.specs/table/parts.md'
   ]) {
     assert.equal(isDerived(path), false, path)
   }
@@ -93,6 +94,7 @@ test('every file of one component maps to that component', () => {
     'packages/ui/src/components/overlay/dialog/dialog.vue',
     'packages/ui/src/components/overlay/dialog/dialog-header/dialog-header.vue',
     '.specs/dialog.md',
+    '.specs/dialog/parts.md',
     '.specs/dialog-header.md',
     'packages/ui/examples/dialog/default.vue',
     'apps/visual/baselines/examples/dialog/default--light-1280.png',

@@ -4,6 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { readSpecText } from '../../../contributing/hooks/lib/spec.mjs'
+
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_SPECS_DIR = resolve(SCRIPT_DIR, '../../../.specs')
 const EXEMPT = new Set(['_template.md', '_constraints.md'])
@@ -25,7 +27,7 @@ export function findUnfinishedSpecs(specsDir = DEFAULT_SPECS_DIR) {
   return readdirSync(specsDir, { withFileTypes: true })
     .filter((e) => e.isFile() && e.name.endsWith('.md') && !EXEMPT.has(e.name))
     .flatMap((e) => {
-      const text = readFileSync(join(specsDir, e.name), 'utf-8')
+      const text = readSpecText(join(specsDir, e.name))
       const heading = /^status:\s*implemented\s*$/m.test(text) && UNFINISHED.exec(text)?.[0]
       return heading ? [`${e.name}: ${heading}`] : []
     })

@@ -1,8 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { readSpecText } from '../../../../contributing/hooks/lib/spec.mjs'
 
 const SPECS = join(dirname(fileURLToPath(import.meta.url)), '../../../../.specs')
 
@@ -54,7 +55,7 @@ export function loadStateFindings(name, markdown) {
 
 test('every data component spec names its five load states (roadmap 1.11)', () => {
   const findings = DATA_COMPONENTS.flatMap((name) =>
-    loadStateFindings(name, readFileSync(join(SPECS, `${name}.md`), 'utf8'))
+    loadStateFindings(name, readSpecText(join(SPECS, `${name}.md`)))
   )
   assert.deepEqual(
     findings,

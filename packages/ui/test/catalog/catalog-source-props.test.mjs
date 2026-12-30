@@ -7,6 +7,7 @@ import test from 'node:test'
 
 import { compileScript, parse } from 'vue/compiler-sfc'
 
+import { readSpecText } from '../../../../contributing/hooks/lib/spec.mjs'
 import { build, sourceProps } from '../../scripts/build-catalog.mjs'
 import { exportTarget } from '../../scripts/lib/exports.mjs'
 import { _resetCatalogCache, loadCatalog } from '../../src/catalog/catalog.js'
@@ -98,7 +99,7 @@ test('props declared through an imported type and a defaults constant resolve', 
 })
 
 test('a spec row wins over the source for the same prop', () => {
-  const spec = readFileSync(`${PKG_ROOT}../../.specs/button.md`, 'utf-8')
+  const spec = readSpecText(`${PKG_ROOT}../../.specs/button.md`)
   const row = spec.split('\n').find((line) => /^\|\s*`variant`/.test(line)) ?? ''
   const variant = imports.button.props.find((prop) => prop.name === 'variant')
   assert.ok(row.includes(variant.type.split(' | ')[0]), row)

@@ -43,7 +43,7 @@ function pipelineReferencedInTranscript(transcriptPath) {
         content
       ) ||
       // 2. Spec was loaded
-      /\.specs\/[a-z][a-z0-9-]*\.md/i.test(content) ||
+      /\.specs\/[a-z][a-z0-9-]*(?:\/[a-z0-9-]+)?\.md/i.test(content) ||
       // 3. Cultural anchors
       /packages\/ui\/AGENTS\.md/i.test(content) ||
       /(?:^|\/)AGENTS\.md\b/i.test(content) ||

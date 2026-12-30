@@ -16,6 +16,7 @@ import {
   parseTable,
   parseTable2,
   parseVueSfc,
+  readSpecText,
   resolveTypeUnion
 } from '../../../../contributing/hooks/lib/spec.mjs'
 import { checkSubpaths, checkSynonyms, retiredNames } from './naming.mjs'
@@ -2143,6 +2144,8 @@ export function checkPartExports(ctx) {
   return out
 }
 
+const SPEC_FILE = /^\.specs\/[a-z0-9-]+\.md$/
+
 function checkTokenTree(ctx) {
   return ctx?.tokenKeys ? checkFillPairs(ctx.tokenKeys) : []
 }
@@ -2163,7 +2166,7 @@ export function checkFile(rel, text, ctx = {}) {
   if (rel.startsWith('.github/workflows/') && /\.ya?ml$/.test(rel))
     return [...out, ...checkWorkflow(rel, text)]
   if (rel.startsWith('packages/icons/src/svg-raw/')) return [...out, ...checkIconFile(rel)]
-  if (/^\.specs\/[a-z0-9-]+\.md$/.test(rel)) return [...out, ...checkSpecVocabulary(rel, text, ctx)]
+  if (SPEC_FILE.test(rel)) return [...out, ...checkSpecVocabulary(rel, text, ctx)]
   out.push(...checkEslintRuleFile(rel), ...checkToolingName(rel))
   if (rel === 'packages/ui-mcp/src/server.js') out.push(...checkMcpTools(rel, text))
   if (rel === 'packages/ui/src/cli/cli.js') out.push(...checkCliCommands(rel, text))
@@ -2315,7 +2318,7 @@ export function loadContext(root) {
   if (existsSync(specDir)) {
     for (const f of readdirSync(specDir)) {
       if (!f.endsWith('.md')) continue
-      const spec = readFileSync(join(specDir, f), 'utf8')
+      const spec = readSpecText(join(specDir, f))
       const props = new Set()
       if (/`type\??`|`type\?:/.test(spec)) props.add('type')
       if (/`level\??`|`level\?:/.test(spec)) props.add('level')
@@ -2393,7 +2396,11 @@ export function scanRepo(root, ctx = loadContext(root)) {
     let text = ''
     try {
       if (statSync(join(root, rel)).size > 2_000_000) continue
-      text = rel.endsWith('.svg') ? '' : readFileSync(join(root, rel), 'utf8')
+      text = SPEC_FILE.test(rel)
+        ? readSpecText(join(root, rel))
+        : rel.endsWith('.svg')
+          ? ''
+          : readFileSync(join(root, rel), 'utf8')
     } catch {
       continue
     }

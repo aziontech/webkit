@@ -35,7 +35,7 @@ export function ownerOf(path, { componentRoots = null, blockIds = null } = {}) {
   const block = (id) => (id ? `block:${id}` : null)
   let m
   if ((m = p.match(/^packages\/ui\/src\/components\/[^/]+\/([^/]+)\/./))) return component(m[1])
-  if ((m = p.match(/^\.specs\/([^/_][^/]*)\.md$/))) return component(m[1])
+  if ((m = p.match(/^\.specs\/([^/_][^/]*?)(?:\/[^/]+)?\.md$/))) return component(m[1])
   if ((m = p.match(/^packages\/ui\/examples\/([^/]+)\/./))) return component(m[1])
   if ((m = p.match(/^apps\/visual\/baselines\/examples\/([^/]+)\/./))) return component(m[1])
   if ((m = p.match(/^packages\/ui\/blocks\/([^/]+)\/([^/]+)\/./))) return block(`${m[1]}/${m[2]}`)

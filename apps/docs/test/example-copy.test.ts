@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
+import { readSpecText } from '../../../contributing/hooks/lib/spec.mjs'
 import { AZION_UI, readCatalog, SPECS } from '../plugins/paths.ts'
 
 type ExampleFile = { component: string; examples: { name: string; summary?: string }[] }
@@ -28,7 +29,7 @@ type Entry = { props?: { name: string }[]; models?: string[] }
 function specProps(component: string): string[] {
   const file = join(SPECS, `${component}.md`)
   if (!existsSync(file)) return []
-  return [...readFileSync(file, 'utf8').matchAll(/`:?([a-zA-Z-]+)\??(?::[^`]*)?`/g)].map(
+  return [...readSpecText(file).matchAll(/`:?([a-zA-Z-]+)\??(?::[^`]*)?`/g)].map(
     (match) => match[1] ?? ''
   )
 }

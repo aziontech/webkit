@@ -16,6 +16,14 @@ last_updated: 2026-11-15
 
 # <Name> — Component Spec
 
+<!-- A spec and each of its parts stay at 40,000 characters or less. Write tables without padding.
+     When a spec is still over, move one topic or group of sub-components to .specs/<name>/<part>.md
+     and leave this line in its place, under the same heading:
+     "Part: [<Name>: <topic>](<name>/<part>.md), <what it covers>. Open it when <task>."
+     The part opens with "# <Name>: <topic>", a blank line and one line that links ../<name>.md.
+     Every reader sees one contract, and the checksum here covers the parts. Keep the Props,
+     v-model, Events and Slots tables here. -->
+
 ## Purpose
 
 <1–3 sentences. What the component is, when to use it, what makes it different from siblings in the same category.>

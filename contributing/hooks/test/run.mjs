@@ -924,6 +924,74 @@ group('lib: spec-integrity (shared by enforce-spec-exists and check-spec-integri
       refused: [{ file: '.specs/nope.md', kinds: ['missing'] }]
     })
   })
+  const PART_LINE = 'Part: [Gadget: parts](gadget/parts.md), its parts. Open it to change one.'
+  const PART_BODY =
+    '- `gadget-knob`: see [the use](../gadget.md#purpose) and [the list](../_constraints.md#x).'
+  const PARTED_BODY = `${INTEGRITY_BODY}\n## Sub-components\n\n${PART_LINE}\n`
+  const WHOLE_BODY = PARTED_BODY.replace(
+    PART_LINE,
+    '- `gadget-knob`: see [the use](#purpose) and [the list](_constraints.md#x).'
+  )
+  const partPath = resolve(INTEGRITY_ROOT, '.specs/gadget/parts.md')
+  const writeParted = (
+    part = `# Gadget: parts\n\nPart of [the spec](../gadget.md).\n\n${PART_BODY}\n`
+  ) => {
+    mkdirSync(dirname(partPath), { recursive: true })
+    writeFileSync(partPath, part)
+    return writeIntegritySpec(
+      integritySpec('implemented', { body: PARTED_BODY, checksum: bodyChecksum(WHOLE_BODY) })
+    )
+  }
+  const failedKinds = () =>
+    checkAllSpecs(INTEGRITY_ROOT).flatMap(({ file, errors }) =>
+      errors.map((e) => `${file} ${e.kind}`)
+    )
+  test('a spec reads as one contract with its parts, and its checksum covers them', () => {
+    const path = writeParted()
+    assertEqual(parseSpecFile(path).body, WHOLE_BODY)
+    assertEqual(getSection(parseSpecFile(path).body, 'Sub-components').startsWith('- `gad'), true)
+    assertEqual(failedKinds(), [])
+    writeFileSync(partPath, readFileSync(partPath, 'utf-8').replace('gadget-knob', 'gadget-dial'))
+    assertEqual(failedKinds(), ['.specs/gadget.md checksum'])
+    assertEqual(refreshChecksums(INTEGRITY_ROOT, { today: '2026-12-30' }), {
+      written: ['.specs/gadget.md'],
+      refused: []
+    })
+    assertEqual(failedKinds(), [])
+    assertTrue(readFileSync(path, 'utf-8').includes(PART_LINE), 'the seal keeps the Part line')
+  })
+  test('history in a part fails like history in the spec', () => {
+    writeParted(`# Gadget: parts\n\nPart of [the spec](../gadget.md).\n\nBlue (owner decision).\n`)
+    assertTrue(failedKinds().includes('.specs/gadget.md history'))
+  })
+  test('a part that is missing, malformed, nested or of another spec fails', () => {
+    for (const part of [
+      PART_BODY,
+      `# Gadget: parts\n\nNo link back.\n\n${PART_BODY}\n`,
+      `# Gadget: parts\n\nPart of [the spec](../gadget.md).\n\n${PART_LINE}\n`
+    ]) {
+      writeParted(part)
+      assertEqual(failedKinds(), ['.specs/gadget.md read'])
+    }
+    writeParted()
+    rmSync(partPath)
+    assertEqual(failedKinds(), ['.specs/gadget.md read'])
+    writeIntegritySpec(
+      integritySpec('implemented', { body: PARTED_BODY.replace('(gadget/', '(widget/') })
+    )
+    assertEqual(failedKinds(), ['.specs/gadget.md read'])
+  })
+  test('a part no spec reads fails, with or without a spec beside it', () => {
+    writeParted()
+    writeIntegritySpec(integritySpec('implemented'))
+    assertEqual(failedKinds(), ['.specs/gadget/parts.md orphan'])
+    writeParted()
+    mkdirSync(resolve(INTEGRITY_ROOT, '.specs/ghost'), { recursive: true })
+    writeFileSync(resolve(INTEGRITY_ROOT, '.specs/ghost/parts.md'), '# Ghost\n')
+    assertEqual(failedKinds(), ['.specs/ghost/parts.md orphan'])
+    rmSync(resolve(INTEGRITY_ROOT, '.specs/ghost'), { recursive: true })
+    rmSync(dirname(partPath), { recursive: true })
+  })
   test('an approved spec passes until its component ships, then must be implemented', () => {
     const path = writeIntegritySpec(integritySpec('approved'))
     assertEqual(kindsOf(checkSpecFile(path, INTEGRITY_ROOT)), [])

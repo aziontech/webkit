@@ -3,8 +3,8 @@
 // No external deps — Node built-ins only.
 
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { basename, dirname, join, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { COMPONENT_CATEGORIES } from './component-categories.mjs'
 
@@ -22,11 +22,72 @@ export const TEMPLATE_2_SECTIONS = [
   'Performance'
 ]
 
+// ---- Parts ----
+
+const PART_LINE = /^Part: \[[^\]\n]+\]\(([^)\s]+)\).*$/gm
+const PART_HEAD = /^# [^\n]+\n\n([^\n]+)\n\n/
+const RELATIVE_LINK = /\]\((?![a-z][\w+.-]*:|[#/])([^)\s]+)\)/gi
+
+/** The part files a spec's text names, in order, as paths relative to `.specs/`. */
+export function specParts(text) {
+  return [...text.matchAll(PART_LINE)].map((match) => match[1])
+}
+
+function readPart(filePath, name, target) {
+  const where = `${name}.md: part ${target}`
+  if (!new RegExp(`^${name}/[a-z0-9-]+\\.md$`).test(target))
+    throw new Error(`${where} must be a file ${name}/<part>.md`)
+  const file = join(dirname(filePath), target)
+  if (!existsSync(file)) throw new Error(`${where} does not exist`)
+  const text = readFileSync(file, 'utf-8')
+  const head = PART_HEAD.exec(text)
+  if (!head?.[1].includes(`](../${name}.md)`))
+    throw new Error(`${where} must open with a title and a line that links ../${name}.md`)
+  if (specParts(text).length) throw new Error(`${where} names a part of its own`)
+  return text
+    .slice(head[0].length)
+    .trimEnd()
+    .replace(RELATIVE_LINK, (_, link) => {
+      const path = posix.normalize(posix.join(name, link))
+      return `](${path.startsWith(`${name}.md#`) ? path.slice(name.length + 3) : path})`
+    })
+}
+
+/**
+ * The whole text of a spec: `.specs/<name>.md` with each `Part: [title](<name>/<part>.md)` line
+ * replaced by that file, without its title and opening line and with its links made relative to
+ * `.specs/`. Read a spec through this or parseSpecFile, never with readFileSync. Throws on a part
+ * that is missing or malformed.
+ */
+export function readSpecText(filePath) {
+  const name = basename(filePath, '.md')
+  return readFileSync(filePath, 'utf-8').replace(PART_LINE, (_, target) =>
+    readPart(filePath, name, target)
+  )
+}
+
+/** Files in a folder of `.specs/` that no spec reads as a part. Folders starting with `_` are not specs. */
+export function orphanParts(specsDir) {
+  return readdirSync(specsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_'))
+    .flatMap(({ name }) => {
+      const spec = join(specsDir, `${name}.md`)
+      const read = new Set(existsSync(spec) ? specParts(readFileSync(spec, 'utf-8')) : [])
+      return readdirSync(join(specsDir, name), { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) =>
+          posix.join(name, entry.parentPath.slice(join(specsDir, name).length), entry.name)
+        )
+        .filter((path) => !read.has(path))
+    })
+    .sort()
+}
+
 // ---- Frontmatter ----
 
-/** Split a spec file into { frontmatter (object), body (string) }. */
+/** Split a spec file, its parts included, into { frontmatter (object), body (string) }. */
 export function parseSpecFile(filePath) {
-  const raw = readFileSync(filePath, 'utf-8')
+  const raw = readSpecText(filePath)
   const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
   if (!match) return { frontmatter: null, body: raw, error: 'no frontmatter' }
   const [, fmText, body] = match

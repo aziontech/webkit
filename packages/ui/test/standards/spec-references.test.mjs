@@ -4,6 +4,8 @@ import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { readSpecText } from '../../../../contributing/hooks/lib/spec.mjs'
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const SPECS = join(ROOT, '.specs')
 const exportsMap = JSON.parse(readFileSync(join(ROOT, 'packages/ui/package.json'), 'utf8')).exports
@@ -13,7 +15,7 @@ const known = new Set([
   ...files.map((name) => name.slice(0, -3))
 ])
 const kebab = (name) => name.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase()
-const read = (name) => readFileSync(join(SPECS, name), 'utf8')
+const read = (name) => readSpecText(join(SPECS, name))
 
 test('a spec sends the reader only to components that exist', () => {
   const unknown = []

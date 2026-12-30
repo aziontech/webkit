@@ -6,6 +6,7 @@ import {
   CONSTRAINTS_FILE,
   constraintsReferenceErrors,
   historyErrors,
+  orphanParts,
   parseSpecFile,
   templateSectionErrors,
   validateFrontmatter
@@ -128,6 +129,20 @@ export function checkAllSpecs(repoRoot) {
     const errors = checkSpecFile(join(specsDir, name), repoRoot)
     if (errors.length) failures.push({ file: `.specs/${name}`, errors })
   }
+  for (const part of orphanParts(specsDir)) {
+    const spec = `${part.split('/')[0]}.md`
+    failures.push({
+      file: `.specs/${part}`,
+      errors: [
+        {
+          kind: 'orphan',
+          lines: [
+            `No spec reads this file. Add its \`Part:\` line to .specs/${spec}, or delete it.`
+          ]
+        }
+      ]
+    })
+  }
   return failures
 }
 
@@ -138,7 +153,7 @@ const setField = (head, key, value) =>
 
 /**
  * Recomputes `checksum` and sets `last_updated` on each spec whose body changed since its checksum
- * was written. A spec with any other error is refused, never sealed. `names` limits the run to those
+ * was written, in the file or in one of its parts. A spec with any other error is refused, never sealed. `names` limits the run to those
  * specs. Returns { written, refused } with repo-relative paths.
  */
 export function refreshChecksums(repoRoot, { names = [], today } = {}) {
@@ -158,7 +173,8 @@ export function refreshChecksums(repoRoot, { names = [], today } = {}) {
       continue
     }
     const [, head, body] = readFileSync(path, 'utf-8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
-    const sealed = setField(setField(head, 'checksum', bodyChecksum(body)), 'last_updated', today)
+    const checksum = bodyChecksum(parseSpecFile(path).body)
+    const sealed = setField(setField(head, 'checksum', checksum), 'last_updated', today)
     writeFileSync(path, `---\n${sealed}\n---\n${body}`)
     written.push(`.specs/${name}`)
   }
