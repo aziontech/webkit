@@ -43,6 +43,9 @@
   }>()
 
   const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
+  const allHref = computed(
+    () => `/deployments?${new URLSearchParams({ environment: props.environmentId })}`
+  )
   const columns = computed<TableColumn[]>(() => [
     { accessorKey: 'version', header: copy.value.columnVersion, principal: true },
     { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 128 },
@@ -64,7 +67,7 @@
           :label="copy.viewAll"
           variant="outline"
           size="medium"
-          :href="`/deployments?environment=${encodeURIComponent(environmentId)}`"
+          :href="allHref"
         />
       </template>
     </Subheader>

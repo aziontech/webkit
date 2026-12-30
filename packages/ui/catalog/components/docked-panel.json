@@ -9,6 +9,13 @@
    "doc": "Heading of the panel; it also names the panel, its controls and its separator."
   },
   {
+   "name": "minSizes",
+   "type": "DockedPanelSizes",
+   "default": "{}",
+   "required": "false",
+   "doc": "Smallest length in pixels the content works at, at each side. It raises the 360 of the width and the 240 of the height, never past the layout."
+  },
+  {
    "name": "open",
    "type": "boolean",
    "default": "false",
@@ -48,7 +55,7 @@
   {
    "name": "default",
    "scope": "—",
-   "notes": "The content, in a column that fills the height under the header. It mounts on the first opening and stays."
+   "notes": "The content, in a column that fills the height under the header. It mounts on the first opening and stays, docked or as a drawer."
   },
   {
    "name": "title-trailing",
@@ -65,5 +72,5 @@
  "useWhen": ["A companion that stays while the reader changes page: an AI assistant, live events, a console.","The reader decides where the panel sits (at the side or at the bottom), its size, and whether it stays pinned.","A resource page opens a log or an activity feed already filtered to that resource, without leaving the page."],
  "avoidWhen": ["A task that belongs to one page and ends there (create, edit, the details of a row): use `drawer`.","The details of the selected row of a collection, inside the page: use the split panel of `app-layout`.","A division between two areas of one page: use `resizable`.","Help text about the page: use the tools region of `console-layout` with a `help-panel`."],
  "related": ["`drawer`: a panel over the page for one task; it is also what this panel becomes on a compact layout.","`console-layout`: hosts the panel in its `docked-panels` slot.","`app-layout`: the frame under `console-layout`, with the same slot.","`resizable`: panes inside a page; its handle resizes this panel."],
- "bestPractices": ["Render each panel once, in the `docked-panels` slot, never inside a page: a page unmounts when the route changes.","Store `pinned`, `side` and `sizes` when they change, and `open` only while `pinned`: a floating panel starts closed on the next visit.","Start a first-time visitor with the panel closed.","Give the control that opens it `aria-expanded`, and close the panel when it is pressed again.","Put at most two controls in `header-actions`; the panel adds its own four.","Make the content fill the height and scroll inside itself, and lay it out from its own width (a container query), because the reader changes both.","At most two panels at a time: one at the side and one at the bottom."]
+ "bestPractices": ["Render each panel once, in the `docked-panels` slot, never inside a page: a page unmounts when the route changes.","Store `pinned`, `side` and `sizes` when they change, and `open` only while `pinned`: a floating panel starts closed on the next visit.","Start a first-time visitor with the panel closed.","Give the control that opens it `aria-expanded`, and close the panel when it is pressed again. When the panel can be pinned, read `shown()` and call `toggle()` there instead of the `open` model: a narrow window hides a pinned panel and leaves `open` true.","Say the height the content needs with `minSizes`, so the reader never shrinks the panel until nothing shows.","Put at most two controls in `header-actions`; the panel adds its own four.","Make the content fill the height and scroll inside itself, and lay it out from its own width (a container query), because the reader changes both.","At most two panels at a time: one at the side and one at the bottom."]
 }

@@ -4,6 +4,7 @@
   import { computed, useTemplateRef } from 'vue'
 
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
+  import { useEventsPanelRows } from './view-events-explorer.use-events-panel-rows'
   import { useEventsPanelSize } from './view-events-explorer.use-events-panel-size'
 
   export interface EventsPanelProps {
@@ -40,14 +41,24 @@
   }>()
 
   const panel = useTemplateRef('panel')
-  const { sizes, chartShown, resize } = useEventsPanelSize({
+  const contentEl = useTemplateRef('contentEl')
+  const { rowsHeight } = useEventsPanelRows(contentEl)
+  const { side, sizes, minSizes, chartShown, resize } = useEventsPanelSize({
     dock,
     chartOpen,
     fullScreen,
-    maxSize: () => panel.value?.maxSize() ?? null
+    maxSize: () => panel.value?.maxSize() ?? null,
+    rowsHeight
   })
 
   const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
+
+  defineExpose({
+    /** Whether the reader sees the panel; a narrow window hides a pinned one. */
+    shown: () => panel.value?.shown() ?? false,
+    /** Closes the panel when it shows; otherwise opens it, also while a narrow window hides it. */
+    toggle: () => panel.value?.toggle()
+  })
 </script>
 
 <template>
@@ -56,7 +67,8 @@
     v-model:open="open"
     v-model:full-screen="fullScreen"
     :pinned="dock.pinned"
-    :side="dock.side ?? 'bottom'"
+    :side="side"
+    :min-sizes="minSizes"
     :sizes="sizes"
     :title="copy.panelTitle"
     data-block="view/view-events-explorer"
@@ -78,7 +90,10 @@
         data-testid="events-panel__page"
       />
     </template>
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col *:h-auto! *:min-h-0 *:flex-1">
+    <div
+      ref="contentEl"
+      class="flex min-h-0 min-w-0 flex-1 flex-col *:h-auto! *:min-h-0 *:flex-1"
+    >
       <slot :chart-open="chartShown" />
     </div>
   </DockedPanel>

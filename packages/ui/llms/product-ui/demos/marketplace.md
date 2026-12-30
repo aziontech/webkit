@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 > A catalog of integrations and templates. People find an integration, install it on one of their applications and change its settings, or pick a template to start a project.
 
-- Install: `npx @aziontech/ui add flow/marketplace` (256 files)
+- Install: `npx @aziontech/ui add flow/marketplace` (257 files)
 - Open: https://design.azion.run/demos/console/marketplace
 - MCP: `search_demos("marketplace")`
 
@@ -64,7 +64,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 ## Files
 
-The command writes 256 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 257 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 
 > A chat page for the Agent inside the console. People ask about their resources, read answers that hold text, charts and views, and approve an action before it runs.
 
-- Install: `npx @aziontech/ui add flow/assistant` (219 files)
+- Install: `npx @aziontech/ui add flow/assistant` (220 files)
 - Open: https://design.azion.run/demos/console/assistant
 - MCP: `search_demos("agent")`
 
@@ -59,7 +59,7 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 
 ## Files
 
-The command writes 219 files: the pages and shared files below, the copies of 14 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 220 files: the pages and shared files below, the copies of 14 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

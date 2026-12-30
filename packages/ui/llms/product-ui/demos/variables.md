@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 > The environment variables of an account. People scan the keys already saved, then create, edit, clone or delete variables without leaving the list.
 
-- Install: `npx @aziontech/ui add flow/variables` (195 files)
+- Install: `npx @aziontech/ui add flow/variables` (196 files)
 - Open: https://design.azion.run/demos/console/variables
 - MCP: `search_demos("variables")`
 
@@ -54,7 +54,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 ## Files
 
-The command writes 195 files: the pages and shared files below, the copies of 14 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 196 files: the pages and shared files below, the copies of 14 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

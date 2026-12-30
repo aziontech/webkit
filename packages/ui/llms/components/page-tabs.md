@@ -88,7 +88,7 @@ json_url: https://design.azion.run/components/page-tabs.json
 | `column` | `'full' \| 'data' \| 'form' \| 'focused'` | `'full'` | The page column the tab row lines up with: the full width, or the data, form or focused column below it. |
 | `align` | `'start' \| 'center'` | `'start'` | Where the tab triggers sit in the row: at the start edge, or centred. Passed to `Tabs.List`. |
 | `menu` | `DropdownMenuItemData[]` | `[]` | Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. Empty draws no menu. |
-| `menuLabel` | `string` | `''` | Accessible name and tooltip of the … menu, such as Resource actions. |
+| `menuLabel` | `string` | `''` | Accessible name and tooltip of the … menu. Empty uses the locale catalog (`Resource actions`). |
 
 Two-way values (`v-model`) are in [v-model](#v-model).
 
@@ -131,6 +131,14 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - Narrow (the strip below 36rem, `@max-xl/page-tabs`): the row wraps, the tablist takes the width the … menu leaves and scrolls inline inside its own region (owned by `tabs`), the … menu stays at the end of the tabs line, and the actions move to their own line at the inline end. Focus keeps the order of the wide row: tabs, actions, menu.
 - Touch: tab targets are owned by `tabs`; no hover-only affordance.
 - Reflow: no page-level horizontal scroll at 320 px and 200 % zoom; only the tablist scrolls.
+
+## Internationalization
+
+The tab labels and the actions come from the consumer's slots, and the words of the menu from `menu`.
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `pageTabs.menu` | Resource actions | `menuLabel` |
 
 ## Examples
 

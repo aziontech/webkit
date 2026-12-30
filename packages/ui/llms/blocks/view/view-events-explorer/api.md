@@ -74,10 +74,100 @@ The explorer in a panel of the console, for a reader who came from a resource an
 
 - Every resource screen and every resource list row offers View in Events in its … menu (the rule is in `rules/azion-ui-navigation-levels.md`); Metrics keeps it as a button beside its Period. It is a link to the full Events page with the filter and `period=15m` in its query. On a desktop the app stops that link (a click listener on `document`, in the capture phase, that calls `preventDefault()`, so the console's router leaves it alone), sets `v-model:filters` to the same filter and opens the panel; below 1024 px, where there is no room for a panel, the link goes to the page.
 - The filter arrives as a token of the filter, such as `Workload = storefront`, which the reader can read and remove. A new View in Events replaces the filter; the panel keeps its place.
-- Open page, in the header, goes to the full Events page (`eventsHref`, with the filter applied now). On the Events page itself the app hides the panel.
+- Open page, in the header, goes to the full Events page (`eventsHref`, with what narrows the log now: the filters, the period dragged on the chart, the exclusions and the search; the page reads them back). On the Events page itself the app hides the panel.
 - Pass `contained` to the block inside it. The fields panel starts closed, an open event stays in the panel (beside the log when there are 828 px, else over it, with Close and Escape back to its row), and under 480 px the log shows the event alone, with its facts folded. The chart shows from the start when the console leaves the panel 520 px, room for about five rows under it; in a lower window it starts hidden. With little height the numbers take one line. The panel keeps its own inner scroll.
 - Bind `v-model:chart-open` on the panel and pass the slot's `chartOpen` to the block: at the bottom, showing the chart makes the panel grow by its height, and hiding it gives that height back. The reader's own height wins, one for each state (`dock.sizes.bottom` without the chart, `dock.chartHeight` with it); store `dock` and the choice together.
+- The panel is never lower than two whole rows of the log: 300 px without the chart, 440 px with it, more when the filters take more lines. A lower stored height is held to that and not overwritten.
+- `v-model:dock` belongs to this wrapper and to `ai/ai-chat-drawer`. `DockedPanel` itself takes `pinned`, `side` and `sizes` one by one.
 - The explorer keeps its own controls row; the panel's title is the only heading above the log. Use `paging="more"`, so the footer does not take rows from a low panel.
+
+`parts/events-panel.vue` takes:
+
+| Prop, model or slot | Type | What it does |
+| --- | --- | --- |
+| `eventsHref` | `string` | Address of the full Events page. Left out, Open page is hidden. |
+| `v-model:open` | `boolean` | Whether the panel is open; stays true while a narrow window hides a pinned panel. |
+| `v-model:dock` | `EventsPanelDock` | `{ pinned?, side?, sizes?: { end?, bottom? }, chartHeight? }`: the pin, the side (`bottom` until moved) and the lengths in pixels. `chartHeight` is the height while the chart shows. |
+| `v-model:chart-open` | `boolean \| undefined` | The reader's choice for the chart; undefined until they make one. |
+| `v-model:full-screen` | `boolean` | The panel covers the console. |
+| default slot | `{ chartOpen }` | The explorer: pass `chartOpen` to it and write its `update:chart-open` to the model above. |
+
+It exposes `shown()` (whether the reader sees the panel, for `aria-expanded`) and `toggle()` (the press of the button that opens or closes it, also when a narrow window hides the panel).
+
+```vue
+<script setup lang="ts">
+  import { ref, watch } from 'vue'
+
+  import EventsPanel, { type EventsPanelDock } from './parts/events-panel.vue'
+  import ViewEventsExplorer, { type EventsExplorerFilters } from './view-events-explorer.vue'
+
+  const KEY = 'events-panel'
+
+  const stored = () => {
+    try {
+      const { open, dock, chart } = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}
+      return {
+        dock: (dock && typeof dock === 'object' ? dock : {}) as EventsPanelDock,
+        open: open === true && dock?.pinned === true,
+        chart: typeof chart === 'boolean' ? chart : undefined
+      }
+    } catch {
+      return { dock: {}, open: false, chart: undefined }
+    }
+  }
+
+  const start = stored()
+  const open = ref(start.open)
+  const dock = ref<EventsPanelDock>(start.dock)
+  const chart = ref<boolean | undefined>(start.chart)
+  const filters = ref<EventsExplorerFilters>({ period: ['15m'] })
+
+  watch([open, dock, chart], () => {
+    const kept = { dock: dock.value, chart: chart.value, open: open.value && dock.value.pinned }
+    localStorage.setItem(KEY, JSON.stringify(kept))
+  })
+</script>
+
+<template>
+  <EventsPanel
+    v-model:open="open"
+    v-model:dock="dock"
+    v-model:chart-open="chart"
+    v-slot="{ chartOpen }"
+  >
+    <ViewEventsExplorer
+      v-model:filters="filters"
+      :chart-open="chartOpen"
+      contained
+      paging="more"
+      @update:chart-open="chart = $event"
+    />
+  </EventsPanel>
+</template>
+```
+
+Check what comes out of storage: it may be old or edited by hand. The panel reads a length that is not a number or an unknown side as its default; the app checks the rest, as above. Under 1024 px a pinned panel is hidden and its models stay as they are, so it is back when the window is wide or on the next visit; a floating one closes.
+
+The app opens the panel from every View in Events link with one listener:
+
+```ts
+const openInPanel = (event: MouseEvent) => {
+  const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]')
+  const newTab = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey
+  if (!link || newTab || link.target === '_blank' || innerWidth < 1024) return
+  const { origin, pathname, searchParams } = new URL(link.href)
+  if (origin !== location.origin || pathname !== '/real-time-events') return
+  if (link.closest('[data-testid="events-panel"]')) return
+  event.preventDefault()
+  filters.value = Object.fromEntries(
+    [...new Set(searchParams.keys())].map((key) => [key, searchParams.getAll(key)])
+  )
+  open.value = true
+}
+
+onMounted(() => document.addEventListener('click', openInPanel, true))
+onBeforeUnmount(() => document.removeEventListener('click', openInPanel, true))
+```
 
 ### M. Phone layout — `DataTable`, `PropertyFilter`, `Select` (required)
 

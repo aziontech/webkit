@@ -2377,7 +2377,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "120.35 KB",
+    "limit": "120.4 KB",
     "entryOnly": true
   },
   {
@@ -2398,7 +2398,7 @@
   {
     "name": "docked-panel",
     "path": "src/components/layout/docked-panel/docked-panel.vue",
-    "limit": "38.3 KB",
+    "limit": "38.65 KB",
     "entryOnly": true
   },
   {

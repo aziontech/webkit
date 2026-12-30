@@ -61,7 +61,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Accessible name and tooltip of the … menu, such as Resource actions."
+   "doc": "Accessible name and tooltip of the … menu. Empty uses the locale catalog (`Resource actions`)."
   },
   {
    "name": "modelValue",

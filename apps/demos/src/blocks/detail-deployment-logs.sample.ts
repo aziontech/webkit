@@ -741,7 +741,7 @@ export const sampleDeploymentFailedSteps: DeploymentLogsStep[] = deploymentSteps
 
 export const sampleStorageVersion = (version: string): DeploymentTargetLink => ({
   label: version,
-  to: `/object-storage/web-app-assets?version=${version}`
+  to: `/object-storage/web-app-assets?${new URLSearchParams({ version })}`
 })
 
 export const sampleDeploymentTarget: DeploymentTarget = {

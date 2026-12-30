@@ -37,6 +37,10 @@
   }>()
 
   const copy = computed<TemplateBrowserCopy>(() => ({ ...TEMPLATE_BROWSER_COPY, ...props.labels }))
+
+  const deployHref = computed(
+    () => `/create/deploy?${new URLSearchParams({ template: props.template.id })}`
+  )
 </script>
 
 <template>
@@ -125,7 +129,7 @@
           icon="az az-cloud-upload"
           variant="primary"
           size="medium"
-          :href="`/create/deploy?template=${template.id}`"
+          :href="deployHref"
         />
       </PanelFooter>
     </DrawerContent>

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 > The error pages an account serves in place of the default ones. Each custom page is a set: one file per status code, served from a connector.
 
-- Install: `npx @aziontech/ui add flow/custom-pages` (244 files)
+- Install: `npx @aziontech/ui add flow/custom-pages` (245 files)
 - Open: https://design.azion.run/demos/console/custom-pages
 - MCP: `search_demos("custom pages")`
 
@@ -57,7 +57,7 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 ## Files
 
-The command writes 244 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 245 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

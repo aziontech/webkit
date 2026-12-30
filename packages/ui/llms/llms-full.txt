@@ -33374,7 +33374,8 @@ Use for a read-only dashboard: four cards on a 12-column board. The page owns th
 - Render each panel once, in the `docked-panels` slot, never inside a page: a page unmounts when the route changes.
 - Store `pinned`, `side` and `sizes` when they change, and `open` only while `pinned`: a floating panel starts closed on the next visit.
 - Start a first-time visitor with the panel closed.
-- Give the control that opens it `aria-expanded`, and close the panel when it is pressed again.
+- Give the control that opens it `aria-expanded`, and close the panel when it is pressed again. When the panel can be pinned, read `shown()` and call `toggle()` there instead of the `open` model: a narrow window hides a pinned panel and leaves `open` true.
+- Say the height the content needs with `minSizes`, so the reader never shrinks the panel until nothing shows.
 - Put at most two controls in `header-actions`; the panel adds its own four.
 - Make the content fill the height and scroll inside itself, and lay it out from its own width (a container query), because the reader changes both.
 - At most two panels at a time: one at the side and one at the bottom.
@@ -33395,6 +33396,7 @@ Use for a read-only dashboard: four cards on a 12-column board. The page owns th
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `title` | `string` |  | **Required.** Heading of the panel; it also names the panel, its controls and its separator. |
+| `minSizes` | `DockedPanelSizes` | `{}` | Smallest length in pixels the content works at, at each side. It raises the 360 of the width and the 240 of the height, never past the layout. |
 | `open` | `boolean` | `false` | Two-way value (`v-model:open`). |
 | `pinned` | `boolean` | `false` | Two-way value (`v-model:pinned`). |
 | `side` | `DockedPanelSide` | `'end'` | Two-way value (`v-model:side`). |
@@ -33405,7 +33407,7 @@ Use for a read-only dashboard: four cards on a 12-column board. The page owns th
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `default` | — | The content, in a column that fills the height under the header. It mounts on the first opening and stays. |
+| `default` | — | The content, in a column that fills the height under the header. It mounts on the first opening and stays, docked or as a drawer. |
 | `title-trailing` | — | A short mark after the title, such as a Preview tag. |
 | `header-actions` | — | The content's own controls (New chat, a link to the full page), before the panel's controls. |
 
@@ -33415,10 +33417,10 @@ Each two-way value is a named `defineModel`, so its `update:*` event is generate
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model:open` | `boolean` | `false` | `update:open` | Whether the panel is open. Closing hides the content and keeps it mounted. |
+| `v-model:open` | `boolean` | `false` | `update:open` | Whether the panel is open. Closing hides the content and keeps it mounted. It stays true while a narrow layout hides a pinned panel. |
 | `v-model:pinned` | `boolean` | `false` | `update:pinned` | Whether the page reflows beside the panel. False floats it over the page, and a page change closes it. |
 | `v-model:side` | `'end' \| 'bottom'` | `'end'` | `update:side` | Edge of the layout the panel sits at. |
-| `v-model:sizes` | `DockedPanelSizes` | `{}` | `update:sizes` | Length in pixels at each side, `{ end?, bottom? }`: the width at the end (400; 360 to 760, leaving the layout at least 560) and the height at the bottom (360; at least 240, leaving the layout at least 200). |
+| `v-model:sizes` | `DockedPanelSizes` | `{}` | `update:sizes` | Length in pixels at each side, `{ end?, bottom? }`: the width at the end (400; 360 to 760, leaving the layout at least 560) and the height at the bottom (360; at least 240, leaving the layout at least 200). `minSizes` raises both minimums. A length that is not a finite number counts as not set, and an unknown `side` as `end`. |
 | `v-model:full-screen` | `boolean` | `false` | `update:fullScreen` | Whether the panel covers the whole layout. A page change ends it. |
 
 ## States
@@ -33431,6 +33433,7 @@ Each two-way value is a named `defineModel`, so its `update:*` event is generate
 - Page change (the current page of the app's router): a floating panel closes, a pinned one stays, and full screen ends.
 - Narrow console: while a pinned panel at the end leaves `console-layout` under 1024 px, its navigation shows as the icon bar (see `console-layout`).
 - Compact layout, or no layout around it: the panel is a `Drawer` at the end, with no pin, side or resize control.
+- Closed, hidden, docked or a drawer, the content is the same mounted element, moved from place to place.
 - First render: nothing shows until the layout has measured itself, so a stored open panel never flashes on a phone.
 
 ## Accessibility
@@ -33460,7 +33463,7 @@ Use for a companion the reader opens from the header and keeps while moving betw
   import Field from '@aziontech/ui/field-root'
   import PageHeader from '@aziontech/ui/page-header'
   import Textarea from '@aziontech/ui/textarea'
-  import { ref } from 'vue'
+  import { ref, useTemplateRef } from 'vue'
 
   const navigation: ConsoleLayoutNavGroup[] = [
     {
@@ -33472,6 +33475,7 @@ Use for a companion the reader opens from the header and keeps while moving betw
     }
   ]
 
+  const panel = useTemplateRef('panel')
   const open = ref(false)
   const notes = ref('')
 </script>
@@ -33488,8 +33492,8 @@ Use for a companion the reader opens from the header and keeps while moving betw
         label="Notes"
         variant="outline"
         size="medium"
-        :aria-expanded="open"
-        @click="open = !open"
+        :aria-expanded="panel?.shown() ?? false"
+        @click="panel?.toggle()"
       />
     </template>
 
@@ -33508,6 +33512,7 @@ Use for a companion the reader opens from the header and keeps while moving betw
 
     <template #docked-panels>
       <DockedPanel
+        ref="panel"
         v-model:open="open"
         title="Notes"
       >
@@ -36099,7 +36104,7 @@ Use `active-key` on the root to mark the page you are on: "Pricing" carries `ari
 | `column` | `'full' \| 'data' \| 'form' \| 'focused'` | `'full'` | The page column the tab row lines up with: the full width, or the data, form or focused column below it. |
 | `align` | `'start' \| 'center'` | `'start'` | Where the tab triggers sit in the row: at the start edge, or centred. Passed to `Tabs.List`. |
 | `menu` | `DropdownMenuItemData[]` | `[]` | Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. Empty draws no menu. |
-| `menuLabel` | `string` | `''` | Accessible name and tooltip of the … menu, such as Resource actions. |
+| `menuLabel` | `string` | `''` | Accessible name and tooltip of the … menu. Empty uses the locale catalog (`Resource actions`). |
 | `modelValue` | `TabsValue \| null` | `null` | Two-way value (`v-model`). |
 
 ## Events
@@ -39821,7 +39826,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 > The first screen after sign-in. It gets people back to work: a short usage band, then the resources they use most, every row a link. A new account sees a first-access screen in its place.
 
-- Install: `npx @aziontech/ui add flow/home` (285 files)
+- Install: `npx @aziontech/ui add flow/home` (286 files)
 - Open: https://design.azion.run/demos/console
 - MCP: `search_demos("console home")`
 
@@ -39872,7 +39877,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 ## Files
 
-The command writes 285 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 286 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -39936,7 +39941,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 > The way into a new project: import a repository from GitHub or deploy a template. It also holds the pages that follow a deploy: its progress and its result.
 
-- Install: `npx @aziontech/ui add flow/create` (324 files)
+- Install: `npx @aziontech/ui add flow/create` (325 files)
 - Open: https://design.azion.run/demos/console/create
 - MCP: `search_demos("creation center")`
 
@@ -39994,7 +39999,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 ## Files
 
-The command writes 324 files: the pages and shared files below, the copies of 28 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 325 files: the pages and shared files below, the copies of 28 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40133,7 +40138,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 > One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.
 
-- Install: `npx @aziontech/ui add flow/resources` (339 files)
+- Install: `npx @aziontech/ui add flow/resources` (340 files)
 - Open: https://design.azion.run/demos/console/resources
 - MCP: `search_demos("resources")`
 
@@ -40198,7 +40203,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 ## Files
 
-The command writes 339 files: the pages and shared files below, the copies of 25 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 340 files: the pages and shared files below, the copies of 25 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40272,7 +40277,7 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 > The lists of IP addresses, ASNs or countries that firewall rules allow or block. People find a list, read its entries, copy it or delete it, and walk through a wizard that creates one.
 
-- Install: `npx @aziontech/ui add flow/network-lists` (206 files)
+- Install: `npx @aziontech/ui add flow/network-lists` (207 files)
 - Open: https://design.azion.run/demos/console/network-lists
 - MCP: `search_demos("network lists")`
 
@@ -40321,7 +40326,7 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 ## Files
 
-The command writes 206 files: the pages and shared files below, the copies of 15 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 207 files: the pages and shared files below, the copies of 15 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40378,7 +40383,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 > The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.
 
-- Install: `npx @aziontech/ui add flow/settings` (340 files)
+- Install: `npx @aziontech/ui add flow/settings` (341 files)
 - Open: https://design.azion.run/demos/console/settings
 - MCP: `search_demos("account settings")`
 
@@ -40459,7 +40464,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Files
 
-The command writes 340 files: the pages and shared files below, the copies of 28 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 341 files: the pages and shared files below, the copies of 28 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40533,7 +40538,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 > The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.
 
-- Install: `npx @aziontech/ui add flow/profile` (207 files)
+- Install: `npx @aziontech/ui add flow/profile` (208 files)
 - Open: https://design.azion.run/demos/console/profile
 - MCP: `search_demos("profile")`
 
@@ -40581,7 +40586,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 ## Files
 
-The command writes 207 files: the pages and shared files below, the copies of 15 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 208 files: the pages and shared files below, the copies of 15 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40637,7 +40642,7 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 
 > A chat page for the Agent inside the console. People ask about their resources, read answers that hold text, charts and views, and approve an action before it runs.
 
-- Install: `npx @aziontech/ui add flow/assistant` (219 files)
+- Install: `npx @aziontech/ui add flow/assistant` (220 files)
 - Open: https://design.azion.run/demos/console/assistant
 - MCP: `search_demos("agent")`
 
@@ -40685,7 +40690,7 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 
 ## Files
 
-The command writes 219 files: the pages and shared files below, the copies of 14 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 220 files: the pages and shared files below, the copies of 14 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40826,7 +40831,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 > A help desk for the people who answer customers. They work through an inbox, reply to a ticket, look up who wrote it, and keep the answers they reuse.
 
-- Install: `npx @aziontech/ui add flow/support` (237 files)
+- Install: `npx @aziontech/ui add flow/support` (238 files)
 - Open: https://design.azion.run/demos/console/support
 - MCP: `search_demos("support")`
 
@@ -40882,7 +40887,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 ## Files
 
-The command writes 237 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 238 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41019,7 +41024,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 > The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.
 
-- Install: `npx @aziontech/ui add flow/secure` (283 files)
+- Install: `npx @aziontech/ui add flow/secure` (284 files)
 - Open: https://design.azion.run/demos/console/firewall
 - MCP: `search_demos("secure")`
 
@@ -41087,7 +41092,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## Files
 
-The command writes 283 files: the pages and shared files below, the copies of 22 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 284 files: the pages and shared files below, the copies of 22 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41157,7 +41162,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 > The console's storage area. People keep files in Object Storage buckets, and read and query the tables of a SQL database.
 
-- Install: `npx @aziontech/ui add flow/store` (261 files)
+- Install: `npx @aziontech/ui add flow/store` (262 files)
 - Open: https://design.azion.run/demos/console/object-storage
 - MCP: `search_demos("store")`
 
@@ -41211,7 +41216,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 ## Files
 
-The command writes 261 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 262 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41272,7 +41277,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 > The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.
 
-- Install: `npx @aziontech/ui add flow/observe` (261 files)
+- Install: `npx @aziontech/ui add flow/observe` (262 files)
 - Open: https://design.azion.run/demos/console/data-stream
 - MCP: `search_demos("observe")`
 
@@ -41342,7 +41347,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Files
 
-The command writes 261 files: the pages and shared files below, the copies of 19 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 262 files: the pages and shared files below, the copies of 19 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41571,7 +41576,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 > The list of workloads, the page of one workload, and the domains they answer on. It takes a person from finding a workload to deploying it and putting a domain on it.
 
-- Install: `npx @aziontech/ui add flow/workloads` (324 files)
+- Install: `npx @aziontech/ui add flow/workloads` (325 files)
 - Open: https://design.azion.run/demos/console/workloads
 - MCP: `search_demos("workloads and domains")`
 
@@ -41635,7 +41640,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 ## Files
 
-The command writes 324 files: the pages and shared files below, the copies of 25 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 325 files: the pages and shared files below, the copies of 25 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41709,7 +41714,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 > Every deployment of the account in one list, and a page for each. People come here to see what went out, find out why one failed, and run or promote it again.
 
-- Install: `npx @aziontech/ui add flow/deployments` (279 files)
+- Install: `npx @aziontech/ui add flow/deployments` (280 files)
 - Open: https://design.azion.run/demos/console/deployments
 - MCP: `search_demos("deployments")`
 
@@ -41758,7 +41763,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 ## Files
 
-The command writes 279 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 280 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41816,7 +41821,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 > The applications of an account as cards, and the page of one application. It suits a set of items people scan by status before they open one.
 
-- Install: `npx @aziontech/ui add flow/applications` (286 files)
+- Install: `npx @aziontech/ui add flow/applications` (287 files)
 - Open: https://design.azion.run/demos/console/applications
 - MCP: `search_demos("applications")`
 
@@ -41867,7 +41872,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 ## Files
 
-The command writes 286 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 287 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -41928,7 +41933,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 > A function from its code to its last runs. People edit the code and arguments, change the settings, and read what each invocation did.
 
-- Install: `npx @aziontech/ui add flow/functions` (222 files)
+- Install: `npx @aziontech/ui add flow/functions` (223 files)
 - Open: https://design.azion.run/demos/console/functions
 - MCP: `search_demos("functions")`
 
@@ -41982,7 +41987,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 ## Files
 
-The command writes 222 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 223 files: the pages and shared files below, the copies of 17 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -42047,7 +42052,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 > The environment variables of an account. People scan the keys already saved, then create, edit, clone or delete variables without leaving the list.
 
-- Install: `npx @aziontech/ui add flow/variables` (195 files)
+- Install: `npx @aziontech/ui add flow/variables` (196 files)
 - Open: https://design.azion.run/demos/console/variables
 - MCP: `search_demos("variables")`
 
@@ -42090,7 +42095,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 ## Files
 
-The command writes 195 files: the pages and shared files below, the copies of 14 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 196 files: the pages and shared files below, the copies of 14 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -42145,7 +42150,7 @@ demo_url: "https://design.azion.run/demos/console/connectors"
 
 > The connectors applications send requests to: an HTTP origin, an Object Storage bucket or a Live Ingest endpoint. People find one in the list, or open a form page to create or change it.
 
-- Install: `npx @aziontech/ui add flow/connectors` (269 files)
+- Install: `npx @aziontech/ui add flow/connectors` (270 files)
 - Open: https://design.azion.run/demos/console/connectors
 - MCP: `search_demos("connectors")`
 
@@ -42192,7 +42197,7 @@ demo_url: "https://design.azion.run/demos/console/connectors"
 
 ## Files
 
-The command writes 269 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 270 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -42250,7 +42255,7 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 > The error pages an account serves in place of the default ones. Each custom page is a set: one file per status code, served from a connector.
 
-- Install: `npx @aziontech/ui add flow/custom-pages` (244 files)
+- Install: `npx @aziontech/ui add flow/custom-pages` (245 files)
 - Open: https://design.azion.run/demos/console/custom-pages
 - MCP: `search_demos("custom pages")`
 
@@ -42296,7 +42301,7 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 ## Files
 
-The command writes 244 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 245 files: the pages and shared files below, the copies of 20 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -42352,7 +42357,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 > A catalog of integrations and templates. People find an integration, install it on one of their applications and change its settings, or pick a template to start a project.
 
-- Install: `npx @aziontech/ui add flow/marketplace` (256 files)
+- Install: `npx @aziontech/ui add flow/marketplace` (257 files)
 - Open: https://design.azion.run/demos/console/marketplace
 - MCP: `search_demos("marketplace")`
 
@@ -42405,7 +42410,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 ## Files
 
-The command writes 256 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 257 files: the pages and shared files below, the copies of 21 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -42464,7 +42469,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 > The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.
 
-- Install: `npx @aziontech/ui add flow/states` (287 files)
+- Install: `npx @aziontech/ui add flow/states` (288 files)
 - Open: https://design.azion.run/demos/console/states/loading
 - MCP: `search_demos("states")`
 
@@ -42518,7 +42523,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Files
 
-The command writes 287 files: the pages and shared files below, the copies of 29 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 288 files: the pages and shared files below, the copies of 29 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

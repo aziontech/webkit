@@ -9448,3 +9448,5 @@ Budget-raise: drawer-body 15.3 KB → 15.4 KB (measured 15.38 KB): one helper re
 Budget-raise: panel 16.15 KB → 16.25 KB (measured 16.22 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
 Budget-raise: panel-body 15.3 KB → 15.4 KB (measured 15.38 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
 Budget-raise: shortcuts-dialog 31.95 KB → 32.05 KB (measured 32.01 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: console-layout 120.35 KB → 120.4 KB (measured 120.36 KB): the docked panel, its slot in the layout and its texts (A12-DOCK-1).
+Budget-raise: docked-panel 38.3 KB → 38.65 KB (measured 38.6 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).

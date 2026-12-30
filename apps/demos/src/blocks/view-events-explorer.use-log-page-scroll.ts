@@ -1,4 +1,4 @@
-import { nextTick, type Ref, watch } from 'vue'
+import { nextTick, onScopeDispose, type Ref, watch } from 'vue'
 
 /** What the page scroll reads. */
 export interface LogPageScroll {
@@ -12,16 +12,46 @@ export interface LogPageScroll {
   page: Readonly<Ref<number>>
 }
 
+const headerOf = (root: HTMLElement) => root.querySelector<HTMLElement>(':scope > header')
+
+const pinnedHeight = (header: HTMLElement | null) =>
+  header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0
+
 export function useLogPageScroll({ rootEl, explorerEl, isPage, page }: LogPageScroll): void {
+  let observer: ResizeObserver | null = null
+
+  const release = (): void => {
+    observer?.disconnect()
+    observer = null
+  }
+
+  watch(
+    [rootEl, isPage],
+    ([root, scrolls]) => {
+      release()
+      if (!root) return
+      root.style.scrollPaddingTop = ''
+      const header = headerOf(root)
+      if (!scrolls || !header) return
+      observer = new ResizeObserver(() => {
+        root.style.scrollPaddingTop = `${pinnedHeight(header)}px`
+      })
+      observer.observe(header)
+      observer.observe(root)
+    },
+    { immediate: true, flush: 'post' }
+  )
+  onScopeDispose(release)
+
   watch(page, async () => {
     if (!isPage.value) return
     await nextTick()
     const root = rootEl.value
     const table = explorerEl.value?.querySelector<HTMLElement>('table')
     if (!root || !table) return
-    const header = root.querySelector<HTMLElement>(':scope > header')
-    const covered =
-      header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0
-    root.scrollTop += table.getBoundingClientRect().top - root.getBoundingClientRect().top - covered
+    root.scrollTop +=
+      table.getBoundingClientRect().top -
+      root.getBoundingClientRect().top -
+      pinnedHeight(headerOf(root))
   })
 }

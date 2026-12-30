@@ -6,6 +6,7 @@
 
 The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-events-explorer`.
 
+- `blocks/view/view-events-explorer/lib/event-filter-query.ts`
 - `blocks/view/view-events-explorer/lib/event-log.ts`
 - `blocks/view/view-events-explorer/lib/event-query.ts`
 - `blocks/view/view-events-explorer/lib/events-explorer-copy.ts`
@@ -23,4 +24,3 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-events-explorer/parts/fields-toggle.vue`
 - `blocks/view/view-events-explorer/parts/investigation-tabs.vue`
 - `blocks/view/view-events-explorer/parts/query-toolbar.vue`
-- `blocks/view/view-events-explorer/parts/log-summary.vue`

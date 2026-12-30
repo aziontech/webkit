@@ -31,7 +31,8 @@
   "Render each panel once, in the `docked-panels` slot, never inside a page: a page unmounts when the route changes.",
   "Store `pinned`, `side` and `sizes` when they change, and `open` only while `pinned`: a floating panel starts closed on the next visit.",
   "Start a first-time visitor with the panel closed.",
-  "Give the control that opens it `aria-expanded`, and close the panel when it is pressed again.",
+  "Give the control that opens it `aria-expanded`, and close the panel when it is pressed again. When the panel can be pinned, read `shown()` and call `toggle()` there instead of the `open` model: a narrow window hides a pinned panel and leaves `open` true.",
+  "Say the height the content needs with `minSizes`, so the reader never shrinks the panel until nothing shows.",
   "Put at most two controls in `header-actions`; the panel adds its own four.",
   "Make the content fill the height and scroll inside itself, and lay it out from its own width (a container query), because the reader changes both.",
   "At most two panels at a time: one at the side and one at the bottom."
@@ -43,6 +44,13 @@
    "default": "—",
    "required": "true",
    "doc": "Heading of the panel; it also names the panel, its controls and its separator."
+  },
+  {
+   "name": "minSizes",
+   "type": "DockedPanelSizes",
+   "default": "{}",
+   "required": "false",
+   "doc": "Smallest length in pixels the content works at, at each side. It raises the 360 of the width and the 240 of the height, never past the layout."
   },
   {
    "name": "open",
@@ -85,7 +93,7 @@
   {
    "name": "default",
    "scope": "—",
-   "notes": "The content, in a column that fills the height under the header. It mounts on the first opening and stays."
+   "notes": "The content, in a column that fills the height under the header. It mounts on the first opening and stays, docked or as a drawer."
   },
   {
    "name": "title-trailing",
@@ -119,7 +127,7 @@
    "name": "Pinned",
    "title": "Pinned",
    "group": "Layout",
-   "summary": "Use when the reader chose to keep the panel: bind `v-model:pinned` and store it. The page reflows beside the panel, and a page change leaves it open.",
+   "summary": "Use when the reader chose to keep the panel: bind `v-model:pinned` and store it. The page reflows beside the panel, and a page change leaves it open. A narrow window hides it and leaves `open` true, so the button reads `shown()` and calls `toggle()`.",
    "file": "examples/docked-panel/pinned.vue"
   },
   {

@@ -4191,6 +4191,7 @@
     },
     "docked-panel": {
       "fullScreen": null,
+      "minSizes": null,
       "open": null,
       "pinned": null,
       "side": null,

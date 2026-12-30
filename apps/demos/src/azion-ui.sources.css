@@ -1155,6 +1155,7 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/dashboard-grid/dashboard-grid.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/dashboard-grid/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/dashboard-grid/injection-key.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/composables/use-docked-panel-content.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/composables/use-docked-panel-entry.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/composables/use-docked-panel-escape.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/docked-panel/composables/use-docked-panel-focus.ts";

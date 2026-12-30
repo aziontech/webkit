@@ -40,7 +40,7 @@
   const menu = computed(() =>
     resourceMenu(RESOURCE_COPY, {
       addressed: true,
-      eventsHref: `/real-time-events?application=${current.value.name}&period=15m`
+      eventsHref: `/real-time-events?${new URLSearchParams({ application: current.value.name, period: '15m' })}`
     })
   )
   const activeTab = ref('overview')

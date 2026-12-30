@@ -9,10 +9,13 @@
 
   import { sampleConsole } from './view-events-explorer.sample'
 
-  const open = defineModel<boolean>('open', { required: true })
+  const emit = defineEmits<{
+    /** View in Events was picked. */
+    events: [event: Event]
+  }>()
 
-  const onSelect = (_event: Event, value: DropdownMenuItemValue) => {
-    if (value === 'events') open.value = !open.value
+  const onSelect = (event: Event, value: DropdownMenuItemValue) => {
+    if (value === 'events') emit('events', event)
   }
 
   defineSlots<{
