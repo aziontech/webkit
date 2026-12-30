@@ -37,6 +37,24 @@ A group title separates the siblings of one level. It never stands for the child
 live in that row's drill level (or, for a few, expanded in place under it), and the level opens with
 the row's own page.
 
+## A resource and its events
+
+Every resource that serves traffic (workload, application, service, function and its invocations,
+firewall, WAF, network list, revocation list, connector, custom page, domain, DNS zone, bucket,
+database, data stream, deployment) offers its events the same way, on its page and on its row in
+every list.
+
+| Part | Always |
+| --- | --- |
+| Where | the … menu: the actions menu of the summary card; on a page with no summary card, an outlined medium … `IconButton` as the last heading action, at the end of the row on a phone too (beside the last action, or beside the title when there is no other action); in a list, the row menu |
+| Place in the menu | the last everyday item, right before the destructive group |
+| Item | `value: 'events'`, icon `az az-real-time-events`, label `View in Events`, a link (`href`), not an event |
+| Opens | Events filtered to that resource, over the last 15 minutes (`?workload=storefront&period=15m`) |
+
+Metrics is a view of many resources and has no … menu: it keeps `View in Events` as a button beside
+its Period, with the period on screen. Account pages, members, tokens, versions and the parts of a
+resource (a DNS record, a file, a table) have no events of their own and do not offer it.
+
 ## Do
 
 - Give a page that has children a drill row on level 1 with no `href`: a click anywhere on the row
@@ -79,6 +97,8 @@ the row's own page.
   component. The groups read as peers of the row, and the reader cannot tell which row owns them.
 - Do not make the arrow the only way to open a row's children.
 - Do not use the header as a sidebar level, or the sidebar as a third level under it.
+- Do not show `View in Events` as a button on a resource page or a tab row, give it another name or
+  icon, or open it with no filter.
 - Do not add rail rows that route into one resource, not even as shortcuts into a default resource.
   The rail opens the resource list; the resource's own pages are its tabs.
 - Do not set an active row by hand (`activeKey`, a hard-coded `aria-current`) on a page whose route
