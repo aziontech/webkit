@@ -4,7 +4,7 @@
   import DockedPanel from '@aziontech/ui/docked-panel'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import { ref } from 'vue'
+  import { ref, useTemplateRef } from 'vue'
 
   const navigation: ConsoleLayoutNavGroup[] = [
     {
@@ -22,6 +22,7 @@
     { id: 'domain', text: 'Alex Kim added shop.example.com', time: '11:20' }
   ]
 
+  const panel = useTemplateRef('panel')
   const open = ref(true)
   const pinned = ref(true)
   const side = ref<'end' | 'bottom'>('bottom')
@@ -39,8 +40,8 @@
         label="Activity"
         variant="outline"
         size="medium"
-        :aria-expanded="open"
-        @click="open = !open"
+        :aria-expanded="panel?.shown() ?? false"
+        @click="panel?.toggle()"
       />
     </template>
 
@@ -59,6 +60,7 @@
 
     <template #docked-panels>
       <DockedPanel
+        ref="panel"
         v-model:open="open"
         v-model:pinned="pinned"
         v-model:side="side"

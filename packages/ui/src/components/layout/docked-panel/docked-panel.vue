@@ -10,12 +10,13 @@
   import DrawerTitle from '../../overlay/drawer/drawer-title.vue'
   import { PanelInjectionKey } from '../../overlay/panel/injection-key'
   import ResizableHandle from '../resizable/resizable-handle/resizable-handle.vue'
+  import { useDockedPanelContent } from './composables/use-docked-panel-content'
   import { useDockedPanelEntry, useDockedPanelLayout } from './composables/use-docked-panel-entry'
   import { useDockedPanelEscape } from './composables/use-docked-panel-escape'
   import { useDockedPanelFocus } from './composables/use-docked-panel-focus'
   import { useDockedPanelSize } from './composables/use-docked-panel-size'
   import type { DockedPanelDock, DockedPanelSide, DockedPanelSizes } from './injection-key'
-  import { maxSize } from './lib/docked-panels'
+  import { maxSize, sideOf } from './lib/docked-panels'
   import DockedPanelHeader from './parts/docked-panel-header.vue'
 
   defineOptions({
@@ -28,18 +29,22 @@
   export interface DockedPanelProps {
     /** Heading of the panel; it also names the panel, its controls and its separator. */
     title: string
+    /** Smallest length in pixels the content works at, at each side. It raises the 360 of the width and the 240 of the height, never past the layout. */
+    minSizes?: DockedPanelSizes
   }
 
-  defineProps<DockedPanelProps>()
+  const props = withDefaults(defineProps<DockedPanelProps>(), {
+    minSizes: () => ({})
+  })
 
-  /** Whether the panel is open. Closing hides the content and keeps it mounted. Use with `v-model:open`. */
+  /** Whether the panel is open. Closing hides the content and keeps it mounted. It stays true while a narrow layout hides a pinned panel. Use with `v-model:open`. */
   const open = defineModel<boolean>('open', { default: false })
 
   /** Whether the page reflows beside the panel. False floats it over the page, and a page change closes it. Use with `v-model:pinned`. */
   const pinned = defineModel<boolean>('pinned', { default: false })
 
   /** Edge of the layout the panel sits at. Use with `v-model:side`. */
-  const side = defineModel<DockedPanelSide>('side', { default: 'end' })
+  const sideModel = defineModel<DockedPanelSide>('side', { default: 'end' })
 
   /** Length in pixels at each side, held to what the layout can give: the width at `end` (400), the height at `bottom` (360). Use with `v-model:sizes`. */
   const sizes = defineModel<DockedPanelSizes>('sizes', { default: () => ({}) })
@@ -55,6 +60,11 @@
     /** The content's own controls, before the panel's. */
     'header-actions'?(): unknown
   }>()
+
+  const side = computed({
+    get: () => sideOf(sideModel.value),
+    set: (next) => (sideModel.value = next)
+  })
 
   const attrs = useAttrs()
   const { t } = useTranslate({ dockedPanel: en.dockedPanel })
@@ -76,12 +86,13 @@
     docked,
     side,
     sizes,
+    minSizes: () => props.minSizes,
     columnEl,
     columnId: `${uid}-column`,
     testId
   })
 
-  const { covered, endInset } = useDockedPanelEntry(layout, {
+  const { shown, covered, endInset } = useDockedPanelEntry(layout, {
     open,
     pinned,
     side,
@@ -93,11 +104,12 @@
   const covers = computed(() => fullScreen.value && roomy.value)
 
   const close = () => {
-    open.value = false
+    shown.value = false
   }
 
   useDockedPanelEscape({ panelEl, drawerEl, covers, fullScreen, pinned, close })
-  useDockedPanelFocus({ open, panelEl, covers, contentId: () => docked.contentId.value })
+  useDockedPanelFocus({ open, shown, panelEl, covers, contentId: () => docked.contentId.value })
+  const contentHost = useDockedPanelContent([drawerEl, columnEl])
 
   const mounted = ref(open.value)
   watch(open, (value) => {
@@ -122,14 +134,21 @@
     'data-full-screen:border-0! data-full-screen:shadow-none!'
 
   defineExpose({
-    maxSize: () => (mode.value === 'docked' ? maxSize(side.value, docked) : null)
+    /** Largest length the layout leaves at the current side, in pixels; null while the panel is a drawer. */
+    maxSize: () => (mode.value === 'docked' ? maxSize(side.value, docked, props.minSizes) : null),
+    /** Whether the reader sees the panel: open, and not hidden by a narrow layout. */
+    shown: () => shown.value && mode.value !== 'pending',
+    /** Closes the panel when it shows; otherwise opens it, also when a narrow layout hides it. */
+    toggle: () => {
+      shown.value = !shown.value
+    }
   })
 </script>
 
 <template>
   <Drawer
     v-if="mode === 'drawer'"
-    v-model:open="open"
+    v-model:open="shown"
     side="end"
     size="medium"
     :full-screen="covers"
@@ -157,7 +176,6 @@
             <slot name="header-actions" />
           </template>
         </DockedPanelHeader>
-        <slot />
       </div>
     </DrawerContent>
   </Drawer>
@@ -219,8 +237,13 @@
             <slot name="header-actions" />
           </template>
         </DockedPanelHeader>
-        <slot />
       </div>
     </section>
   </Transition>
+  <Teleport
+    v-if="contentHost"
+    :to="contentHost"
+  >
+    <slot />
+  </Teleport>
 </template>

@@ -35,7 +35,7 @@
     interruptErrorText,
     queueItemOf
   } from '@aziontech/ui/utils/ai-chat'
-  import { computed, ref } from 'vue'
+  import { computed, ref, useTemplateRef } from 'vue'
 
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './chat-drawer-copy'
   import { useDrawerComposerFocus } from './composables/use-drawer-composer-focus'
@@ -292,10 +292,20 @@
     const item = props.queue?.find((entry) => entry.id === id)
     if (item) emit('remove-queued', event, item)
   }
+
+  const panel = useTemplateRef('panel')
+
+  defineExpose({
+    /** Whether the reader sees the panel; a narrow window hides a pinned one. */
+    shown: () => panel.value?.shown() ?? false,
+    /** Closes the panel when it shows; otherwise opens it, also while a narrow window hides it. */
+    toggle: () => panel.value?.toggle()
+  })
 </script>
 
 <template>
   <DockedPanel
+    ref="panel"
     v-model:open="open"
     v-model:full-screen="fullScreen"
     :pinned="dock.pinned"

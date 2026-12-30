@@ -16,7 +16,7 @@
     {
       "name": "Pinned",
       "group": "Layout",
-      "summary": "Use when the reader chose to keep the panel: bind `v-model:pinned` and store it. The page reflows beside the panel, and a page change leaves it open.",
+      "summary": "Use when the reader chose to keep the panel: bind `v-model:pinned` and store it. The page reflows beside the panel, and a page change leaves it open. A narrow window hides it and leaves `open` true, so the button reads `shown()` and calls `toggle()`.",
       "file": "pinned.vue"
     },
     {

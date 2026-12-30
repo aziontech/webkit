@@ -5,6 +5,8 @@ import { focusQuietly, focusRegion } from '../../app-layout/lib/focus-region'
 
 export interface UseDockedPanelFocusOptions {
   open: Readonly<Ref<boolean>>
+  /** Whether the reader sees it; a narrow layout hides an open panel. */
+  shown: Readonly<Ref<boolean>>
   /** The docked panel; null while it shows as a drawer, which moves the focus itself. */
   panelEl: Readonly<Ref<HTMLElement | null>>
   contentId: () => string
@@ -28,7 +30,7 @@ export function useDockedPanelFocus(options: UseDockedPanelFocusOptions): void {
     await nextTick()
     await nextTick()
     const panel = options.panelEl.value
-    if (options.open.value && panel && !panel.contains(focusedElement())) focusQuietly(panel)
+    if (options.shown.value && panel && !panel.contains(focusedElement())) focusQuietly(panel)
   }
 
   const leave = async () => {
@@ -49,12 +51,13 @@ export function useDockedPanelFocus(options: UseDockedPanelFocusOptions): void {
     await nextTick()
     frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
-        if (options.open.value && !focusedElement()) focusQuietly(panel)
+        if (options.shown.value && !focusedElement()) focusQuietly(panel)
       })
     })
   }
 
   onScopeDispose(() => frame && cancelAnimationFrame(frame))
   watch(options.covers, () => void keep())
-  watch(options.open, (open) => void (open ? enter() : leave()))
+  watch(options.open, (open) => open && void enter())
+  watch(options.shown, (shown) => !shown && void leave())
 }

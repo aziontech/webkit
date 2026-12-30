@@ -1,6 +1,6 @@
 import { computed, type ComputedRef, type Ref, ref, watch, type WritableComputedRef } from 'vue'
 
-import { useDockedPanels } from '../../docked-panel/composables/use-docked-panels'
+import { useDockedPanelsHost } from '../../docked-panel/composables/use-docked-panels'
 import { pinnedEndWidth } from '../../docked-panel/lib/docked-panels'
 
 export interface UseConsoleLayoutRailReturn {
@@ -15,7 +15,7 @@ export function useConsoleLayoutRail(
   currentPage: Readonly<Ref<string>>,
   roomForNavigation: number
 ): UseConsoleLayoutRailReturn {
-  const { docked } = useDockedPanels()
+  const docked = useDockedPanelsHost()
   const narrow = computed(() => {
     const taken = pinnedEndWidth(docked)
     return taken > 0 && docked.width.value - taken < roomForNavigation

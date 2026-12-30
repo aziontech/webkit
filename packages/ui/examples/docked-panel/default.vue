@@ -7,7 +7,7 @@
   import Field from '@aziontech/ui/field-root'
   import PageHeader from '@aziontech/ui/page-header'
   import Textarea from '@aziontech/ui/textarea'
-  import { ref } from 'vue'
+  import { ref, useTemplateRef } from 'vue'
 
   const navigation: ConsoleLayoutNavGroup[] = [
     {
@@ -19,6 +19,7 @@
     }
   ]
 
+  const panel = useTemplateRef('panel')
   const open = ref(false)
   const notes = ref('')
 </script>
@@ -35,8 +36,8 @@
         label="Notes"
         variant="outline"
         size="medium"
-        :aria-expanded="open"
-        @click="open = !open"
+        :aria-expanded="panel?.shown() ?? false"
+        @click="panel?.toggle()"
       />
     </template>
 
@@ -55,6 +56,7 @@
 
     <template #docked-panels>
       <DockedPanel
+        ref="panel"
         v-model:open="open"
         title="Notes"
       >

@@ -3,11 +3,11 @@ name: app-layout
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 16
+spec_version: 17
 template: 2
-checksum: d49b18fc64be7d890f320e15ef1a968fcffb8f53d51ad20336d1fed7b5e887a5
+checksum: afbf2ce7e008a917fc3b17d5992b9c558b90f3e87a9165fdf5f23d7aa37686dc
 created: 2026-11-11
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 ---
 
 # AppLayout — Component Spec
@@ -173,7 +173,7 @@ The only events are the `update:*` of the models above.
 - `data-split-panel-position` on the root: `bottom` | `side` (always `bottom` while compact).
 - `data-resizing` on the split separator while it is dragged.
 - Fill: while the body holds an element with `data-layout-fill`, the body is a `flex flex-col min-h-0` item of the content region, so a page that fills (a chat, an editor) gets the exact height under the header and scrolls inside itself instead of scrolling the content region.
-- Docked panels: a `DockedPanel` in full screen makes the navigation and the page column `inert`.
+- Docked panels: a `DockedPanel` in full screen makes the navigation and the page column `inert`. Each layout measures itself for its own panels; one nested in the page changes nothing for the panels of the outer one.
 - First render (server and client) is the wide layout; the compact layout applies after mount, once the layout has measured itself.
 
 ## Motion & Animations

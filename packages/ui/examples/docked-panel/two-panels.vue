@@ -7,7 +7,7 @@
   import Field from '@aziontech/ui/field-root'
   import PageHeader from '@aziontech/ui/page-header'
   import Textarea from '@aziontech/ui/textarea'
-  import { ref } from 'vue'
+  import { ref, useTemplateRef } from 'vue'
 
   const navigation: ConsoleLayoutNavGroup[] = [
     {
@@ -25,6 +25,8 @@
     { id: 'domain', text: 'Alex Kim added shop.example.com', time: '11:20' }
   ]
 
+  const notesPanel = useTemplateRef('notes-panel')
+  const activityPanel = useTemplateRef('activity-panel')
   const notesOpen = ref(true)
   const activityOpen = ref(true)
   const notes = ref('')
@@ -42,15 +44,15 @@
         label="Notes"
         variant="outline"
         size="medium"
-        :aria-expanded="notesOpen"
-        @click="notesOpen = !notesOpen"
+        :aria-expanded="notesPanel?.shown() ?? false"
+        @click="notesPanel?.toggle()"
       />
       <Button
         label="Activity"
         variant="outline"
         size="medium"
-        :aria-expanded="activityOpen"
-        @click="activityOpen = !activityOpen"
+        :aria-expanded="activityPanel?.shown() ?? false"
+        @click="activityPanel?.toggle()"
       />
     </template>
 
@@ -69,6 +71,7 @@
 
     <template #docked-panels>
       <DockedPanel
+        ref="notes-panel"
         v-model:open="notesOpen"
         pinned
         title="Notes"
@@ -84,6 +87,7 @@
         </div>
       </DockedPanel>
       <DockedPanel
+        ref="activity-panel"
         v-model:open="activityOpen"
         pinned
         side="bottom"

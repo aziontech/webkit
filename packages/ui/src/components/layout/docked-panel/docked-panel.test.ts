@@ -14,6 +14,7 @@ import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import { withRouter } from '../../../test/test-router'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
+import AppLayout from '../app-layout/app-layout.vue'
 import ConsoleLayout from '../console-layout/console-layout.vue'
 import DockedPanel, { type DockedPanelSide, type DockedPanelSizes } from './docked-panel.vue'
 
@@ -22,6 +23,7 @@ interface PanelState {
   pinned: boolean
   side: DockedPanelSide
   sizes: DockedPanelSizes
+  minSizes?: DockedPanelSizes
   fullScreen: boolean
 }
 
@@ -315,6 +317,112 @@ describe('DockedPanel', () => {
     expect(view.getByRole('textbox', { name: 'Chat draft' })).toHaveValue('Draft')
   })
 
+  it('hands the console over when another panel opens, so nothing stays out of reach', async () => {
+    const chat = panelState({ open: true, fullScreen: true })
+    const events = panelState({ side: 'bottom' })
+    const view = await mountShell({ Chat: chat, Events: events })
+    view.getByRole('textbox', { name: 'Chat draft' }).focus()
+    events.open = true
+    const bottom = await view.findByRole('region', { name: 'Events' })
+    await waitFor(() => expect(document.activeElement).toBe(bottom))
+    expect(chat).toMatchObject({ open: true, fullScreen: false })
+    expect(bottom).not.toHaveAttribute('inert')
+    expect(view.main().closest('[inert]')).toBeNull()
+  })
+
+  it('lets one panel at a time cover the console', async () => {
+    const chat = panelState({ open: true, pinned: true, fullScreen: true })
+    const events = panelState({ open: true, pinned: true, side: 'bottom' })
+    const view = await mountShell({ Chat: chat, Events: events })
+    chat.fullScreen = true
+    await settle()
+    events.fullScreen = true
+    await settle()
+    expect(chat.fullScreen).toBe(false)
+    const dialog = view.getByRole('dialog', { name: 'Events' })
+    expect(dialog).not.toHaveAttribute('inert')
+    dialog.focus()
+    await userEvent.keyboard('{Escape}')
+    expect(events).toMatchObject({ open: true, fullScreen: false })
+    expect(view.main().closest('[inert]')).toBeNull()
+  })
+
+  it('never gets smaller than its content asks for', async () => {
+    const chat = panelState({
+      open: true,
+      pinned: true,
+      side: 'bottom',
+      sizes: { bottom: 240 },
+      minSizes: { bottom: 440 }
+    })
+    const view = await mountShell({ Chat: chat })
+    const panel = view.getByRole('region', { name: 'Chat' })
+    const separator = view.getByRole('separator', { name: 'Resize Chat' })
+    expect(box(panel).height).toBe(440)
+    expect(chat.sizes.bottom).toBe(240)
+    expect(separator).toHaveAttribute('aria-valuemin', '440')
+    separator.focus()
+    await userEvent.keyboard('{ArrowUp}{Home}')
+    expect(chat.sizes.bottom).toBe(440)
+
+    chat.minSizes = { bottom: 100, end: 420 }
+    await settle()
+    expect(separator).toHaveAttribute('aria-valuemin', '240')
+    chat.minSizes = { bottom: 440 }
+    await page.viewport(1440, 600)
+    await waitFor(() => expect(box(panel).height).toBe(440))
+    await page.viewport(1440, 420)
+    await waitFor(() => expect(box(panel).height).toBe(420))
+  })
+
+  it.each([
+    ['a width that is not a number', { sizes: { end: Number.NaN } }],
+    ['a width written as text', { sizes: { end: '700' } }],
+    ['no sizes', { sizes: null }],
+    ['an unknown side', { side: 'top' }],
+    ['no side', { side: null }]
+  ])('reads a stored value of %s as the default', async (_name, stored) => {
+    const chat = panelState({ open: true, pinned: true, ...(stored as object) })
+    const view = await mountShell({ Chat: chat })
+    const panel = view.getByRole('region', { name: 'Chat' })
+    expect(box(panel).width).toBe(400)
+    expect(box(panel).right).toBe(1440)
+    expect(panel).toHaveAttribute('data-side', 'end')
+    view.getByRole('separator', { name: 'Resize Chat' }).focus()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(chat.sizes).toEqual({ end: 424 })
+    await userEvent.click(view.button('Move Chat to the bottom'))
+    expect(chat.side).toBe('bottom')
+    expect(box(panel).height).toBe(360)
+  })
+
+  it('measures its own layout when a page nests another one', async () => {
+    const chat = panelState({ open: true, pinned: true })
+    const Shell = defineComponent({
+      render: () =>
+        h(
+          ConsoleLayout,
+          { navigation },
+          {
+            default: () =>
+              h('div', { style: 'height: 300px; width: 480px' }, [
+                h(AppLayout, { compactBelow: 600 }, { default: () => h('p', 'Nested') })
+              ]),
+            'docked-panels': () => panelOf('Chat', chat)
+          }
+        )
+    })
+    const view = render(Shell, { global: { stubs: { transition: false } } })
+    await settle()
+    const panel = await view.findByRole('region', { name: 'Chat' })
+    expect(box(panel).height).toBe(900)
+    expect(view.getByRole('separator', { name: 'Resize Chat' })).toHaveAttribute(
+      'aria-valuemax',
+      '760'
+    )
+    expect(view.container.querySelectorAll('[data-compact]')).toHaveLength(1)
+  })
+
   it('tells its content the largest length the layout leaves at each side', async () => {
     await page.viewport(1280, 800)
     const events = panelState({ open: true, side: 'bottom' })
@@ -459,15 +567,132 @@ describe('DockedPanel', () => {
       await page.viewport(390, 844)
       const chat = panelState({ open: true, pinned: true })
       const view = await mountShell({ Chat: chat })
-      expect(chat.open).toBe(false)
+      expect(chat.open).toBe(true)
       expect(view.queryByRole('dialog')).toBeNull()
+      expect(view.queryByRole('textbox', { name: 'Chat draft' })).toBeNull()
     })
 
-    it('closes when the window becomes narrow', async () => {
-      const chat = panelState({ open: true, pinned: true })
+    it('closes a floating panel when the window becomes narrow', async () => {
+      const chat = panelState({ open: true })
       await mountShell({ Chat: chat })
       await page.viewport(820, 900)
       await waitFor(() => expect(chat.open).toBe(false))
+    })
+
+    it('hides a pinned panel while the window is narrow and brings it back as it was', async () => {
+      const chat = panelState({ open: true, pinned: true })
+      const view = await mountShell({ Chat: chat })
+      const draft = view.getByRole('textbox', { name: 'Chat draft' })
+      await userEvent.fill(draft, 'Why 502?')
+      await page.viewport(820, 900)
+      await waitFor(() => expect(view.queryByRole('region', { name: 'Chat' })).toBeNull())
+      expect(view.queryByRole('dialog')).toBeNull()
+      await waitFor(() => expect(document.activeElement?.id).toMatch(/-content$/))
+      expect(chat).toMatchObject({ open: true, pinned: true })
+
+      await page.viewport(1440, 900)
+      await waitFor(() => expect(view.getByRole('region', { name: 'Chat' })).toBeVisible())
+      expect(view.getByRole('textbox', { name: 'Chat draft' })).toBe(draft)
+      expect(draft).toHaveValue('Why 502?')
+      expect(view.getByRole('region', { name: 'Chat' }).contains(document.activeElement)).toBe(
+        false
+      )
+    })
+
+    it('opens a hidden panel as a drawer with one press, and hides it again when the page changes', async () => {
+      await page.viewport(820, 900)
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: ['/', '/two'].map((path) => ({ path, component: { render: () => h('div') } }))
+      })
+      await router.push('/')
+      const chat = panelState({ open: true, pinned: true })
+      const panel = ref<InstanceType<typeof DockedPanel> | null>(null)
+      const Shell = defineComponent({
+        render: () =>
+          h(
+            ConsoleLayout,
+            { navigation },
+            {
+              actions: () =>
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    'aria-expanded': panel.value?.shown() ?? false,
+                    onClick: () => panel.value?.toggle()
+                  },
+                  'Toggle Chat'
+                ),
+              'docked-panels': () =>
+                h(
+                  DockedPanel,
+                  {
+                    ref: (el) => {
+                      panel.value = el as InstanceType<typeof DockedPanel> | null
+                    },
+                    title: 'Chat',
+                    ...chat,
+                    'onUpdate:open': (value: boolean) => (chat.open = value)
+                  },
+                  { default: () => h('textarea', { 'aria-label': 'Chat draft' }) }
+                )
+            }
+          )
+      })
+      const view = render(Shell, withRouter(router))
+      await settle()
+      const toggle = view.getByRole('button', { name: 'Toggle Chat' })
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      await userEvent.click(toggle)
+      expect(await view.findByRole('dialog', { name: 'Chat' })).toBeVisible()
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+      await router.push('/two')
+      await waitFor(() => expect(view.queryByRole('dialog')).toBeNull())
+      expect(chat.open).toBe(true)
+      await page.viewport(1440, 900)
+      await waitFor(() => expect(view.getByRole('region', { name: 'Chat' })).toBeVisible())
+      await userEvent.click(view.getByRole('button', { name: 'Toggle Chat' }))
+      expect(chat.open).toBe(false)
+    })
+
+    it('gives the side to the panel the reader opens while another is hidden there', async () => {
+      await page.viewport(820, 900)
+      const chat = panelState({ open: true, pinned: true })
+      const notes = panelState({ pinned: true })
+      const view = await mountShell({ Chat: chat, Notes: notes })
+      await userEvent.click(view.button('Toggle Notes'))
+      expect(await view.findByRole('dialog', { name: 'Notes' })).toBeVisible()
+      await page.viewport(1440, 900)
+      await waitFor(() => expect(view.getByRole('region', { name: 'Notes' })).toBeVisible())
+      expect(view.queryByRole('region', { name: 'Chat' })).toBeNull()
+      expect(chat.open).toBe(false)
+    })
+
+    it('keeps the content of the drawer while it is closed and when the window grows', async () => {
+      await page.viewport(820, 900)
+      const chat = panelState()
+      const view = await mountShell({ Chat: chat })
+      await userEvent.click(view.button('Toggle Chat'))
+      const drawer = await view.findByRole('dialog', { name: 'Chat' })
+      const draft = view.getByRole('textbox', { name: 'Chat draft' })
+      expect(drawer.contains(draft)).toBe(true)
+      await waitFor(() => expect(draft).toHaveFocus())
+      await userEvent.fill(draft, 'Why 502?')
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(view.queryByRole('dialog')).toBeNull())
+      expect(view.queryByRole('textbox', { name: 'Chat draft' })).toBeNull()
+
+      await userEvent.click(view.button('Toggle Chat'))
+      await view.findByRole('dialog', { name: 'Chat' })
+      expect(view.getByRole('textbox', { name: 'Chat draft' })).toBe(draft)
+      expect(draft).toHaveValue('Why 502?')
+
+      await page.viewport(1440, 900)
+      const region = await view.findByRole('region', { name: 'Chat' })
+      await waitFor(() => expect(region.contains(draft)).toBe(true))
+      expect(draft).toHaveValue('Why 502?')
     })
   })
 

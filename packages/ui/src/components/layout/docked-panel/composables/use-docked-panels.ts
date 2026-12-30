@@ -1,6 +1,10 @@
 import { computed, type ComputedRef, inject, provide } from 'vue'
 
-import { type DockedPanelsContext, DockedPanelsInjectionKey } from '../injection-key'
+import {
+  type DockedPanelsContext,
+  DockedPanelsHostInjectionKey,
+  DockedPanelsInjectionKey
+} from '../injection-key'
 import { coveringEntry, createDockedPanels } from '../lib/docked-panels'
 
 export interface UseDockedPanelsReturn {
@@ -10,10 +14,16 @@ export interface UseDockedPanelsReturn {
   covered: ComputedRef<boolean>
 }
 
+export function useDockedPanelsHost(): DockedPanelsContext {
+  const docked = createDockedPanels()
+  provide(DockedPanelsHostInjectionKey, docked)
+  return docked
+}
+
 export function useDockedPanels(): UseDockedPanelsReturn {
-  const outer = inject(DockedPanelsInjectionKey, null)
-  const docked = outer ?? createDockedPanels()
-  if (!outer) provide(DockedPanelsInjectionKey, docked)
+  const docked = inject(DockedPanelsHostInjectionKey, null) ?? createDockedPanels()
+  provide(DockedPanelsHostInjectionKey, null)
+  provide(DockedPanelsInjectionKey, docked)
   const covered = computed(() => coveringEntry(docked) !== undefined)
   return { docked, covered }
 }

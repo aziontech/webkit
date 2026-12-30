@@ -2,12 +2,13 @@ import { computed, type ComputedRef, provide, type Ref, ref, watch } from 'vue'
 
 import { ResizableInjectionKey, type ResizablePaneApi } from '../../resizable/injection-key'
 import type { DockedPanelsContext, DockedPanelSide, DockedPanelSizes } from '../injection-key'
-import { DEFAULT_SIZES, maxSize, minSize } from '../lib/docked-panels'
+import { DEFAULT_SIZES, lengthAt, maxSize, minSize } from '../lib/docked-panels'
 
 export interface UseDockedPanelSizeOptions {
   docked: DockedPanelsContext
   side: Readonly<Ref<DockedPanelSide>>
   sizes: Ref<DockedPanelSizes>
+  minSizes: () => DockedPanelSizes
   /** The column the separator resizes. */
   columnEl: Readonly<Ref<HTMLElement | null>>
   columnId: string
@@ -15,11 +16,11 @@ export interface UseDockedPanelSizeOptions {
 }
 
 export function useDockedPanelSize(options: UseDockedPanelSizeOptions): ComputedRef<number> {
-  const min = () => minSize(options.side.value)
-  const max = () => maxSize(options.side.value, options.docked)
+  const min = () => minSize(options.side.value, options.docked, options.minSizes())
+  const max = () => maxSize(options.side.value, options.docked, options.minSizes())
   const clamp = (value: number) => Math.round(Math.min(max(), Math.max(min(), value)))
   const size = computed(() =>
-    clamp(options.sizes.value[options.side.value] ?? DEFAULT_SIZES[options.side.value])
+    clamp(lengthAt(options.sizes.value, options.side.value) ?? DEFAULT_SIZES[options.side.value])
   )
 
   const pane: ResizablePaneApi = {

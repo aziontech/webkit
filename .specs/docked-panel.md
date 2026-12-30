@@ -4,9 +4,9 @@ category: layout
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: 5cbf6f4aedc2d2c94bf1294ff1f539f0a3c4d50cdce1a788b51a1147889c3871
+checksum: 8a9f010d744ab593a8f784d3da39a5f2d25da48e42fb85b71881ac8e82dd6c4e
 created: 2026-12-29
 last_updated: 2026-12-30
 ---
@@ -42,7 +42,8 @@ A panel docked at the inline end or at the bottom of the app shell, for a compan
 - Render each panel once, in the `docked-panels` slot, never inside a page: a page unmounts when the route changes.
 - Store `pinned`, `side` and `sizes` when they change, and `open` only while `pinned`: a floating panel starts closed on the next visit.
 - Start a first-time visitor with the panel closed.
-- Give the control that opens it `aria-expanded`, and close the panel when it is pressed again.
+- Give the control that opens it `aria-expanded`, and close the panel when it is pressed again. When the panel can be pinned, read `shown()` and call `toggle()` there instead of the `open` model: a narrow window hides a pinned panel and leaves `open` true.
+- Say the height the content needs with `minSizes`, so the reader never shrinks the panel until nothing shows.
 - Put at most two controls in `header-actions`; the panel adds its own four.
 - Make the content fill the height and scroll inside itself, and lay it out from its own width (a container query), because the reader changes both.
 - At most two panels at a time: one at the side and one at the bottom.
@@ -85,6 +86,7 @@ A panel docked at the inline end or at the bottom of the app shell, for a compan
 | Prop    | Type     | Default | Required | JSDoc                                                                         |
 | ------- | -------- | ------- | -------- | ----------------------------------------------------------------------------- |
 | `title` | `string` | —       | true     | Heading of the panel; it also names the panel, its controls and its separator. |
+| `minSizes` | `DockedPanelSizes` | `{}` | false | Smallest length in pixels the content works at, at each side. It raises the 360 of the width and the 240 of the height, never past the layout. |
 
 ## v-model
 
@@ -92,10 +94,10 @@ Each two-way value is a named `defineModel`, so its `update:*` event is generate
 
 | Model                 | Type                | Default | Emits               | Notes                                                                                                                            |
 | --------------------- | ------------------- | ------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model:open`        | `boolean`           | `false` | `update:open`       | Whether the panel is open. Closing hides the content and keeps it mounted.                                                       |
+| `v-model:open`        | `boolean`           | `false` | `update:open`       | Whether the panel is open. Closing hides the content and keeps it mounted. It stays true while a narrow layout hides a pinned panel. |
 | `v-model:pinned`      | `boolean`           | `false` | `update:pinned`     | Whether the page reflows beside the panel. False floats it over the page, and a page change closes it.                           |
 | `v-model:side`        | `'end' \| 'bottom'` | `'end'` | `update:side`       | Edge of the layout the panel sits at.                                                                                            |
-| `v-model:sizes`       | `DockedPanelSizes`  | `{}`    | `update:sizes`      | Length in pixels at each side, `{ end?, bottom? }`: the width at the end (400; 360 to 760, leaving the layout at least 560) and the height at the bottom (360; at least 240, leaving the layout at least 200). |
+| `v-model:sizes`       | `DockedPanelSizes`  | `{}`    | `update:sizes`      | Length in pixels at each side, `{ end?, bottom? }`: the width at the end (400; 360 to 760, leaving the layout at least 560) and the height at the bottom (360; at least 240, leaving the layout at least 200). `minSizes` raises both minimums. A length that is not a finite number counts as not set, and an unknown `side` as `end`. |
 | `v-model:full-screen` | `boolean`           | `false` | `update:fullScreen` | Whether the panel covers the whole layout. A page change ends it.                                                                |
 
 ## Exposed
@@ -103,8 +105,10 @@ Each two-way value is a named `defineModel`, so its `update:*` event is generate
 | Method      | Type                   | Notes                                                                                                                                              |
 | ----------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `maxSize()` | `() => number \| null` | Largest length the layout leaves at the current side, in pixels; `null` while the panel is a drawer. It follows the window inside a `computed`. |
+| `shown()`   | `() => boolean`        | Whether the reader sees the panel: open, and not hidden by a narrow layout. For the `aria-expanded` of the control that opens it. |
+| `toggle()`  | `() => void`           | Closes the panel when it shows; otherwise opens it, also when it is hidden by a narrow layout. |
 
-For content that asks for more room than it has: compare it with the length the content needs before setting `sizes`.
+`maxSize` is for content that asks for more room than it has: compare it with the length the content needs before setting `sizes`.
 
 ## Events
 
@@ -116,7 +120,7 @@ The only events are the `update:*` of the models above.
 
 | Slot             | Scope | Notes                                                                                                      |
 | ---------------- | ----- | ---------------------------------------------------------------------------------------------------------- |
-| `default`        | —     | The content, in a column that fills the height under the header. It mounts on the first opening and stays. |
+| `default`        | —     | The content, in a column that fills the height under the header. It mounts on the first opening and stays, docked or as a drawer. |
 | `title-trailing` | —     | A short mark after the title, such as a Preview tag.                                                       |
 | `header-actions` | —     | The content's own controls (New chat, a link to the full page), before the panel's controls.               |
 
@@ -125,11 +129,12 @@ The only events are the `update:*` of the models above.
 - `data-state` on the root: `open` | `closed`.
 - `data-side`: `end` | `bottom`.
 - `data-pinned` while pinned; without it the panel floats: over the page, with a shadow and no backdrop, and the page stays usable.
-- `data-full-screen` while it covers the layout: the rest of the layout is `inert`, and the separator, the side control and the pin are hidden.
+- `data-full-screen` while it covers the layout: the rest of the layout is `inert`, and the separator, the side control and the pin are hidden. One panel covers at a time: when another panel opens or takes the full screen, the first one goes back to its place, so no panel is left out of reach behind it.
 - Two panels: one per side. Opening a panel on a side, or moving it there, closes the panel that was on it; the closed panel keeps its content and opens again as it was. With one at each side, the panel at the end keeps the full height and the one at the bottom ends where it starts, pinned or floating, so neither covers the other.
 - Page change (the current page of the app's router): a floating panel closes, a pinned one stays, and full screen ends.
 - Narrow console: while a pinned panel at the end leaves `console-layout` under 1024 px, its navigation shows as the icon bar (see [`console-layout`](./console-layout.md)).
-- Compact layout, or no layout around it: the panel is a `Drawer` at the end, with no pin, side or resize control. A panel that is open when the layout becomes compact, or that a stored choice would open on a compact layout, closes; the reader opens it again as a drawer.
+- Compact layout, or no layout around it: the panel is a `Drawer` at the end, with no pin, side or resize control. Nothing opens by itself there: a floating panel that is open when the layout becomes compact, or on a layout that starts compact, closes; a pinned one is hidden, keeps `open` true and comes back in its place when the layout is wide again. The reader opens either as a drawer; a page change closes the drawer of a floating panel and hides the pinned one again.
+- Closed, hidden, docked or a drawer, the content is the same mounted element, moved from place to place. A closed drawer gives up its scroll position; everything else in the content stays.
 - First render: nothing shows until the layout has measured itself, so a stored open panel never flashes on a phone.
 
 ## Motion & Animations
@@ -223,4 +228,6 @@ The only events are the `update:*` of the models above.
 Every constraint in [`_constraints.md`](_constraints.md) applies to this component. Read that file before you write or change any of its code.
 
 - Do not mount or unmount the content when the side, the pin or full screen changes: the same element changes place.
+- Do not write `open` when a narrow layout hides a pinned panel: a stored choice would be lost.
+- Do not share the measurements of a layout with an `AppLayout` nested in its page: only `console-layout` and its own `app-layout` share them.
 - Do not write to storage. The models are the app's to keep.

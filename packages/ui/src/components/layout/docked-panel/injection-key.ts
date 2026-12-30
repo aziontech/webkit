@@ -16,12 +16,16 @@ export interface DockedPanelDock {
 /** What a panel publishes to the layout and to the other panels. */
 export interface DockedPanelEntry {
   readonly side: () => DockedPanelSide
+  /** Whether its model says open, also while a narrow layout hides it. */
   readonly open: () => boolean
+  /** Whether it shows docked in the layout now. */
+  readonly docks: () => boolean
   readonly pinned: () => boolean
   readonly fullScreen: () => boolean
   /** Rendered length in pixels: the width at the end, the height at the bottom. */
   readonly size: () => number
   readonly close: () => void
+  readonly endFullScreen: () => void
 }
 
 /** What the layout and its docked panels share. */
@@ -39,3 +43,6 @@ export interface DockedPanelsContext {
 }
 
 export const DockedPanelsInjectionKey: InjectionKey<DockedPanelsContext> = Symbol('DockedPanels')
+
+export const DockedPanelsHostInjectionKey: InjectionKey<DockedPanelsContext | null> =
+  Symbol('DockedPanelsHost')

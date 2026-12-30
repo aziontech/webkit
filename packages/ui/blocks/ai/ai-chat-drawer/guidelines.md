@@ -22,7 +22,7 @@ The generative AI assistant beside the work: the reader is on a resource page an
 
 The block is a `DockedPanel`: it opens floating at the side, over the page and with no backdrop, and the reader pins it, moves it to the bottom, resizes it or takes it to full screen from its header. Nothing mounts again on any of these, so the conversation, the draft and its files, the place in the log and a running response stay. Floating, it closes when the page changes; pinned, it stays. Below the desktop width of the console (1024 px), where there is no room beside the page, it is a modal drawer with no pin, move or resize, and it covers the screen on a phone.
 
-Bind `v-model:open` and `v-model:dock`, and store them so the reader finds the assistant where they left it: `dock` always, `open` only while pinned. A first-time visitor starts with it closed. A panel at the same side, such as Events, replaces it: the assistant closes and opens again as it was.
+Bind `v-model:open` and `v-model:dock`, and store them so the reader finds the assistant where they left it: `dock` always, `open` only while pinned. A first-time visitor starts with it closed. Under 1024 px a pinned assistant is hidden and `open` stays true, so it is back in a wide window: a button that opens it reads `shown()` and calls `toggle()`, both exposed by the block. A panel at the same side, such as Events, replaces it: the assistant closes and opens again as it was.
 
 The page stays usable and undimmed, because the support prompts and the answers talk about it. `parts/sample-console.vue` stands in for the console in the variants; delete it with `sample.ts`.
 
