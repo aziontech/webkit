@@ -109,7 +109,7 @@ It exposes `shown()` (whether the reader sees the panel, for `aria-expanded`) an
 <script setup lang="ts">
   import { ref, watch } from 'vue'
 
-  import EventsPanel, { type EventsPanelDock } from './parts/events-panel.vue'
+  import EventsPanel, { type EventsPanelDock } from './view-events-explorer-events-panel.vue'
   import ViewEventsExplorer, { type EventsExplorerFilters } from './view-events-explorer.vue'
 
   const KEY = 'events-panel'

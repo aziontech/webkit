@@ -155,7 +155,7 @@
         :aria-pressed="selectable ? selected : undefined"
         :aria-disabled="disabled ? 'true' : undefined"
         :data-testid="`${testId}__body`"
-        class="inline-flex min-w-0 items-center gap-(--spacing-2xs) outline-none"
+        class="relative inline-flex min-w-0 items-center gap-(--spacing-2xs) outline-none after:absolute after:inset-x-0 after:inset-y-[min(0rem,calc(50%-12px))] after:content-['']"
       >
         <slot v-if="$slots['default']" />
         <span

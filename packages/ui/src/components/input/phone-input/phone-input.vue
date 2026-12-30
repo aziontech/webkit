@@ -242,7 +242,7 @@
       <SelectTrigger
         :id="triggerId"
         :aria-label="t('phoneInput.dialCode')"
-        class="@max-[21rem]/phone-input:**:data-[slot=value]:hidden"
+        class="@max-[21rem]/phone-input:**:data-[slot=value]:hidden pointer-coarse:@max-[26rem]/phone-input:**:data-[slot=value]:hidden"
         @keydown="onTriggerKeydown"
       >
         <template #leading>

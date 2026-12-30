@@ -67,6 +67,7 @@
     labels.summaryOf(value.value, field)
   const avatarsOf = (field: FilterMenuField): FilterMenuOption[] =>
     pickedAvatars(valuesOf(value.value, field), labels.optionsOf(field))
+  const letterOf = (name: string): string => Array.from(name.trim())[0] ?? ''
 
   const onEdit = (event: MouseEvent | KeyboardEvent, field: FilterMenuField): void => {
     emit('edit', event, field)
@@ -146,7 +147,7 @@
                   :key="String(option.value)"
                   :src="option.avatar || undefined"
                   :alt="option.label"
-                  :label="option.label"
+                  :label="letterOf(option.label)"
                   size="small"
                   :data-stacked="Boolean(avatarsOf(field)[index - 1]?.avatar) || null"
                   class="ring-1 ring-(--bg-surface) not-first:not-data-[stacked]:ms-0.5 data-[stacked]:-ms-1"

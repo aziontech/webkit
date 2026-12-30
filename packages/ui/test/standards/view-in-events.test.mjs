@@ -227,12 +227,14 @@ test('every block words it View in Events', () => {
 
 test('the links of the previews open the last 15 minutes', () => {
   const links = filesOf(BLOCKS, '.vue').flatMap((file) =>
-    [...readFileSync(file, 'utf8').matchAll(/\/real-time-events\?[^"'`]*/g)].map(
-      ([link]) => `${nameOf(file)}: ${link}`
-    )
+    [
+      ...readFileSync(file, 'utf8').matchAll(
+        /\/real-time-events\?(?:\$\{new URLSearchParams\(\{[^}]*\}\)\}|[^"'`])*/g
+      )
+    ].map(([link]) => `${nameOf(file)}: ${link}`)
   )
   assert.deepEqual(
-    links.filter((link) => !link.endsWith('period=15m')),
+    links.filter((link) => !/(?:period=15m|period: '15m' \}\)\})$/.test(link)),
     []
   )
 })

@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 14
 template: 2
-checksum: f3b56a546904c7cc18c7bab293ed5815d23af06b68edfd2437e68340944a6c92
+checksum: 49041838c3cc5ca02889a9dd0fc1470fb00a1edb577365e7ad468c3c00bf6c05
 created: 2026-11-14
 last_updated: 2026-12-30
 ---
@@ -126,7 +126,7 @@ with no `fields` read the table context instead: their fields come from the tabl
 through the table (`filter-remove`), and activating one reopens `TableFilter type="menu"` at the
 field. That is the one applied-filters row of a table.
 
-- `filter-menu-chip-group/filter-menu-chip-group.vue`: One filled, clickable, removable `Chip` per applied field, in `fields` order, inside a `role="group"` named `Applied filters`. Each chip reads `<field label>` (muted) + up to three option avatars (when the picked options carry `avatar`; the next one overlaps a photo, and sits 2px after initials so it never covers them) + the first value's label + `+N` (muted) when more values are picked. The chips are `size="small"` (24 px), smaller than the 32 px controls above them. All the chips sit on one line, whatever their number: the strip scrolls sideways inside the width of the filter, with no scrollbar and a fade on each edge that has more chips. On a mouse an arrow (`filterMenu.previous`, `filterMenu.next`) sits over each such edge and moves about one view on; a trackpad and a wheel with Shift scroll it too. On touch the arrows are hidden and a finger scrolls it. A new chip scrolls into view; removing one leaves the scroll position alone. Chips enter, leave and reflow with a `TransitionGroup`. Renders nothing when no field is applied.
+- `filter-menu-chip-group/filter-menu-chip-group.vue`: One filled, clickable, removable `Chip` per applied field, in `fields` order, inside a `role="group"` named `Applied filters`. Each chip reads `<field label>` (muted) + up to three option avatars (when the picked options carry `avatar`; the next one overlaps a photo, and sits 2px after initials so it never covers them; initials show one letter, because two do not fit the 16px avatar of a small chip) + the first value's label + `+N` (muted) when more values are picked. The chips are `size="small"` (24 px), smaller than the 32 px controls above them. All the chips sit on one line, whatever their number: the strip scrolls sideways inside the width of the filter, with no scrollbar and a fade on each edge that has more chips. On a mouse an arrow (`filterMenu.previous`, `filterMenu.next`) sits over each such edge and moves about one view on; a trackpad and a wheel with Shift scroll it too. On touch the arrows are hidden and a finger scrolls it. A new chip scrolls into view; removing one leaves the scroll position alone. Chips enter, leave and reflow with a `TransitionGroup`. Renders nothing when no field is applied.
   - Props: `fields?: FilterMenuField[]` (default `[]`: the same array the menu receives; empty inside a DataTable reads the table's filter fields and filters).
   - v-model: `Record<string, FilterMenuValue[]>` (default `{}`); removing a chip deletes the field's key.
   - Events: `edit: [event: MouseEvent | KeyboardEvent, field: FilterMenuField]` (a chip was activated; the linked menu opens at the field), `remove: [event: MouseEvent, field: FilterMenuField]` (a chip's remove button was pressed; the model loses the field).

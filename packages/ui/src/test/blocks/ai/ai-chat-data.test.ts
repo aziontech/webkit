@@ -177,7 +177,7 @@ describe('ai/ai-chat composer settings', () => {
 })
 
 describe('ai/ai-chat-drawer data', () => {
-  it('asks about the context that is picked', () => {
+  it('asks about the context that is picked', async () => {
     render(AiChatDrawer, {
       props: {
         open: true,
@@ -185,7 +185,7 @@ describe('ai/ai-chat-drawer data', () => {
         contextKey: 'web-app'
       }
     })
-    expect(document.body.textContent).toContain('Ask about web-app')
+    await waitFor(() => expect(document.body.textContent).toContain('Ask about web-app'))
     expect(document.body.textContent).not.toContain('Ask about storefront')
     expect(
       document.body.querySelector(
@@ -194,9 +194,9 @@ describe('ai/ai-chat-drawer data', () => {
     ).not.toBeNull()
   })
 
-  it('asks the assistant in general when no context is picked', () => {
+  it('asks the assistant in general when no context is picked', async () => {
     render(AiChatDrawer, { props: { open: true, contexts: [], contextKey: '' } })
-    expect(document.body.textContent).toContain('Ask the AI assistant')
+    await waitFor(() => expect(document.body.textContent).toContain('Ask the AI assistant'))
   })
 
   it('reports the voice session through v-model:voiceActive', async () => {

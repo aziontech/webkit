@@ -7,7 +7,7 @@ spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2048-5713
   node_id: 2048:5713
-checksum: 838c49888d27dfe518af9dc7fa08acc0adf36e5e28107f570341ea8a03253bc5
+checksum: eef69103d74fa35e509f0dfec36f7538d6fb9027a0bf22949fc21e9402702f7b
 created: 2026-11-10
 last_updated: 2026-12-30
 ---
@@ -112,7 +112,7 @@ Masks: `#` is a digit slot and every other character is a literal. Digits are al
 - `invalid`, `disabled` and `required` combine the prop with the enclosing `Field`.
 - The dial-code `Select` is disabled while the control is `disabled` and read-only while it is `readonly`: its country and dial code keep full contrast, the trigger stays focusable with `aria-readonly`, and the list does not open.
 - The closed trigger mirrors a row of the list: the country's flag in the trigger's `#leading` slot, its name as the value (truncated with an ellipsis when the trigger is narrow), and its dial code in muted text in the trigger's `#trailing` slot at the inline end, which never shrinks. The country part sizes to its content and takes at most 60% of the field, so the number keeps at least 40%.
-- Narrow fields: the root is a size container (`@container/phone-input`); below 21rem (336px) the trigger hides the country name (`data-slot="value"`) and shows only the flag and the dial code, so phones from 320 to 430px keep room to type the number. The open list always shows the full names, and the trigger keeps its accessible name.
+- Narrow fields: the root is a size container (`@container/phone-input`); below 21rem (336px) the trigger hides the country name (`data-slot="value"`) and shows only the flag and the dial code (below 26rem, 416px, on a coarse pointer, where the text is 16px), so phones from 320 to 430px keep room to type the number. The open list always shows the full names, and the trigger keeps its accessible name.
 - Opening the list: the selected country is the active option. When it is already in view the list does not scroll; otherwise the list scrolls so the selected country sits at the top of the list, under its scroll padding, never centred.
 - Completeness is reported through `phone-change`, never rendered.
 - Searching the dial-code list announces the outcome through the shared polite live region (`useAnnouncer`): the number of countries that match (`phoneInput.results`). When none does, the list hands `noMatch` to `SelectContent`, whose shared `ListState` shows the no-match line outside the `listbox` and announces it once; the control draws no no-match row of its own.

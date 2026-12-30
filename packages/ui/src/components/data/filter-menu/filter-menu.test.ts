@@ -309,6 +309,11 @@ describe('FilterMenu', () => {
       expect(owner.textContent).toContain('Author')
       expect(owner.textContent).toContain('Jane Doe')
       expect(owner.textContent).toContain('+2')
+      expect(
+        [...owner.querySelectorAll('[data-slot="avatar"]')].map((avatar) =>
+          avatar.textContent?.trim()
+        )
+      ).toEqual(['J', 'J', 'P'])
       expect(byTestId('filter-menu-chip-group__chip-status')?.textContent).toContain('Live')
       expect(byTestId('filter-menu-chip-group__chip-modified')).toBeNull()
     })

@@ -22,7 +22,7 @@ afterEach(() => cleanup())
 const DICTATION = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window
 
 describe('ai', () => {
-  it('the disclaimer shows only before the first message, at the foot of the page or drawer', () => {
+  it('the disclaimer shows only before the first message, at the foot of the page or drawer', async () => {
     const shared =
       'The AI assistant can make mistakes. Check important information before you act on it.'
     const started: AiChatMessage[] = [
@@ -40,9 +40,8 @@ describe('ai', () => {
     chatStarted.unmount()
 
     const drawer = render(AiChatDrawer, { props: { open: true } })
-    expect(drawer.getByTestId('prompt-input__hint').textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      shared
-    )
+    const hint = await drawer.findByTestId('prompt-input__hint')
+    expect(hint.textContent?.replace(/\s+/g, ' ').trim()).toBe(shared)
     drawer.unmount()
 
     const drawerStarted = render(AiChatDrawer, { props: { open: true, messages: started } })
@@ -160,7 +159,7 @@ describe('ai', () => {
       [AiActionApproval, sampleApprovalProps]
     ] as const) {
       const view = render(block as Component, { props: { ...props } })
-      const box = view.getByTestId('prompt-input__box')
+      const box = await view.findByTestId('prompt-input__box')
       const buttons = within(box).getAllByRole('button')
       expect(buttons[0]).toHaveAccessibleName('Attach files')
       expect(buttons.at(-1)).toHaveAccessibleName('Start voice conversation')

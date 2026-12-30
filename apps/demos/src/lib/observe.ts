@@ -309,7 +309,7 @@ const filtersAt = (query: LocationQueryRaw, prefix = '') =>
     })
   ) as EventsExplorerFilters
 
-export const eventFilters = (query: LocationQueryRaw): EventsExplorerFilters => {
+const eventFilters = (query: LocationQueryRaw): EventsExplorerFilters => {
   const filters: EventsExplorerFilters = { period: [defaultPeriod], ...filtersAt(query) }
   for (const key of Object.keys(subjects) as EventSubject[]) {
     const [name] = filters[key] ?? []
