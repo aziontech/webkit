@@ -356,7 +356,7 @@
                                 :value="column.name"
                               >
                                 <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-                                  <span class="text-label-code-sm">{{ column.name }}</span>
+                                  <span class="text-field-code">{{ column.name }}</span>
                                   <span class="truncate text-body-xs text-(--text-muted)"
                                     >{{ column.type
                                     }}{{

@@ -6509,7 +6509,7 @@
             "../lib/column-types": "./edit-schema.column-types",
             "../lib/schema-copy": "./edit-schema.schema-copy"
           },
-          "checksum": "sha256:d67de474f5f2d8452948fba918958a5df2dfb6f380221b26054a2e63746eb5f7"
+          "checksum": "sha256:766d93fd554fb432907b36703e73c75ef4609c4d327858d568583dcde8039913"
         },
         {
           "path": "src/blocks/edit-schema-create-table-columns.vue",
@@ -8861,7 +8861,7 @@
             "../marketplace-copy": "./view-marketplace.marketplace-copy",
             "../view-marketplace.vue": "./view-marketplace.vue"
           },
-          "checksum": "sha256:80a95cca136936022b39c2c56e67243fca49812bb745aa062a790132067a5013"
+          "checksum": "sha256:60412020c910f8d1033ac55434d973885fb0817a9c8a20ddbff8a737526d171d"
         },
         {
           "path": "src/blocks/view-marketplace-integration-drawer.vue",
@@ -9054,7 +9054,7 @@
             "./import-preview.vue": "./view-query-editor-import-preview.vue",
             "./query-leave-dialog.vue": "./view-query-editor-query-leave-dialog.vue"
           },
-          "checksum": "sha256:54abee344685231366e23996b982e0cf73cb654915b003699fb657742aa735e9"
+          "checksum": "sha256:0040817b028f872e02e09df5d410e911512fc5c9a7a09b17a1f89bbb2a8c8afa"
         },
         {
           "path": "src/blocks/view-query-editor-import-preview.vue",
