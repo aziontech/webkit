@@ -61,12 +61,14 @@
     clearTimeout(runTimer)
     toast.dismiss(RUN_TOAST)
   })
+
+  const eventsHref = `/real-time-events?${new URLSearchParams({ application: buildApplication.name, period: '15m' })}`
 </script>
 
 <template>
   <ApplicationBuildPage
     :application="buildApplication"
-    :events-href="`/real-time-events?application=${buildApplication.name}&period=15m`"
+    :events-href="eventsHref"
     :versions="buildApplicationVersions"
     :deployments="buildApplicationDeployments"
     :token="buildToken"

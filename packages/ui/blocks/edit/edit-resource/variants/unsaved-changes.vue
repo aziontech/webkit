@@ -6,11 +6,11 @@
   import { policyModules, policyTabs } from '../lib/resource-options'
   import PolicyGroups from '../parts/policy-groups.vue'
   import SettingsTabPage from '../parts/settings-tab-page.vue'
-  import { samplePolicy, samplePolicyProjectName } from '../sample'
+  import { sampleEventsHref, samplePolicy, samplePolicyProjectName } from '../sample'
 
   const groupsEl = ref<InstanceType<typeof PolicyGroups> | null>(null)
   const menu = resourceMenu(RESOURCE_COPY, {
-    eventsHref: `/real-time-events?firewall=${samplePolicy.name}&period=15m`
+    eventsHref: sampleEventsHref('firewall', samplePolicy.name)
   })
   const activeTab = ref('main-settings')
 

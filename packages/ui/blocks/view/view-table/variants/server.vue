@@ -5,12 +5,15 @@
 
   const fetchPage = sampleFetch(sampleResources)
   const exportAll = sampleExportAll(sampleResources)
+
+  const eventsHref = (row: { name: string }) =>
+    `/real-time-events?${new URLSearchParams({ resource: row.name, period: '15m' })}`
 </script>
 
 <template>
   <ViewTable
     :fetch="fetchPage"
-    :events-href="(row) => `/real-time-events?resource=${row.name}&period=15m`"
+    :events-href="eventsHref"
     :export-all="exportAll"
   />
 </template>

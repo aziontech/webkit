@@ -580,7 +580,7 @@ const highlight = (
 ): Highlight => ({
   ...fields,
   product: product[0],
-  href: `/metrics/${product[1]}?view=${product[2]}`,
+  href: `/metrics/${product[1]}?${new URLSearchParams({ view: product[2] })}`,
   dataset: product[3],
   measure: product[4],
   series: seriesOf(entries)

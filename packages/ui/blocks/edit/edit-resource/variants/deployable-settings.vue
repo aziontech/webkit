@@ -7,6 +7,7 @@
     sampleDeployableRecord,
     sampleDeployableRevocationLists,
     sampleDeployableTrustedCas,
+    sampleEventsHref,
     sampleLinkedEnvironments
   } from '../sample'
 
@@ -42,7 +43,7 @@
     :linked-environments="sampleLinkedEnvironments"
     :trusted-cas="sampleDeployableTrustedCas"
     :revocation-lists="sampleDeployableRevocationLists"
-    :events-href="`/real-time-events?workload=${sampleDeployableRecord.name}&period=15m`"
+    :events-href="sampleEventsHref('workload', sampleDeployableRecord.name)"
     :loading="loading"
     :deleting="deleting"
     @submit="onSubmit"

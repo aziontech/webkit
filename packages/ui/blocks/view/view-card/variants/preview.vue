@@ -19,12 +19,15 @@
   }
 
   onScopeDispose(() => clearTimeout(timer))
+
+  const eventsHref = (application: { name: string }) =>
+    `/real-time-events?${new URLSearchParams({ application: application.name, period: '15m' })}`
 </script>
 
 <template>
   <ViewCard
     :applications="applications"
-    :events-href="(application) => `/real-time-events?application=${application.name}&period=15m`"
+    :events-href="eventsHref"
     :deleting="deleting"
     @delete="onDelete"
   />

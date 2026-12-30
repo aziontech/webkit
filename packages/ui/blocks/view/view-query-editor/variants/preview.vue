@@ -53,13 +53,15 @@
     })
 
   onScopeDispose(() => clearTimeout(timer))
+
+  const eventsHref = `/real-time-events?${new URLSearchParams({ database: sampleDatabaseName, period: '15m' })}`
 </script>
 
 <template>
   <ViewQueryEditor
     v-model:sql="sql"
     :name="sampleDatabaseName"
-    :events-href="`/real-time-events?database=${sampleDatabaseName}&period=15m`"
+    :events-href="eventsHref"
     :tables="tables"
     :history="history"
     :templates="sampleTemplates"

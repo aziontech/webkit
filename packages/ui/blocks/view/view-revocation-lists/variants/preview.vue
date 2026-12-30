@@ -51,12 +51,15 @@
   }
 
   onScopeDispose(() => clearTimeout(timer))
+
+  const eventsHref = (list: { name: string }) =>
+    `/real-time-events?${new URLSearchParams({ revocationList: list.name, period: '15m' })}`
 </script>
 
 <template>
   <ViewRevocationLists
     :revocation-lists="lists"
-    :events-href="(list) => `/real-time-events?revocationList=${list.name}&period=15m`"
+    :events-href="eventsHref"
     :now="now"
     :saving="saving"
     :deleting="deleting"

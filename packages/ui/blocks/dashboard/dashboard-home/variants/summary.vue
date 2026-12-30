@@ -27,6 +27,9 @@
     _event: Event,
     { value, zone }: { value: SummaryZoneAction; zone: SummaryZone }
   ) => toast.info(messages[value](zone.name), { description: HOME_COPY.zoneIdDescription(zone.id) })
+
+  const eventsHref = (zone: { domain: string }) =>
+    `/real-time-events?${new URLSearchParams({ zone: zone.domain, period: '15m' })}`
 </script>
 
 <template>
@@ -44,7 +47,7 @@
         />
         <SummaryZones
           :zones="sampleSummaryZones"
-          :events-href="(zone) => `/real-time-events?zone=${zone.domain}&period=15m`"
+          :events-href="eventsHref"
           @row-action="onZoneAction"
         />
         <SummaryActivity :activity="sampleSummaryActivity" />

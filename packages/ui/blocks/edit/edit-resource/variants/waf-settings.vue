@@ -2,7 +2,7 @@
   import { onScopeDispose, ref } from 'vue'
 
   import WafSettingsPage from '../parts/waf-settings-page.vue'
-  import { sampleWafRuleSet } from '../sample'
+  import { sampleEventsHref, sampleWafRuleSet } from '../sample'
 
   const loading = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -21,7 +21,7 @@
 <template>
   <WafSettingsPage
     :record="sampleWafRuleSet"
-    :events-href="`/real-time-events?waf=${sampleWafRuleSet.name}&period=15m`"
+    :events-href="sampleEventsHref('waf', sampleWafRuleSet.name)"
     :loading="loading"
     @submit="onSubmit"
   />

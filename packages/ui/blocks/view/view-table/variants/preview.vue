@@ -18,12 +18,15 @@
   }
 
   onScopeDispose(() => clearTimeout(timer))
+
+  const eventsHref = (row: { name: string }) =>
+    `/real-time-events?${new URLSearchParams({ resource: row.name, period: '15m' })}`
 </script>
 
 <template>
   <ViewTable
     :resources="resources"
-    :events-href="(row) => `/real-time-events?resource=${row.name}&period=15m`"
+    :events-href="eventsHref"
     :deleting="deleting"
     @delete="onDelete"
   />

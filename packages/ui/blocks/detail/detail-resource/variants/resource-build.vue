@@ -43,13 +43,15 @@
     clearTimeout(saveTimer)
     clearTimeout(disconnectTimer)
   })
+
+  const eventsHref = `/real-time-events?${new URLSearchParams({ workload: sampleResource.name, period: '15m' })}`
 </script>
 
 <template>
   <ResourceBuildPage
     :name="sampleResource.name"
     :domain="sampleResource.domain"
-    :events-href="`/real-time-events?workload=${sampleResource.name}&period=15m`"
+    :events-href="eventsHref"
     :framework="sampleResource.framework"
     :repository="buildRepository"
     :token="buildToken"

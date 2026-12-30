@@ -18,12 +18,15 @@
   }
 
   onScopeDispose(() => clearTimeout(timer))
+
+  const eventsHref = (page: { name: string }) =>
+    `/real-time-events?${new URLSearchParams({ customPage: page.name, period: '15m' })}`
 </script>
 
 <template>
   <ViewCustomPages
     :custom-pages="customPages"
-    :events-href="(page) => `/real-time-events?customPage=${page.name}&period=15m`"
+    :events-href="eventsHref"
     :deleting="deleting"
     @delete="onDelete"
   />

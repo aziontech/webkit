@@ -31,6 +31,9 @@
     { label: 'Status', empty: 'Not deployed' },
     { label: 'Created', empty: 'Not yet' }
   ]
+
+  const eventsHref = (service: { id: string }) =>
+    `/real-time-events?${new URLSearchParams({ service: service.id, period: '15m' })}`
 </script>
 
 <template>
@@ -113,7 +116,7 @@
       v-for="service in firstDeployServices"
       :key="service.id"
       :service="service"
-      :events-href="`/real-time-events?service=${service.id}&period=15m`"
+      :events-href="eventsHref(service)"
       @select="(event, value) => emit('service-action', event, value, service)"
     />
   </ConfigProvider>

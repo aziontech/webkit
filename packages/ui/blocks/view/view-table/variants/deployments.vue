@@ -58,13 +58,16 @@
   const open = (_event: Event, row: Deployment) => {
     window.location.assign(`/deployments/${row.id}`)
   }
+
+  const eventsHref = (row: { id: string }) =>
+    `/real-time-events?${new URLSearchParams({ deployment: row.id, period: '15m' })}`
 </script>
 
 <template>
   <DeploymentsPage
     docs-href="https://example.com/docs/deployments"
     :deployments="deployments"
-    :events-href="(row) => `/real-time-events?deployment=${row.id}&period=15m`"
+    :events-href="eventsHref"
     :loading="loading"
     :promoting="promoting"
     @refresh="refresh"

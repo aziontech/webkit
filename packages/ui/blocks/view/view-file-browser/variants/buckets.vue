@@ -19,13 +19,16 @@
   }
 
   onScopeDispose(() => clearTimeout(timer))
+
+  const eventsHref = (bucket: { name: string }) =>
+    `/real-time-events?${new URLSearchParams({ bucket: bucket.name, period: '15m' })}`
 </script>
 
 <template>
   <BucketList
     buckets-href="/object-storage"
     :buckets="buckets"
-    :events-href="(bucket) => `/real-time-events?bucket=${bucket.name}&period=15m`"
+    :events-href="eventsHref"
     :deleting="deleting"
     @delete="onDelete"
   />

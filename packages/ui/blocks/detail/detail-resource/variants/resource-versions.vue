@@ -21,7 +21,7 @@
   const tabs = resourceTabsOf(RESOURCE_COPY)
   const menu = resourceMenu(RESOURCE_COPY, {
     addressed: true,
-    eventsHref: `/real-time-events?workload=${sampleResource.name}&period=15m`
+    eventsHref: `/real-time-events?${new URLSearchParams({ workload: sampleResource.name, period: '15m' })}`
   })
   const activeTab = ref('versions')
   const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
