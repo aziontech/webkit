@@ -144,16 +144,19 @@ const hit = (page: Page) =>
     .then(() => '')
     .catch((error: Error) => /<[^>]+>.*intercepts/.exec(error.message)?.[0] ?? 'it never lands')
 
+export type Part = { index: number; of: number }
+
 export async function findDeadClicks(
   page: Page,
   open: () => Promise<void>,
-  area: Area = 'page'
+  area: Area = 'page',
+  part: Part = { index: 0, of: 1 }
 ): Promise<{ clicked: string[]; dead: DeadClick[] }> {
   const relist = () =>
     page.evaluate(list, { mark: MARK, shell: SHELL, area }).catch((): string[] => [])
   await open()
   const address = page.url()
-  const controls = await relist()
+  const controls = (await relist()).filter((_, at) => at % part.of === part.index)
   const dead: DeadClick[] = []
   const clicked: string[] = []
   let outside = 0

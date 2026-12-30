@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, type Page, test } from '@playwright/test'
 
-import { type Area, findDeadClicks } from './dead-clicks'
+import { type Area, findDeadClicks, type Part } from './dead-clicks'
 import { DEMOS, prepare } from './lib'
 import { expectAlignedStarts } from './probe-checks'
 
@@ -15,6 +15,7 @@ const index = JSON.parse(readFileSync(join(ROOT, 'packages/ui/catalog/demos.json
 const PAGES = index.routes.flatMap((route) => (route.url ? [route.url] : []))
 const WIDTHS = [390, 1280]
 const LEVELS = ['AI', 'Build']
+const PARTS: Record<string, number> = { '/console/create': 3 }
 
 test.describe.configure({ timeout: 180_000 })
 
@@ -26,21 +27,25 @@ const openAt = (page: Page, path: string) => async () => {
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined)
 }
 
-async function expectLiveControls(page: Page, open: () => Promise<void>, area: Area) {
-  const { clicked, dead } = await findDeadClicks(page, open, area)
+async function expectLiveControls(page: Page, open: () => Promise<void>, area: Area, part?: Part) {
+  const { clicked, dead } = await findDeadClicks(page, open, area, part)
   test.info().annotations.push({ type: 'clicks', description: `${clicked.length} clicked` })
   expect(lines(dead), 'a click on these controls changes nothing').toEqual([])
 }
 
 for (const path of PAGES) {
   for (const width of WIDTHS) {
-    test(`every control of ${path} answers a click ${width}`, async ({ page }) => {
-      await prepare(page, { theme: 'light', width })
-      const open = openAt(page, path)
-      await open()
-      await expectAlignedStarts(page, expect.configure({ soft: true }))
-      await expectLiveControls(page, open, 'page')
-    })
+    const of = PARTS[path] ?? 1
+    for (let index = 0; index < of; index++) {
+      const part = of > 1 ? ` part ${index + 1} of ${of}` : ''
+      test(`every control of ${path} answers a click ${width}${part}`, async ({ page }) => {
+        await prepare(page, { theme: 'light', width })
+        const open = openAt(page, path)
+        await open()
+        await expectAlignedStarts(page, expect.configure({ soft: true }))
+        await expectLiveControls(page, open, 'page', { index, of })
+      })
+    }
   }
 }
 
