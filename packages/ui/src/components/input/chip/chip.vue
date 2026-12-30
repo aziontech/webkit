@@ -112,6 +112,10 @@
     'data-[selected]:bg-(--bg-selected) data-[selected]:border-(--border-selected) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)'
 
+  const BODY_CLASS =
+    'relative inline-flex min-w-0 items-center gap-(--spacing-2xs) outline-none after:absolute after:inset-x-0 ' +
+    "after:inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:after:inset-y-[min(0rem,calc(50%-22px))] after:content-['']"
+
   const REMOVE_CLASS =
     'relative inline-flex shrink-0 items-center justify-center rounded-full text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none enabled:hover:bg-(--bg-hover) enabled:hover:text-(--text-default) focus-ring-offset ' +
@@ -155,7 +159,7 @@
         :aria-pressed="selectable ? selected : undefined"
         :aria-disabled="disabled ? 'true' : undefined"
         :data-testid="`${testId}__body`"
-        class="relative inline-flex min-w-0 items-center gap-(--spacing-2xs) outline-none after:absolute after:inset-x-0 after:inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:after:inset-y-[min(0rem,calc(50%-22px))] after:content-['']"
+        :class="BODY_CLASS"
       >
         <slot v-if="$slots['default']" />
         <span

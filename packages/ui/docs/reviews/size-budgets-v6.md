@@ -9453,4 +9453,3 @@ Budget-raise: docked-panel 38.3 KB → 38.65 KB (measured 38.6 KB): one helper r
 Budget-raise: multi-select 46.1 KB → 46.15 KB (measured 46.11 KB): one text size per kind of field (A12-TEXT-1).
 Budget-raise: filter-menu 46.9 KB → 46.95 KB (measured 46.91 KB): the one-line strip of applied filters with its fades and arrows (A12-CHIPS-1).
 Budget-raise: filter-menu-chip-group 25.15 KB → 25.2 KB (measured 25.17 KB): the one-line strip of applied filters with its fades and arrows (A12-CHIPS-1).
-
