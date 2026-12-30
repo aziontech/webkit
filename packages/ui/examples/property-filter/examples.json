@@ -14,6 +14,12 @@
       "file": "disabled.vue"
     },
     {
+      "name": "ManyFilters",
+      "group": "Behavior",
+      "summary": "Use it to see a long query. The tokens stay on one line under the field and scroll sideways, with a fade on each side that has more and an arrow there on a mouse; the Tab and arrow keys bring each token into view. Clear filters stays beside the strip, always in reach.",
+      "file": "many-filters.vue"
+    },
+    {
       "name": "QueryMode",
       "group": "Behavior",
       "summary": "Use `mode=\"query\"` for people who type queries, such as in a logs or events explorer. It edits one query string (`level = Error AND method = GET`) in a monospaced field. Suggestions follow the word at the caret: a field, then an operator, then a value, then AND or OR, and picking one replaces that word. Enter submits a valid query with its flat token list; an invalid one shows its reason under the field instead.",

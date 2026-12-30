@@ -8,6 +8,8 @@ export const propertyFilter = {
   operators: 'Operators',
   values: 'Values',
   tokens: 'Applied filters',
+  previous: 'Previous filters',
+  next: 'Next filters',
   operation: 'Combine filters',
   matchAll: 'Match all',
   matchAny: 'Match any',

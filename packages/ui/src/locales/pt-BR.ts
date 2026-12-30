@@ -936,6 +936,8 @@ export const ptBR: Messages = {
   },
   filterMenu: {
     label: 'Filtrar',
+    previous: 'Filtros anteriores',
+    next: 'Próximos filtros',
     triggerCount: { one: '{label}, {count} aplicado', other: '{label}, {count} aplicados' },
     searchFields: 'Filtrar por…',
     searchFieldsLabel: 'Buscar campos de filtro',
@@ -1277,6 +1279,8 @@ export const ptBR: Messages = {
   },
   propertyFilter: {
     label: 'Filtrar',
+    previous: 'Filtros anteriores',
+    next: 'Próximos filtros',
     focusShortcut: 'Focar na busca',
     placeholder: 'Filtrar por propriedade ou texto',
     suggestions: 'Sugestões',

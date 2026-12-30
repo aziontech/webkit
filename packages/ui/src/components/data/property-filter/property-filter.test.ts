@@ -230,6 +230,25 @@ describe('PropertyFilter', () => {
     expect(lastQuery(view.emitted())?.tokens).toEqual([])
   })
 
+  it('keeps its tokens on one line, with Clear filters outside the strip that scrolls', async () => {
+    const tokens = Array.from({ length: 12 }, (_, index) => ({
+      propertyKey: 'requests',
+      operator: '=' as const,
+      value: `value-${index}`
+    }))
+    const view = render(PropertyFilter, {
+      props: { properties, query: { tokens, operation: 'and' } }
+    })
+    const strip = view.getByTestId('property-filter__scroller')
+    const fade = strip.parentElement!
+    await waitFor(() => expect(fade.hasAttribute('data-overflow-end')).toBe(true))
+    expect(fade.hasAttribute('data-overflow-start')).toBe(false)
+    expect(strip.contains(view.getByTestId('property-filter__clear'))).toBe(false)
+    strip.scrollLeft = strip.scrollWidth
+    await waitFor(() => expect(fade.hasAttribute('data-overflow-start')).toBe(true))
+    expect(fade.hasAttribute('data-overflow-end')).toBe(false)
+  })
+
   it('speaks a new match count through the page announcer, not a live region of its own', async () => {
     clearAnnouncer()
     const view = render(PropertyFilter, {

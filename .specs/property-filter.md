@@ -3,11 +3,11 @@ name: property-filter
 category: data
 structure: monolithic
 status: implemented
-spec_version: 16
+spec_version: 17
 template: 2
-checksum: e0a821d362ed9d3906719489a92176d1b7757d91c668bec4557f1799477991c8
+checksum: 57c8bc97a1d872a90ed2976360baf703736085191c86bfbd24fb29b26d7d3769
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # PropertyFilter — Component Spec
@@ -167,10 +167,13 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 ## States
 
 - Visual states: `default`, `focus-visible`, `open` (suggestions shown), `disabled`, `invalid` (query mode: after Enter or blur on a query that fails the check, then live until it passes or is cleared)
-- `data-mode` on the field wrapper mirrors `mode`; query mode sets the typed text in the code type through the field's `monospace` prop (`text-label-code-sm`, 16 px `text-label-code-lg` on coarse pointers)
+- `data-mode` on the field wrapper mirrors `mode`; query mode sets the typed text in the code type through the field's `monospace` prop (`text-field-code`, 12 px on a mouse and 16 px on coarse pointers)
 - `aria-expanded` on the field mirrors the open suggestions; `data-active` marks the active option
 - `data-disabled` mirrors the `disabled` prop; while disabled nothing is added, removed or submitted (no `update:query`, no `submit`)
 - `loading` (values): a `Loading values` row with a spinner in the suggestions while `loadValues` is pending, `aria-busy` on the listbox; `error`: a `Could not load values` row when it rejects. A newer call wins over a stale one.
+- Applied filters: All the chips sit on one line, whatever their number: the strip scrolls sideways inside the width of the filter, with no scrollbar and a fade on each edge that has more chips. On a mouse an arrow (`propertyFilter.previous`, `propertyFilter.next`) sits over each such edge and moves about one view on; a trackpad and a wheel with Shift scroll it too. On touch the arrows are hidden and a finger scrolls it. A new chip scrolls into view; removing one leaves the scroll position alone. Clear filters, Add group, the Match toggle and the count stay outside the scroller, so Clear filters is always in reach. The first chip lines up with the start edge of the field.
+- Token chips are `Chip` `size="small"` (24 px), below the field's 32 px on every device, and hold their text to `--container-xs`.
+- `data-overflow-start` / `data-overflow-end` on the strip's fade layer mark a side with more chips.
 - Grouped (`grouped`): each group is a bordered `group` (`data-testid="…__group"`); a pending new group shows a dashed `New group` chip until its first token.
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the suggestion panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
 
@@ -182,6 +185,7 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 | suggestions close | `animate-popup-scale-out`                                         | semantic (110ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
 | option hover      | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 | values loading    | inherits from `Spinner`                                           | inherits from `Spinner`                                | inherits from `Spinner`         |
+| strip arrow       | `animate-fade-in`                                                 | semantic                                               | `motion-reduce:animate-none`    |
 
 ## Tokens
 
@@ -217,6 +221,7 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 - In query mode an invalid query sets `aria-invalid` on the field and adds the message under the field to its `aria-describedby`, after any id the host passed, and the message is spoken through the page's one live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8) when it appears or changes; the token group is not rendered.
 - Keyboard map (tokens mode): typing opens the suggestions; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option or commits the typed text: the whole name of a property (its label or its key, any case, nothing after it) moves on to that property's operators as picking it would, a complete `property operator value` adds that token (with `=` and `!=`, the label of an option, any case, adds that option's value), and other text becomes a free-text token when `freeText`, also when it starts with a property's name (`Status page`); an unfinished operator (`Status !`) or a missing value (`Status =`) adds nothing. Adding a token (by `Enter`, a click or the `value` slot) closes the suggestions, so the list never covers the new token; typing or `ArrowDown` opens them again; `Escape` closes the suggestions, then clears the text; `Backspace` in an empty field removes the last token (with `grouped`: cancels a pending new group first, then removes the last token of the last group).
 - Operator suggestions sit in named `group`s (Equality, Comparison, Text match) inside the listbox; the arrows move across groups as one list.
+- Keyboard map (chip strip): `Tab` reaches every remove button; `ArrowRight` / `ArrowLeft` (swapped under `rtl`), `Home` and `End` move between them. The chip that takes focus scrolls into view. The arrows at the edges are out of the tab order. While the filter is `disabled` and some chips are out of view, the strip itself is a tab stop, so the browser's arrow keys scroll it.
 - Focus after a removal: removing a token moves focus to the remove button now at its place (or the last one); removing the last token and Clear filters return focus to the field with the suggestions closed.
 - `grouped`: each group is a `group` named `Filter group <n>`; its Match all / Match any toggle is named `Combine filters in group <n>`; Add group is a button that returns focus to the field.
 - `value` slot: its wrapper is a `group` named `Value of <property>`; the editor inside owns its own keyboard.
@@ -237,6 +242,8 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 | `propertyFilter.properties`                            | Properties                                                                                    | —             |
 | `propertyFilter.values`                                | Values                                                                                        | —             |
 | `propertyFilter.tokens`                                | Applied filters                                                                               | —             |
+| `propertyFilter.previous`                              | Previous filters                                                                              | —             |
+| `propertyFilter.next`                                  | Next filters                                                                                  | —             |
 | `propertyFilter.operation`                             | Combine filters                                                                               | —             |
 | `propertyFilter.matchAll` / `matchAny`                 | Match all / Match any                                                                         | —             |
 | `propertyFilter.and` / `or`                            | and / or                                                                                      | —             |
@@ -261,17 +268,17 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 
 - Layout: logical utilities only (`ms-auto`, `text-start`, `ps-`/`pe-` from `input`); the suggestions anchor to the start edge of the field.
 - Icons: the filter glyph is not mirrored.
-- Keyboard: `ArrowDown`/`ArrowUp` are not direction-dependent.
+- Keyboard: `ArrowDown`/`ArrowUp` are not direction-dependent; `ArrowLeft`/`ArrowRight` between chips follow the reading direction (`logicalArrowKey`). The chip strip starts on the right, and its fades and arrows follow.
 - User data: suggestion labels sit in `<bdi>` so a value in another script does not reorder the line.
 - Query mode: the query string keeps `dir="auto"` from `input`, so a Latin query stays left-to-right inside a right-to-left page; the message sits at the start and the match count at the end (`ms-auto`).
 - Teleported content: the teleported suggestions listbox binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 
 ## Responsive
 
-- Container queries: `@container/property-filter` on the root; the token row wraps.
-- Narrow (≤ 640 px or a narrow container): the field takes the full width, tokens wrap onto several lines, the count moves to the end of the last line.
-- Touch: options are 44 px high on `pointer: coarse`; on coarse pointers (`pointer-coarse:`) the typed text steps up to 16 px (`text-body-md`, `text-label-code-lg` in query mode), so iOS Safari does not zoom the page on focus; nothing depends on hover.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom; long tokens truncate inside the chip.
+- Container queries: `@container/property-filter` on the root; the row under the field wraps its controls below `--container-3xl`; the chips stay on one line.
+- Narrow (≤ 640 px or a narrow container): the field takes the full width, the chips scroll on one line with Clear filters beside them, and the Match toggle and the count take the next line.
+- Touch: options are 44 px high on `pointer: coarse`; the typed text and the options use `text-field` (`text-field-code` in query mode), 16 px on a coarse pointer, so iOS Safari does not zoom the page on focus. A chip's remove button answers across 24 × 24 px with a mouse and 44 × 44 px on touch, and the gap between the chips keeps two targets apart; nothing depends on hover.
+- Reflow: the page has no horizontal scroll at 320 px and 200 % zoom (only the chip strip scrolls); long tokens truncate inside the chip.
 
 ## Performance
 
@@ -287,6 +294,7 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 - Default: tokens, operation and count.
 - WithCollection: bound to `useCollection` and a `Table`; justified because the binding is the main use.
 - QueryMode: `mode="query"` with a match count; justified because the mode changes the whole interaction.
+- ManyFilters: eight tokens in one narrow field; justified because the strip only scrolls when the tokens outgrow the field.
 - Disabled: applied tokens shown read-only; justified because `disabled` locks every control and the state must be visible.
 - Groups: `grouped` with two groups bound to `useCollection`; justified because nested and / or is a separate interaction (Add group, per-group toggle).
 - AsyncValues: `loadValues` with counts, the loading row and an error, plus a `customValue` date property in the `value` slot; justified because neither the async states nor the slot are reachable from another example.

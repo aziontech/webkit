@@ -9,6 +9,8 @@ import {
   toValue
 } from 'vue'
 
+import { inlineScrollOf } from '../../utils/inline-scroll'
+
 /** How far content runs past each inline edge of a sideways scroller. */
 export interface UseScrollEdgesReturn {
   /** Hidden px past the inline start edge, at most 24; 0 when 4 or less. */
@@ -65,7 +67,7 @@ const columnEdges = (
   el: HTMLElement | null | undefined,
   columns: string
 ): { end: number; inset: number } => {
-  const fade = el ? hidden(el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft)) : 0
+  const fade = el ? hidden(inlineScrollOf(el).end) : 0
   const cells = el && fade > 0 ? Array.from(el.querySelectorAll<HTMLElement>(columns)) : []
   if (!el || cells.length === 0) return { end: fade, inset: 0 }
   const rtl = getComputedStyle(el).direction === 'rtl'
@@ -137,9 +139,9 @@ export function useScrollEdges(
   const measure = (): void => {
     const el = toValue(scroller)
     if (!el) return
-    const offset = Math.abs(el.scrollLeft)
-    start.value = hidden(offset)
-    const fade = hidden(el.scrollWidth - el.clientWidth - offset)
+    const scroll = inlineScrollOf(el)
+    start.value = hidden(scroll.start)
+    const fade = hidden(scroll.end)
     if (!options.columns || fade === 0) {
       end.value = fade
       endInset.value = 0

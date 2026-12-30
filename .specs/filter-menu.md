@@ -3,11 +3,11 @@ name: filter-menu
 category: data
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
-checksum: 3fd8644fdadc037f020b636160815bce7e32c3dfa3339b1c348ac033f8c51e37
+checksum: f3b56a546904c7cc18c7bab293ed5815d23af06b68edfd2437e68340944a6c92
 created: 2026-11-14
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # FilterMenu — Component Spec
@@ -126,7 +126,7 @@ with no `fields` read the table context instead: their fields come from the tabl
 through the table (`filter-remove`), and activating one reopens `TableFilter type="menu"` at the
 field. That is the one applied-filters row of a table.
 
-- `filter-menu-chip-group/filter-menu-chip-group.vue`: One filled, clickable, removable `Chip` per applied field, in `fields` order, inside a `role="group"` named `Applied filters`. Each chip reads `<field label>` (muted) + up to three option avatars (when the picked options carry `avatar`; the next one overlaps a photo, and sits 2px after initials so it never covers them) + the first value's label + `+N` (muted) when more values are picked. Chips enter, leave and reflow with a `TransitionGroup`. Renders nothing when no field is applied.
+- `filter-menu-chip-group/filter-menu-chip-group.vue`: One filled, clickable, removable `Chip` per applied field, in `fields` order, inside a `role="group"` named `Applied filters`. Each chip reads `<field label>` (muted) + up to three option avatars (when the picked options carry `avatar`; the next one overlaps a photo, and sits 2px after initials so it never covers them) + the first value's label + `+N` (muted) when more values are picked. The chips are `size="small"` (24 px), smaller than the 32 px controls above them. All the chips sit on one line, whatever their number: the strip scrolls sideways inside the width of the filter, with no scrollbar and a fade on each edge that has more chips. On a mouse an arrow (`filterMenu.previous`, `filterMenu.next`) sits over each such edge and moves about one view on; a trackpad and a wheel with Shift scroll it too. On touch the arrows are hidden and a finger scrolls it. A new chip scrolls into view; removing one leaves the scroll position alone. Chips enter, leave and reflow with a `TransitionGroup`. Renders nothing when no field is applied.
   - Props: `fields?: FilterMenuField[]` (default `[]`: the same array the menu receives; empty inside a DataTable reads the table's filter fields and filters).
   - v-model: `Record<string, FilterMenuValue[]>` (default `{}`); removing a chip deletes the field's key.
   - Events: `edit: [event: MouseEvent | KeyboardEvent, field: FilterMenuField]` (a chip was activated; the linked menu opens at the field), `remove: [event: MouseEvent, field: FilterMenuField]` (a chip's remove button was pressed; the model loses the field).
@@ -190,12 +190,13 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | panel height between levels             | none: the region takes the new level's height in one step, so no layout property animates           | —                                                                                                      | —                               |
 | row hover / focus                       | `transition-colors`                                                                                 | `duration-fast-02` · `ease-productive-entrance`                                                        | `motion-reduce:transition-none` |
 | chip enters / leaves / reflows          | `TransitionGroup`: `transition` from `scale-90 opacity-0`                                           | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none` |
+| chip strip arrow appears                | `animate-fade-in`                                                                                   | semantic                                                                                               | `motion-reduce:animate-none`    |
 
 ## Tokens
 
 | Region                       | Token (TOKENS.md)       |
 | ---------------------------- | ----------------------- |
-| row and chip text            | `.text-label-sm`        |
+| row and chip text            | rows `.text-field`, chips `.text-label-sm`        |
 | row text                     | `var(--text-default)`   |
 | summary, field label in chip | `var(--text-muted)`     |
 | row hover                    | `var(--bg-hover)`       |
@@ -219,6 +220,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - Pattern: a disclosure button that opens a non-modal dialog (`Popover`, named by a visually hidden `Popover.Title` with the trigger label). Fields are buttons; a `multiple` field's values are `role="checkbox"` buttons with `aria-checked` inside a `role="group"` named by the field; a `single` or `date` field's values are `role="radio"` buttons with `aria-checked` inside a `role="radiogroup"`. The Custom range row is a plain button.
 - Trigger name: the label, plus the count when filters apply (`Filter, 2 applied`); the badge is `aria-hidden`. Field rows read `<field> <summary>`.
 - Keyboard map: `Enter` / `Space` on the trigger toggles the panel; `ArrowDown` / `ArrowUp` move between the rows of the current level and wrap; `Enter` / `Space` on a field row opens its values, on a value row toggles it; focus moves to the first row of every new level; `Tab` / `Shift+Tab` cycle the search box, rows, Back and Clear inside the panel (Popover's trap); `Escape` closes the panel and returns focus to the trigger, or to the chip that opened it while that chip still exists. While the custom range calendar is open, `Escape` closes the calendar first. Clear moves focus to the first row of the level (the search box when no row matches). On a chip, `Enter` / `Space` reopen the menu at its field and the remove button clears it; focus then moves to the next chip's remove button, else the previous one, else the menu's trigger.
+- Keyboard map (chips): `Tab` reaches every chip and its remove button; `ArrowRight` / `ArrowLeft` (swapped under `rtl`), `Home` and `End` move between them, and the one that takes focus scrolls into view.
 - Visible focus: rows and Back use `focus-ring`; the trigger, search box, chips and calendar carry their own rings.
 - Contrast: row text `--text-default` and muted summaries `--text-muted` on the raised surface meet 4.5:1; the check glyph and chevrons are text-colored (3:1 or more).
 - `motion-reduce:transition-none` on every transition above.
@@ -263,8 +265,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 ## Responsive
 
 - Container queries: none; the trigger is a fixed-size button and the panel is sized by `Popover` (between `--container-3xs` and `--container-xs`).
-- Narrow (≤ 640 px or a narrow container): the panel keeps its width and `Popover` keeps it inside the viewport; long labels truncate with the full text in the accessible name; the value list scrolls inside a height cap. Chips wrap to new lines.
-- Touch: rows ≥ 32 px (44 px on `pointer: coarse`); the chips and the trigger use their components' targets; nothing is hover-only.
+- Narrow (≤ 640 px or a narrow container): the panel keeps its width and `Popover` keeps it inside the viewport; long labels truncate with the full text in the accessible name; the value list scrolls inside a height cap. The chips stay on one line and scroll sideways.
+- Touch: rows ≥ 32 px (44 px on `pointer: coarse`), their text `text-field` (12 px on a mouse, 16 px on a coarse pointer); a chip's remove button answers across 24 × 24 px with a mouse and 44 × 44 px on touch, and the gap between the chips keeps two targets apart; nothing is hover-only.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Performance

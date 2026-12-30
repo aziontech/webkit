@@ -8,6 +8,7 @@
   import { useFilterMenuChannel } from '../composables/use-filter-menu-channel'
   import { useFilterMenuLabels } from '../composables/use-filter-menu-labels'
   import { focusAfterRemove, heldRemoveButton, type RemovedChip } from '../lib/chip-focus'
+  import FilterMenuStrip from '../parts/filter-menu-strip.vue'
   import {
     appliedFields,
     clearField,
@@ -96,63 +97,73 @@
 </script>
 
 <template>
-  <TransitionGroup
+  <div
     v-if="chips.length"
     data-slot="filter-menu-chip-group"
     v-bind="$attrs"
-    tag="div"
     role="group"
     :aria-label="t('filterMenu.applied')"
     :data-testid="testId"
-    class="relative flex min-w-0 flex-wrap items-center gap-(--spacing-xs)"
-    move-class="transition duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
-    enter-from-class="scale-90 opacity-0"
-    enter-active-class="transition duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
-    leave-to-class="scale-90 opacity-0"
-    leave-active-class="pointer-events-none absolute transition duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+    class="flex min-w-0 max-w-full"
   >
-    <span
-      v-for="field in chips"
-      :key="field.id"
-      class="inline-flex w-fit max-w-full"
+    <FilterMenuStrip
+      :previous-label="t('filterMenu.previous')"
+      :next-label="t('filterMenu.next')"
+      :test-id="testId"
     >
-      <Chip
-        :data-testid="`${testId}__chip-${field.id}`"
-        :label="field.label"
-        variant="filled"
-        size="medium"
-        clickable
-        removable
-        @click="(event) => onEdit(event, field)"
-        @remove="(event) => onRemove(event, field)"
+      <TransitionGroup
+        tag="div"
+        class="relative flex min-h-(--height-row-sm) w-max items-center gap-(--spacing-xs) pointer-coarse:gap-(--spacing-sm)"
+        move-class="transition duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
+        enter-from-class="scale-90 opacity-0"
+        enter-active-class="transition duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
+        leave-to-class="scale-90 opacity-0"
+        leave-active-class="pointer-events-none absolute transition duration-fast-02 ease-productive-exit motion-reduce:transition-none"
       >
-        <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-          <bdi class="truncate text-(--text-muted)">{{ field.label }}</bdi>
-          <span
-            v-if="avatarsOf(field).length"
-            class="flex shrink-0 items-center"
+        <span
+          v-for="field in chips"
+          :key="field.id"
+          class="inline-flex w-fit max-w-(--container-xs) shrink-0"
+        >
+          <Chip
+            :data-testid="`${testId}__chip-${field.id}`"
+            :label="field.label"
+            variant="filled"
+            size="small"
+            clickable
+            removable
+            @click="(event) => onEdit(event, field)"
+            @remove="(event) => onRemove(event, field)"
           >
-            <Avatar
-              v-for="(option, index) in avatarsOf(field)"
-              :key="String(option.value)"
-              :src="option.avatar || undefined"
-              :alt="option.label"
-              :label="option.label"
-              size="small"
-              :data-stacked="Boolean(avatarsOf(field)[index - 1]?.avatar) || null"
-              class="ring-1 ring-(--bg-surface) not-first:not-data-[stacked]:ms-0.5 data-[stacked]:-ms-1"
-            />
-          </span>
-          <bdi class="truncate">{{ summaryOf(field)?.label }}</bdi>
-          <span
-            v-if="summaryOf(field)?.extra"
-            dir="ltr"
-            class="shrink-0 text-(--text-muted)"
-          >
-            {{ t('filterMenu.more', { count: summaryOf(field)?.extra ?? 0 }) }}
-          </span>
+            <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+              <bdi class="truncate text-(--text-muted)">{{ field.label }}</bdi>
+              <span
+                v-if="avatarsOf(field).length"
+                class="flex shrink-0 items-center"
+              >
+                <Avatar
+                  v-for="(option, index) in avatarsOf(field)"
+                  :key="String(option.value)"
+                  :src="option.avatar || undefined"
+                  :alt="option.label"
+                  :label="option.label"
+                  size="small"
+                  :data-stacked="Boolean(avatarsOf(field)[index - 1]?.avatar) || null"
+                  class="ring-1 ring-(--bg-surface) not-first:not-data-[stacked]:ms-0.5 data-[stacked]:-ms-1"
+                />
+              </span>
+              <bdi class="truncate">{{ summaryOf(field)?.label }}</bdi>
+              <span
+                v-if="summaryOf(field)?.extra"
+                dir="ltr"
+                class="shrink-0 text-(--text-muted)"
+              >
+                {{ t('filterMenu.more', { count: summaryOf(field)?.extra ?? 0 }) }}
+              </span>
+            </span>
+          </Chip>
         </span>
-      </Chip>
-    </span>
-  </TransitionGroup>
+      </TransitionGroup>
+    </FilterMenuStrip>
+  </div>
 </template>

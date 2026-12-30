@@ -26,5 +26,7 @@ export const filterMenu = {
     one: '{count} more value. Type to narrow the list.',
     other: '{count} more values. Type to narrow the list.'
   },
-  applied: 'Applied filters'
+  applied: 'Applied filters',
+  previous: 'Previous filters',
+  next: 'Next filters'
 } as const

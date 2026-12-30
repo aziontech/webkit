@@ -346,6 +346,25 @@ describe('FilterMenu', () => {
       await nextTick()
     })
 
+    it('moves between the chips with ArrowRight, ArrowLeft, Home and End', async () => {
+      mount({ owner: ['jane'], status: ['live'] }, true)
+      const at = (id: string) => byTestId(`filter-menu-chip-group__chip-${id}`)!
+      const stops = ['owner', 'status'].flatMap((id) => [
+        ...at(id).querySelectorAll<HTMLElement>('button')
+      ])
+      const press = async (key: string) =>
+        fireEvent.keyDown(document.activeElement as HTMLElement, { key })
+      stops[0]!.focus()
+      await press('ArrowRight')
+      expect(document.activeElement).toBe(stops[1])
+      await press('ArrowLeft')
+      expect(document.activeElement).toBe(stops[0])
+      await press('End')
+      expect(document.activeElement).toBe(stops.at(-1))
+      await press('Home')
+      expect(document.activeElement).toBe(stops[0])
+    })
+
     it('moves focus to the next chip, then the previous one, then the menu trigger', async () => {
       mount({ owner: ['jane'], status: ['live'], modified: ['7d'] }, true)
       const removeOf = (id: string): HTMLElement =>

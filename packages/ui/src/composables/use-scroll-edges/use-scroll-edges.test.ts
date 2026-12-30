@@ -2,6 +2,7 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import { overscroll } from '../../test/overscroll'
 import { useScrollEdges, type UseScrollEdgesReturn } from './index'
 
 const host = (dir: 'ltr' | 'rtl', sink: { edges?: UseScrollEdgesReturn; el?: HTMLElement }) =>
@@ -49,6 +50,22 @@ describe('useScrollEdges', () => {
 
       el.scrollLeft = dir === 'rtl' ? -300 : 300
       sink.edges?.measure()
+      expect(sink.edges?.start.value).toBe(24)
+      expect(sink.edges?.end.value).toBe(0)
+    }
+  )
+
+  it.each(['ltr', 'rtl'] as const)(
+    'reports no edge on the side iOS stretches (%s)',
+    async (dir) => {
+      const sink: { edges?: UseScrollEdgesReturn; el?: HTMLElement } = {}
+      render(host(dir, sink))
+      await settle()
+      const sign = dir === 'rtl' ? -1 : 1
+      overscroll(sink.el as HTMLElement, sign * -120)
+      expect(sink.edges?.start.value).toBe(0)
+      expect(sink.edges?.end.value).toBe(24)
+      overscroll(sink.el as HTMLElement, sign * 420)
       expect(sink.edges?.start.value).toBe(24)
       expect(sink.edges?.end.value).toBe(0)
     }

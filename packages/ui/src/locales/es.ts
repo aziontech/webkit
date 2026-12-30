@@ -937,6 +937,8 @@ export const es: Messages = {
   },
   filterMenu: {
     label: 'Filtrar',
+    previous: 'Filtros anteriores',
+    next: 'Filtros siguientes',
     triggerCount: { one: '{label}, {count} aplicado', other: '{label}, {count} aplicados' },
     searchFields: 'Filtrar por…',
     searchFieldsLabel: 'Buscar campos de filtro',
@@ -1278,6 +1280,8 @@ export const es: Messages = {
   },
   propertyFilter: {
     label: 'Filtrar',
+    previous: 'Filtros anteriores',
+    next: 'Filtros siguientes',
     focusShortcut: 'Ir a la búsqueda',
     placeholder: 'Filtrar por propiedad o texto',
     suggestions: 'Sugerencias',
