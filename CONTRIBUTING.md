@@ -302,7 +302,7 @@ The list of gates is `GATES` in
 rather than here. In short: the generated files in sync (catalog, llms, runtime `.d.ts`, typed
 exports), the per-page Markdown budget (`llms-size`), naming, migrations and the public API diff, the marketing inventory, blocks, the examples'
 consumer lint, cited names, the spec status, integrity and template, the authoring and authoring-docs
-ratchets, Do / Don't docs Markdown, a test per component, the bundle budget, `complete` (with the
+ratchets, the size of every document (`doc-size`), Do / Don't docs Markdown, a test per component, the bundle budget, `complete` (with the
 size ratchet), look-alikes, duplication, maintainability, type assertions, `lint:quality`, the hook
 and toolkit tests (`test:toolkit` also builds the icon font and fails when an official Azion product
 or Solution has no `az az-<name>` icon, and checks that every locale catalog has every key). The
@@ -430,7 +430,7 @@ only warn (`--profile branch`).
 | Create or change a component or a section | `.specs/<name>.md` (with Purpose, When to use, When NOT to use), the `.vue` and its examples | `catalog.json` imports, with docs and examples | `check:catalog` (fails on a missing doc section), hooks |
 | Create or change a block in `packages/ui/blocks/` | `block.json` (`intents` in English and pt-BR, `skills`, `files`), the `.vue`, `sample.ts`, `variants/`, `guidelines.md` | `catalog.json` `blocks`, the demo copies | `check:blocks` (G1), `check:demos` |
 | Rename, deprecate or remove a component | The spec, with `deprecated: true` / `replaced_by` | The catalog | `cited-names` (G2) |
-| Create or change a skill or a rule | `skills/<name>/SKILL.md` or `rules/<name>.md` at the repo root | The copy in the package (`prepack`) | `cited-names` (G2), `authoring-docs`, `docs-markdown`, invariant tests |
+| Create or change a skill or a rule | `skills/<name>/SKILL.md` or `rules/<name>.md` at the repo root | The copy in the package (`prepack`) | `cited-names` (G2), `authoring-docs`, `doc-size`, `docs-markdown`, invariant tests |
 | Change a token | `packages/theme` | Tokens in the catalog | `validate-tokens` |
 | Add or move an export | The flat entry in `packages/ui/package.json#exports` (`build:exports` writes its typed shape on the branch) | `typesVersions`, the runtime `.d.ts` | `exports`, `js-dts` |
 | Open a new spec | The spec in `status: draft`, `template: 2`, only on your branch | — | `spec-status` (G3): no draft lands on `main`; `check:spec-template` |

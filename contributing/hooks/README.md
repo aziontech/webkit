@@ -90,6 +90,8 @@ PostToolUse hook on `Write|Edit|MultiEdit` of a **root** component `.vue` (`pack
 
 PostToolUse hook on `Write|Edit|MultiEdit` of a skill (`contributing/skills/*/SKILL.md`, `skills/*/SKILL.md`) or an agent (`contributing/agents/*.md`, `agents/*.md`). Blocks when the file breaks [`authoring-docs`](../rules/authoring-docs.md): missing or mismatched frontmatter (`name`, `description`, `scope`, and `enforced_by` on a skill), or a component source file named as an example. Findings recorded in `packages/ui/scripts/authoring-docs-baseline.json` do not block. Engine: [`lib/authoring-docs-checks.mjs`](./lib/authoring-docs-checks.mjs), shared with `check:authoring-docs` in CI.
 
+It also measures every `.md` file of the repository on each write and blocks one over the character limit of its kind, a description over 1,024 characters, or a document in a folder no kind covers. There is no baseline. Limits, registers and generated pages: [`lib/doc-size.mjs`](./lib/doc-size.mjs), shared with `check:doc-size` in CI.
+
 ## Adding a new hook
 
 1. Create `<name>.mjs` in this directory.

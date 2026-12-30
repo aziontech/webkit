@@ -234,6 +234,7 @@ What is missing or wrong, measured on `feat/webkit-ai-ready`:
 | DOC8 | Every kind of piece has its review reading list, and every visual skill has a reader. The pull request text names what was read (a warning until 2027-01-29, blocks from that day). | `check:reading-list`, `check:review-record` | PR | have |
 | REL9 | A `feat`, a `fix` or a breaking change of a published package carries a release note, or says why it needs none. | `check:release-note` | PR | have |
 | DOC6 | The MCP server answers its tests over stdio. | `@aziontech/ui-mcp` tests | PR | have |
+| DOC9 | Every `.md` file is under the character limit of its kind: 24,000 for what an agent follows, 40,000 for a document, no exception recorded. Registers and generated pages are named with their reason. | `check:doc-size`, `toolkit` job | PR | have |
 | DOC7 | A fresh agent picks a sample of 10 components and blocks through the MCP and passes `azion-ui doctor`. | `check-usage.mjs` (needs the API key) | night | tighten |
 
 ### 3.10 The CI itself

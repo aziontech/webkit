@@ -196,7 +196,7 @@ unexpected errors (a hook bug never bricks the workflow) and fail **closed** on 
 | [`validate-naming`](../hooks/validate-naming.mjs) | `Write\|Edit\|MultiEdit` | a name the [naming](../rules/naming.md) standard rejects, added by this write — engine: [`naming-rules.mjs`](../../packages/ui/scripts/lib/naming-rules.mjs) |
 | [`validate-spec-compliance`](../hooks/validate-spec-compliance.mjs) | **Post**ToolUse on component `.vue` | any divergence from the spec: missing/extra prop/event/slot/sub-component, name/testid drift, uncataloged animations, missing `motion-reduce:` |
 | [`enforce-test-exists`](../hooks/enforce-test-exists.mjs) | **Post**ToolUse on a root `.vue` | a root component without its co-located `<name>.test.ts` ([testing](../rules/testing.md)) |
-| [`validate-authoring-docs`](../hooks/validate-authoring-docs.mjs) | **Post**ToolUse on a skill or agent doc | frontmatter that breaks [authoring-docs](../rules/authoring-docs.md) (`name`, `description`, `scope`, `enforced_by`) or a component source path used as an example |
+| [`validate-authoring-docs`](../hooks/validate-authoring-docs.mjs) | **Post**ToolUse on a `.md` file | a skill or agent doc whose frontmatter breaks [authoring-docs](../rules/authoring-docs.md) (`name`, `description`, `scope`, `enforced_by`) or that uses a component source path as an example; any document over its size limit |
 
 **One engine, many surfaces.** The hooks do not own their logic — they call shared
 engines (`authoring-checks`, `token-checks`, `spec-compliance-checks`)

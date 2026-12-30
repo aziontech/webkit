@@ -14,16 +14,28 @@ each skill.
 
 ## The limits
 
+CI holds every limit in this table for every `.md` file of the repository. No file is recorded as an
+exception.
+
 | Text | Target | Limit |
 | --- | --- | --- |
 | `SKILL.md` | 20,000 characters | 24,000 |
 | A file in the skill's `references/` | 20,000 | 24,000 |
-| The `description` of a skill or an agent | 300 to 500 | 1,024 |
-| A rule an app installs | 20,000 | 24,000 |
+| A rule, for an app or for contributors | 20,000 | 24,000 |
+| An agent brief or a command | 20,000 | 24,000 |
+| `AGENTS.md`, `CLAUDE.md` and the `AGENTS.md` block an app installs | as short as it can be | 24,000 |
+| The `description` of a skill, an agent or a command | 300 to 500 | 1,024 |
+| Every other document: README, guide, package docs, spec, block guidelines | 30,000 | 40,000 |
 | What an agent reads before its first task (index and entry skill) | 40,000 | 60,000 |
-| What loads in every session (`AGENTS.md`, `CLAUDE.md`, always-on rules) | as short as it can be | review |
 
 Four characters are about one token.
+
+Two groups have no limit here:
+
+- **Registers.** A record an agent searches and never reads from top to bottom, such as the decision
+  register, the roadmap or a changelog. Each one is named in one list with its reason. A long guide is
+  not a register: split it.
+- **Generated pages.** Their generator has its own check.
 
 ## Practices
 
@@ -121,8 +133,11 @@ and account for every sentence that is gone.
 
 ## What checks them here
 
-- `packages/ui/test/standards/skill-size.test.mjs`: the size of every skill, reference, description
-  and rule.
+- `pnpm --filter @aziontech/ui check:doc-size`: the size of every `.md` file and every description,
+  on every pull request. It walks the files git knows, so a new document is measured with nothing to
+  add, and it fails a document in a folder that has no kind yet. The kinds, the registers and the
+  generated pages are one table in `contributing/hooks/lib/doc-size.mjs`.
+- `contributing/hooks/validate-authoring-docs.mjs`: the same check when an agent writes the file.
 - `packages/ui/test/standards/first-read.test.mjs`: what an app's agent reads before its first task.
 - `packages/ui/test/standards/invariant.test.mjs`: every contributor rule names the files it covers.
 - `packages/ui/test/standards/skill-samples.test.mjs`: the samples compile.

@@ -7,6 +7,8 @@ paths:
   - 'contributing/agents/*.md'
   - 'packages/ui/blocks/**/guidelines.md'
   - 'packages/ui/scripts/build-llms.mjs'
+  - 'contributing/rules/*.md'
+  - 'contributing/commands/*.md'
 ---
 
 # Rule: authoring docs — skills and agents carry conforming frontmatter, name no files as examples
@@ -87,6 +89,21 @@ A skill must **find components through the Azion UI MCP / catalog**, never by po
 
 The current tree carries 7 pre-existing file-as-example references (component-scaffold, structure-decide, reuse-audit) grandfathered in the baseline; every consumer skill is already clean, so a new consumer file-as-example is blocked with zero slack.
 
+## Every document fits its limit
+
+An agent reads these texts whole, so each `.md` file of the repository has a character limit:
+
+- **24,000**: a skill, a skill reference, a rule, a command, an agent brief, any `AGENTS.md` or
+  `CLAUDE.md`.
+- **40,000**: every other document, such as a README, a guide, a spec or a block's `guidelines.md`.
+- **1,024**: the `description` of a skill, an agent or a command.
+
+A text over its limit is split: one task or topic moves to its own file, linked with when to open it.
+Nothing is recorded as an exception and a limit never goes up. Only a register (a record that is
+searched, never read from top to bottom) and a generated page have no limit here, each named with its
+reason in [`lib/doc-size.mjs`](../hooks/lib/doc-size.mjs). How to split a text without losing a rule:
+[`SKILL_PRACTICES.md`](../docs/SKILL_PRACTICES.md).
+
 ## Rendered docs — one pair vocabulary, no task lists, no printed comments
 
 The docs site renders `rules/*.md`, some `skills/*/SKILL.md` (the foundations pages listed in `apps/docs/src/lib/foundations.ts`), every block `guidelines.md` and the spec sections. In every one of those sources, and in every rule and skill the site may render later:
@@ -132,6 +149,7 @@ fails a review file with no reader.
 - Do not set `scope` to anything but `general` (`skills/`, `agents/`) / `ui` (`contributing/`).
 - Do not ship a consumer skill without an `azion-ui-` name prefix, a `status:`, and a `last_updated:`.
 - Do not ship a skill without a non-empty `enforced_by:`, and do not name an enforcer that does not resolve (a non-existent rule, the wrong population's rule, or anything other than `ui-verify` / `review`).
+- Do not raise a size limit, or call a guide a register, to make a long text pass.
 - Do not label an example pair with anything but Do / Don't, colour its icon with a `-foreground` token on a surface, or put a task list in a page the docs site renders.
 - Do not put an `/llms/` prefix in a site Markdown URL, or link a page that does not exist from the package or site Markdown.
 - Do not name a component source file (`.vue`/`.ts`) as an example in a skill, or use `#exports` / a `../src/components/` climb as a component lookup; find components via the MCP/catalog.
@@ -141,6 +159,7 @@ fails a review file with no reader.
 - **[`validate-authoring-docs.mjs`](../hooks/validate-authoring-docs.mjs)** (PostToolUse on `Write|Edit|MultiEdit`) re-reads a written/edited skill or agent doc and blocks (exit 2) on any **new** violation; pre-existing debt is grandfathered via [`authoring-docs-baseline.json`](../../packages/ui/scripts/authoring-docs-baseline.json). Fail-open on error.
 - **[`check-authoring-docs.mjs`](../../packages/ui/scripts/check-authoring-docs.mjs)** is the CI ratchet (the `toolkit` job of [`governance.yml`](../../.github/workflows/governance.yml)) over all four populations; it fails on any introduced key even from an editor that never ran the hook.
 - Both share the single engine **[`lib/authoring-docs-checks.mjs`](../hooks/lib/authoring-docs-checks.mjs)**: one definition, two surfaces, so a push cannot bypass the hook.
+- **Size**: the same hook measures every `.md` file it sees written, and [`check-doc-size.mjs`](../../packages/ui/scripts/check-doc-size.mjs) (the `doc-size` gate and the `toolkit` job, on every pull request, a docs-only one included) measures every `.md` file git knows. Both run [`lib/doc-size.mjs`](../hooks/lib/doc-size.mjs), with no baseline; a document in a folder with no kind fails until the folder gets one.
 - The standard is registered in [`standards.mjs`](../hooks/lib/standards.mjs) (`authoring-docs`), paired to these gates, and the pairing is checked by [`invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs).
 - **Rendered docs**: [`check-docs-markdown.mjs`](../../packages/ui/scripts/check-docs-markdown.mjs) (engine `scripts/lib/docs-markdown.mjs`, the `docs-markdown` gate and the `toolkit` job of [`governance.yml`](../../.github/workflows/governance.yml), plus [`docs-markdown.test.mjs`](../../packages/ui/test/standards/docs-markdown.test.mjs) in the toolkit tests) fails a pair heading or list label other than Do / Don't in `rules/`, `skills/`, `.specs/` and block guidelines, and a task list in a rendered page; [`apps/docs/test/content.test.ts`](../../apps/docs/test/content.test.ts) (`pnpm test:docs`, same gate and job) proves the pipeline drops HTML comments, renders task lists plain and pairs only Do / Don't; the styled `visual` job ([`apps/visual/tests/do-dont.spec.ts`](../../apps/visual/tests/do-dont.spec.ts)) measures every Do / Don't card on every docs page in light and dark: WCAG 2.1 contrast for label, icon, text and code, and the icon in `--success-mark` / `--danger-mark`; [`apca-contrast.test.mjs`](../../packages/theme/test/apca-contrast.test.mjs) holds those marks to the icon target.
 - **`enforced_by` resolution** is enforced by that same [`invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs): it reads both rule populations (`contributing/rules/` and `rules/`), and fails the build if any skill's `enforced_by` entry is not a rule id of its own population, `ui-verify`, or `review`. Presence (`enforced-by-missing`) is caught earlier, write-time and in the ratchet, by the shared engine.

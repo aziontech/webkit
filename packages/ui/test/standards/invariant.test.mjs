@@ -182,6 +182,13 @@ test('authoring-docs hook AND ratchet share the single lib/authoring-docs-checks
   assert.match(ratchet, /authoring-docs-checks\.mjs/, 'ratchet does not import the engine')
 })
 
+test('doc-size: the write-time hook AND the CI gate share the single lib/doc-size engine', () => {
+  const hook = readFileSync(join(ROOT, 'contributing/hooks/validate-authoring-docs.mjs'), 'utf-8')
+  assert.match(hook, /lib\/doc-size\.mjs/, 'hook does not import the engine')
+  const gate = readFileSync(join(ROOT, 'packages/ui/scripts/check-doc-size.mjs'), 'utf-8')
+  assert.match(gate, /lib\/doc-size\.mjs/, 'CI gate does not import the engine')
+})
+
 test('spec-integrity hook AND CI gate share the single lib/spec-integrity engine', () => {
   assert.ok(existsSync(join(ROOT, 'contributing/hooks/lib/spec-integrity.mjs')))
   const hook = readFileSync(join(ROOT, 'contributing/hooks/enforce-spec-exists.mjs'), 'utf-8')
@@ -228,6 +235,7 @@ const CI_ENFORCERS = new Set([
   'check-tests',
   'check-spec-coverage',
   'check-authoring-docs',
+  'check-doc-size',
   'check-docs-markdown',
   'check-complete',
   'check-size-ratchet',

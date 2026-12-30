@@ -708,6 +708,42 @@ group('hook: validate-authoring.mjs built-in strings', () => {
   })
 })
 
+group('hook: validate-authoring-docs.mjs document size', () => {
+  const DOCS_ROOT = mkdtempSync(join(realpathSync(tmpdir()), 'azion-ui-doc-size-'))
+  spawnSync('git', ['init', '-q'], { cwd: DOCS_ROOT })
+  writeFileSync(join(DOCS_ROOT, '.gitignore'), 'notes/\n')
+  const write = (file, size) => {
+    const path = join(DOCS_ROOT, file)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, 'x'.repeat(size))
+    return runHook(
+      'contributing/hooks/validate-authoring-docs.mjs',
+      { tool_name: 'Write', tool_input: { file_path: path } },
+      DOCS_ROOT
+    )
+  }
+  test('blocks a rule over 24,000 characters and names the practice', () => {
+    const r = write('contributing/rules/long.md', 24001)
+    assertEqual(r.code, 2)
+    assertTrue(r.stderr.includes('24,001 characters, over the limit of 24,000'), r.stderr)
+    assertTrue(r.stderr.includes('contributing/docs/SKILL_PRACTICES.md'), r.stderr)
+  })
+  test('blocks a document over 40,000 characters and passes one under it', () => {
+    assertEqual(write('contributing/docs/long.md', 40001).code, 2)
+    assertEqual(write('contributing/docs/short.md', 40000).code, 0)
+  })
+  test('blocks a document in a folder with no kind, not one git ignores', () => {
+    const r = write('handbook/intro.md', 10)
+    assertEqual(r.code, 2)
+    assertTrue(r.stderr.includes('[doc-kind]'), r.stderr)
+    assertEqual(write('notes/intro.md', 50000).code, 0)
+  })
+  test('passes a register of any size', () => {
+    assertEqual(write('ROADMAP.md', 90000).code, 0)
+  })
+  rmSync(DOCS_ROOT, { recursive: true, force: true })
+})
+
 group('hook: validate-references.mjs', () => {
   test('the Code Connect runtime resolves in a .figma.ts template (exit 0)', () => {
     const r = runHook('contributing/hooks/validate-references.mjs', {

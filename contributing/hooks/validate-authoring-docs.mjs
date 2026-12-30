@@ -5,12 +5,16 @@
 // its frontmatter + body match contributing/rules/authoring-docs.md. Blocks (exit 2) on any
 // NEW violation; pre-existing debt is grandfathered via authoring-docs-baseline.json,
 // exactly like validate-spec-compliance reads authoring-baseline.json. Same engine
-// (lib/authoring-docs-checks.mjs) as the CI ratchet. Fail-open on any error.
+// (lib/authoring-docs-checks.mjs) as the CI ratchet. Every other .md file of the repository is
+// measured too: over the character limit of its kind it blocks, with no baseline (lib/doc-size.mjs,
+// the engine of check-doc-size). Fail-open on any error.
 
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { relative, resolve, sep } from 'node:path'
 
 import { scanDoc, docFileKind } from './lib/authoring-docs-checks.mjs'
+import { sizeFindings } from './lib/doc-size.mjs'
 
 const ROOT = process.cwd()
 
@@ -23,6 +27,16 @@ function baselinedKeys() {
   } catch {
     return new Set()
   }
+}
+
+function isIgnored(rel) {
+  return spawnSync('git', ['check-ignore', '-q', '--', rel], { cwd: ROOT }).status === 0
+}
+
+function sizeViolations(rel, content) {
+  if (rel.startsWith('../')) return []
+  const findings = sizeFindings(rel, content)
+  return findings.length && !isIgnored(rel) ? findings : []
 }
 
 function readStdin() {
@@ -48,7 +62,7 @@ async function main() {
 
   const abs = resolve(filePath)
   const rel = relative(ROOT, abs).split(sep).join('/')
-  if (!docFileKind(rel)) process.exit(0)
+  if (!docFileKind(rel) && !rel.endsWith('.md')) process.exit(0)
 
   let content
   try {
@@ -59,17 +73,24 @@ async function main() {
 
   const baseline = baselinedKeys()
   const violations = scanDoc(rel, content).filter((v) => !baseline.has(`${rel}::doc:${v.id}`))
-  if (violations.length === 0) process.exit(0)
+  const sizes = sizeViolations(rel, content)
+  if (violations.length + sizes.length === 0) process.exit(0)
 
   const lines = [`Azion UI authoring-docs validation blocked ${input.tool_name} on ${rel}.`, '']
-  for (const v of violations) lines.push(`  [${v.id}] ${v.message}`)
+  for (const v of [...violations, ...sizes]) lines.push(`  [${v.id}] ${v.message}`)
   lines.push('')
-  lines.push(
-    'These are the doc standards in contributing/rules/authoring-docs.md. Fix the frontmatter ' +
-      '(name==folder/filename, non-empty description, correct scope; consumer skills azion-ui-* + ' +
-      'status + last_updated) or remove the file-as-example reference (find components via the ' +
-      'MCP/catalog). Do not work around the hook.'
-  )
+  if (violations.length)
+    lines.push(
+      'These are the doc standards in contributing/rules/authoring-docs.md. Fix the frontmatter ' +
+        '(name==folder/filename, non-empty description, correct scope; consumer skills azion-ui-* + ' +
+        'status + last_updated) or remove the file-as-example reference (find components via the ' +
+        'MCP/catalog). Do not work around the hook.'
+    )
+  if (sizes.length)
+    lines.push(
+      'The limits and how to split a text: contributing/docs/SKILL_PRACTICES.md. Never raise a ' +
+        'limit or add an exception to pass; CI runs the same check (check:doc-size).'
+    )
   process.stderr.write(lines.join('\n') + '\n')
   process.exit(2)
 }

@@ -143,6 +143,11 @@ export const GATES = [
     steps: [['node', 'scripts/check-authoring-docs.mjs']]
   },
   {
+    id: 'doc-size',
+    label: 'Every document an agent reads under its character limit (no baseline)',
+    steps: [['node', 'scripts/check-doc-size.mjs']]
+  },
+  {
     id: 'docs-markdown',
     label: "Docs Markdown: Do / Don't pairs, no task lists",
     steps: [['node', 'scripts/check-docs-markdown.mjs']]
