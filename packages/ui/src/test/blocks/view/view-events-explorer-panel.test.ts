@@ -3,9 +3,18 @@ import '../../reflow.css'
 import { render, screen, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
+import { h, reactive } from 'vue'
 
+import EventsPanel from '../../../../blocks/view/view-events-explorer/parts/events-panel.vue'
+import SampleConsole from '../../../../blocks/view/view-events-explorer/parts/sample-console.vue'
+import {
+  sampleNow,
+  sampleWorkloadEvents,
+  sampleWorkloadFields
+} from '../../../../blocks/view/view-events-explorer/sample'
 import Panel from '../../../../blocks/view/view-events-explorer/variants/panel.vue'
 import PanelSide from '../../../../blocks/view/view-events-explorer/variants/panel-side.vue'
+import ViewEventsExplorer from '../../../../blocks/view/view-events-explorer/view-events-explorer.vue'
 
 const mount = (block: typeof Panel | typeof PanelSide) =>
   render(block, { global: { stubs: { transition: false } } })
@@ -117,6 +126,89 @@ describe('view/view-events-explorer panel', () => {
     await settledAt(Math.min(without, 440))
     await resize(1280, 1000)
     await settledAt(without)
+  })
+
+  it('never shrinks until fewer than two whole rows show, with the chart and without it', async () => {
+    await resize(1280, 1000)
+    mount(Panel)
+    await settledAt(564)
+    separator().focus()
+    await userEvent.keyboard('{Home}')
+    await settledAt(440)
+    expect(separator()).toHaveAttribute('aria-valuemin', '440')
+    expect(chart()!.getBoundingClientRect().bottom).toBeLessThanOrEqual(1000)
+    await waitFor(() => expect(rowsInView()).toBeGreaterThanOrEqual(2))
+    await userEvent.click(toggle())
+    await waitFor(() => expect(separator()).toHaveAttribute('aria-valuemin', '300'))
+    separator().focus()
+    await userEvent.keyboard('{Home}')
+    await settledAt(300)
+    expect(rowsInView()).toBeGreaterThanOrEqual(2)
+    await userEvent.click(toggle())
+    await settledAt(440)
+    expect(rowsInView()).toBeGreaterThanOrEqual(2)
+  })
+
+  it('holds stored heights to two whole rows, however many lines the filters take', async () => {
+    await resize(1100, 1000)
+    const state = reactive({
+      dock: {
+        pinned: true,
+        side: 'top' as unknown as 'bottom',
+        sizes: { bottom: 40 },
+        chartHeight: Number.NaN
+      },
+      chart: false,
+      filters: { period: ['24h'] } as Record<string, string[]>
+    })
+    render({
+      render: () =>
+        h(SampleConsole, null, {
+          default: () =>
+            h(
+              EventsPanel,
+              { open: true, dock: state.dock, chartOpen: state.chart },
+              {
+                default: ({ chartOpen }: { chartOpen?: boolean }) =>
+                  h(ViewEventsExplorer, {
+                    contained: true,
+                    paging: 'more',
+                    chartOpen,
+                    events: sampleWorkloadEvents,
+                    fields: sampleWorkloadFields,
+                    now: sampleNow,
+                    filters: state.filters
+                  })
+              }
+            )
+        })
+    })
+    await settledAt(300)
+    expect(panel()).toHaveAttribute('data-side', 'bottom')
+    await waitFor(() => expect(rowsInView()).toBeGreaterThanOrEqual(2))
+    state.filters = {
+      period: ['24h'],
+      level: ['Error', 'Warning', 'Info', 'Debug'],
+      source: ['http', 'security', 'services', 'access'],
+      workload: ['storefront', 'a-workload-with-a-long-name', 'another-workload-with-a-long-name'],
+      host: [...new Set(sampleWorkloadEvents.map((event) => String(event.host)))]
+    }
+    await waitFor(() => expect(height()).toBeGreaterThan(300))
+    await waitFor(() => expect(rowsInView()).toBeGreaterThanOrEqual(2))
+    expect(state.dock.sizes.bottom).toBe(40)
+    state.chart = true
+    await waitFor(() => expect(height()).toBeGreaterThan(440))
+    await waitFor(() => expect(rowsInView()).toBeGreaterThanOrEqual(2))
+  })
+
+  it('opens from the console with one press after a narrow window hid it', async () => {
+    await resize(820)
+    mount(Panel)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: /actions/i }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'View in Events' }))
+    expect(await screen.findByRole('dialog', { name: 'Events' })).toBeVisible()
   })
 
   it('leaves the height alone at the side', async () => {

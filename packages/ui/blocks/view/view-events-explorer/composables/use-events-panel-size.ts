@@ -1,4 +1,4 @@
-import type { DockedPanelSizes } from '@aziontech/ui/docked-panel'
+import type { DockedPanelSide, DockedPanelSizes } from '@aziontech/ui/docked-panel'
 import { computed, type ComputedRef, type Ref } from 'vue'
 
 import type { EventsPanelDock } from '../parts/events-panel.vue'
@@ -6,6 +6,11 @@ import type { EventsPanelDock } from '../parts/events-panel.vue'
 const startHeight = 440
 const chartRoom = 124
 const chartMinHeight = 520
+const minHeight = 300
+const minHeightWithChart = 440
+
+const lengthOf = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value) ? value : undefined
 
 /** What decides the height of the Events panel. */
 export interface EventsPanelSizeOptions {
@@ -17,12 +22,18 @@ export interface EventsPanelSizeOptions {
   fullScreen: Readonly<Ref<boolean>>
   /** Largest length the console leaves for the panel; null while it is a drawer. */
   maxSize: () => number | null
+  /** Height that shows two whole rows of the log, measured; 0 while unknown. */
+  rowsHeight: Readonly<Ref<number>>
 }
 
 /** The height of the panel, with and without the chart. */
 export interface UseEventsPanelSizeReturn {
+  /** Where the panel sits: at the bottom unless the reader moved it. */
+  side: ComputedRef<DockedPanelSide>
   /** Lengths for the `DockedPanel`; the height follows the chart. */
   sizes: ComputedRef<DockedPanelSizes>
+  /** The least height at the bottom, with and without the chart: two whole rows always show. */
+  minSizes: ComputedRef<DockedPanelSizes>
   /** Whether the chart shows; undefined leaves it to the explorer. */
   chartShown: ComputedRef<boolean | undefined>
   /** Keeps the length the reader sets, apart for each side and for the chart. */
@@ -30,20 +41,27 @@ export interface UseEventsPanelSizeReturn {
 }
 
 export function useEventsPanelSize(options: EventsPanelSizeOptions): UseEventsPanelSizeReturn {
-  const { dock, chartOpen, fullScreen, maxSize } = options
+  const { dock, chartOpen, fullScreen, maxSize, rowsHeight } = options
 
-  const atBottom = computed(() => (dock.value.side ?? 'bottom') === 'bottom')
+  const side = computed<DockedPanelSide>(() => (dock.value.side === 'end' ? 'end' : 'bottom'))
+  const atBottom = computed(() => side.value === 'bottom')
   const withChart = computed(() => chartOpen.value ?? (maxSize() ?? 0) >= chartMinHeight)
 
-  const plainHeight = computed(() => {
-    const { sizes, chartHeight } = dock.value
-    return sizes?.bottom ?? (chartHeight ? chartHeight - chartRoom : startHeight)
-  })
+  const minSizes = computed<DockedPanelSizes>(() => ({
+    bottom: Math.max(withChart.value ? minHeightWithChart : minHeight, rowsHeight.value)
+  }))
+
+  const chartHeight = computed(() => lengthOf(dock.value.chartHeight))
+  const plainHeight = computed(
+    () =>
+      lengthOf(dock.value.sizes?.bottom) ??
+      (chartHeight.value === undefined ? startHeight : chartHeight.value - chartRoom)
+  )
 
   const sizes = computed<DockedPanelSizes>(() => ({
     ...dock.value.sizes,
     bottom: withChart.value
-      ? (dock.value.chartHeight ?? plainHeight.value + chartRoom)
+      ? (chartHeight.value ?? plainHeight.value + chartRoom)
       : plainHeight.value
   }))
 
@@ -58,5 +76,5 @@ export function useEventsPanelSize(options: EventsPanelSizeOptions): UseEventsPa
     else dock.value = { ...dock.value, sizes: { ...kept, bottom } }
   }
 
-  return { sizes, chartShown, resize }
+  return { side, sizes, minSizes, chartShown, resize }
 }

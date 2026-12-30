@@ -107,7 +107,10 @@
 </script>
 
 <template>
-  <section class="flex min-h-0 min-w-0 flex-1 flex-col">
+  <section
+    data-log
+    class="flex min-h-0 min-w-0 flex-1 flex-col"
+  >
     <div :class="OPEN_ROW_CLASS">
       <DataTable
         ref="tableEl"

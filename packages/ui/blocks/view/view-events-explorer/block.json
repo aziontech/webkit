@@ -67,6 +67,7 @@
     "composables/use-events-explorer-log.ts",
     "composables/use-events-explorer-selection.ts",
     "composables/use-events-explorer-volume.ts",
+    "composables/use-events-panel-rows.ts",
     "composables/use-events-panel-size.ts",
     "composables/use-field-row-focus.ts",
     "composables/use-fields-fold.ts",
