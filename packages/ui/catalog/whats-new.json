@@ -281,7 +281,7 @@
     {
      "type": "fixed",
      "names": ["Conversation"],
-     "text": "When the chat gets wider or narrower, the text the person was reading stays where it was. Before, a long answer moved under them.",
+     "text": "When the chat gets wider or narrower, the text the person was reading stays where it was. This now holds in Safari too. Before, a long answer moved under them.",
      "who": "Apps where a chat changes width, such as a resizable panel or a phone turned on its side.",
      "todo": "Nothing."
     },
@@ -304,6 +304,13 @@
      "names": ["DataTable"],
      "text": "Dragging a column wider now widens it and leaves the other columns alone. Before, letting go made the columns shrink, and so did a plain click on the divider.",
      "who": "Apps with tables wider than their box, such as any table on a phone.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["Table","DataTable"],
+     "text": "The handle that moves a column no longer sits under the divider that changes the width of the column before it, so each one answers to its own click.",
+     "who": "Tables with movable columns.",
      "todo": "Nothing."
     },
     {
