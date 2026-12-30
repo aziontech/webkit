@@ -7,6 +7,8 @@ import { page, userEvent } from 'vitest/browser'
 import Panel from '../../../../blocks/view/view-events-explorer/variants/panel.vue'
 import PanelSide from '../../../../blocks/view/view-events-explorer/variants/panel-side.vue'
 
+const mount = (block: typeof Panel | typeof PanelSide) =>
+  render(block, { global: { stubs: { transition: false } } })
 const panel = () => screen.getByRole('region', { name: 'Events' })
 const explorer = () => panel().querySelector<HTMLElement>('[data-contained]')!
 const total = () => explorer().querySelector('dl dd')!.textContent.trim()
@@ -21,7 +23,7 @@ describe('view/view-events-explorer panel', () => {
   afterEach(() => resize(414, 896))
 
   it('opens at the bottom filtered to the resource, with a filter the reader can remove', async () => {
-    render(Panel)
+    mount(Panel)
     await waitFor(() => expect(panel()).toHaveAttribute('data-side', 'bottom'))
     await waitFor(() => expect(panel().textContent).toContain('Workload = storefront'))
     expect(total()).toBe('1,000')
@@ -32,7 +34,7 @@ describe('view/view-events-explorer panel', () => {
   })
 
   it('links to the Events page with the same filter', async () => {
-    render(Panel)
+    mount(Panel)
     expect(await screen.findByRole('link', { name: 'Open page: Events' })).toHaveAttribute(
       'href',
       '/real-time-events?workload=storefront'
@@ -40,7 +42,7 @@ describe('view/view-events-explorer panel', () => {
   })
 
   it('fills the panel and leaves one scroll area, giving the height of the chart to the rows', async () => {
-    render(Panel)
+    mount(Panel)
     await waitFor(() => expect(explorer().getBoundingClientRect().height).toBeGreaterThan(200))
     expect(Math.round(explorer().getBoundingClientRect().bottom)).toBeLessThanOrEqual(800)
     await waitFor(() => expect(explorer().querySelector('[data-short]')).not.toBeNull())
@@ -55,7 +57,7 @@ describe('view/view-events-explorer panel', () => {
   })
 
   it('opens an event beside the log at the bottom, and over it at the side', async () => {
-    const bottom = render(Panel)
+    const bottom = mount(Panel)
     await waitFor(() => expect(firstRow()).toBeInTheDocument())
     await userEvent.click(firstRow())
     const beside = await screen.findByRole('complementary', { name: 'Event' })
@@ -63,7 +65,7 @@ describe('view/view-events-explorer panel', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     bottom.unmount()
 
-    render(PanelSide)
+    mount(PanelSide)
     await waitFor(() => expect(explorer()).toHaveAttribute('data-narrow'))
     const row = firstRow()
     await userEvent.click(row)
@@ -82,7 +84,7 @@ describe('view/view-events-explorer panel', () => {
   })
 
   it('shows each event on its own lines at the side, with no sideways scroll', async () => {
-    render(PanelSide)
+    mount(PanelSide)
     await waitFor(() => expect(explorer()).toHaveAttribute('data-narrow'))
     await waitFor(() => expect(firstRow()).toBeInTheDocument())
     expect(screen.queryByRole('columnheader', { name: /Host/ })).toBeNull()
@@ -93,7 +95,7 @@ describe('view/view-events-explorer panel', () => {
   })
 
   it('keeps the filter, the open event and the place in the log when it moves', async () => {
-    render(Panel)
+    mount(Panel)
     await waitFor(() => expect(firstRow()).toBeInTheDocument())
     await userEvent.click(firstRow())
     await screen.findByRole('complementary', { name: 'Event' })
