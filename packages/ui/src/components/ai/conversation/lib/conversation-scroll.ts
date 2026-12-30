@@ -24,6 +24,8 @@ export interface ConversationScroll {
   /** The paragraph, row or block of the anchor at the top edge: a new width moves it inside the message. */
   line: Element | null
   lineTop: number
+  /** The width the held line was measured at. */
+  width: number
   turn: HTMLElement | null
   runway: number
   prompt: HTMLElement | null
@@ -52,6 +54,7 @@ const promptOffset = (el: HTMLElement, prompt: HTMLElement): number =>
 
 export function findAnchor(s: ConversationScroll): void {
   const el = s.viewportEl.value
+  s.width = el?.clientWidth ?? 0
   if (el && s.turn?.isConnected && Math.abs(promptOffset(el, s.turn)) < 1) {
     s.anchor = s.turn
     s.anchorTop = s.turn.getBoundingClientRect().top - el.getBoundingClientRect().top
@@ -155,7 +158,14 @@ export function markIntent(s: ConversationScroll): void {
   s.intentTimer = setTimeout(() => (s.intent = false), 400)
 }
 
+const clampedByWidth = (s: ConversationScroll): boolean =>
+  !s.pinned.value && !s.turn && !s.smoothing && s.viewportEl.value?.clientWidth !== s.width
+
 export function onScroll(s: ConversationScroll): void {
+  if (clampedByWidth(s)) {
+    holdAnchor(s)
+    return measureEnd(s)
+  }
   measureEnd(s)
   if (s.turn) {
     if (s.intent && s.atEnd.value && s.runway === 0) {

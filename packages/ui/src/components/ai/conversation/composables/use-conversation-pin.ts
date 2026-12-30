@@ -42,6 +42,7 @@ export function useConversationPin(
     anchorTop: 0,
     line: null,
     lineTop: 0,
+    width: 0,
     turn: null,
     runway: 0,
     prompt: null
