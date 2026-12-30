@@ -77,6 +77,11 @@ export async function advance(page: Page, ms: number) {
 export async function settle(page: Page) {
   await frameReady(page)
   await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined)
+  await page
+    .locator('[data-slot="response-loading"][data-pending]')
+    .first()
+    .waitFor({ state: 'detached', timeout: 5000 })
+    .catch(() => undefined)
   await page.evaluate(async () => {
     await document.fonts.ready
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
