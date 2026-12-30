@@ -156,7 +156,9 @@
    "blocks": [
     {"id":"create/create-hub","docs":"/blocks/create/create-hub"}
    ],
-   "tests": [],
+   "tests": [
+    {"kind":"visual","id":"dead-clicks"}
+   ],
    "flow": "create"
   },
   {
