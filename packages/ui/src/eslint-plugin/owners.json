@@ -164,7 +164,9 @@
     },
     "dialog": {
       "use": "Dialog, Drawer or Popover",
-      "owners": {}
+      "owners": {
+        "src/components/layout/docked-panel": "DockedPanel: the same panel element turns into a modal dialog while it fills the screen, so its content, scroll and focus survive the change (A12-DOCK-1)."
+      }
     },
     "table": {
       "use": "Table",

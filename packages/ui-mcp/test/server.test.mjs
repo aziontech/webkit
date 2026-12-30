@@ -348,7 +348,7 @@ test('render_ui shows a checked tree through the generative view MCP App', async
   )
   assert.match(html, /ui\/initialize/)
   assert.match(html, /ui\/notifications\/size-changed/)
-  assert.ok(Buffer.byteLength(html) < 1_430_000, `the app is ${Buffer.byteLength(html)} bytes`)
+  assert.ok(Buffer.byteLength(html) < 1_440_000, `the app is ${Buffer.byteLength(html)} bytes`)
 
   const call = (args) => server.request('tools/call', { name: 'render_ui', arguments: args })
   const tree = [

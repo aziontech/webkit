@@ -9394,3 +9394,4 @@ Budget-raise: contribution-graph 11.95 KB → 12.05 KB (measured 12.03 KB): one 
 Budget-raise: css-button 12.35 KB → 12.45 KB (measured 12.4 KB): one text size per kind of field (A12-TEXT-1).
 Budget-raise: css-console 31.8 KB → 31.85 KB (measured 31.83 KB): one text size per kind of field (A12-TEXT-1).
 Budget-raise: css-icons 16.95 KB → 17 KB (measured 16.98 KB): one text size per kind of field (A12-TEXT-1).
+Budget-raise: ui-mcp generative view app 1,430,000 bytes → 1,440,000 bytes (measured 1,434,340): the text size of fields and the scroll helper it bundles (A12-TEXT-1, A12-SCROLL-1).

@@ -81,10 +81,6 @@
     testId
   })
 
-  defineExpose({
-    maxSize: () => (mode.value === 'docked' ? maxSize(side.value, docked) : null)
-  })
-
   const { covered, endInset } = useDockedPanelEntry(layout, {
     open,
     pinned,
@@ -124,6 +120,10 @@
     'not-data-pinned:data-[side=bottom]:row-span-full not-data-pinned:data-[side=bottom]:inset-x-0 not-data-pinned:data-[side=bottom]:bottom-0 ' +
     'data-full-screen:absolute! data-full-screen:inset-0! data-full-screen:z-101! data-full-screen:col-span-full! data-full-screen:row-span-full! ' +
     'data-full-screen:border-0! data-full-screen:shadow-none!'
+
+  defineExpose({
+    maxSize: () => (mode.value === 'docked' ? maxSize(side.value, docked) : null)
+  })
 </script>
 
 <template>

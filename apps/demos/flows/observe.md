@@ -32,7 +32,7 @@ Pick a product and a period. View in Events opens the log on the same source, in
 
 ### /console/real-time-events
 
-The log opens on the last 15 minutes. Filter it, drag across the chart to select a span, and open an event to read its fields and its JSON document. The chart button hides the chart, and the console remembers it. Download CSV saves the log.
+The log opens on the last 15 minutes. Filter it, drag across the chart to select a span, or hide the chart. Open an event to read its fields and JSON. Download CSV saves the log.
 
 ### /console/real-time-purge
 

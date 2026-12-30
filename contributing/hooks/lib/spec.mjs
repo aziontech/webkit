@@ -29,7 +29,7 @@ const PART_HEAD = /^# [^\n]+\n\n([^\n]+)\n\n/
 const RELATIVE_LINK = /\]\((?![a-z][\w+.-]*:|[#/])([^)\s]+)\)/gi
 
 /** The part files a spec's text names, in order, as paths relative to `.specs/`. */
-export function specParts(text) {
+function specParts(text) {
   return [...text.matchAll(PART_LINE)].map((match) => match[1])
 }
 

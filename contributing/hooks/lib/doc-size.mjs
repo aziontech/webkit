@@ -30,7 +30,7 @@ export const GENERATED = {
 const HOMES =
   /^(?:[^/]+\.md$|\.github\/|apps\/|assets\/|contributing\/|lint-canaries\/|packages\/|release-notes\/)/
 
-export const KINDS = [
+const KINDS = [
   { id: 'register', limit: null, test: (file) => Object.hasOwn(REGISTERS, file) },
   {
     id: 'generated',

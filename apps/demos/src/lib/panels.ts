@@ -15,7 +15,7 @@ interface PanelState {
   dock: EventsPanelDock
 }
 
-export const EVENTS_PATH = '/console/real-time-events'
+const EVENTS_PATH = '/console/real-time-events'
 
 const objectOf = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
