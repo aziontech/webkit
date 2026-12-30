@@ -207,7 +207,7 @@ describe('the axes a table holds (styled)', () => {
     expect(axes(sidewaysScroller(container))).toEqual(['none', 'none'])
   })
 
-  it('lets the page of a console shell scroll when content below the table arrives later', async () => {
+  it('lets the page of a console shell scroll at the next gesture after content arrives below the table', async () => {
     await page.viewport(390, 700)
     const { container } = render(
       defineComponent({
@@ -223,8 +223,10 @@ describe('the axes a table holds (styled)', () => {
     const below = document.createElement('div')
     below.style.height = '2000px'
     container.querySelector('[data-shell]')?.append(below)
-    await wait(150)
-    expect(axes(sidewaysScroller(container))).toEqual(['none', 'auto'])
+    const scroller = sidewaysScroller(container)
+    scroller.dispatchEvent(new Event('touchstart'))
+    await wait(50)
+    expect(axes(scroller)).toEqual(['none', 'auto'])
   })
 
   it('holds nothing when every column fits', async () => {

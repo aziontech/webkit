@@ -97,7 +97,7 @@ describe('useOverscroll', () => {
     await settle()
     expect(held()).toBeNull()
   })
-  it.each(['touchstart', 'pointerenter'])(
+  it.each(['touchstart', 'pointerenter', 'wheel'])(
     'lets the page take the block axis at the next %s after the page grew',
     async (gesture) => {
       const { held, content } = mount(50, 400)

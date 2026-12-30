@@ -79,8 +79,8 @@ export function useOverscroll(
     { flush: 'post', immediate: true }
   )
   onScopeDispose(stop)
-  useElementListener(scroller, 'pointerenter', measure, { passive: true })
-  useElementListener(scroller, 'touchstart', measure, { passive: true })
+  for (const gesture of ['pointerenter', 'touchstart', 'wheel'] as const)
+    useElementListener(scroller, gesture, measure, { passive: true })
 
   return { overscroll: readonly(overscroll) }
 }
