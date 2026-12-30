@@ -97,7 +97,9 @@ packages/ui/           # the parts of the system that live in the package
 | The invariant (anti-drift) | `packages/ui/test/standards/invariant.test.mjs` |
 | Consumer lints | `packages/ui/src/eslint-plugin/rules/*.js` |
 | Creation pipeline | [`skills/`](./skills/) · [`agents/`](./agents/) · [`commands/`](./commands/) |
-| Tokens (source of truth) | [`docs/TOKENS.md`](./docs/TOKENS.md) |
+| Tokens (source of truth) | [`docs/TOKENS.md`](./docs/TOKENS.md) · text styles: [`docs/TYPOGRAPHY.md`](./docs/TYPOGRAPHY.md) |
+| Gates, suites, CI | [`docs/GATES.md`](./docs/GATES.md) · [`docs/TESTING.md`](./docs/TESTING.md) · [`docs/CI.md`](./docs/CI.md) and [`docs/CI_CHECKS.md`](./docs/CI_CHECKS.md) |
+| After a change, release | [`docs/AFTER_A_CHANGE.md`](./docs/AFTER_A_CHANGE.md) · [`docs/RELEASING.md`](./docs/RELEASING.md) |
 | Consumer styleguide | `packages/ui/docs/GUIDELINES.md` |
 | The 6.0 release (owner steps) | [`docs/RELEASE_RUNBOOK.md`](./docs/RELEASE_RUNBOOK.md) |
 

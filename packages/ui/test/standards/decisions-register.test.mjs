@@ -10,7 +10,9 @@ const REGISTERS = [
   'ROADMAP.md',
   DECISIONS,
   'contributing/docs/CONSOLE_REVIEW_FOLLOWUPS.md',
-  'contributing/docs/API_V6_GAPS.md'
+  'contributing/docs/CONSOLE_REVIEW_FOLLOWUPS_STATUS.md',
+  'contributing/docs/API_V6_GAPS.md',
+  'contributing/docs/API_V6_GAPS_PAGES.md'
 ]
 const PLAIN_STATUSES = new Set(['done', 'open', 'deferred', 'needs owner'])
 const POINTER_STATUS = /^(?:superseded by|done, amended by) ([A-Z][\w-]*(?:, [A-Z][\w-]*)*)$/

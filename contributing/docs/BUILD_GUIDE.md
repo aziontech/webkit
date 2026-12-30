@@ -53,7 +53,7 @@ gate with the `validate-naming` hook.
 ### 2. Research and reuse
 
 Read the benchmarks for anatomy, props, states and the keyboard map (Cloudscape
-`index.html.md`, shadcn, the UI SDK behaviour notes in `packages/ui/docs/reviews/ui-sdk-behavior.md`).
+`index.html.md`, shadcn, the UI SDK behaviour notes in `packages/ui/docs/reviews/ui-sdk-behavior.md` and `packages/ui/docs/reviews/ui-sdk-behavior-forms.md`).
 Then look for what already does the job: the [`reuse-audit`](../skills/reuse-audit/SKILL.md) skill
 (here on the issue's intent and acceptance criteria; `/component-create` runs it again on the spec),
 the shared composables in `packages/ui/src/composables/` (a formatter such as `useLocale().formatFileSize`
@@ -249,7 +249,7 @@ gate holds to `scripts/package-size-budget.json`; the branch asks for the raise 
 `packages/ui/docs/reviews/size-budgets-v6.md` after merge ([`bundle-budget`](../rules/bundle-budget.md)).
 A raise of up to 120 KB that names the new block needs no owner approval; a larger one, or a
 raise of a JS entry in `.size-limit.json`, does (DECISIONS R4-OD-3). The full list and what runs only in CI are in
-[CONTRIBUTING, Machine gates](../../CONTRIBUTING.md#machine-gates).
+[The gates, Machine gates](./GATES.md#machine-gates).
 
 - **Do:** paste the table the runner prints into the pull request, and commit only the spec, the
   component or block folder, its examples, its test, its locale keys, its exports entry, its own
@@ -418,7 +418,8 @@ block is a block.
 
 - Spec approved before the build and `implemented` once the component is written, template 2,
   `stability: preview` ([`no-invention`](../rules/no-invention.md); `spec-integrity`, `spec-template`).
-- Name, part words and file names ([`naming`](../rules/naming.md); `naming`), prop names and
+- Name, part words and file names ([`naming`](../rules/naming.md),
+  [`naming-api`](../rules/naming-api.md), [`naming-repo`](../rules/naming-repo.md); `naming`), prop names and
   values from [`prop-vocabulary`](../rules/prop-vocabulary.md) (`naming`, `authoring`).
 - Folder and script order ([`component-structure`](../rules/component-structure.md)); flat
   `./<name>` export in the typed shape ([`imports`](../rules/imports.md); `exports`).
@@ -436,7 +437,8 @@ block is a block.
   ([`testid`](../rules/testid.md)).
 - Classes inline on the root, variants on `data-*`, never a doubled line, two filled rows never
   touch, one orange, a container query never on its own container
-  ([`styling`](../rules/styling.md) and the three rules it names; `validate-tokens`, `stylelint`, visual suite).
+  ([`styling`](../rules/styling.md), [`styling-utilities`](../rules/styling-utilities.md),
+  [`styling-boxes`](../rules/styling-boxes.md), [`styling-page`](../rules/styling-page.md); `validate-tokens`, `stylelint`, visual suite).
 - Accessibility: WCAG 2.2 AA and APCA together, the accepted exceptions in `a11y-accepted.json`,
   visible focus, touch targets on a coarse pointer, `aria-*` attributes written kebab, no zoom on a
   phone input, required on the label and invalid only after a failed submit
@@ -490,40 +492,8 @@ timestamp) is not one; its spec says so in Purpose or Best practices.
   ([`azion-ui-content-channels`](../../rules/azion-ui-content-channels.md); `content-channels` test).
 - Its docs page shows all three ways in, from the catalog `channels`.
 - Props a JSON can carry; in the `chat` channel it also follows
-  [`azion-ui-generative-ready`](../../rules/azion-ui-generative-ready.md) (`generative`).
-
-#### Add a component to the chat channel
-
-1. Check the [`azion-ui-generative-ready`](../../rules/azion-ui-generative-ready.md) contract against the component's spec: its props carry JSON, its content goes
-   in the default slot, and it has an empty and an error state.
-2. Add its entry, and its parts' entries, to `CHAT_COMPONENTS` in
-   `packages/ui/scripts/lib/content-channels.mjs`: the folder, a `description`, the props a model
-   may set, its `children` and any tighter `caps`.
-3. Run `pnpm --filter @aziontech/ui build:catalog`; it derives the schema from the spec and writes
-   `catalog/generative.json`.
-4. Run `pnpm --filter @aziontech/ui check:generative` and the browser test
-   `src/test/generative-ready.test.ts`; both must pass before the component ships in the channel.
-
-#### What checks the chat channel
-
-- `packages/ui/scripts/check-generative.mjs` (`check:generative`, the `generative` gate and the
-  `toolkit` CI job) fails a chat component without a spec, a prop typed as a function or a
-  component, a string or an array without its cap, an open object, an entry without a
-  description, an actionable entry other than `Button` without a reason, a root that takes
-  children with no default slot, and a component folder that builds markup from a string.
-- `packages/ui/src/test/generative-ready.test.ts` (the browser suite) renders every catalog
-  component from data with only its required props (and axe), with two streaming partial values,
-  and with model-hostile strings, and fails on a throw, a console error, a Vue warning or an
-  element built from a string.
-- `packages/ui/test/generative/evals.test.mjs` (the `toolkit` tests) validates a set of model
-  answers for the Azion console, valid and hostile, against the shipped catalog.
-
-#### Why the chat channel is strict
-
-Generative UI (decision GU-15) lets a model answer with the same components the console
-uses. That only holds if a component cannot be broken by what a model sends: a half-streamed
-array, a missing prop or a string with markup in it must still draw a readable, accessible view,
-and nothing a model writes may run code in the page.
+  [`azion-ui-generative-ready`](../../rules/azion-ui-generative-ready.md) (`generative`). To add a
+  component to that channel, follow [`CHAT_CHANNEL.md`](./CHAT_CHANNEL.md).
 
 ### Page section
 

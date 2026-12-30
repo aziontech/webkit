@@ -23,7 +23,7 @@ Transform the structured JSON from `figma-extract` into a deterministic mapping 
 ## Inputs
 
 - The JSON blob from `figma-extract`.
-- The catalog in [`contributing/docs/TOKENS.md`](../../docs/TOKENS.md), read-only. When it does not list a class or variable, check the token source in `packages/theme/src/tokens/` before calling it a gap.
+- The catalog in [`contributing/docs/TOKENS.md`](../../docs/TOKENS.md) and, for text styles, [`TYPOGRAPHY.md`](../../docs/TYPOGRAPHY.md), read-only. When it does not list a class or variable, check the token source in `packages/theme/src/tokens/` before calling it a gap.
 
 ## Workflow
 

@@ -69,7 +69,7 @@ same on the issue (`gh issue comment`), and do nothing else.
    page `https://ui-sdk.dev/docs/vue/components/<x>` (its Accessibility section) and its source
    and tests (`packages/core/src/components/<x>/`, `tests/specs/<x>.spec.ts` in
    `github.com/vercel-labs/ui`) for the keyboard map, typeahead, focus return, dismissal and the
-   ARIA it sets; the comparison already made is `packages/ui/docs/reviews/ui-sdk-behavior.md`.
+   ARIA it sets; the comparison already made is `packages/ui/docs/reviews/ui-sdk-behavior.md` and `packages/ui/docs/reviews/ui-sdk-behavior-forms.md`.
    Benchmarks inform; they are never copied (`contributing/rules/migration.md`), and UI SDK is
    never a dependency.
 2. **Reuse.** Run the `reuse-auditor` sub-agent (`contributing/agents/reuse-auditor.md`, skill

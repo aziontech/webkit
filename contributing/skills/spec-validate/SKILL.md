@@ -26,7 +26,7 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
 
 - The full text of `.specs/<name>.md` (frontmatter + body).
 - `.specs/_schema.json` (frontmatter schema).
-- `contributing/docs/TOKENS.md` (to verify Token references).
+- `contributing/docs/TOKENS.md` and `contributing/docs/TYPOGRAPHY.md` (to verify Token references).
 
 ## Workflow
 
@@ -37,7 +37,7 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
 5. **Check Slots table.** Slot names must be kebab-case. Scope must be `—` or a typed object.
 6. **Check Sub-components.** If `structure: composition`, the Sub-components section must list at least the root + one sub-component. If `structure: monolithic`, the section must be absent.
 7. **Check Tokens.** Every "Token (TOKENS.md)" cell must match one of:
-   - A generated class starting with `.text-` and present in TOKENS.md.
+   - A generated class starting with `.text-` and present in `contributing/docs/TYPOGRAPHY.md`.
    - A `var(--*)` that exists in TOKENS.md.
      No HEX, no RGB, no Tailwind palette, no external color utility.
 8. **Check the template version.** Run `templateSectionErrors(frontmatter, body)` from `contributing/hooks/lib/spec.mjs` (the same check as `pnpm --filter @aziontech/ui run check:spec-template` and the `enforce-spec-exists` hook). A spec with `template: 2` must have `## Internationalization`, `## Right-to-left`, `## Responsive` and `## Performance`, each filled (not empty, not `TBD`, no line left from the template's placeholders). A spec created on or after 2026-11-12 must declare `template: 2`. Specs without `template` (template 1, the specs that predate it) are exempt. Fail with `FAIL: <error>` per finding.

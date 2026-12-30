@@ -13,6 +13,6 @@ packages/ui/scripts/api-snapshot.json linguist-generated=true
 packages/ui/scripts/*-baseline.json linguist-generated=true
 
 # An append-only list: a merge keeps the lines of both sides. ROADMAP.md, DECISIONS.md,
-# CONSOLE_REVIEW_FOLLOWUPS.md and API_V6_GAPS.md are edited in place, so they merge as text:
+# CONSOLE_REVIEW_FOLLOWUPS*.md and API_V6_GAPS*.md are edited in place, so they merge as text:
 # a union keeps the old and the new version of the same row.
 **/size-budgets-v6.md merge=union

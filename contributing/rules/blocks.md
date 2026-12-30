@@ -94,7 +94,7 @@ The guidelines document the block's own data: the props it takes, the events it 
 the states, and what the page shows when a value is missing. They name no API version, no endpoint that
 is still pending and no "to be confirmed" note, so nothing outside the block has to land before a block
 ships. What the review found about the Azion API lives in
-[`API_V6_GAPS.md`](../docs/API_V6_GAPS.md), section (c). An adapter (`azion-<record>.ts`) may ship with a
+[`API_V6_GAPS_PAGES.md`](../docs/API_V6_GAPS_PAGES.md), section (c). An adapter (`azion-<record>.ts`) may ship with a
 block; its text describes the record it maps, never the state of the API.
 
 - ✅ **Do:** `Leave createdBy out: the row shows the time without an avatar.`

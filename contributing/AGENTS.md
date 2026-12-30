@@ -82,7 +82,7 @@ When changing UI components in `packages/ui`, update or add examples in the same
 example is enough: the docs page (`/components/<name>`, `/frame/example/<name>/<file>`) and the styled
 visual test of the first example follow from the files; refresh baselines with `/baselines-regenerate`.
 
-Changed a block in `packages/ui/blocks/` (its `.vue`, `variants/`, `block.json` or `guidelines.md`) or an example in `packages/ui/examples/`? They are what the AI copies: keep `block.json` intents and skills and `guidelines.md` current. Do not commit `catalog.json`, `catalog/` or `llms/` on the branch: they are derived, and `pnpm sync:base` regenerates them on the base after merge (`check:catalog` only warns in the branch profile). The docs pages and visual tests follow from the files. Consumer skills and rules live at the repo root in `skills/` and `rules/` (agents in `agents/`, the `AGENTS.md` block in `fragments/AGENTS.md`); `contributing/` is for people who maintain Azion UI. The full table is in CONTRIBUTING, "What to update when Azion UI changes".
+Changed a block in `packages/ui/blocks/` (its `.vue`, `variants/`, `block.json` or `guidelines.md`) or an example in `packages/ui/examples/`? They are what the AI copies: keep `block.json` intents and skills and `guidelines.md` current. Do not commit `catalog.json`, `catalog/` or `llms/` on the branch: they are derived, and `pnpm sync:base` regenerates them on the base after merge (`check:catalog` only warns in the branch profile). The docs pages and visual tests follow from the files. Consumer skills and rules live at the repo root in `skills/` and `rules/` (agents in `agents/`, the `AGENTS.md` block in `fragments/AGENTS.md`); `contributing/` is for people who maintain Azion UI. The full table is in [`AFTER_A_CHANGE.md`](docs/AFTER_A_CHANGE.md).
 
 ## 5) Components, blocks and examples
 
@@ -174,7 +174,7 @@ from an agent without slash commands or hooks (Codex, Cursor, Copilot, Gemini), 
 | Focused skills (one per phase) | [`contributing/skills/`](skills/) — `spec-create`, `spec-validate`, `figma-extract`, `token-map`, `reuse-audit`, `structure-decide`, `component-scaffold`, `code-connect-write`, `component-validate`, `echo-report`, plus `ui-craft` (review gate), `animation-add`, `asset-create`, `audit-fix`, `baselines-regenerate` |
 | Isolated sub-agent prompts | [`contributing/agents/`](agents/) — one per skill, plus `spec-reviewer` (second-agent spec review); no chat history, no cross-talk |
 | Construction standards | [`contributing/rules/`](rules/) — 34 rules, indexed in [`rules/README.md`](rules/README.md) and registered in [`standards.mjs`](hooks/lib/standards.mjs) |
-| Design sources of truth | [`contributing/docs/`](docs/) — `BUILD_GUIDE.md` (the guide), `TOKENS.md` (tokens, animations, forbidden list), `CODE_QUALITY.md` (size, extension points) |
+| Design sources of truth | [`contributing/docs/`](docs/) — `BUILD_GUIDE.md` (the guide), `TOKENS.md` (tokens, animations, forbidden list), `TYPOGRAPHY.md` (text styles), `CODE_QUALITY.md` (size, extension points) |
 | Owner decisions | [`contributing/docs/DECISIONS.md`](docs/DECISIONS.md) — one row per owner decision (date, decision, status, where it lives); a change that records or implements one updates its row |
 | Run logs (audit trail) | `contributing/logs/<run-id>.jsonl` (gitignored, written per run) |
 

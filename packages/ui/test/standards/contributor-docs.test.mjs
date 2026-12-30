@@ -50,7 +50,7 @@ test('contributing/AGENTS.md names only part words the components have', () => {
 })
 
 const HISTORY =
-  /^contributing\/docs\/(?:DECISIONS|CONSOLE_REVIEW_FOLLOWUPS|API_V6_GAPS|KNOWN_FAILURES)\.md$|^contributing\/docs\/reviews\//
+  /^contributing\/docs\/(?:DECISIONS|CONSOLE_REVIEW_FOLLOWUPS(?:_STATUS)?|API_V6_GAPS(?:_PAGES)?|KNOWN_FAILURES)\.md$|^contributing\/docs\/reviews\//
 
 const guides = [
   'CONTRIBUTING.md',
@@ -138,19 +138,16 @@ test('only the text that retires them names the aggregate example files', () => 
   assert.deepEqual(found, [])
 })
 
-test('contributing/docs/TOKENS.md lists every text style and every animation', async () => {
-  const tokens = readFileSync(join(ROOT, 'contributing/docs/TOKENS.md'), 'utf8')
+test('TYPOGRAPHY.md lists every text style and TOKENS.md every animation', async () => {
+  const doc = (name) => readFileSync(join(ROOT, 'contributing/docs', name), 'utf8')
   const source = join(ROOT, 'packages/theme/src/tokens')
   const { typography } = await import(join(source, 'semantic/typography.js'))
   const { animate } = await import(join(source, 'primitives/animations/animate.js'))
   const inRange = /^text-(?:heading-(?:3xl|2xl|xl|lg|md|sm)|body-(?:lg|md|sm|xs|2xs))$/
-  const names = [
-    ...Object.keys(typography).filter((name) => !inRange.test(name)),
-    ...Object.keys(animate).map((name) => `animate-${name}`)
-  ]
-  assert.ok(names.length > 40)
-  assert.deepEqual(
-    names.filter((name) => !tokens.includes(`\`${name}\``)),
-    []
-  )
+  const styles = Object.keys(typography).filter((name) => !inRange.test(name))
+  const animations = Object.keys(animate).map((name) => `animate-${name}`)
+  const unlisted = (names, text) => names.filter((name) => !text.includes(`\`${name}\``))
+  assert.ok(styles.length + animations.length > 40)
+  assert.deepEqual(unlisted(styles, doc('TYPOGRAPHY.md')), [])
+  assert.deepEqual(unlisted(animations, doc('TOKENS.md')), [])
 })

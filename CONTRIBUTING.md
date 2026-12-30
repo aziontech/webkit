@@ -280,94 +280,13 @@ component: fix that, not the prompt.
 
 ### Machine gates
 
-One local runner prints the table the PR pastes:
-
-```bash
-pnpm --filter @aziontech/ui gates -- --profile branch        # on a branch and in pre-push: derived gates only warn
-pnpm --filter @aziontech/ui gates -- --profile integration   # the full set, on the base after merge (the default)
-pnpm --filter @aziontech/ui run gates -- --only naming,catalog --bail
-pnpm --filter @aziontech/ui check:change-scope               # derived files or other components in the diff
-```
-
-**Two profiles.** The branch profile skips the full `browser` gate (the browser tests of the files
-you touched still run), and its derived gates (catalog, llms, llms-size, js-dts, exports, demos, size and the
-advisory change-scope) print a warning instead of failing: `pnpm sync:base` settles them on the base
-after merge. Every gate runs with `GATES_PROFILE=branch`, so a ratchet does not ask the branch to
-prune an entry that got fixed or to lower an exact count (`MAX_ASSERTIONS`); a new violation or a
-count above its limit still fails in both profiles. The integration profile runs everything, on the
-base.
-
-The list of gates is `GATES` in
-[`packages/ui/scripts/run-gates.mjs`](./packages/ui/scripts/run-gates.mjs); read it there
-rather than here. In short: the generated files in sync (catalog, llms, runtime `.d.ts`, typed
-exports), the per-page Markdown budget (`llms-size`), naming, migrations and the public API diff, the marketing inventory, blocks, the examples'
-consumer lint, cited names, the spec status, integrity and template, the authoring and authoring-docs
-ratchets, the size of every document (`doc-size`), Do / Don't docs Markdown, a test per component, the bundle budget, `complete` (with the
-size ratchet), look-alikes, duplication, maintainability, type assertions, `lint:quality`, the hook
-and toolkit tests (`test:toolkit` also builds the icon font and fails when an official Azion product
-or Solution has no `az az-<name>` icon, and checks that every locale catalog has every key). The
-toolkit tests run as three gates side by side, one per part of `scripts/test-toolkit.mjs`:
-`toolkit` (`test:toolkit:checks`), `toolkit-cli` (`test:toolkit:cli`) and `toolkit-types`
-(`test:toolkit:types`, the consumer type checks of every block, example and docs snippet);
-`test:toolkit` alone still runs them all. From the
-repository root, with the same commands as CI, it also runs the MCP, theme and icons package tests and
-the icons manifest, `test:docs`, Stylelint, the lint canaries, the tests TypeScript check
-(`typecheck:ui:tests`), the Oxfmt check over every workspace (`check:format`), knip (`check:unused`),
-`check:versions`, `check:spelling` and the workflow linters. The gates run side by side, longest
-first (the order comes from the last run's times in `node_modules/.cache/gates/timings.json`), up to
-half the CPU cores and half the memory at once; `--jobs <n>` or `GATES_JOBS` sets the count,
-`--serial` runs one at a time, and `--bail` stops the running gates at the first failure. The
-`browser` gate, the Vitest browser suite in Chromium and then the load-sensitive suites one file at a
-time, runs alone once the others finish, so a dependency update cannot break it unseen; it needs
-Chromium (`pnpm --filter @aziontech/ui exec playwright install chromium`), takes minutes, is
-cached like the others when `packages/` did not change, and is skipped only with `--no-browser`.
-Its time is printed on its own line and is not part of the `gates-total` budget. The two
-TypeScript checks keep an incremental cache in `node_modules/.cache`, so a second run checks only
-what changed. The Husky `pre-push` hook runs the gates with `--profile branch --bail`, so a push cannot skip them (a
-push that only deletes branches skips them). The pre-push run also includes the Vitest browser
-tests of the components and blocks the branch touched, so a broken test fails before CI; set `AZION_UI_GATES_DONE=1` for one push when you have
-just run them yourself. The `toolkit` job of
-`.github/workflows/governance.yml` runs the same commands on **every** PR (pull requests target
-`main` or `feat/webkit-ai-ready`, and use the branch profile: derived checks do not block; the pull
-request of the base itself runs the integration profile, where they do), except `check:size`, which
-runs in the `build` job; the lint and size jobs run when `packages/ui` changes; the Vitest browser
-job (including `src/test/copyable-sfcs.test.ts`, which mounts every block and example) runs when
-`packages/ui`, `packages/theme` or `packages/icons` changes; the type checks, the docs/demos build
-and the styled visual job run when `packages/` or `apps/docs`, `apps/demos`, `apps/visual` change.
-
-What runs only in CI is listed, with the reason, in `CI_ONLY` in
-`packages/ui/test/standards/run-gates.test.mjs`: `check:pack`, the audit, the docs and
-demos builds, the consumer-app checks, the four browser-suite shards (the `browser` gate runs the same
-suite whole) and the visual suites. That test fails when CI
-gains a step that is neither a gate nor listed there.
+One local runner, `pnpm --filter @aziontech/ui gates -- --profile branch`, prints the table the pull request
+pastes. Profiles, the list and the times: [`GATES.md`](./contributing/docs/GATES.md#machine-gates).
 
 ### Usage check
 
-Opt-in and paid. Step 10 of the guide proves an agent that knows nothing about the new piece
-finds it:
-
-```bash
-pnpm --filter @aziontech/ui run check:usage -- date-picker "Let users pick the start and end of a billing period" --report usage-report.md
-pnpm --filter @aziontech/ui run check:usage -- auth/auth-sign-in "A sign-in screen for the console" --dry-run
-```
-
-It packs the three packages, creates a clean Vite + Vue app in a temp dir, runs
-`npx @aziontech/ui init --yes`, points the app's `.mcp.json` at the packed MCP server (`@aziontech/ui-mcp`), and runs
-`claude -p "<prompt>" --permission-mode acceptEdits --allowedTools <list> --max-turns 40
---output-format json --mcp-config .mcp.json --strict-mcp-config` there; the list is
-`USAGE_ALLOWED_TOOLS` in `scripts/check-usage.mjs` (the file tools, the `azion-ui` MCP server and
-`npx @aziontech/ui`), so the session never runs with permissions skipped. It passes when a generated `src/**/*.vue`
-imports the component (for a block: at least 80 % of the components its primary SFC imports),
-the page check passes and `azion-ui doctor` passes. For the page check the app also gets
-Playwright and a Vite dev server before the session; the prompt asks the agent to use the page it
-built with `npx @aziontech/ui page <url> <step>...` (or the MCP tool `check_page`): fill the form,
-submit and see the success state, by role and accessible name, then write the passing steps to
-`page-check.txt`. After the session the script replays those steps on the running app and fails
-when the file is missing, no step uses the page, the last step is not an `expect`, or a step
-fails. `--no-page` skips it. It needs the `claude` CLI and an API key and costs one agent session, so
-it is not in the PR pipeline: run it locally or through the **Usage check** workflow
-(`.github/workflows/usage-check.yml`, manual dispatch, `ANTHROPIC_API_KEY` secret). `--dry-run`
-only resolves the target and prints the plan.
+Opt-in and paid: a fresh agent must find and use the new piece. How it runs and what passes:
+[`GATES.md`](./contributing/docs/GATES.md#usage-check).
 
 **Changing, deprecating or removing a component**: see [Component lifecycle](#component-lifecycle).
 
@@ -388,244 +307,34 @@ Spec first, then code; a shipped spec stays `implemented`. The steps, including 
 
 ## What to update when Azion UI changes
 
-You only write the source. A component or block branch carries only its hand-written source;
-derived files and global ratchets are settled once, after merge, on the base branch, by
-`pnpm sync:base` (owner decision SRC-1). Nobody rewrites the AI files by hand, and nobody
-regenerates them on a component branch.
-
-### What a component or block pull request commits
-
-- **Commit:** the spec, the component or block folder, its examples, its test, its locale keys, and
-  for a new component its `package.json#exports` entry and its own `.size-limit.json` entry, and
-  its own visual baselines.
-- **Never commit:** `catalog.json`, `catalog/`, `llms/`, demo copies and
-  `apps/demos/azion-ui.blocks.json`, `azion-ui.sources.css`, any `packages/ui/scripts/*-baseline.json`,
-  `api-snapshot.json`, the budget of another entry, `size-budgets-v6.md`, `MAX_ASSERTIONS`,
-  `DECISIONS.md` and `ROADMAP.md` (unless the change is that decision), and the baselines of other
-  components. The list is `DERIVED_PATHS` and `RATCHET_PATHS` in
-  `packages/ui/scripts/lib/derived-paths.mjs`, and `pnpm --filter @aziontech/ui check:change-scope`
-  reports a branch that changes one of them, or that spreads over more than one component or block
-  (a `Scope-wide: <reason>` commit trailer silences the spread warning). It fetches the base
-  first and, when your local base branch is ahead of `origin`, compares against it, so commits
-  that are only on your local base are not reported as yours (`--no-fetch` to work offline).
-- **Never run on a component branch:** `--update` or `--prune` on a ratchet, `pnpm format` or
-  `lint:fix` over the whole tree (format only the files you changed), the root `pnpm gates` (it
-  runs the audit), an audit fix, or a raise of another entry's budget. A raise of the component's
-  own entry goes in the PR body as a `Budget-raise:` line; the integrator records it.
-- **Pre-existing failures:** when a gate fails, run it on the merge base
-  (`git merge-base HEAD origin/<base branch>`). If it fails there too, do not fix it: list it in the
-  PR under "Pre-existing failures (not fixed here)". This is the "Pre-existing gaps" rule of the
-  spec review, applied to code, blocks and gates.
-- **Conflicts on rebase:** in a generated file, take the base version and do not regenerate it on
-  the branch; `pnpm sync:base` does it after merge.
-
-### What regenerates what
-
-The table says what you write and what is generated from it. The generated column is regenerated
-by the integrator on the base, after merge, with `pnpm sync:base`; on a branch the matching gates
-only warn (`--profile branch`).
-
-| When you… | You write | Generated (by `pnpm sync:base`, after merge) | CI gate |
-| --- | --- | --- | --- |
-| Create or change a component or a section | `.specs/<name>.md` (with Purpose, When to use, When NOT to use), the `.vue` and its examples | `catalog.json` imports, with docs and examples | `check:catalog` (fails on a missing doc section), hooks |
-| Create or change a block in `packages/ui/blocks/` | `block.json` (`intents` in English and pt-BR, `skills`, `files`), the `.vue`, `sample.ts`, `variants/`, `guidelines.md` | `catalog.json` `blocks`, the demo copies | `check:blocks` (G1), `check:demos` |
-| Rename, deprecate or remove a component | The spec, with `deprecated: true` / `replaced_by` | The catalog | `cited-names` (G2) |
-| Create or change a skill or a rule | `skills/<name>/SKILL.md` or `rules/<name>.md` at the repo root | The copy in the package (`prepack`) | `cited-names` (G2), `authoring-docs`, `doc-size`, `docs-markdown`, invariant tests |
-| Change a token | `packages/theme` | Tokens in the catalog | `validate-tokens` |
-| Add or move an export | The flat entry in `packages/ui/package.json#exports` (`build:exports` writes its typed shape on the branch) | `typesVersions`, the runtime `.d.ts` | `exports`, `js-dts` |
-| Open a new spec | The spec in `status: draft`, `template: 2`, only on your branch | — | `spec-status` (G3): no draft lands on `main`; `check:spec-template` |
-| Release a version | Nothing | The release, by release-please | — |
-
-`pnpm --filter @aziontech/ui build:catalog` writes `catalog.json`, `catalog/` and `llms/`; you may
-run it on a branch to see the docs page, then restore those files before you commit. After adding
-or moving an export, run `pnpm --filter @aziontech/ui build:exports`: it writes the typed
-`{ "types", "default" }` shape the `exports` gate checks.
-A block's SFC must pass the consumer lint; legacy findings are frozen in
-`packages/ui/scripts/blocks-baseline.json` and can only go down. A block also
-follows the data contract (`contributing/commands/block-new.md`, "The data contract"): typed props in,
-events out, sample records in `sample.ts` (listed in `block.json` `files`), and variants that
-import the primary instead of copying it. Blocks not yet on it are frozen in
-`packages/ui/scripts/blocks-data-baseline.json`. A ratchet baseline that a fix shrinks is pruned on
-the base by `pnpm sync:base`, not on the branch (in the branch profile a stale entry does not fail).
-
-### Integrate a pull request into the base
-
-The base branch is the one `node packages/ui/scripts/lib/base-ref.mjs` prints (today
-`feat/webkit-ai-ready`, `main` after 6.0). After merging a pull request into it, the integrator
-settles the derived files and ratchets once:
-
-1. On the base, run `pnpm sync:base` (or `pnpm sync:base -- --check` to see first whether anything
-   changed; `--patch <file>` writes the diff).
-2. Commit the result with `pnpm sync:base -- --commit` (the fixed message), and record any
-   `Budget-raise:` line of the merged PR in `packages/ui/docs/reviews/size-budgets-v6.md`.
-3. Push the merge and the sync commit together, so the base is never left out of sync.
-
-The full gates (`pnpm --filter @aziontech/ui gates -- --profile integration`) run on the base, not
-on the branch. The `sync-base` workflow runs `pnpm sync:base -- --check --patch` on every push to the
-base and opens one issue, "Base branch needs pnpm sync:base", when it is out of sync. Once the
-sync-base GitHub App exists, it opens a pull request "chore(ui): sync the base after <sha>" instead
-and merges it on its own.
-
-### Translated messages
-
-Opt-in message catalogs are ICU JSON (MessageFormat 1, Format.js "simple" format: one
-`"<group>.<key>": "message"` per line) in `packages/ui/messages/<locale>/<catalog>.json`, with
-English as the source and pt-BR and es beside it (decisions OD-1201-12, R4-I18N-1). The runtime
-fills only plain `{name}` arguments. You edit `messages/en/*.json` and the pt-BR and es files in the
-same change, then run `pnpm --filter @aziontech/ui build:messages`, which writes the TypeScript
-modules in `src/locales/<catalog>/`; `test/standards/i18n-messages.test.mjs` fails when they drift,
-when a locale misses a key or changes a placeholder, or when a message uses ICU syntax the runtime
-cannot fill.
-
-The pt-BR and es text is written by AI and has no human reviewer and no translation platform
-(owner, 2026-12-16): whoever adds an English string writes its pt-BR and es translations in the same
-change, in the product's voice (`skills/azion-ui-microcopy`). A language ships only when it is
-complete (OD-1201-13).
+You only write the source. A component or block branch commits its hand-written files, and
+`pnpm sync:base` settles the derived files on the base branch after the merge. The list of what to
+commit, the table of what regenerates what, the integration steps and the translated messages:
+[`contributing/docs/AFTER_A_CHANGE.md`](./contributing/docs/AFTER_A_CHANGE.md).
 
 ## Quality gates
 
-Before opening a PR, run the branch profile of the gates
-(`pnpm --filter @aziontech/ui gates -- --profile branch`; see [Machine gates](#machine-gates)). The
-commands below are what it runs for the code:
+Before you open a pull request, run the branch profile of the gates, the same checks CI runs:
 
 ```bash
-pnpm lint:ui            # ESLint, max-warnings 0
-pnpm lint:ui:style      # Stylelint
-pnpm typecheck:ui      # vue-tsc --noEmit
-pnpm check:ui:type-coverage   # type-coverage >= 95%
-pnpm check:format       # Oxfmt, every workspace
-pnpm --filter @aziontech/ui test:ssr   # renders every block and example (SFC compile errors invisible to vue-tsc)
-pnpm build:docs             # the docs site, every route prerendered
+pnpm --filter @aziontech/ui gates -- --profile branch
 ```
 
-Or the aggregate, for the base branch and the integrator only (it runs the audit, whose failures
-are never fixed in a component PR):
-
-```bash
-pnpm gates             # lint + Stylelint + format check + every typecheck + type coverage + audit
-```
-
-The `governance` workflow runs on every pull request to `main` or to the base branch, never on a push; its status is the badge at the top of the README.
-
-The `complete` gate (`pnpm --filter @aziontech/ui run check:complete`) fails when a root component lacks an export (or a `-root` export for an `index.ts` compound), a `.size-limit.json` entry, its examples, a visual baseline for its first example, or still has a spec in `status: approved`; current debt lives in `packages/ui/scripts/complete-baseline.json`, which only shrinks. `check:size-ratchet` fails a PR that raises a size limit unless each raised entry has its own `Budget-raise: <name> <old> → <new> (measured <n>): <reason>` line, in the PR body or in `packages/ui/docs/reviews/size-budgets-*.md`.
+What each gate checks, the two profiles, single commands and the `complete` gate:
+[`contributing/docs/GATES.md`](./contributing/docs/GATES.md). Read it when a gate fails or when you add one.
 
 ## Testing
 
-Azion UI ships a co-located `*.test.ts` per component, run in **Vitest browser mode** (real Chromium — never jsdom). See [`contributing/rules/testing.md`](./contributing/rules/testing.md).
+Each component ships a co-located `<name>.test.ts`, run in Vitest browser mode in real Chromium
+([`testing.md`](./contributing/rules/testing.md)):
 
 ```bash
-pnpm test:ui                              # whole suite (headless Chromium)
-pnpm --filter @aziontech/ui test:ui       # interactive UI (headed browser)
-pnpm --filter @aziontech/ui test:coverage # v8 coverage report
+pnpm test:ui                              # the whole suite, headless Chromium
 ```
 
-The first run installs the browser: `pnpm --filter @aziontech/ui exec playwright install chromium`.
-
-The `browser` gate of `pnpm --filter @aziontech/ui run gates` runs this suite on Chromium too
-(skip it with `--no-browser`).
-
-The real mobile browsers run in [`devices.yml`](./.github/workflows/devices.yml) (every night, never on a pull request): Chrome on an Android emulator, Safari on an iPhone and an iPad simulator. `pnpm test:devices` runs the Android part locally in a container; it needs `/dev/kvm` and the built site (`pnpm build:demos:docs && pnpm build:docs`). The Apple simulators need a Mac. Details: [`apps/visual/README.md`](./apps/visual/README.md), "Real mobile browsers".
-
-Every engine runs in CI too ([`cross-browser.yml`](./.github/workflows/cross-browser.yml), everything every night, and on a pull request only Firefox and WebKit on what changed; the stages and their time limits are in [`contributing/docs/CI.md`](./contributing/docs/CI.md)): the component suite on Firefox and WebKit, and a page suite that opens every example and every block state on Chromium, Edge, Firefox, WebKit and on a phone and a tablet of each mobile engine with touch. `pnpm test:engines` runs the same locally, one engine at a time so memory stays low, and prints a summary:
-
-```bash
-pnpm test:engines --dry-run                            # what would run, which browsers are missing
-pnpm test:engines --install --build                    # install the missing browsers, build the docs site, run everything
-pnpm test:engines --engine webkit                      # the WebKit component suite and the three WebKit page projects
-pnpm test:engines --engine firefox --suite components  # one suite on one engine
-pnpm test:engines --engine chromium,edge --suite pages --scope first   # first example of each component only
-```
-
-`--engine` takes `chromium`, `edge`, `firefox` and `webkit` (all by default); `--suite` takes
-`components` (Vitest with `vitest.matrix.config.ts`, then its load-sensitive suites one file at a
-time; Firefox and WebKit, as in CI, plus Chromium when you name it) and `pages`
-(`apps/visual/tests/engines.spec.ts` against `apps/docs/dist`). A missing browser is reported with
-the command that installs it (`--install` runs it; on Linux the browsers also need
-`sudo pnpm --filter @aziontech/ui exec playwright install-deps`, and Edge installs system-wide), and
-its runs show as not run. WebKit does not run on every Linux host; there, run the command inside the
-Playwright image:
-
-```bash
-docker run --rm --ipc=host -v "$PWD":/w -w /w mcr.microsoft.com/playwright:v1.66.0-noble \
-  node scripts/test-engines.mjs --engine webkit
-```
-
-The single-engine scripts stay: `pnpm --filter @aziontech/ui test:browser-firefox` and
-`test:browser-webkit` run the component suite on one engine.
-
-If pnpm aborts with a deps-verify error (common when `node_modules` is symlinked, e.g. a git worktree), prefix the command:
-
-```bash
-PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm test:ui
-```
-
-Tests never ship to npm — `packages/ui/package.json#files` excludes them, asserted in CI by `pnpm check:pack`.
-
-A test that fails for a known reason (a pre-existing failure, or a flake that passes alone) is
-listed in [`contributing/docs/KNOWN_FAILURES.md`](./contributing/docs/KNOWN_FAILURES.md) with how to re-run
-it. Check there before treating a red test as your regression, and add or remove the row in the
-commit that finds or fixes it.
-
-### Visual regression (styled, Playwright)
-
-The unit suite above runs on an **unstyled** DOM (no Tailwind) and owns behavior/structure/ARIA.
-Pixels are owned by [`apps/visual`](./apps/visual/README.md): Playwright serves the built docs
-site and demos and screenshots them **with the real theme CSS** — the first example of every
-component (`/frame/example/<dir>/<file>`) in light and dark at 1280 px and light at 390 px, the primary
-state of every block (`/frame/block/<id>/<state>`) in light and dark at 1280 px and dark at 390 px, every
-state of the AI blocks (light, dark, 320 px, right to left), every demo route (plus the demo flows
-end to end) and the geometry checks in `tests/geometry.spec.ts`.
-
-```bash
-pnpm build:docs && pnpm build:demos
-pnpm test:visual             # compare with apps/visual/baselines
-```
-
-**Add an example and you are done**: the docs page and its visual test follow from
-`packages/ui/examples/<name>/`, and a new block from `packages/ui/blocks/`. The only manual
-step is the baseline. Baselines are committed and are valid only when taken in
-`mcr.microsoft.com/playwright:v1.66.0-noble` (the image the CI `visual` job runs in): dispatch
-`.github/workflows/visual-baselines.yml` with `update_baselines=true`
-(`pnpm update:baselines`), review the `visual-baselines` artifact and commit it
-(`/baselines-regenerate`). Failed comparisons upload the Playwright report (with diffs) as an artifact.
-
-### Playwright version (one pin)
-
-Every browser test in this repo runs on **one Playwright version**, written in one place:
-[`playwright-version.json`](./playwright-version.json) at the repo root.
-
-| What | Today |
-| --- | --- |
-| npm packages | `playwright` and `@playwright/test` `1.66.0`, exact (no `^`) |
-| Container image | `mcr.microsoft.com/playwright:v1.66.0-noble` |
-| Image digest | `sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe` (the multi-arch index) |
-| Where it is checked | `pnpm check:playwright` (also in the `toolkit` job and the `toolkit` gate) |
-
-- **Why the image matters.** A screenshot depends on the browser build, the fonts and the
-  rasterizer, so the visual baselines are valid only when taken in that exact image. The CI
-  `visual` job, the baselines workflow, the cross-browser jobs and the starter apps job run in it,
-  pinned by digest, so a tag that is pushed again cannot change the pixels. Never commit baselines taken on your own
-  machine or in another image.
-- **What the check fails on.** A `package.json` whose `playwright`, `playwright-core` or
-  `@playwright/test` is not exactly the pinned version; a lockfile that resolves another version;
-  a workflow whose image tag or digest differs; a doc, script or skill that names another image
-  tag or another "Playwright X.Y" version. History (`ROADMAP.md`, changelogs, `DECISIONS.md`,
-  `packages/ui/docs/reviews/`) is not checked.
-
-**To upgrade:**
-
-1. Pick the newest release that has a `vX.Y.Z-noble` tag on `mcr.microsoft.com/playwright`, and
-   read its digest:
-   `curl -sI -H 'Accept: application/vnd.oci.image.index.v1+json' https://mcr.microsoft.com/v2/playwright/manifests/vX.Y.Z-noble | grep -i docker-content-digest`.
-2. Write the version, image and digest in `playwright-version.json`.
-3. Run `pnpm check:playwright`. It lists every `package.json`, workflow and doc that still names
-   the old version; update each, then `pnpm install` for the lockfile, and run it again until it
-   passes.
-4. Rebuild the docs and demos and regenerate every baseline in the new image
-   (`/baselines-regenerate`); commit them on their own, as
-   `test(visual): regenerate baselines for Playwright X.Y.Z`.
-5. Run the component suite on Chromium, and the Firefox and Safari engine shards, in the new
-   image before you open the PR.
+The other suites (every engine, real phones and tablets, the styled pictures) and the one Playwright
+version: [`contributing/docs/TESTING.md`](./contributing/docs/TESTING.md). Read it before you run or change a
+suite or refresh a picture.
 
 ## Commit convention
 
@@ -742,7 +451,7 @@ Two consequences worth planning for: the rewrite **dismisses existing approvals*
 ## Pull requests
 
 - Start the branch from the base branch and open the PR against it: `node packages/ui/scripts/lib/base-ref.mjs` prints it (today `feat/webkit-ai-ready`, `main` after 6.0). Update the branch with `git rebase`, never by merging the base in.
-- A component or block PR carries only its hand-written source (see [What a component or block pull request commits](#what-a-component-or-block-pull-request-commits)); failures the base already has go under "Pre-existing failures (not fixed here)".
+- A component or block PR carries only its hand-written source (see [What a component or block pull request commits](./contributing/docs/AFTER_A_CHANGE.md#what-a-component-or-block-pull-request-commits)); failures the base already has go under "Pre-existing failures (not fixed here)".
 - Title mirrors the lead commit (Conventional Commits). Merges are squashed, so the **PR title is the commit** release-please parses — its type decides the release.
 - Body explains the **why** — screenshots for visual changes, before/after for behavior changes.
 - Link the spec (`.specs/<name>.md`) for component PRs.
@@ -770,28 +479,10 @@ Open an [issue](https://github.com/aziontech/webkit/issues/new) with:
 
 ## Releasing
 
-Releases are automated by [release-please](https://github.com/googleapis/release-please) ([`release-please.yml`](./.github/workflows/release-please.yml)) — the Release PR model. Merging `feat` / `fix` / breaking commits to `main` creates or updates a pending **Release PR** (version bumps + changelogs); merging that Release PR creates the release. The four packages share one version: one Release PR bumps all four `package.json` files and the root [`CHANGELOG.md`](./CHANGELOG.md) together, and merging it creates one `vX.Y.Z` tag and one GitHub Release. The same job then dispatches the four publish workflows from `main` with that tag (a release published by hand fires them through `release: published`):
-
-- [`publish-icons.yml`](./.github/workflows/publish-icons.yml) → `@aziontech/icons`
-- [`publish-theme.yml`](./.github/workflows/publish-theme.yml) → `@aziontech/theme`
-- [`publish-ui.yml`](./.github/workflows/publish-ui.yml) → `@aziontech/ui`
-- [`publish-ui-mcp.yml`](./.github/workflows/publish-ui-mcp.yml) → `@aziontech/ui-mcp`
-
-Each of them calls one shared workflow, [`release-package.yml`](./.github/workflows/release-package.yml), which runs in the `npm` GitHub environment, so it waits for a required reviewer to approve the deployment before it gets an npm token. A publish run only starts from `main` or from a release tag of its own package, and it refuses a tag whose commit is not on `main`. It packs the tarball once, writes an SBOM of what a consumer installs (Syft, SPDX and CycloneDX), stops on a high or critical vulnerability (Grype), signs the tarball (Cosign, keyless), publishes that exact tarball with npm provenance, and attaches the SBOM, the signature bundle and `SHA256SUMS` to the GitHub Release.
-
-[`security.yml`](./.github/workflows/security.yml) runs the Azion security scan on every pull request that runs `governance`, on every push to `main` and every week: Gitleaks over the full history, osv-scanner over the lockfiles and Semgrep. A reviewed Gitleaks finding goes in `.gitleaksignore`, which `@aziontech/security-office` owns. The repository follows the Azion Engineering Playbook compliance checks. The one waiver, in `.azion-compliance.yml`, covers the per-package tags made before the switch to one version (`@aziontech/ui@5.13.0` and older), which stay as they are; every new tag is `vX.Y.Z`. `release-please-config.json` sets `last-release-sha` to the 5.13.0 release commit so the first shared changelog starts there: move it to the last 5.x release commit if `main` releases again before 6.0 merges, and delete it once `v6.0.0` is out. Report a vulnerability as described in [`SECURITY.md`](./SECURITY.md).
-
-### Release notes
-
-People who use Azion UI, its theme, icons and MCP server, the brand pages or the templates read notes written for them, not commit titles.
-
-1. **With the change.** A pull request that ships a `feat`, a `fix` or a breaking change of a published package adds one small file in [`release-notes/`](./release-notes/README.md): what changed, who it affects and what to do. `check:release-note` fails without it. When nobody can notice the change, write `Release-note: none, <reason>` in the commit message or in the pull request body; a breaking change always has a note. A change to a brand page or a template needs none, and may carry one when people should hear about it.
-2. **Until the release.** The notes show on [Releases](https://design.azion.run/releases) as not released yet, and `pnpm sync:base` puts them in the catalog, so the published package carries them for agents (the MCP tool `list_releases`, and `llms/releases.md`).
-3. **At the release.** release-please cuts the version and dispatches [`release-notes.yml`](./.github/workflows/release-notes.yml), which runs [`scripts/release-notes.mjs`](./scripts/release-notes.mjs): it writes the notes that were at the tag to `apps/docs/content/releases/<version>.md` and to the entry of that version in `CHANGELOG.md` ("What changed for you"), deletes their files, and opens a pull request titled `docs(ui): release notes for <version>`. Read it and merge.
-
-A release with no note file falls back to notes Claude writes from the merged pull requests that touch a component, a block, a demo, a pattern, the theme, the icons, the MCP server, a brand page or a template; only that path needs the `ANTHROPIC_API_KEY` secret. To run it for one version by hand, use the workflow's `version` input. The notes of 6.0 are written ahead, in [`6.0.0.md`](./apps/docs/content/releases/6.0.0.md): it has no date until the release gives it one, and until then an edit to it counts as a note.
-
-The 6.0 launch is the exception: its one-time settings, approvals and first publish are listed in order in [`contributing/docs/RELEASE_RUNBOOK.md`](./contributing/docs/RELEASE_RUNBOOK.md). Otherwise there is no manual release step. If you need a merge that does not produce a release, use `chore:` or `docs:` (no version bump).
+Releases are automated: merging a `feat`, a `fix` or a breaking commit to `main` updates a pending Release
+pull request, and merging that one publishes to npm. A pull request that ships one adds a note in
+[`release-notes/`](./release-notes/README.md). The workflows, the approval and the release notes:
+[`contributing/docs/RELEASING.md`](./contributing/docs/RELEASING.md).
 
 ## Questions
 

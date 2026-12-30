@@ -77,7 +77,7 @@ not apply is `pass` with the reason (e.g. "no built-in strings").
    focus, contrast for every state including disabled, `motion-reduce` for every motion. Live
    messages go through `useAnnouncer`, never a hand-made `aria-live` node (`CODE_QUALITY.md` § 3.8);
    the native element is used when one exists (§ 3.10).
-9. **Tokens only.** Every `## Tokens` row resolves in `contributing/docs/TOKENS.md`; no hex/RGB/HSL,
+9. **Tokens only.** Every `## Tokens` row resolves in `contributing/docs/TOKENS.md` or, for a text style, `contributing/docs/TYPOGRAPHY.md`; no hex/RGB/HSL,
    no Tailwind palette, no raw typography, no primitive spacing (`--spacing-1` … `--spacing-96`);
    colour pairs are documented passing pairs (`rules/azion-ui-tokens.md` § Contrast): a status icon on
    a surface takes its `-mark` token, a status fill is never text, the logo orange is never text;

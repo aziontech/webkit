@@ -109,7 +109,10 @@ const missingScripts = (text) =>
     .filter((name) => !(name in rootScripts))
 
 test('every root script the README and the contributor docs name exists', () => {
-  const files = ['README.md', 'contributing/commands/pr-open.md', 'contributing/docs/CI.md']
+  const CONTRIBUTOR_DOCS = ['CI', 'CI_CHECKS', 'GATES', 'TESTING', 'AFTER_A_CHANGE'].map(
+    (name) => `contributing/docs/${name}.md`
+  )
+  const files = ['README.md', 'contributing/commands/pr-open.md', ...CONTRIBUTOR_DOCS]
   const problems = files.flatMap((file) =>
     missingScripts(readFileSync(join(ROOT, file), 'utf8')).map((name) => `${file}: pnpm ${name}`)
   )

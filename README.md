@@ -228,7 +228,7 @@ change: [`component-new.md`](./contributing/commands/component-new.md),
 Every component moves through one [component lifecycle](./CONTRIBUTING.md#component-lifecycle):
 Add, Change, Deprecate, Remove. Designers file the issue forms and review screenshots: see
 [For designers](./CONTRIBUTING.md#for-designers). What to regenerate when a block or an example
-changes: "What to update when Azion UI changes", in [CONTRIBUTING.md](./CONTRIBUTING.md).
+changes: [What to update when Azion UI changes](./contributing/docs/AFTER_A_CHANGE.md).
 
 ### What is in this repository
 
@@ -337,7 +337,7 @@ pnpm build:docs && pnpm build:demos
 pnpm test:visual
 ```
 
-Baselines come only from the `mcr.microsoft.com/playwright:v1.66.0-noble` image (the CI job runs in it), so never commit screenshots taken outside it. The full testing contract — coverage, the matrix, regenerating baselines — is in [CONTRIBUTING.md](./CONTRIBUTING.md#testing).
+Baselines come only from the `mcr.microsoft.com/playwright:v1.66.0-noble` image (the CI job runs in it), so never commit screenshots taken outside it. The full testing contract — coverage, the matrix, regenerating baselines — is in [TESTING.md](./contributing/docs/TESTING.md).
 
 #### Most used commands
 

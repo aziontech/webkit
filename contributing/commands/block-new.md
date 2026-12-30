@@ -74,7 +74,7 @@ present. Create the branch with `/branch-create new block <name> #<n>`
    index `https://cloudscape.design/llms.txt`), shadcn blocks (`https://ui.shadcn.com/blocks`).
    For what the screen does with the keyboard (focus on open, dismissal, focus return), Vercel
    Labs' UI SDK (`https://ui-sdk.dev`, behavior only, never a dependency; the comparison is
-   `packages/ui/docs/reviews/ui-sdk-behavior.md`).
+   `packages/ui/docs/reviews/ui-sdk-behavior.md` and `packages/ui/docs/reviews/ui-sdk-behavior-forms.md`).
 2. Reuse: MCP `search_blocks` with the intent (en and pt-BR), `get_block` on the closest hits,
    `catalog.json#blockAliases`. For each region of the screen, `suggest_component`.
 3. Exit condition: no block does the job. If one nearly does, the run adds a **variant** to it

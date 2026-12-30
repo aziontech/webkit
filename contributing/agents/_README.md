@@ -32,7 +32,7 @@ If anything is ambiguous, emit a `BLOCKED: <reason>` line and write no files.
 
 This table is the one list of what each sub-agent reads. The commands and skills point here instead of repeating it. Send paths, not the text: the rules together are over 300,000 characters, so the agent opens each one when its part of the work comes up.
 
-"TOKENS.md" and "BUILD_GUIDE.md" in the Reads column are the source-of-truth docs below, not rules. There is no `tokens` or `examples` rule: tokens live in TOKENS.md, the examples discipline in BUILD_GUIDE.md (step 7) and [`naming.md`](../rules/naming.md) § 4, sample data in [`example-data.md`](../rules/example-data.md).
+"TOKENS.md" and "BUILD_GUIDE.md" in the Reads column are the source-of-truth docs below, not rules. "TOKENS.md" there means [`TOKENS.md`](../docs/TOKENS.md) and its text styles file, [`TYPOGRAPHY.md`](../docs/TYPOGRAPHY.md). There is no `tokens` or `examples` rule: tokens live in TOKENS.md, the examples discipline in BUILD_GUIDE.md (step 7) and [`naming.md`](../rules/naming.md) § 4, sample data in [`example-data.md`](../rules/example-data.md).
 
 | Sub-agent | Skill it executes | Reads (rules + docs) | Writes |
 | --- | --- | --- | --- |
@@ -90,7 +90,8 @@ All 34 rules; [`README.md`](../rules/README.md) is the index and [`standards.mjs
 
 | File | Purpose |
 | --- | --- |
-| `TOKENS.md` | Tokens (typography, spacing, container, shape, shadow, colors), animation catalog, forbidden list |
+| `TYPOGRAPHY.md` | Text styles, the text size of each kind of element, the inline and navigation links |
+| `TOKENS.md` | Tokens (spacing, container, shape, shadow, colors), animation catalog, forbidden list |
 | `BUILD_GUIDE.md` | The guide: the steps from request to PR, the gate behind each, a checklist per kind of piece linking every rule |
 | `CODE_QUALITY.md` | Size and complexity limits, split by feature, nothing written twice, extension points, list state contract, announcer, `disabledReason`, blocks |
 

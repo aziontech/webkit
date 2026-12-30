@@ -3,7 +3,7 @@ name: Usage check
 # Opt-in and paid: a fresh Claude Code session in a clean Vite + Vue app gets an intent-only
 # prompt and must pick the new component or block through the Azion UI MCP, then use the page it
 # built through `azion-ui page` (role and name steps, replayed by the check); the app must then
-# pass `azion-ui doctor`. See CONTRIBUTING.md, "Adding a component or block (AI flow)".
+# pass `azion-ui doctor`. See contributing/docs/GATES.md, "Usage check".
 
 on:
   workflow_dispatch:
