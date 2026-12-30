@@ -6,4 +6,4 @@ for: Apps where a chat changes width, such as a resizable panel or a phone turne
 do: Nothing.
 ---
 
-When the chat gets wider or narrower, the text the person was reading stays where it was. Before, a long answer moved under them.
+When the chat gets wider or narrower, the text the person was reading stays where it was. This now holds in Safari too. Before, a long answer moved under them.
