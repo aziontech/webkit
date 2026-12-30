@@ -25,8 +25,8 @@ const opened = async () => {
 }
 const renderPage = (props: Record<string, unknown> = {}) =>
   render(AccountSsoSettings, { props: { ...samplePage, ...props } })
-const requireSwitch = (view: ReturnType<typeof renderPage>) =>
-  view.getByRole('switch', { name: 'Require SSO for everyone' })
+const requireSwitch = (view: ReturnType<typeof renderPage>, hidden = false) =>
+  view.getByRole('switch', { name: 'Require SSO for everyone', hidden })
 
 describe('account/account-sso-settings', () => {
   it('is not set up with no connection, and the button opens an empty form', async () => {
@@ -47,9 +47,47 @@ describe('account/account-sso-settings', () => {
     const box = await opened()
     expect(box.textContent).toContain('24 people sign in with Okta')
     expect(box.textContent).toContain('Avery Stone and Jordan Reyes keep a password and MFA')
-    expect(view.emitted('update:required')).toBeUndefined()
+    expect(view.emitted('require')).toBeUndefined()
     await userEvent.click(within(box).getByRole('button', { name: 'Require SSO' }))
-    await waitFor(() => expect(view.emitted<unknown[]>('update:required')).toEqual([[true]]))
+    await waitFor(() => expect(view.emitted('require')).toHaveLength(1))
+    expect(requireSwitch(view, true).getAttribute('aria-checked')).toBe('false')
+  })
+
+  it.each([
+    ['require', 'Require SSO', 'requiring', 'requireError', false],
+    ['relax', 'Stop requiring SSO', 'relaxing', 'relaxError', true]
+  ] as const)(
+    'keeps the policy until the server confirms %s, and shows why it was refused',
+    async (event, confirm, busy, error, required) => {
+      const view = renderPage({ required })
+      const toggle = requireSwitch(view)
+      await expectDeleteWaits({
+        view,
+        event,
+        request: { busy, error },
+        ask: () => userEvent.click(toggle),
+        confirm,
+        listed: () => toggle.getAttribute('aria-checked') === String(required),
+        removed: { required: !required }
+      })
+    }
+  )
+
+  it.each(['requiring', 'relaxing'])('locks the Switch while %s runs', (busy) => {
+    expect(requireSwitch(renderPage({ required: true, [busy]: true }))).toBeDisabled()
+  })
+
+  it('answers the required page: the dialog waits, then the Switch turns off and keeps the focus', async () => {
+    const view = render(Required)
+    const toggle = requireSwitch(view)
+    await userEvent.click(toggle)
+    const box = await opened()
+    await userEvent.click(within(box).getByRole('button', { name: 'Stop requiring SSO' }))
+    await waitFor(() => expect(box.querySelector('[data-loading]')).not.toBeNull())
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+    await waitFor(() => expect(dialog()).toBeNull(), { timeout: 3000 })
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    await waitFor(() => expect(toggle).toHaveFocus())
   })
 
   it.each([
@@ -80,10 +118,10 @@ describe('account/account-sso-settings', () => {
     await userEvent.click(
       within(await opened()).getByRole('button', { name: 'Stop requiring SSO' })
     )
-    await waitFor(() => expect(view.emitted<unknown[]>('update:required')).toEqual([[false]]))
+    await waitFor(() => expect(view.emitted('relax')).toHaveLength(1))
   })
 
-  it('stops requiring SSO before it saves new, untested details', async () => {
+  it('asks before it saves new, untested details, and keeps SSO required until they are saved', async () => {
     const view = renderPage({ required: true, editing: true })
     const panel = await opened()
     await userEvent.click(within(panel).getByRole('button', { name: /Save details/ }))
@@ -93,7 +131,8 @@ describe('account/account-sso-settings', () => {
     expect(view.emitted('save')).toBeUndefined()
     await userEvent.click(confirm)
     await waitFor(() => expect(view.emitted('save')).toHaveLength(1))
-    expect(view.emitted<unknown[]>('update:required')).toEqual([[false]])
+    expect(view.emitted('relax')).toBeUndefined()
+    expect(requireSwitch(view, true).getAttribute('aria-checked')).toBe('true')
     expect(view.emitted<unknown[]>('save')![0][1]).toMatchObject({
       name: 'Okta',
       domain: 'example.com',

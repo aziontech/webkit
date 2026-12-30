@@ -1,8 +1,13 @@
 <script setup lang="ts">
   import AccountSsoSettings from '../account-sso-settings.vue'
-  import { samplePage } from '../sample'
+  import { useSampleSsoSettings } from '../sample-requests'
+
+  const { page, on } = useSampleSsoSettings()
 </script>
 
 <template>
-  <AccountSsoSettings v-bind="samplePage" />
+  <AccountSsoSettings
+    v-bind="page"
+    v-on="on"
+  />
 </template>

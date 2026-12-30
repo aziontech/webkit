@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
@@ -16,6 +15,7 @@
   import SsoPageState from './parts/sso-page-state.vue'
   import SsoPolicyCard from './parts/sso-policy-card.vue'
   import SsoRecoveryCard from './parts/sso-recovery-card.vue'
+  import SsoRequestDialog from './parts/sso-request-dialog.vue'
   import { SSO_SETTINGS_COPY, type SsoSettingsCopy } from './sso-settings-copy'
 
   /** How the identity provider talks to the account. */
@@ -121,6 +121,16 @@
     saving?: boolean
     /** Why the save failed, shown in the drawer. */
     saveError?: string
+    /** Whether everyone but the owners must sign in through the identity provider; the Switch shows it, so it changes only when your data does. */
+    required?: boolean
+    /** The request that requires SSO is in flight: the dialog stays open and Require SSO spins; when it ends with no `requireError`, the dialog closes. */
+    requiring?: boolean
+    /** Why the account still does not require SSO, shown in the dialog, which stays open for another try. */
+    requireError?: string
+    /** The request that stops requiring SSO is in flight: the dialog stays open and Stop requiring SSO spins; when it ends with no `relaxError`, the dialog closes. */
+    relaxing?: boolean
+    /** Why the account still requires SSO, shown in the dialog, which stays open for another try. */
+    relaxError?: string
     /** The disconnect request is in flight: the dialog stays open and Disconnect spins; when it ends with no `deleteError`, the dialog closes. */
     deleting?: boolean
     /** Why the disconnect was refused, shown in the dialog, which stays open for another try. */
@@ -142,22 +152,30 @@
     error: '',
     saving: false,
     saveError: '',
+    required: false,
+    requiring: false,
+    requireError: '',
+    relaxing: false,
+    relaxError: '',
     deleting: false,
     deleteError: '',
     labels: () => ({})
   })
 
   const emit = defineEmits<{
+    /** Save details; while SSO is required, your page saves them and stops requiring it in one request. */
     save: [event: Event, value: SsoSettingsSaveValue]
     test: [event: MouseEvent]
+    /** Require SSO was confirmed; `required` stays off until your page changes it. */
+    require: [event: MouseEvent]
+    /** Stop requiring SSO was confirmed; `required` stays on until your page changes it. */
+    relax: [event: MouseEvent]
     'verify-domain': [event: MouseEvent]
     disconnect: [event: MouseEvent]
     'request-access': [event: MouseEvent]
     retry: [event: MouseEvent]
   }>()
 
-  /** Whether everyone but the owners must sign in through the identity provider. */
-  const required = defineModel<boolean>('required', { default: false })
   /** Whether the details drawer is open. */
   const editing = defineModel<boolean>('editing', { default: false })
 
@@ -170,7 +188,7 @@
   const pendingSave = ref<{ event: Event; value: SsoSettingsSaveValue } | null>(null)
   const saveRequiredOpen = ref(false)
   const onSave = (event: Event, value: SsoSettingsSaveValue) => {
-    if (!required.value) {
+    if (!props.required) {
       emit('save', event, value)
       return
     }
@@ -182,7 +200,6 @@
     saveRequiredOpen.value = false
     pendingSave.value = null
     if (!held) return
-    required.value = false
     emit('save', held.event, held.value)
   }
 
@@ -194,26 +211,11 @@
   )
 
   const disconnectOpen = ref(false)
-  const disconnectFailure = ref('')
   const disconnectName = ref('')
   const askDisconnect = () => {
     disconnectName.value = props.connection?.name ?? ''
-    disconnectFailure.value = ''
     disconnectOpen.value = true
   }
-  const confirmDisconnect = (event: MouseEvent) => {
-    if (!props.deleting) emit('disconnect', event)
-  }
-  watch([() => props.deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
-    disconnectFailure.value = busy || !disconnectOpen.value ? '' : message
-    if (wasBusy && !busy && !message) disconnectOpen.value = false
-  })
-  watch(
-    () => props.connection,
-    (connection) => {
-      if (!connection) disconnectOpen.value = false
-    }
-  )
 </script>
 
 <template>
@@ -270,13 +272,19 @@
           @verify="emit('verify-domain', $event)"
         />
         <SsoPolicyCard
-          v-model:required="required"
+          :required="required"
+          :requiring="requiring"
+          :require-error="requireError"
+          :relaxing="relaxing"
+          :relax-error="relaxError"
           :provider="connection.name"
           :tested="test.status === 'success'"
           :verified="domain?.status === 'success'"
           :owners="owners"
           :people-count="peopleCount"
           :labels="labels"
+          @require="emit('require', $event)"
+          @relax="emit('relax', $event)"
         />
         <SsoRecoveryCard
           :owners="owners"
@@ -329,25 +337,16 @@
       :confirm-label="copy.saveRequiredConfirm"
       @confirm="confirmSave"
     />
-    <ConfirmDialog
+    <SsoRequestDialog
       v-model:open="disconnectOpen"
-      size="small"
       :title="copy.disconnectDialogTitle(disconnectName)"
       :description="copy.disconnectDialogDescription"
       :confirm-label="copy.disconnect"
       :confirmation-phrase="disconnectName"
       :loading="deleting"
-      @confirm="confirmDisconnect"
-    >
-      <template
-        v-if="disconnectFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="disconnectFailure"
-        />
-      </template>
-    </ConfirmDialog>
+      :error="deleteError"
+      :settled="!connection"
+      @confirm="(event: MouseEvent) => emit('disconnect', event)"
+    />
   </div>
 </template>

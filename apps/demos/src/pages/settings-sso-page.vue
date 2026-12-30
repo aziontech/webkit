@@ -12,6 +12,8 @@
 
   const { loading, run } = useMockRequest(600)
   const { loading: saving, run: runSave } = useMockSave()
+  const { loading: requiring, run: runRequire } = useMockSave()
+  const { loading: relaxing, run: runRelax } = useMockSave()
   const { loading: deleting, run: runDelete } = useMockSave()
   const { run: runTest } = useMockSave(1100)
   const { run: runVerify } = useMockSave(1100)
@@ -25,6 +27,7 @@
   const onSave = (_event: Event, value: SsoSettingsSaveValue) =>
     runSave(() => {
       sso.value = ssoFromSave(sso.value, value)
+      ssoRequired.value = false
       toast.success(`${value.name} saved. Test the connection next.`, { closable: true })
     })
 
@@ -45,6 +48,20 @@
     runVerify(() => setDomain('success'))
   }
 
+  const onRequire = () =>
+    runRequire(() => {
+      ssoRequired.value = true
+      toast.success(`Everyone but account owners signs in with ${sso.value.connection?.name}.`, {
+        closable: true
+      })
+    })
+
+  const onRelax = () =>
+    runRelax(() => {
+      ssoRequired.value = false
+      toast.success('People can sign in with a password again.', { closable: true })
+    })
+
   const onDisconnect = () => {
     const name = sso.value.connection?.name ?? ''
     runDelete(() => {
@@ -56,7 +73,6 @@
 
 <template>
   <AccountSsoSettings
-    v-model:required="ssoRequired"
     v-model:editing="editing"
     :connection="sso.connection"
     :test="sso.test"
@@ -67,8 +83,13 @@
     :recovery-url="recoveryUrl"
     :loading="loading"
     :saving="saving"
+    :required="ssoRequired"
+    :requiring="requiring"
+    :relaxing="relaxing"
     :deleting="deleting"
     @save="onSave"
+    @require="onRequire"
+    @relax="onRelax"
     @test="onTest"
     @verify-domain="onVerify"
     @disconnect="onDisconnect"

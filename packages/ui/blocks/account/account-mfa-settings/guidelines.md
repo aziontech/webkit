@@ -21,7 +21,7 @@ Title `Multi-factor authentication` and one sentence on what the page holds. Act
 
 ### B. Require MFA — `Card`, `Item`, `SettingsRow`, `Switch`, `ConfirmDialog` (required)
 
-One compact `SettingsRow` in an `Item.List` in a flush `Card`. Turning the `Switch` on opens a `ConfirmDialog` (`variant="primary"`) that names the people without a factor and says they cannot use the account until they set one up; turning it off weakens a security policy, the riskier direction, so it asks too: a `ConfirmDialog` (`variant="danger"`, `Stop requiring MFA`) that says how many people without a factor can sign in again and that new people may sign in with a password only. Nothing changes until it is confirmed. Turning it on updates `v-model:required` and the page saves it. Turning it off emits `relax` and waits for your page: the Switch stays on and the dialog stays open while `relaxing` is set, closes when `relaxing` ends with no `relaxError` or `required` turns false, and shows `relaxError` in a danger `Alert` so the admin can try again. While data loads or failed, the switch is disabled.
+One compact `SettingsRow` in an `Item.List` in a flush `Card`. Turning the `Switch` on opens a `ConfirmDialog` (`variant="primary"`) that names the people without a factor and says they cannot use the account until they set one up; turning it off weakens a security policy, the riskier direction, so it asks too: a `ConfirmDialog` (`variant="danger"`, `Stop requiring MFA`) that says how many people without a factor can sign in again and that new people may sign in with a password only. Confirmed, it emits `require` or `relax` and waits for your page: the Switch keeps its state, disabled, and the dialog stays open while `requiring` or `relaxing` is set, closes when that ends with no error or `required` changes, and shows `requireError` or `relaxError` in a danger `Alert` so the admin can try again. While data loads or failed, the switch is disabled too.
 
 ### C. Password-only warning — `Alert` (conditional)
 
@@ -52,7 +52,9 @@ The block takes its people through props and emits every action; it fetches noth
 | `members` | `MfaSettingsMember[]` | The rows; the filter, the sort and the pages run on them in the browser. |
 | `loading` | `boolean` | A request is in flight. With no people it is the first load (the Switch disables, the table shows loading rows); with people Refresh spins. |
 | `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table; the Switch disables. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `required` | `boolean` | `v-model:required`: whether the account requires MFA; on hides the password-only warning. |
+| `required` | `boolean` | Whether the account requires MFA; the Switch shows it and on hides the password-only warning. Change it when the request ends well. |
+| `requiring` | `boolean` | The request that requires MFA is in flight: the dialog stays open and Require MFA spins; when it ends with no `requireError`, the dialog closes. |
+| `requireError` | `string` | Why the account still does not require MFA, shown in the dialog, which stays open for another try. |
 | `resetting` | `boolean` | The reset request is in flight: the dialog stays open and Reset MFA spins; when it ends with no `resetError`, the dialog closes. |
 | `resetError` | `string` | Why the reset was refused, shown in the dialog, which stays open for another try. |
 | `relaxing` | `boolean` | The request that stops requiring MFA is in flight: the dialog stays open and Stop requiring MFA spins; when it ends with no `relaxError`, the dialog closes. |
@@ -61,7 +63,7 @@ The block takes its people through props and emits every action; it fetches noth
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `update:required` | `boolean` | The require dialog was confirmed; always `true`. |
+| `require` | `(event)` | The require dialog was confirmed; `required` stays `false` until your page changes it. |
 | `relax` | `(event)` | The stop dialog was confirmed; `required` stays `true` until your page changes it. |
 | `refresh` | `(event)` | Refresh. |
 | `retry` | `(event)` | Try again in the error alert. |
@@ -91,6 +93,19 @@ To go live, render the block from a page that owns the requests and pass what th
     }
     resetting.value = false
   }
+  const requiring = ref(false)
+  const requireError = ref('')
+  const onRequire = async () => {
+    requiring.value = true
+    requireError.value = ''
+    try {
+      await saveRequired(true)
+      await refresh()
+    } catch {
+      requireError.value = 'Could not require MFA. Try again.'
+    }
+    requiring.value = false
+  }
   const relaxing = ref(false)
   const relaxError = ref('')
   const onRelax = async () => {
@@ -115,9 +130,11 @@ To go live, render the block from a page that owns the requests and pass what th
     :error="error ? loadError : ''"
     :resetting="resetting"
     :reset-error="resetError"
+    :requiring="requiring"
+    :require-error="requireError"
     :relaxing="relaxing"
     :relax-error="relaxError"
-    @update:required="saveRequired"
+    @require="onRequire"
     @relax="onRelax"
     @refresh="refresh"
     @retry="refresh"

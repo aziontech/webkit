@@ -43,7 +43,9 @@
     "parts/sso-page-state.vue",
     "parts/sso-policy-card.vue",
     "parts/sso-recovery-card.vue",
+    "parts/sso-request-dialog.vue",
     "sample.ts",
+    "sample-requests.ts",
     "sso-settings-copy.ts"
   ],
   "variants": [

@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import AccountSsoSettings, { type SsoSettingsConnection } from '../account-sso-settings.vue'
-  import { samplePage } from '../sample'
+  import { useSampleSsoSettings } from '../sample-requests'
+
+  const { page, on } = useSampleSsoSettings()
 
   const connection: SsoSettingsConnection = {
     name: 'Auth0',
@@ -18,8 +20,9 @@
 
 <template>
   <AccountSsoSettings
-    v-bind="samplePage"
+    v-bind="page"
     :connection="connection"
     editing
+    v-on="on"
   />
 </template>

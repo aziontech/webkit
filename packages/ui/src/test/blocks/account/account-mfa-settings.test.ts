@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import MfaManagement from '../../../../blocks/account/account-mfa-settings/account-mfa-settings.vue'
 import { sampleMembers } from '../../../../blocks/account/account-mfa-settings/sample'
+import Preview from '../../../../blocks/account/account-mfa-settings/variants/preview.vue'
 import Required from '../../../../blocks/account/account-mfa-settings/variants/required.vue'
 import { expectDeleteWaits } from '../../delete-waits'
 import { useToastRegion } from '../../toast-region'
@@ -29,16 +30,33 @@ describe('account/account-mfa-settings', () => {
     expect(view.getAllByText('Not set up').length).toBeGreaterThan(0)
   })
 
-  it('warns about password-only people and confirms before requiring MFA', async () => {
+  it('names the password-only people, and requires MFA only once the server confirms', async () => {
     const view = renderPage()
+    const toggle = view.getByRole('switch', { name: 'Require MFA', hidden: true })
     expect(view.container.textContent).toMatch(/2 of 5 people sign in with a password only/)
-    await fireEvent.click(view.getByRole('switch', { name: 'Require MFA' }))
+    await fireEvent.click(toggle)
     await waitFor(() => expect(dialog()).not.toBeNull())
     expect(dialog()!.textContent).toContain('Priya Nair, Marco Bianchi')
-    await fireEvent.click(button(dialog()!, 'Require MFA'))
+    await fireEvent.click(button(dialog()!, 'Cancel'))
     await waitFor(() => expect(dialog()).toBeNull())
+    expect(view.emitted('require')).toBeUndefined()
+    await expectDeleteWaits({
+      view,
+      event: 'require',
+      request: { busy: 'requiring', error: 'requireError' },
+      ask: () => fireEvent.click(toggle),
+      confirm: 'Require MFA',
+      listed: () => toggle.getAttribute('aria-checked') === 'false',
+      removed: { required: true }
+    })
     expect(view.container.textContent).not.toMatch(/sign in with a password only/)
-    expect(view.emitted<unknown[]>('update:required')).toEqual([[true]])
+  })
+
+  it.each(['requiring', 'relaxing'])('locks the Switch while %s runs', async (busy) => {
+    const view = renderPage({ props: { [busy]: true } })
+    expect(view.getByRole('switch', { name: 'Require MFA' })).toBeDisabled()
+    await view.rerender({ [busy]: false })
+    expect(view.getByRole('switch', { name: 'Require MFA' })).not.toBeDisabled()
   })
 
   it('confirms before it stops requiring MFA, and changes nothing on Cancel', async () => {
@@ -49,7 +67,7 @@ describe('account/account-mfa-settings', () => {
     expect(dialog()!.textContent).toContain('2 people without MFA can sign in again')
     await fireEvent.click(button(dialog()!, 'Cancel'))
     await waitFor(() => expect(dialog()).toBeNull())
-    expect(view.emitted('update:required')).toBeUndefined()
+    expect(view.emitted('relax')).toBeUndefined()
     expect(toggle.getAttribute('aria-checked')).toBe('true')
   })
 
@@ -65,7 +83,20 @@ describe('account/account-mfa-settings', () => {
       listed: () => toggle.getAttribute('aria-checked') === 'true',
       removed: { required: false }
     })
-    expect(view.emitted('update:required')).toBeUndefined()
+  })
+
+  it('answers the preview: the dialog waits, then the Switch turns on and keeps the focus', async () => {
+    const view = render(Preview)
+    const toggle = view.getByRole('switch', { name: 'Require MFA' })
+    toggle.focus()
+    await fireEvent.click(toggle)
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    await fireEvent.click(button(dialog()!, 'Require MFA'))
+    await waitFor(() => expect(dialog()?.querySelector('[data-loading]')).toBeTruthy())
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    await waitFor(() => expect(dialog()).toBeNull(), { timeout: 3000 })
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+    await waitFor(() => expect(toggle).toHaveFocus())
   })
 
   it('answers the stop on the required page: the dialog waits, then the Switch turns off', async () => {

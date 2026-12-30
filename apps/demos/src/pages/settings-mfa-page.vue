@@ -8,6 +8,7 @@
 
   const { loading, run } = useMockRequest(600)
   const { loading: resetting, run: runReset } = useMockSave()
+  const { loading: requiring, run: runRequire } = useMockSave()
   const { loading: relaxing, run: runRelax } = useMockSave()
 
   watch(mfaRequired, (now) => {
@@ -31,6 +32,11 @@
       toast.success(`MFA was reset for ${member.name}.`, { closable: true })
     })
 
+  const onRequire = () =>
+    runRequire(() => {
+      mfaRequired.value = true
+    })
+
   const onRelax = () =>
     runRelax(() => {
       mfaRequired.value = false
@@ -39,15 +45,17 @@
 
 <template>
   <AccountMfaSettings
-    v-model:required="mfaRequired"
+    :required="mfaRequired"
     :members="mfaMembers"
     :loading="loading"
     :resetting="resetting"
+    :requiring="requiring"
     :relaxing="relaxing"
     @refresh="run()"
     @retry="run()"
     @remind="onRemind"
     @reset="onReset"
+    @require="onRequire"
     @relax="onRelax"
   />
 </template>
