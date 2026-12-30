@@ -21,7 +21,7 @@
     >
       <h3 class="text-label-md text-(--text-default)">{{ titleCase(group.id) }}</h3>
       <DeferredRender class="h-24">
-        <div class="flex gap-(--spacing-2xs) overflow-x-auto pb-(--spacing-2xs)">
+        <div class="flex gap-(--spacing-2xs) overflow-x-auto overscroll-x-none pb-(--spacing-2xs)">
           <Item
             v-for="token in group.vars"
             :key="token.name"

@@ -1,6 +1,6 @@
 ---
 paths:
-  - '.specs/*.md'
+  - '.specs/**/*.md'
   - 'packages/ui/src/components/**/*.vue'
   - 'contributing/hooks/lib/prop-vocabulary.mjs'
 ---

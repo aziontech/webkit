@@ -932,14 +932,16 @@ group('lib: spec-integrity (shared by enforce-spec-exists and check-spec-integri
     PART_LINE,
     '- `gadget-knob`: see [the use](#purpose) and [the list](_constraints.md#x).'
   )
+  const PART_OPENING = '# Gadget: parts\n\nPart of [the spec](../gadget.md).\n\n'
   const partPath = resolve(INTEGRITY_ROOT, '.specs/gadget/parts.md')
-  const writeParted = (
-    part = `# Gadget: parts\n\nPart of [the spec](../gadget.md).\n\n${PART_BODY}\n`
-  ) => {
+  const writeParted = (part = `${PART_OPENING}${PART_BODY}\n`) => {
     mkdirSync(dirname(partPath), { recursive: true })
     writeFileSync(partPath, part)
     return writeIntegritySpec(
-      integritySpec('implemented', { body: PARTED_BODY, checksum: bodyChecksum(WHOLE_BODY) })
+      integritySpec('implemented', {
+        body: PARTED_BODY,
+        checksum: bodyChecksum(`${WHOLE_BODY}\n${PART_LINE}\n${PART_OPENING}`)
+      })
     )
   }
   const failedKinds = () =>
@@ -959,6 +961,14 @@ group('lib: spec-integrity (shared by enforce-spec-exists and check-spec-integri
     })
     assertEqual(failedKinds(), [])
     assertTrue(readFileSync(path, 'utf-8').includes(PART_LINE), 'the seal keeps the Part line')
+  })
+  test('the Part line and the opening line of a part are sealed and checked for history', () => {
+    const path = writeParted()
+    writeFileSync(partPath, readFileSync(partPath, 'utf-8').replace('.md).', '.md). Never use it.'))
+    assertEqual(failedKinds(), ['.specs/gadget.md checksum'])
+    writeParted()
+    writeFileSync(path, readFileSync(path, 'utf-8').replace('its parts.', 'gone (owner decision).'))
+    assertEqual(failedKinds(), ['.specs/gadget.md history', '.specs/gadget.md checksum'])
   })
   test('history in a part fails like history in the spec', () => {
     writeParted(`# Gadget: parts\n\nPart of [the spec](../gadget.md).\n\nBlue (owner decision).\n`)

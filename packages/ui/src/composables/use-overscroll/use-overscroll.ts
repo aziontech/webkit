@@ -19,12 +19,19 @@ const SCROLLS = /auto|scroll/
 
 const taller = (el: Element): boolean => el.scrollHeight > el.clientHeight + 1
 
-const scrollsAround = (el: HTMLElement): boolean => {
+const scrollersAround = (el: HTMLElement): HTMLElement[] => {
   const { body, documentElement } = document
+  const found: HTMLElement[] = []
   for (let node = el.parentElement; node; node = node.parentElement) {
     if (node === body || node === documentElement) break
-    if (taller(node) && SCROLLS.test(getComputedStyle(node).overflowY)) return true
+    if (SCROLLS.test(getComputedStyle(node).overflowY)) found.push(node)
   }
+  return found
+}
+
+const scrollsAround = (el: HTMLElement): boolean => {
+  const { body, documentElement } = document
+  if (scrollersAround(el).some(taller)) return true
   const locked = [body, documentElement].some((node) =>
     /hidden|clip/.test(getComputedStyle(node).overflowY)
   )
@@ -42,6 +49,7 @@ export function useOverscroll(
 ): UseOverscrollReturn {
   const overscroll = ref<OverscrollAxes | null>(null)
   let observer: ResizeObserver | null = null
+  let added: MutationObserver | null = null
 
   const measure = (): void => {
     const el = toValue(scroller)
@@ -55,6 +63,24 @@ export function useOverscroll(
   const stop = (): void => {
     observer?.disconnect()
     observer = null
+    added?.disconnect()
+    added = null
+  }
+
+  const watchAround = (el: HTMLElement, sizes: ResizeObserver): void => {
+    const around = scrollersAround(el)
+    const watchContent = (): void => {
+      for (const node of around)
+        for (const target of [node, ...node.children]) sizes.observe(target)
+    }
+    watchContent()
+    sizes.observe(document.body)
+    if (!around.length) return
+    added = new MutationObserver(() => {
+      watchContent()
+      measure()
+    })
+    for (const node of around) added.observe(node, { childList: true })
   }
 
   watch(
@@ -66,7 +92,7 @@ export function useOverscroll(
       observer = new ResizeObserver(measure)
       observer.observe(el)
       for (const child of el.children) observer.observe(child)
-      if (block) observer.observe(document.body)
+      if (block) watchAround(el, observer)
     },
     { flush: 'post', immediate: true }
   )

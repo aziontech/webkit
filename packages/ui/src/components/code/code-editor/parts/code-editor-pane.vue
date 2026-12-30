@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue'
 
+  import { useOverscroll } from '../../../../composables/use-overscroll/use-overscroll'
   import type { CodeEditorMarkerSeverity } from '../code-editor.vue'
   import { applyTextEdit, columnsOf, indentEdit, offsetOf } from '../lib/plain-text'
   import { padLineNumber } from '../monaco'
@@ -59,6 +60,7 @@
 
   const textareaEl = ref<HTMLTextAreaElement | null>(null)
   const scrollerEl = ref<HTMLElement | null>(null)
+  const { overscroll } = useOverscroll(scrollerEl, { inline: true, block: true })
   let escapeArmed = false
 
   const columns = computed(() => columnsOf(props.pane.lines))
@@ -151,7 +153,8 @@
         disabled ? (diff ? labelId : plainLabel ? undefined : fieldLabelId) : undefined
       "
       :data-testid="`${testId}__scroller`"
-      class="min-h-0 flex-1 overflow-auto overscroll-none outline-none"
+      :data-overscroll="overscroll"
+      class="min-h-0 flex-1 overflow-auto outline-none data-[overscroll~=block]:overscroll-y-none data-[overscroll~=inline]:overscroll-x-none"
     >
       <div class="flex min-h-full w-max min-w-full">
         <ol

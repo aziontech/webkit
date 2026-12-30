@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 38d72e2a7e8ae225cffe31869a22b394b473d04c44c7baa8d61d8ee964dcfa6a
+checksum: b4d6a1f8d616b25f8739e0be718c9b5f5b57bd130608af8c0befcaff01a25965
 created: 2026-06-16
 last_updated: 2026-12-30
 ---
@@ -278,7 +278,7 @@ _None._
 
 - Container queries: the root is `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge. `Table.Toolbar` wraps its controls.
 - Narrow (≤ 640 px or a narrow container): the grid keeps its columns and scrolls sideways, with the scroll cue on the edge that hides columns; cell presets truncate their label unless `wrapLines` (the root's or `TableCellLink`'s) lets them wrap.
-- Overscroll: none at edges; vertical swipes scroll the page.
+- Overscroll: the scroller holds only an axis it can scroll. A vertical swipe that starts on the table scrolls the page; a table with `maxHeight` holds its own vertical axis only while nothing around it scrolls.
 - Touch: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer; a `TableCellLink` gets a hit area of at least 44 × 44 px on a coarse pointer. The sort button shows on every sortable column on a coarse pointer, and on hover, focus and the sorted column on a fine pointer; tapping it, or anywhere in a sortable header cell, sorts.
 - Reflow: a data table is the WCAG 1.4.10 exception for two-dimensional content: the viewport scrolls horizontally inside the table, never the page.
 

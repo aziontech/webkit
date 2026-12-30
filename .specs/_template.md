@@ -290,7 +290,7 @@ export default Object.assign(Root, { Part: RootPart })
      `Intl` with the locale from `ConfigProvider`. Write "No built-in strings" when that is true.
      Keys sit in the camelCase component namespace (`<componentName>.<key>`; shared words in
      `common`) and are added to all three catalogs, `packages/ui/src/locales/en.ts`, `pt-BR.ts`
-     and `es.ts` (`contributing/rules/naming.md` § 13). -->
+     and `es.ts` (`contributing/rules/naming-api.md` § 13). -->
 
 | Key | English source | Override prop |
 |---|---|---|

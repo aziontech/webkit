@@ -30,7 +30,7 @@ function componentShipped(frontmatter, repoRoot) {
 }
 
 function specIntegrityErrors(parsed, { shipped = false } = {}) {
-  const { frontmatter, body } = parsed
+  const { frontmatter, body, frame = '' } = parsed
   const fmErrors = validateFrontmatter(frontmatter)
   if (fmErrors.length) {
     return [
@@ -63,7 +63,7 @@ function specIntegrityErrors(parsed, { shipped = false } = {}) {
       ]
     })
   }
-  const history = historyErrors(body)
+  const history = historyErrors(body + frame)
   if (history.length) {
     errors.push({
       kind: 'history',
@@ -94,7 +94,7 @@ function specIntegrityErrors(parsed, { shipped = false } = {}) {
     })
   }
   if (frontmatter.checksum && SHIPPABLE_STATUSES.includes(status)) {
-    const actual = bodyChecksum(body)
+    const actual = bodyChecksum(body + frame)
     if (actual !== frontmatter.checksum) {
       errors.push({
         kind: 'checksum',
@@ -173,7 +173,8 @@ export function refreshChecksums(repoRoot, { names = [], today } = {}) {
       continue
     }
     const [, head, body] = readFileSync(path, 'utf-8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
-    const checksum = bodyChecksum(parseSpecFile(path).body)
+    const whole = parseSpecFile(path)
+    const checksum = bodyChecksum(whole.body + whole.frame)
     const sealed = setField(setField(head, 'checksum', checksum), 'last_updated', today)
     writeFileSync(path, `---\n${sealed}\n---\n${body}`)
     written.push(`.specs/${name}`)

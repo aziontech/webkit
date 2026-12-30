@@ -7,7 +7,7 @@ spec_version: 22
 template: 2
 created: 2026-11-11
 last_updated: 2026-12-30
-checksum: b79b916df0d488e1e5e57cba8bc350301f9fd2468b16dc91163859c65f1da78b
+checksum: e30f230ee25ccc65bcca118a5e93b96793c4224177a93d9b1fc37b59aa7343b6
 ---
 
 # PromptInput — Component Spec

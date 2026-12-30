@@ -90,6 +90,7 @@ The size of a text belongs to the **kind** of element, never to the component, t
 
 - **The `size` prop of a field changes its height, never its text.** A button is the one control whose large size reads larger.
 - **Text set in more than one line** (`Textarea`, the markdown editor, a code editor) keeps its body class, because its line height is part of it, and still steps up to 16px on touch.
+- **Two typed values follow what they sit in.** The `Command` search reads 16px on every device, because it is the heading of its dialog, and a cell editor of `DataGrid` reads 14px on a mouse, the size of the cell it replaces; both are 16px on touch.
 - **A new kind of text gets a row here first**, not a size.
 
 The standard is gated by the styled suite [`text-sizes.test.ts`](../../packages/ui/src/test/text-sizes.test.ts): it renders every field at every size with the list it opens, the small controls and the page controls, on a mouse and on touch, and fails on any text off the size of its kind. [`touch-text-size.test.mjs`](../../packages/ui/test/standards/touch-text-size.test.mjs) fails a typed field in the source whose class stays under 16px on touch.

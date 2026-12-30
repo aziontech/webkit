@@ -40,7 +40,7 @@
   </span>
   <span
     v-else-if="sample === 'bar'"
-    class="block max-w-full overflow-x-auto"
+    class="block max-w-full overflow-x-auto overscroll-x-none"
     aria-hidden="true"
   >
     <span

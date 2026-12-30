@@ -66,6 +66,17 @@ export function readSpecText(filePath) {
   )
 }
 
+/** What readSpecText leaves out of a split spec: each `Part:` line and the opening lines of its file. Empty for a whole spec. */
+export function specFrame(filePath) {
+  const text = readFileSync(filePath, 'utf-8')
+  return [...text.matchAll(PART_LINE)]
+    .map(([line, target]) => {
+      const part = readFileSync(join(dirname(filePath), target), 'utf-8')
+      return `\n${line}\n${PART_HEAD.exec(part)?.[0] ?? ''}`
+    })
+    .join('')
+}
+
 /** Files in a folder of `.specs/` that no spec reads as a part. Folders starting with `_` are not specs. */
 export function orphanParts(specsDir) {
   return readdirSync(specsDir, { withFileTypes: true })
@@ -85,14 +96,14 @@ export function orphanParts(specsDir) {
 
 // ---- Frontmatter ----
 
-/** Split a spec file, its parts included, into { frontmatter (object), body (string) }. */
+/** Split a spec file, its parts included, into { frontmatter (object), body (string), frame (see specFrame) }. */
 export function parseSpecFile(filePath) {
   const raw = readSpecText(filePath)
   const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
   if (!match) return { frontmatter: null, body: raw, error: 'no frontmatter' }
   const [, fmText, body] = match
   const frontmatter = parseYamlFrontmatter(fmText)
-  return { frontmatter, body }
+  return { frontmatter, body, frame: specFrame(filePath) }
 }
 
 /** Minimal YAML parser — only what _schema.json needs (strings, integers, dates, nested figma object). */

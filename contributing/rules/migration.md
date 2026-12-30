@@ -1,6 +1,6 @@
 ---
 paths:
-  - '.specs/*.md'
+  - '.specs/**/*.md'
 ---
 
 # Rule: migration policy — never inherit, always rewrite

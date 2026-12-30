@@ -1224,7 +1224,8 @@
   {
     "name": "page-tabs",
     "path": "src/components/navigation/page-tabs/page-tabs.vue",
-    "limit": "49.8 KB"
+    "limit": "49.8 KB",
+    "entryOnly": true
   },
   {
     "name": "confirm-dialog",

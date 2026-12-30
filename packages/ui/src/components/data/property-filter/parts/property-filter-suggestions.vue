@@ -165,7 +165,7 @@
               >
               <span
                 v-if="item.description"
-                class="shrink-0 text-(--text-muted)"
+                class="shrink-0 text-label-sm text-(--text-muted)"
                 >{{ item.description }}</span
               >
               <span

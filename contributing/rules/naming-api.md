@@ -1,6 +1,6 @@
 ---
 paths:
-  - '.specs/*.md'
+  - '.specs/**/*.md'
   - 'packages/ui/scripts/lib/naming-rules.mjs'
   - 'packages/theme/src/tokens/**'
 ---

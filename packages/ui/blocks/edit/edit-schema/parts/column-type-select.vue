@@ -37,7 +37,7 @@
     <Select.Trigger>
       <template #leading>
         <span
-          class="shrink-0 text-label-code-sm text-(--text-muted)"
+          class="shrink-0 text-field-code text-(--text-muted)"
           aria-hidden="true"
           >{{ glyphOf(type) }}</span
         >
@@ -65,7 +65,7 @@
           :value="item.value"
         >
           <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-            <span class="text-label-code-sm">{{ item.value }}</span>
+            <span class="text-field-code">{{ item.value }}</span>
             <span class="truncate text-body-xs text-(--text-muted)">{{ item.description }}</span>
           </span>
         </Select.Item>

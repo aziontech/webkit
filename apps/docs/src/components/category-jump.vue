@@ -10,7 +10,7 @@
   <nav
     v-if="groups.length > 1"
     :aria-label="t.jumpToCategory"
-    class="-mx-(--spacing-md) overflow-x-auto border-b border-(--border-default) bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-xs) md:sticky md:top-14 md:z-10 md:overflow-visible lg:-mx-(--spacing-xl) lg:px-(--spacing-xl)"
+    class="-mx-(--spacing-md) overflow-x-auto overscroll-x-none border-b border-(--border-default) bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-xs) md:sticky md:top-14 md:z-10 md:overflow-visible lg:-mx-(--spacing-xl) lg:px-(--spacing-xl)"
   >
     <ul class="flex gap-(--spacing-2xs) md:flex-wrap">
       <li

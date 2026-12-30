@@ -8,6 +8,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 
 const SOURCES = ['src/components', 'src/composables', 'src/utils', 'blocks']
 
+const SIDEWAYS_ONLY = ['blocks', '../../apps/docs/src']
+
 const PAGE_PANES = new Set([
   'src/components/ai/artifact-canvas/artifact-canvas.vue',
   'src/components/ai/artifact-preview/artifact-preview.vue',
@@ -39,10 +41,13 @@ test('no source reads the scrolled distance as an absolute value', () => {
   )
 })
 
-test('every sideways scroller of a component holds its content inside its frame', () => {
-  const sideways = files('src/components').filter((file) =>
-    /(?<![\w-])overflow-(?:x-)?(?:auto|scroll)(?![\w-])/.test(readFileSync(file, 'utf8'))
-  )
+test('every sideways scroller of a component, a block and the docs site holds its content inside its frame', () => {
+  const matching = (dirs, pattern) =>
+    dirs.flatMap(files).filter((file) => pattern.test(readFileSync(file, 'utf8')))
+  const sideways = [
+    ...matching(['src/components'], /(?<![\w-])overflow-(?:x-)?(?:auto|scroll)(?![\w-])/),
+    ...matching(SIDEWAYS_ONLY, /(?<![\w-])overflow-x-(?:auto|scroll)(?![\w-])/)
+  ]
   assert.ok(sideways.length > 20)
   assert.deepEqual(
     sideways

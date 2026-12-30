@@ -207,6 +207,26 @@ describe('the axes a table holds (styled)', () => {
     expect(axes(sidewaysScroller(container))).toEqual(['none', 'none'])
   })
 
+  it('lets the page of a console shell scroll when content below the table arrives later', async () => {
+    await page.viewport(390, 700)
+    const { container } = render(
+      defineComponent({
+        setup: () => () =>
+          h('div', { 'data-shell': '', style: 'height: 500px; overflow-y: auto' }, [
+            h(wideTable({ maxHeight: '200px' }))
+          ])
+      })
+    )
+    await settle()
+    await wait(150)
+    expect(axes(sidewaysScroller(container))).toEqual(['none', 'none'])
+    const below = document.createElement('div')
+    below.style.height = '2000px'
+    container.querySelector('[data-shell]')?.append(below)
+    await wait(150)
+    expect(axes(sidewaysScroller(container))).toEqual(['none', 'auto'])
+  })
+
   it('holds nothing when every column fits', async () => {
     await page.viewport(1280, 900)
     const { container } = render(

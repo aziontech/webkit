@@ -193,7 +193,7 @@
               readonly
               :model-value="current.copy.text"
               :aria-label="lineAriaLabel || undefined"
-              class="px-(--spacing-md)! text-label-code-sm! pointer-coarse:text-label-code-lg!"
+              class="px-(--spacing-md)! text-field-code!"
             />
             <CopyButton
               size="large"
