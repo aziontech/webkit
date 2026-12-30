@@ -87,7 +87,11 @@ test.describe('docked panels of the console', () => {
     await viewEvents(page)
     await events.getByRole('button', { name: /^Pin/ }).click()
     await expect(events).toHaveAttribute('data-pinned', 'true')
-    await events.locator('tbody tr').nth(2).click()
+    await events
+      .getByRole('row')
+      .filter({ has: page.getByRole('button', { name: /^Open event:/ }) })
+      .nth(2)
+      .click()
     const open = events.getByRole('button', { name: 'Close the event document' })
     await expect(open).toBeVisible()
     await page.getByRole('link', { name: 'Dashboard' }).click()

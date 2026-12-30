@@ -113,7 +113,7 @@
       v-for="service in firstDeployServices"
       :key="service.id"
       :service="service"
-      :events-href="`/real-time-events?service=${service.name}&period=15m`"
+      :events-href="`/real-time-events?service=${service.id}&period=15m`"
       @select="(event, value) => emit('service-action', event, value, service)"
     />
   </ConfigProvider>

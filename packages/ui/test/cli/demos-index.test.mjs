@@ -117,12 +117,26 @@ test('catalog/demos.json is the index of the demo routes', () => {
   assert.equal(home.path, '/console')
   assert.deepEqual(
     home.blocks.map((block) => block.id),
-    ['account/account-hierarchy', 'dashboard/dashboard-home', 'shell/shell-console']
+    [
+      'account/account-hierarchy',
+      'ai/ai-chat',
+      'ai/ai-chat-drawer',
+      'dashboard/dashboard-home',
+      'shell/shell-console',
+      'view/view-events-explorer'
+    ]
   )
   const list = routes.find((route) => route.path === '/console/resources')
   assert.deepEqual(
     list.blocks.map((block) => block.id),
-    ['account/account-hierarchy', 'shell/shell-console', 'view/view-table']
+    [
+      'account/account-hierarchy',
+      'ai/ai-chat',
+      'ai/ai-chat-drawer',
+      'shell/shell-console',
+      'view/view-events-explorer',
+      'view/view-table'
+    ]
   )
   assert.ok(list.blocks.every((block) => block.docs === `/blocks/${block.id}`))
   assert.ok(['app', 'site', 'docs'].every((area) => committed.starters[area]))
