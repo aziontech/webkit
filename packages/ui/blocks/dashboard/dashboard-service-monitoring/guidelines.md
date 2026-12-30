@@ -1,10 +1,6 @@
 # DashboardServiceMonitoring
 
-The page an on-call engineer keeps open: is every service up, how fast is it answering, how many
-requests fail, and which alerts are open right now. One tile per service states its p95 latency and
-its state in words; latency percentiles and error rates sit in two charts read over one window; the
-open alerts live in a rail on the right that scrolls on its own, so the alerts stay in view while the
-reader studies a chart.
+The page an on-call engineer keeps open: is every service up, how fast is it answering, how many requests fail, and which alerts are open right now. One tile per service states its p95 latency and its state in words; latency percentiles and error rates sit in two charts read over one window; the open alerts live in a rail on the right that scrolls on its own, so the alerts stay in view while the reader studies a chart.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. Its root carries `data-layout-fill`, so the layout's `main` stops scrolling and the root fills it: from `xl` the charts column and the alerts rail scroll on their own; below `xl` the root itself scrolls, so the page still scrolls as one (`h-dvh` only sizes a standalone preview). The root is `relative`, so an absolutely positioned descendant (a visually hidden label, a chart tooltip) stays inside the scroller instead of stretching the document under it, and the root is the only scroller on a phone.
 
@@ -25,18 +21,15 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Page heading and window — `PageHeader` (required)
 
-Title `Service monitoring` with one sentence on what the page shows, in the standard `layout-column`
-of the charts pane. Its actions hold the one window control (section F) that every tile and chart reads.
+Title `Service monitoring` with one sentence on what the page shows, in the standard `layout-column` of the charts pane. Its actions hold the one window control (section F) that every tile and chart reads.
 
 ### B. Service tiles — `StatTile` (required)
 
-One tile per service: its name, p95 latency, the change `p95 vs previous 24 hours` and a
-sparkline. Latency rising is bad, so every tile passes `inverse`.
+One tile per service: its name, p95 latency, the change `p95 vs previous 24 hours` and a sparkline. Latency rising is bad, so every tile passes `inverse`.
 
 ### C. Service state — `StatusIndicator` (required)
 
-In each tile's aside: `Operational`, `Degraded` or `Down`, with its status color. The state is a word,
-so a tile is never read by color alone.
+In each tile's aside: `Operational`, `Degraded` or `Down`, with its status color. The state is a word, so a tile is never read by color alone.
 
 ### D. Charts — `ChartCard` (required)
 
@@ -48,19 +41,15 @@ On each chart title, defining the percentiles or the error rate.
 
 ### F. Window — `ToggleGroup` (required)
 
-`1h`, `6h`, `24h`, one control in the page heading named `Window`. It drives the tiles' comparison
-label (`p95 vs previous 6 hours`) and both charts, so every region reads the same window. It
-stays usable while the data loads.
+`1h`, `6h`, `24h`, one control in the page heading named `Window`. It drives the tiles' comparison label (`p95 vs previous 6 hours`) and both charts, so every region reads the same window. It stays usable while the data loads.
 
 ### G. Latency and error rate — `Chart` (required)
 
-Multi-series lines: `p50`, `p95`, `p99` for latency; `Status 4xx`, `Status 5xx` for errors. Percentiles
-are an ordered set; keep them in that order in the legend and tooltip.
+Multi-series lines: `p50`, `p95`, `p99` for latency; `Status 4xx`, `Status 5xx` for errors. Percentiles are an ordered set; keep them in that order in the legend and tooltip.
 
 ### H. Alert level — `Tag` (required)
 
-The count beside `Open alerts`, and each alert's level (`Critical`, `Warning`, `Info`) with its
-severity.
+The count beside `Open alerts`, and each alert's level (`Critical`, `Warning`, `Info`) with its severity.
 
 ### I. Loading placeholders — `Skeleton` (required)
 
@@ -68,16 +57,11 @@ Holds the rail's rows and six placeholder tiles during the first load, before th
 
 ### J. Alert rail — `Item` (required)
 
-Each open alert is an `Item` with `href` to the alert's page (`/alerts/stage-5xx`) in an `Item.Group`
-labelled `Open alerts`: the threshold that tripped (`Status 5xx above 5%`), the service and when it
-opened. The whole row is the link. The rail is a fixed-width column that scrolls
-independently; under the `xl` breakpoint it folds below the charts and the page scrolls as one.
+Each open alert is an `Item` with `href` to the alert's page (`/alerts/stage-5xx`) in an `Item.Group` labelled `Open alerts`: the threshold that tripped (`Status 5xx above 5%`), the service and when it opened. The whole row is the link. The rail is a fixed-width column that scrolls independently; under the `xl` breakpoint it folds below the charts and the page scrolls as one.
 
 ### K. Empty regions — `ListState` (required)
 
-`No traffic yet` / `Latency appears here once a service serves requests.` in the charts, and
-`No open alerts` / `Alerts appear here when a service crosses a threshold.` in the rail, drawn by the
-rail's `ListState`, which also holds its loading rows.
+`No traffic yet` / `Latency appears here once a service serves requests.` in the charts, and `No open alerts` / `Alerts appear here when a service crosses a threshold.` in the rail, drawn by the rail's `ListState`, which also holds its loading rows.
 
 ### L. Load failure — `Alert` (required)
 
@@ -85,8 +69,7 @@ When `error` is set, one danger `Alert` under the page heading says `Could not l
 
 ### M. Jump to the open alerts — `Link` (required below `xl`)
 
-Below `xl` the Open alerts rail follows the tiles and the charts, so a `Link` under the page heading
-(`3 open alerts`) jumps to it; at `xl` the rail sits beside the content and the link hides.
+Below `xl` the Open alerts rail follows the tiles and the charts, so a `Link` under the page heading (`3 open alerts`) jumps to it; at `xl` the rail sits beside the content and the link hides.
 
 ### N. Opened clock — `ConfigProvider` (required)
 
@@ -96,17 +79,17 @@ A `ConfigProvider` around the rail sets the moment the Opened times count from: 
 
 The block takes its records through props and emits every action; it fetches nothing. `ServiceMonitoringService`, `ServiceMonitoringSeriesData`, `ServiceMonitoringAlert`, `ServiceMonitoringWindow` and `ServiceMonitoringDashboardProps` are exported from `dashboard-service-monitoring.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
-| Prop / model     | Type                               | What it does                                                                                                                                                       |
-| ---------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `services`       | `ServiceMonitoringService[]`       | One tile per service. A service with `latency: null` shows a dash and no state. An empty list holds six Skeleton tiles while loading and one gray band on failure. |
-| `latency`        | `ServiceMonitoringSeriesData`      | The `p50`, `p95` and `p99` lines over the window. No series is the `No traffic yet` empty chart.                                                                   |
-| `errorRate`      | `ServiceMonitoringSeriesData`      | The `Status 4xx` and `Status 5xx` lines over the window.                                                                                                           |
-| `alerts`         | `ServiceMonitoringAlert[]`         | The open alerts in the rail, each with `openedAt` as an ISO 8601 string. Pass `[]` for `No open alerts`.                                                           |
-| `now`            | `Date`                             | The moment the Opened times count from. Left out, the real clock.                                                                                                  |
-| `loading`        | `boolean`                          | The window is loading: the tiles, both charts and the rail hold Skeletons; the window switch stays usable.                                                         |
-| `error`          | `string`                           | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band                                |
-| `labels`         | `ServiceMonitoringDashboardLabels` | Copy that replaces the English defaults, key by key (`service-monitoring-copy.ts`).                                                                                |
-| `v-model:window` | `'1h' \| '6h' \| '24h'`            | The window every tile and chart reads; refetch when it changes. Defaults to `24h`.                                                                                 |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `services` | `ServiceMonitoringService[]` | One tile per service. A service with `latency: null` shows a dash and no state. An empty list holds six Skeleton tiles while loading and one gray band on failure. |
+| `latency` | `ServiceMonitoringSeriesData` | The `p50`, `p95` and `p99` lines over the window. No series is the `No traffic yet` empty chart. |
+| `errorRate` | `ServiceMonitoringSeriesData` | The `Status 4xx` and `Status 5xx` lines over the window. |
+| `alerts` | `ServiceMonitoringAlert[]` | The open alerts in the rail, each with `openedAt` as an ISO 8601 string. Pass `[]` for `No open alerts`. |
+| `now` | `Date` | The moment the Opened times count from. Left out, the real clock. |
+| `loading` | `boolean` | The window is loading: the tiles, both charts and the rail hold Skeletons; the window switch stays usable. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
+| `labels` | `ServiceMonitoringDashboardLabels` | Copy that replaces the English defaults, key by key (`service-monitoring-copy.ts`). |
+| `v-model:window` | `'1h' \| '6h' \| '24h'` | The window every tile and chart reads; refetch when it changes. Defaults to `24h`. |
 
 | Event   | Payload   | When                                 |
 | ------- | --------- | ------------------------------------ |

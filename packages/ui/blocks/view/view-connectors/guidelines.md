@@ -63,52 +63,52 @@ Fields turn invalid only after a save press: a `FieldError` under each, the addr
 
 The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; the page and the form never read it. With `connectors` left out the list is empty; the form in edit mode with no `connector` and nothing loading opens blank, so check that the connector exists before you render it. `lib/connector-resource.ts` holds `connectorResourceOf(copy)` and `connectorResource` (the definition, built from `lib/connectors-copy.ts`), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
 
-| Prop          | Type                                    | What it does                                                                                                                              |
-| ------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `connectors`  | `ViewConnectorsRecord[]`                | The rows, filtered, sorted and paged in the browser. `[]` is an account with none.                                                        |
-| `loading`     | `boolean`                               | A request is in flight: with no rows the first load, with rows a refresh.                                                                 |
-| `error`       | `string`                                | Why the load failed; the danger `Alert` with Try again replaces the table.                                                                |
-| `defaultText` | `string`                                | Search text the filter starts with.                                                                                                       |
-| `deleting`    | `boolean`                               | The delete is in flight; the dialog stays open and Delete spins.                                                                          |
-| `deleteError` | `string`                                | Why the delete was refused; the dialog stays open and the row stays.                                                                      |
-| `fetch`       | `(params) => Promise<{ items, total }>` | Server mode, in place of `connectors`: the server filters, sorts and pages; Refresh calls it again.                                       |
-| `eventsHref`  | `(connector) => string`                 | Builds the Events page filtered to a connector over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
-| `labels`      | `ViewConnectorsLabels`                  | Copy that replaces the English defaults, key by key.                                                                                      |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `connectors` | `ViewConnectorsRecord[]` | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
+| `loading` | `boolean` | A request is in flight: with no rows the first load, with rows a refresh. |
+| `error` | `string` | Why the load failed; the danger `Alert` with Try again replaces the table. |
+| `defaultText` | `string` | Search text the filter starts with. |
+| `deleting` | `boolean` | The delete is in flight; the dialog stays open and Delete spins. |
+| `deleteError` | `string` | Why the delete was refused; the dialog stays open and the row stays. |
+| `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `connectors`: the server filters, sorts and pages; Refresh calls it again. |
+| `eventsHref` | `(connector) => string` | Builds the Events page filtered to a connector over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `labels` | `ViewConnectorsLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event        | Payload                         | When                                                      |
-| ------------ | ------------------------------- | --------------------------------------------------------- |
-| `create`     | `(event)`                       | Create connector, in the heading or the empty card.       |
-| `refresh`    | `(event)`                       | Refresh.                                                  |
-| `retry`      | `(event)`                       | Try again in the error alert.                             |
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event)` | Create connector, in the heading or the empty card. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `row-action` | `(event, { value, connector })` | Edit or Clone in the row menu, or Enter on a focused row. |
-| `delete`     | `(event, connector)`            | The delete dialog was confirmed.                          |
+| `delete` | `(event, connector)` | The delete dialog was confirmed. |
 
 The form, `parts/connector-form.vue`, takes:
 
-| Prop          | Type                       | What it does                                                                                          |
-| ------------- | -------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `mode`        | `'create' \| 'edit'`       | The create page or the settings page.                                                                 |
-| `connector`   | `ViewConnectorsFormValues` | The saved connector (edit) or the starting values (create). A new value resets the form.              |
-| `connectorId` | `string`                   | The ID shown beside the title.                                                                        |
-| `eventsHref`  | `string`                   | The Events page filtered to this connector; shows View in Events in the … menu that ends the heading. |
-| `buckets`     | `string[]`                 | The account's buckets, for an Object Storage connector.                                               |
-| `loading`     | `boolean`                  | The connector is loading: skeleton bands.                                                             |
-| `error`       | `string`                   | Why it could not load: a danger `Alert` with Try again.                                               |
-| `saving`      | `boolean`                  | The save is in flight: the fields lock and the primary action spins.                                  |
-| `saveError`   | `string`                   | Why the save failed, under the title with Try again.                                                  |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `mode` | `'create' \| 'edit'` | The create page or the settings page. |
+| `connector` | `ViewConnectorsFormValues` | The saved connector (edit) or the starting values (create). A new value resets the form. |
+| `connectorId` | `string` | The ID shown beside the title. |
+| `eventsHref` | `string` | The Events page filtered to this connector; shows View in Events in the … menu that ends the heading. |
+| `buckets` | `string[]` | The account's buckets, for an Object Storage connector. |
+| `loading` | `boolean` | The connector is loading: skeleton bands. |
+| `error` | `string` | Why it could not load: a danger `Alert` with Try again. |
+| `saving` | `boolean` | The save is in flight: the fields lock and the primary action spins. |
+| `saveError` | `string` | Why the save failed, under the title with Try again. |
 
 The form emits `submit(event, values)` only once the values pass `connectorErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 
 ### When a value is missing
 
-| Block field                                                                             | When there is none                                                           |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `id`, `name`, `status`, `type`                                                          | required; a `type` with no entry in `codes` prints the code, so add it there |
-| `addresses` (HTTP), `bucket` (Object Storage), `endpoint` (Live Ingest)                 | required for that type                                                       |
-| `target`, `targets`                                                                     | derive them from the addresses, the bucket or the endpoint                   |
-| `addresses[].role`, `addresses[].weight`, `loadBalancer`, `balanceMethod`, `maxRetries` | keep the column and the band                                                 |
-| `transport`, `hostHeader`, `pathPrefix`, `followRedirects`, timeouts                    | leave them out of the request; the server's default applies                  |
-| `lastEditor`, `modifiedAt`                                                              | the muted dash of `TableCellTime`; the column stays                          |
+| Block field | When there is none |
+| --- | --- |
+| `id`, `name`, `status`, `type` | required; a `type` with no entry in `codes` prints the code, so add it there |
+| `addresses` (HTTP), `bucket` (Object Storage), `endpoint` (Live Ingest) | required for that type |
+| `target`, `targets` | derive them from the addresses, the bucket or the endpoint |
+| `addresses[].role`, `addresses[].weight`, `loadBalancer`, `balanceMethod`, `maxRetries` | keep the column and the band |
+| `transport`, `hostHeader`, `pathPrefix`, `followRedirects`, timeouts | leave them out of the request; the server's default applies |
+| `lastEditor`, `modifiedAt` | the muted dash of `TableCellTime`; the column stays |
 
 ## Do
 

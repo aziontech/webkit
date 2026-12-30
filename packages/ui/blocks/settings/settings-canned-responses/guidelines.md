@@ -67,30 +67,30 @@ A danger `ConfirmDialog` that names the response and says what changes: agents c
 
 The block takes its responses through props and emits every action; it fetches nothing and saves nothing. `CannedResponsesResponse`, `CannedResponsesPlaceholder`, `CannedResponsesValues`, `CannedResponsesVisibility`, `CannedResponsesTicketStatus` and `CannedResponsesProps` are exported from `settings-canned-responses.vue`, and `sample.ts` holds the six sample responses, the placeholders and the clock the preview passes; the page never imports it.
 
-| Prop           | Type                           | What it does                                                                                                                                                      |
-| -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `responses`    | `CannedResponsesResponse[]`    | The rows; search, filters, sort and pages run on them in the browser. Left out or `[]`, the first-use state.                                                      |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `responses` | `CannedResponsesResponse[]` | The rows; search, filters, sort and pages run on them in the browser. Left out or `[]`, the first-use state. |
 | `placeholders` | `CannedResponsesPlaceholder[]` | What Insert placeholder offers: `{ value, label, group }`, `value` being the path between the double braces. Left out, the editor has no Insert placeholder menu. |
-| `loading`      | `boolean`                      | A request is in flight. With no rows it is the first load; with rows Refresh spins.                                                                               |
-| `error`        | `ResourceErrorInput`           | Why the load failed: 403 the permission state, 404 not found, anything else the danger `Alert` with Try again.                                                    |
-| `saving`       | `boolean`                      | The save request is in flight; the drawer locks. Back to false with no `saveError`, the drawer closes.                                                            |
-| `saveError`    | `string`                       | Why the save failed, shown at the top of the drawer; the values stay.                                                                                             |
-| `now`          | `Date`                         | The moment Last used counts from; left out, the real clock.                                                                                                       |
-| `defaultQuery` | `PropertyFilterQuery`          | Filter tokens applied on mount, for a link that opens the list filtered by a folder.                                                                              |
-| `editorOpen`   | `boolean`                      | `v-model:editorOpen`: whether the drawer is open.                                                                                                                 |
-| `editingKey`   | `string \| null`               | `v-model:editingKey`: the id of the response the drawer edits; `null` for a new one.                                                                              |
-| `deleting`     | `boolean`                      | The delete request is in flight: the dialog stays open and Delete response spins; when it ends with no `deleteError`, the dialog closes.                          |
-| `deleteError`  | `string`                       | Why the delete was refused, shown in the dialog, which stays open for another try.                                                                                |
-| `labels`       | `CannedResponsesLabels`        | Copy that replaces the English defaults, key by key.                                                                                                              |
+| `loading` | `boolean` | A request is in flight. With no rows it is the first load; with rows Refresh spins. |
+| `error` | `ResourceErrorInput` | Why the load failed: 403 the permission state, 404 not found, anything else the danger `Alert` with Try again. |
+| `saving` | `boolean` | The save request is in flight; the drawer locks. Back to false with no `saveError`, the drawer closes. |
+| `saveError` | `string` | Why the save failed, shown at the top of the drawer; the values stay. |
+| `now` | `Date` | The moment Last used counts from; left out, the real clock. |
+| `defaultQuery` | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list filtered by a folder. |
+| `editorOpen` | `boolean` | `v-model:editorOpen`: whether the drawer is open. |
+| `editingKey` | `string \| null` | `v-model:editingKey`: the id of the response the drawer edits; `null` for a new one. |
+| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete response spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
+| `labels` | `CannedResponsesLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event       | Payload                                                          | When                                                                       |
-| ----------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `create`    | `(event, { title, folder, visibility, body, status })`           | A new response passed validation; the page saves it.                       |
-| `update`    | `(event, response, { title, folder, visibility, body, status })` | An edited response passed validation; the page saves it.                   |
-| `duplicate` | `(event, response)`                                              | Duplicate in the row menu.                                                 |
-| `remove`    | `(event, response)`                                              | The delete dialog was confirmed; the row stays until your page removes it. |
-| `refresh`   | `(event)`                                                        | Refresh.                                                                   |
-| `retry`     | `(event)`                                                        | Try again in the error alert.                                              |
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event, { title, folder, visibility, body, status })` | A new response passed validation; the page saves it. |
+| `update` | `(event, response, { title, folder, visibility, body, status })` | An edited response passed validation; the page saves it. |
+| `duplicate` | `(event, response)` | Duplicate in the row menu. |
+| `remove` | `(event, response)` | The delete dialog was confirmed; the row stays until your page removes it. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
 
 A folder typed in the Combobox that is not in the list arrives as `values.folder`; the server creates it. To go live, render the block from a page that owns the requests:
 

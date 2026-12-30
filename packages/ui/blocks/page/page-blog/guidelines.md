@@ -30,12 +30,12 @@ Every entry was seeded verbatim from its section's `examples/<section>/site-*.js
 
 The site passes the page JSON it serves. With `page` left out the page is empty, never a sample; `variants/preview.vue` passes the page JSON of `sample.ts`.
 
-| Prop   | Type            | What it does                                                                                  |
-| ------ | --------------- | --------------------------------------------------------------------------------------------- |
+| Prop | Type | What it does |
+| --- | --- | --- |
 | `page` | `SitePageProps` | The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the page is empty. |
 
-| Event    | Payload            | When                                                                                         |
-| -------- | ------------------ | -------------------------------------------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `submit` | `(event, payload)` | The newsletter form passed its own validation; the payload carries the entry and the values. |
 
 ## Do

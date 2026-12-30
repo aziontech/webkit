@@ -81,29 +81,29 @@ The block takes its variables through props and emits every action; it fetches n
 
 The block is a folder. `edit-variables.vue` is the wiring: the props, the list rows, the row actions and the save. `parts/` holds its regions: `variables-list.vue` (the controls row and the table, on `useCollection`), `variables-drawer-form.vue` (the drawer form with its header, alert, fieldset and Save), `variables-entries.vue` (the Variables section: rows, JSON view and import tools), `variables-leave-dialog.vue` (the Keep editing or Discard changes dialog), `paste-panel.vue` with `env-paste-panel.vue` (the inline paste panel), and `network-list-fields.vue` (the network list sections). `composables/use-variables-form.ts` owns the drawer form state and validation and provides it to the parts, `composables/use-variables-request.ts` waits for a save or delete to land, `composables/use-network-list-form.ts` does the same for the network list, and `lib/` holds the pure helpers (the copy catalog, the `.env` and JSON parsing, the row type, the network list rules). The PasteEnv and NetworkList variants render the same parts with their own sample text from `sample.ts`. `azion-ui add` copies every file listed in `block.json` `files`.
 
-| Prop          | Type                  | What it does                                                                                                                                              |
-| ------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variables`   | `VariablesVariable[]` | The rows; the filter, the sort and the pages run on them in the browser. Empty or left out, the first-use empty state.                                    |
-| `loading`     | `boolean`             | The list is loading or refreshing: Refresh spins; the table shows its loading state only while it has no rows, and keeps them on screen during a refresh. |
-| `error`       | `string`              | Why the list could not load; a danger `Alert` with Try again takes the table's place.                                                                     |
-| `saving`      | `boolean`             | The save is in flight: the drawer locks and Save spins. When it turns off with no `saveError`, the drawer closes.                                         |
-| `saveError`   | `string`              | Why the save failed, in the danger `Alert` at the top of the drawer; every pair is kept so Save retries.                                                  |
-| `deleting`    | `boolean`             | The delete is in flight: Delete variable spins. When it turns off with no `deleteError`, the dialog closes.                                               |
-| `deleteError` | `string`              | Why the delete failed, in a danger `Alert` in the dialog; Delete variable runs again.                                                                     |
-| `title`       | `string`              | The page title; empty reads `pageTitle` from the catalog (Variables).                                                                                     |
-| `description` | `string`              | The sentence under the title; empty reads `pageDescription` from the catalog.                                                                             |
-| `docsHref`    | `string`              | Where Documentation opens, in the heading and the first-use state; empty hides the button.                                                                |
-| `labels`      | `VariablesLabels`     | Copy that replaces the English defaults of `lib/variables-copy.ts`, key by key.                                                                           |
-| `defaultOpen` | `boolean`             | The create drawer starts open.                                                                                                                            |
-| `now`         | `Date`                | A fixed clock the Last modified times read, for a test or a server render. Leave it out in the app to read the real clock.                                |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `variables` | `VariablesVariable[]` | The rows; the filter, the sort and the pages run on them in the browser. Empty or left out, the first-use empty state. |
+| `loading` | `boolean` | The list is loading or refreshing: Refresh spins; the table shows its loading state only while it has no rows, and keeps them on screen during a refresh. |
+| `error` | `string` | Why the list could not load; a danger `Alert` with Try again takes the table's place. |
+| `saving` | `boolean` | The save is in flight: the drawer locks and Save spins. When it turns off with no `saveError`, the drawer closes. |
+| `saveError` | `string` | Why the save failed, in the danger `Alert` at the top of the drawer; every pair is kept so Save retries. |
+| `deleting` | `boolean` | The delete is in flight: Delete variable spins. When it turns off with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the delete failed, in a danger `Alert` in the dialog; Delete variable runs again. |
+| `title` | `string` | The page title; empty reads `pageTitle` from the catalog (Variables). |
+| `description` | `string` | The sentence under the title; empty reads `pageDescription` from the catalog. |
+| `docsHref` | `string` | Where Documentation opens, in the heading and the first-use state; empty hides the button. |
+| `labels` | `VariablesLabels` | Copy that replaces the English defaults of `lib/variables-copy.ts`, key by key. |
+| `defaultOpen` | `boolean` | The create drawer starts open. |
+| `now` | `Date` | A fixed clock the Last modified times read, for a test or a server render. Leave it out in the app to read the real clock. |
 
-| Event     | Payload                         | When                                                                                          |
-| --------- | ------------------------------- | --------------------------------------------------------------------------------------------- |
-| `refresh` | `(event)`                       | Refresh.                                                                                      |
-| `retry`   | `(event)`                       | Try again in the load error `Alert`.                                                          |
-| `save`    | `(event, { variable, values })` | Save passed validation; `variable` is the row being edited, or `null` when creating `values`. |
-| `clone`   | `(event, variable)`             | Clone in the row menu; the app creates the copy and passes the new list.                      |
-| `delete`  | `(event, variable)`             | The delete dialog was confirmed; set `deleting` while it runs, then pass the list without it. |
+| Event | Payload | When |
+| --- | --- | --- |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the load error `Alert`. |
+| `save` | `(event, { variable, values })` | Save passed validation; `variable` is the row being edited, or `null` when creating `values`. |
+| `clone` | `(event, variable)` | Clone in the row menu; the app creates the copy and passes the new list. |
+| `delete` | `(event, variable)` | The delete dialog was confirmed; set `deleting` while it runs, then pass the list without it. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 

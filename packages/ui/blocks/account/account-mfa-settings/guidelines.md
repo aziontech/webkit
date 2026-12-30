@@ -47,26 +47,26 @@ When the list fails to load, a danger `Alert` with Try again takes the table's p
 
 The block takes its people through props and emits every action; it fetches nothing. `MfaSettingsMember` and `MfaSettingsProps` are exported from `account-mfa-settings.vue`, and `sample.ts` holds the people the preview passes; `sample-requests.ts` answers its events the way your app does. With `members` left out the list is empty, never a sample.
 
-| Prop         | Type                  | What it does                                                                                                                                                                                                                                                                                               |
-| ------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `members`    | `MfaSettingsMember[]` | The rows; the filter, the sort and the pages run on them in the browser.                                                                                                                                                                                                                                   |
-| `loading`    | `boolean`             | A request is in flight. With no people it is the first load (the Switch disables, the table shows loading rows); with people Refresh spins.                                                                                                                                                                |
-| `error`      | `ResourceErrorInput`  | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table; the Switch disables. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `required`   | `boolean`             | `v-model:required`: whether the account requires MFA; on hides the password-only warning.                                                                                                                                                                                                                  |
-| `resetting`  | `boolean`             | The reset request is in flight: the dialog stays open and Reset MFA spins; when it ends with no `resetError`, the dialog closes.                                                                                                                                                                           |
-| `resetError` | `string`              | Why the reset was refused, shown in the dialog, which stays open for another try.                                                                                                                                                                                                                          |
-| `relaxing`   | `boolean`             | The request that stops requiring MFA is in flight: the dialog stays open and Stop requiring MFA spins; when it ends with no `relaxError`, the dialog closes.                                                                                                                                               |
-| `relaxError` | `string`              | Why the account still requires MFA, shown in the dialog, which stays open for another try.                                                                                                                                                                                                                 |
-| `labels`     | `MfaSettingsLabels`   | Copy that replaces the English defaults, key by key.                                                                                                                                                                                                                                                       |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `members` | `MfaSettingsMember[]` | The rows; the filter, the sort and the pages run on them in the browser. |
+| `loading` | `boolean` | A request is in flight. With no people it is the first load (the Switch disables, the table shows loading rows); with people Refresh spins. |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table; the Switch disables. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `required` | `boolean` | `v-model:required`: whether the account requires MFA; on hides the password-only warning. |
+| `resetting` | `boolean` | The reset request is in flight: the dialog stays open and Reset MFA spins; when it ends with no `resetError`, the dialog closes. |
+| `resetError` | `string` | Why the reset was refused, shown in the dialog, which stays open for another try. |
+| `relaxing` | `boolean` | The request that stops requiring MFA is in flight: the dialog stays open and Stop requiring MFA spins; when it ends with no `relaxError`, the dialog closes. |
+| `relaxError` | `string` | Why the account still requires MFA, shown in the dialog, which stays open for another try. |
+| `labels` | `MfaSettingsLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event             | Payload           | When                                                                               |
-| ----------------- | ----------------- | ---------------------------------------------------------------------------------- |
-| `update:required` | `boolean`         | The require dialog was confirmed; always `true`.                                   |
-| `relax`           | `(event)`         | The stop dialog was confirmed; `required` stays `true` until your page changes it. |
-| `refresh`         | `(event)`         | Refresh.                                                                           |
-| `retry`           | `(event)`         | Try again in the error alert.                                                      |
-| `remind`          | `(event, member)` | Send setup reminder in the row menu.                                               |
-| `reset`           | `(event, member)` | The reset dialog was confirmed; the row stays Enabled until your page changes it.  |
+| Event | Payload | When |
+| --- | --- | --- |
+| `update:required` | `boolean` | The require dialog was confirmed; always `true`. |
+| `relax` | `(event)` | The stop dialog was confirmed; `required` stays `true` until your page changes it. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `remind` | `(event, member)` | Send setup reminder in the row menu. |
+| `reset` | `(event, member)` | The reset dialog was confirmed; the row stays Enabled until your page changes it. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 

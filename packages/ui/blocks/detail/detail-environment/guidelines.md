@@ -66,36 +66,36 @@ Errors show after the first Save, under their field with `FieldError` tied by `a
 
 The block takes its records through props and emits every action; it calls no API. Every type is exported from `detail-environment.vue`; `sample.ts` holds the environment `variants/preview.vue` passes (staging of acme-store), its runs, its domains and the service's environment names; the block never reads it. A left-out `environment`, with no `loading` and no `error`, shows the not-found page; a given `environment` with no `deployments` or `domains` shows their empty cards.
 
-| Prop                      | Type                           | What it does                                                                   |
-| ------------------------- | ------------------------------ | ------------------------------------------------------------------------------ |
-| `environment`             | `DetailEnvironmentRecord`      | The environment and its settings; left out, the not-found page.                |
-| `deployments`             | `EnvironmentDeployment[]`      | The latest runs to it, newest first; five is plenty, View all opens the rest.  |
-| `domains`                 | `EnvironmentDomain[]`          | The domains that route to it.                                                  |
-| `environmentNames`        | `string[]`                     | Every environment name of the service, so a rename stays unique.               |
-| `loading`                 | `boolean`                      | The environment is loading.                                                    |
-| `error`                   | `string`                       | Why the load failed.                                                           |
-| `notFound`                | `boolean`                      | No environment has the ID; `environmentId` names it.                           |
-| `draft`                   | `Partial<EnvironmentSettings>` | Edits the form opens with, such as a draft kept across a reload; applied once. |
-| `saving`, `saveError`     | `boolean`, `string`            | The save in flight and why it failed.                                          |
-| `deleteDisabledReason`    | `string`                       | Why the environment cannot be deleted; empty when it can.                      |
-| `deleting`, `deleteError` | `boolean`, `string`            | The delete in flight and why it was refused.                                   |
-| `notify`                  | `boolean`                      | Raises the deleted toast when the delete lands (default `true`).               |
-| `environmentId`           | `string`                       | The ID the address asked for, named on the not-found page.                     |
-| `labels`                  | `DetailEnvironmentLabels`      | Copy that replaces the English defaults, key by key.                           |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `environment` | `DetailEnvironmentRecord` | The environment and its settings; left out, the not-found page. |
+| `deployments` | `EnvironmentDeployment[]` | The latest runs to it, newest first; five is plenty, View all opens the rest. |
+| `domains` | `EnvironmentDomain[]` | The domains that route to it. |
+| `environmentNames` | `string[]` | Every environment name of the service, so a rename stays unique. |
+| `loading` | `boolean` | The environment is loading. |
+| `error` | `string` | Why the load failed. |
+| `notFound` | `boolean` | No environment has the ID; `environmentId` names it. |
+| `draft` | `Partial<EnvironmentSettings>` | Edits the form opens with, such as a draft kept across a reload; applied once. |
+| `saving`, `saveError` | `boolean`, `string` | The save in flight and why it failed. |
+| `deleteDisabledReason` | `string` | Why the environment cannot be deleted; empty when it can. |
+| `deleting`, `deleteError` | `boolean`, `string` | The delete in flight and why it was refused. |
+| `notify` | `boolean` | Raises the deleted toast when the delete lands (default `true`). |
+| `environmentId` | `string` | The ID the address asked for, named on the not-found page. |
+| `labels` | `DetailEnvironmentLabels` | Copy that replaces the English defaults, key by key. |
 
 | Model                | Type                       | What it holds                    |
 | -------------------- | -------------------------- | -------------------------------- |
 | `v-model:tab`        | `'overview' \| 'settings'` | The open tab.                    |
 | `v-model:deleteOpen` | `boolean`                  | The delete confirmation is open. |
 
-| Event              | Payload                | When                                                              |
-| ------------------ | ---------------------- | ----------------------------------------------------------------- |
-| `save`             | `(event, values)`      | Save or ⌘ S with a valid form; `values` is `EnvironmentSettings`. |
-| `delete`           | `(event, environment)` | The delete confirmation was confirmed.                            |
-| `retry`            | `(event)`              | Try again in the error alert.                                     |
-| `deploy`           | `(event)`              | Deploy in the empty Deployments card.                             |
-| `add-domain`       | `(event)`              | Add domain, in the band or its empty card.                        |
-| `deployment-click` | `(event, deployment)`  | A deployment row was clicked or opened with Enter.                |
+| Event | Payload | When |
+| --- | --- | --- |
+| `save` | `(event, values)` | Save or ⌘ S with a valid form; `values` is `EnvironmentSettings`. |
+| `delete` | `(event, environment)` | The delete confirmation was confirmed. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `deploy` | `(event)` | Deploy in the empty Deployments card. |
+| `add-domain` | `(event)` | Add domain, in the band or its empty card. |
+| `deployment-click` | `(event, deployment)` | A deployment row was clicked or opened with Enter. |
 
 To go live, render the block from a route that owns the requests:
 
@@ -158,16 +158,13 @@ The settings draft registers with the shared leave guard: install it once with `
 
 ### When a value is missing
 
-| Block field              | What to pass                      | What the page shows                             |
-| ------------------------ | --------------------------------- | ----------------------------------------------- |
-| `environment`            | nothing, or set `notFound`        | the Not found state                             |
-| `deploymentSetting`      | `null`                            | the summary says None                           |
+| Block field | What to pass | What the page shows |
+| --- | --- | --- |
+| `environment` | nothing, or set `notFound` | the Not found state |
+| `deploymentSetting` | `null` | the summary says None |
 | `deployments`, `domains` | only the rows of this environment | the rows as they are: the block filters nothing |
 
-`deploymentPolicy`, `robotsPolicy` and `branchTracking` take the values of the create drawer:
-`single_version`, `versioned_urls`; `preserve_origin`, `index`, `noindex`; `branch_is`,
-`branch_starts_with`, `branch_ends_with`. `save` carries every value of the form, so send them as one
-update.
+`deploymentPolicy`, `robotsPolicy` and `branchTracking` take the values of the create drawer: `single_version`, `versioned_urls`; `preserve_origin`, `index`, `noindex`; `branch_is`, `branch_starts_with`, `branch_ends_with`. `save` carries every value of the form, so send them as one update.
 
 ## Do
 

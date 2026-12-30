@@ -1,25 +1,19 @@
 # DashboardHealthScore
 
-The page that answers "how well does this work for the people who use it, and where is it worst?".
-Experience is reduced to one score out of 100 with three bands (Good at 80 or more, Fair from 50 to 79,
-Poor under 50). The page shows the overall score and its trend, ranks applications and locations
-lowest first with the top cause of poor samples, gives each application an hour-by-hour strip, and ends
-in the open incidents that need someone's attention.
+The page that answers "how well does this work for the people who use it, and where is it worst?". Experience is reduced to one score out of 100 with three bands (Good at 80 or more, Fair from 50 to 79, Poor under 50). The page shows the overall score and its trend, ranks applications and locations lowest first with the top cause of poor samples, gives each application an hour-by-hour strip, and ends in the open incidents that need someone's attention.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
 ## When to use
 
 - Use dashboard-health-score when many signals roll up into one banded score (including real-user web vitals).
-- Many raw signals (latency, packet loss, DNS time, Wi-Fi signal) are combined into one score the
-  reader can act on.
+- Many raw signals (latency, packet loss, DNS time, Wi-Fi signal) are combined into one score the reader can act on.
 - The score has fixed bands that mean the same thing everywhere on the page.
 - The reader's job is to find the worst application or place and the cause behind it.
 
 ## When not to use
 
-- The raw metrics themselves (p50, p95, error rate) matter more than a score: use
-  `dashboard/dashboard-service-monitoring`.
+- The raw metrics themselves (p50, p95, error rate) matter more than a score: use `dashboard/dashboard-service-monitoring`.
 - A pass or fail verdict per item: use `dashboard/dashboard-scan-results`.
 - Alerts triaged by severity: use `dashboard/dashboard-alerts`.
 
@@ -33,30 +27,23 @@ Title `Experience score` with one sentence on what it measures. Actions hold the
 
 The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
-`Last hour`, `Last 24 hours`, `Last 7 days`, labelled `Period`. Empty states name the period back to
-the reader.
+`Last hour`, `Last 24 hours`, `Last 7 days`, labelled `Period`. Empty states name the period back to the reader.
 
 ### C. Cards — `ChartCard` (required)
 
-`Overall score` spans the grid; `Score per application` and `Score per location` share a row;
-`Hourly score` follows.
+`Overall score` spans the grid; `Score per application` and `Score per location` share a row; `Hourly score` follows.
 
 ### D. Definitions — `Hint` (required)
 
-The overall score's `Hint` states the bands:
-`Average of every sample in the period, out of 100. Good is 80 or more, fair 50 to 79, poor under 50.`
+The overall score's `Hint` states the bands: `Average of every sample in the period, out of 100. Good is 80 or more, fair 50 to 79, poor under 50.`
 
 ### E. Overall figure — `Skeleton` (required)
 
-The overall score is the card's own figure, unboxed: the number in `text-heading-lg` with a muted
-`/ 100`, no second label (the card title already says `Overall score`) and no delta, with the top
-cause of poor samples under it. A `Skeleton` takes its place while loading, and a dash prints when
-the period has no score. A bordered `StatTile` inside the card would box the figure twice.
+The overall score is the card's own figure, unboxed: the number in `text-heading-lg` with a muted `/ 100`, no second label (the card title already says `Overall score`) and no delta, with the top cause of poor samples under it. A `Skeleton` takes its place while loading, and a dash prints when the period has no score. A bordered `StatTile` inside the card would box the figure twice.
 
 ### F. Band — `Tag` (required)
 
-The band word (`Good`, `Fair`, `Poor`) with its status severity, beside the overall score, at the end
-of every hourly row and on each incident. The band is always written; color reinforces it.
+The band word (`Good`, `Fair`, `Poor`) with its status severity, beside the overall score, at the end of every hourly row and on each incident. The band is always written; color reinforces it.
 
 ### G. Loading placeholders — `Skeleton` (required)
 
@@ -68,20 +55,15 @@ A line of the overall score per hour beside the figure and the top cause of poor
 
 ### I. Rankings — `BarList` (required)
 
-Score per application and per location, sorted lowest first, because the reader looks for the worst.
-Each row names its top cause (`Video calls: packet loss`).
+Score per application and per location, sorted lowest first, because the reader looks for the worst. Each row names its top cause (`Video calls: packet loss`).
 
 ### J. Hourly strips — `Tracker` (required)
 
-One strip per application, one block per hour colored by band, with an `aria-label`
-(`Video calls, score per hour`) and a label on each block (`08:00, 35, Poor`). Under the strips,
-the first and last hour mark the time axis. The band at the end of each row comes from the same
-thresholds as the score per application (`Video calls` at 48 is `Poor`), never from a separate field.
+One strip per application, one block per hour colored by band, with an `aria-label` (`Video calls, score per hour`) and a label on each block (`08:00, 35, Poor`). Under the strips, the first and last hour mark the time axis. The band at the end of each row comes from the same thresholds as the score per application (`Video calls` at 48 is `Poor`), never from a separate field.
 
 ### K. Empty regions — `EmptyState` (required)
 
-Every region names the period and what fills it: `No samples in the last 24 hours` /
-`Scores appear once devices report their first samples. Select a longer period.`
+Every region names the period and what fills it: `No samples in the last 24 hours` / `Scores appear once devices report their first samples. Select a longer period.`
 
 ### L. Open incidents — `Card` (required)
 
@@ -89,24 +71,11 @@ A card titled `Open incidents` under the grid.
 
 ### M. Incident rows — `Item` (required)
 
-One `Item` per incident, with `href` to the page that investigates it (the record's `href`, such as `/real-time-events`) so the whole row
-is a link: what is affected, the cause, how many devices and what share of samples, when it opened,
-and its band.
+One `Item` per incident, with `href` to the page that investigates it (the record's `href`, such as `/real-time-events`) so the whole row is a link: what is affected, the cause, how many devices and what share of samples, when it opened, and its band.
 
 ### N. Real-user monitoring — `PageHeader`, `Select`, `StatTile`, `Hint` (optional)
 
-Variant RealUser only: the timings measured in the reader's browsers that such a score is built
-from. Title `Real-user monitoring`, and a medium Period `Select` (`Last hour`, `Last 24 hours`,
-`Last 7 days`, `Last 30 days`) in the `PageHeader` actions drives every figure. Four vitals
-`StatTile`s (`variant="sans"`) lead: `Page load time`, `Largest contentful paint`, `Interaction to next paint`
-(the Core Web Vital that replaced First input delay in 2024), `Sessions`, each a median value beside
-its unit (`s`, `ms`, `K`) with no delta, and a `Hint` in the aside that defines the timing and its
-thresholds. The two Core Web Vitals carry their rating as a small `Tag` in the aside: `Good` (success),
-`Needs improvement` (warning) or `Poor` (danger), at 2.5 s and 4 s for Largest contentful paint and
-200 ms and 500 ms for Interaction to next paint. Under them, a two-column grid of trend `StatTile`s, one per vital,
-each with the latest value, its unit, a sparkline of the period and `Last hour`, the window of that latest value, in the aside.
-A timing has no "previous period" the reader acts on here, so these tiles carry no delta and no
-`inverse`.
+Variant RealUser only: the timings measured in the reader's browsers that such a score is built from. Title `Real-user monitoring`, and a medium Period `Select` (`Last hour`, `Last 24 hours`, `Last 7 days`, `Last 30 days`) in the `PageHeader` actions drives every figure. Four vitals `StatTile`s (`variant="sans"`) lead: `Page load time`, `Largest contentful paint`, `Interaction to next paint` (the Core Web Vital that replaced First input delay in 2024), `Sessions`, each a median value beside its unit (`s`, `ms`, `K`) with no delta, and a `Hint` in the aside that defines the timing and its thresholds. The two Core Web Vitals carry their rating as a small `Tag` in the aside: `Good` (success), `Needs improvement` (warning) or `Poor` (danger), at 2.5 s and 4 s for Largest contentful paint and 200 ms and 500 ms for Interaction to next paint. Under them, a two-column grid of trend `StatTile`s, one per vital, each with the latest value, its unit, a sparkline of the period and `Last hour`, the window of that latest value, in the aside. A timing has no "previous period" the reader acts on here, so these tiles carry no delta and no `inverse`.
 
 ### O. Load failure — `Alert` (required)
 
@@ -116,17 +85,17 @@ When `error` is set, one danger `Alert` under the page heading says `Could not l
 
 The block takes its records through props and emits every action; it fetches nothing. `HealthScoreOverall`, `HealthScoreHourlyRow`, `HealthScoreIncident`, `HealthScoreBand`, `HealthScorePeriod` and `HealthScoreDashboardProps` are exported from `dashboard-health-score.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it.
 
-| Prop / model     | Type                         | What it does                                                                                                                                                             |
-| ---------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `overall`        | `HealthScoreOverall`         | The score, its band, the top cause and the score line with its labels. `score: null` shows a dash, no band.                                                              |
-| `applications`   | `BarListItem[]`              | Score per application, lowest first; the cause goes in the name (`Video calls: packet loss`).                                                                            |
-| `locations`      | `BarListItem[]`              | Score per location, the same shape.                                                                                                                                      |
-| `hourly`         | `HealthScoreHourlyRow[]`     | One tracker row per application with one block per hour.                                                                                                                 |
-| `incidents`      | `HealthScoreIncident[]`      | The incidents still open, each linking to its `href`. Pass `[]` for `No open incidents`.                                                                                 |
-| `loading`        | `boolean`                    | The period is loading: every region shows its Skeleton.                                                                                                                  |
-| `error`          | `string`                     | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band                                      |
-| `v-model:period` | `HealthScorePeriod`          | The period every region reads and the empty states name; refetch when it changes. Takes the keys `1h`, `24h` and `7d` (labels from the copy catalog); defaults to `24h`. |
-| `labels`         | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                                                                     |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `overall` | `HealthScoreOverall` | The score, its band, the top cause and the score line with its labels. `score: null` shows a dash, no band. |
+| `applications` | `BarListItem[]` | Score per application, lowest first; the cause goes in the name (`Video calls: packet loss`). |
+| `locations` | `BarListItem[]` | Score per location, the same shape. |
+| `hourly` | `HealthScoreHourlyRow[]` | One tracker row per application with one block per hour. |
+| `incidents` | `HealthScoreIncident[]` | The incidents still open, each linking to its `href`. Pass `[]` for `No open incidents`. |
+| `loading` | `boolean` | The period is loading: every region shows its Skeleton. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
+| `v-model:period` | `HealthScorePeriod` | The period every region reads and the empty states name; refetch when it changes. Takes the keys `1h`, `24h` and `7d` (labels from the copy catalog); defaults to `24h`. |
+| `labels` | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event   | Payload   | When                                 |
 | ------- | --------- | ------------------------------------ |
@@ -134,13 +103,13 @@ The block takes its records through props and emits every action; it fetches not
 
 **Real-user monitoring (`parts/real-user-page.vue`).** The RealUser variant is a separate page with its own props; `RealUserTrends` is exported from `real-user-vitals.ts`. It emits `retry (event)` from the error alert.
 
-| Prop / model     | Type                         | What it does                                                                                                                                          |
-| ---------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trends`         | `RealUserTrends`             | The hourly values of each vital in the period, by vital id. The tiles read their median (their sum for `sessions`). A vital left out reads as a dash. |
-| `loading`        | `boolean`                    | The first load of the period; every card holds a skeleton.                                                                                            |
-| `error`          | `string`                     | Why the period could not load: an alert with Try again, figures as dashes and quiet bands in the cards. Empty hides it.                               |
-| `labels`         | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                                                  |
-| `v-model:period` | `string`                     | The selected period (`1h`, `24h`, `7d`, `30d`); refetch when it changes. Defaults to `24h`.                                                           |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `trends` | `RealUserTrends` | The hourly values of each vital in the period, by vital id. The tiles read their median (their sum for `sessions`). A vital left out reads as a dash. |
+| `loading` | `boolean` | The first load of the period; every card holds a skeleton. |
+| `error` | `string` | Why the period could not load: an alert with Try again, figures as dashes and quiet bands in the cards. Empty hides it. |
+| `labels` | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:period` | `string` | The selected period (`1h`, `24h`, `7d`, `30d`); refetch when it changes. Defaults to `24h`. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

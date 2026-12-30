@@ -42,20 +42,20 @@ Allow rules emits `allow`; the page sets `allowing` while the request runs. Succ
 
 The block takes its matches through props and emits every action; it fetches nothing. `WafTuningMatch`, `WafTuningAllowPayload` and `WafTuningProps` are exported from `view-waf-tuning.vue`, and `sample.ts` holds the matches the preview and the variants pass. With `matches` left out the page says the rule set matched nothing. The allow dialog is the private part `parts/allow-dialog.vue`; it keeps the reason and its validation, and the page keeps the outcome.
 
-| Prop                  | Type                    | What it does                                                                                                                                                   |
-| --------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `matches`             | `WafTuningMatch[]`      | The matched rules for the range; the minimum hits and the filter narrow them in the browser. Pass `[]` for a rule set with no match in the range.              |
-| `v-model:range`       | `'1h' \| '24h' \| '7d'` | The time range; refetch the matches when it changes. Defaults to `24h`.                                                                                        |
-| `loading`             | `boolean`               | The matches are loading: the settings and actions disable and the table shows skeleton rows.                                                                   |
-| `error`               | `string`                | Why the matches failed to load, shown in the danger `Alert` with Try again that replaces the table.                                                            |
-| `defaultSelectedKeys` | `string[]`              | Rule ids checked when the block opens.                                                                                                                         |
-| `defaultOpen`         | `boolean`               | Opens the allow dialog on the checked rules.                                                                                                                   |
-| `defaultReason`       | `string`                | The reason the allow dialog opens with, as a failed submit keeps it.                                                                                           |
-| `allowing`            | `boolean`               | The allow request is in flight: the dialog locks and Allow rules spins. When it turns off with no `allowError`, the dialog closes and the success toast shows. |
-| `allowError`          | `string`                | Why the allowed rules were not created, shown at the top of the dialog; the submit reads Try again.                                                            |
-| `defaultSearch`       | `string`                | The free-text filter the table opens with.                                                                                                                     |
-| `eventsHref`          | `string`                | The Events page filtered to this WAF over the last 15 minutes; shows View in Events in the … menu that ends the heading actions. Left out, the menu is hidden. |
-| `labels`              | `WafTuningLabels`       | Copy that replaces the English defaults, key by key.                                                                                                           |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `matches` | `WafTuningMatch[]` | The matched rules for the range; the minimum hits and the filter narrow them in the browser. Pass `[]` for a rule set with no match in the range. |
+| `v-model:range` | `'1h' \| '24h' \| '7d'` | The time range; refetch the matches when it changes. Defaults to `24h`. |
+| `loading` | `boolean` | The matches are loading: the settings and actions disable and the table shows skeleton rows. |
+| `error` | `string` | Why the matches failed to load, shown in the danger `Alert` with Try again that replaces the table. |
+| `defaultSelectedKeys` | `string[]` | Rule ids checked when the block opens. |
+| `defaultOpen` | `boolean` | Opens the allow dialog on the checked rules. |
+| `defaultReason` | `string` | The reason the allow dialog opens with, as a failed submit keeps it. |
+| `allowing` | `boolean` | The allow request is in flight: the dialog locks and Allow rules spins. When it turns off with no `allowError`, the dialog closes and the success toast shows. |
+| `allowError` | `string` | Why the allowed rules were not created, shown at the top of the dialog; the submit reads Try again. |
+| `defaultSearch` | `string` | The free-text filter the table opens with. |
+| `eventsHref` | `string` | The Events page filtered to this WAF over the last 15 minutes; shows View in Events in the … menu that ends the heading actions. Left out, the menu is hidden. |
+| `labels` | `WafTuningLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event          | Payload                        | When                               |
 | -------------- | ------------------------------ | ---------------------------------- |

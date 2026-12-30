@@ -20,13 +20,13 @@ This block is a page body for a create page: render it under the focused creatio
 
 ## Where the error renders
 
-| Error                                                                   | Where it renders                                                                                                                                                                     | Variant          |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
-| A value the user left empty or typed wrong (client-side)                | On the field: `invalid`, its message in a `Field.Error` under the description, focus on the first field in error                                                                     | ValidationErrors |
-| A value the server refused that one field owns (a key already in use)   | On the field (`invalid` with its reason) and in a danger `Alert` above the fields of its section; never a toast                                                                      | Conflict         |
-| A rejection one section of a long form owns (a linked resource deleted) | A danger `Alert` under that section's heading with the recovery action, the field `invalid` with its own reason, the section scrolled into view and the field focused; never a toast | SectionRejected  |
-| A failure no field or section owns (network, timeout, 500)              | `toast.error` with Try again, every entry kept                                                                                                                                       | ServerError      |
-| A save that went through                                                | `toast.success` naming the new object, the form cleared                                                                                                                              | Saved            |
+| Error | Where it renders | Variant |
+| --- | --- | --- |
+| A value the user left empty or typed wrong (client-side) | On the field: `invalid`, its message in a `Field.Error` under the description, focus on the first field in error | ValidationErrors |
+| A value the server refused that one field owns (a key already in use) | On the field (`invalid` with its reason) and in a danger `Alert` above the fields of its section; never a toast | Conflict |
+| A rejection one section of a long form owns (a linked resource deleted) | A danger `Alert` under that section's heading with the recovery action, the field `invalid` with its own reason, the section scrolled into view and the field focused; never a toast | SectionRejected |
+| A failure no field or section owns (network, timeout, 500) | `toast.error` with Try again, every entry kept | ServerError |
+| A save that went through | `toast.success` naming the new object, the form cleared | Saved |
 
 ## Building blocks
 
@@ -78,16 +78,16 @@ A toast shows the result of a save that no field owns: `toast.error` with **Try 
 
 The block fetches nothing and fakes no request: Create validates the draft, then emits `submit` with the values, and the page that owns the request passes back what happened. `FormValidationValues`, `FormValidationSaved` and `FormValidationProps` are exported from `state-form-validation.vue`; the Section variants export `FormValidationOrigin`, `FormValidationService` and `FormValidationSectionProps` from `parts/service-form.vue`. `sample.ts` holds the filled entries, the origins and the rejection message the variants pass.
 
-| Prop               | Type                            | What it does                                                                                          |
-| ------------------ | ------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `loading`          | `boolean`                       | The form's data is still arriving: `Skeleton` rows stand in for the fields and Create is disabled.    |
-| `submitting`       | `boolean`                       | The create request is in flight: Create spins, the fields and Cancel are disabled.                    |
-| `error`            | `string`                        | A failure no field owns, the description of the error toast with Try again; the entries are kept.     |
-| `takenKey`         | `string`                        | A key the server reported as in use: Key turns `invalid`, the danger `Alert` opens, Key takes focus.  |
-| `saved`            | `FormValidationSaved`           | The variable the request created (`key`, `environment`): the success toast names it, the form clears. |
-| `defaultValues`    | `Partial<FormValidationValues>` | Entries the form opens with, such as a kept draft.                                                    |
-| `defaultSubmitted` | `boolean`                       | Opens with the validation messages shown, as after a press on Create.                                 |
-| `labels`           | `FormValidationLabels`          | Copy that replaces the English defaults, key by key.                                                  |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `loading` | `boolean` | The form's data is still arriving: `Skeleton` rows stand in for the fields and Create is disabled. |
+| `submitting` | `boolean` | The create request is in flight: Create spins, the fields and Cancel are disabled. |
+| `error` | `string` | A failure no field owns, the description of the error toast with Try again; the entries are kept. |
+| `takenKey` | `string` | A key the server reported as in use: Key turns `invalid`, the danger `Alert` opens, Key takes focus. |
+| `saved` | `FormValidationSaved` | The variable the request created (`key`, `environment`): the success toast names it, the form clears. |
+| `defaultValues` | `Partial<FormValidationValues>` | Entries the form opens with, such as a kept draft. |
+| `defaultSubmitted` | `boolean` | Opens with the validation messages shown, as after a press on Create. |
+| `labels` | `FormValidationLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event    | Payload           | When                                                             |
 | -------- | ----------------- | ---------------------------------------------------------------- |

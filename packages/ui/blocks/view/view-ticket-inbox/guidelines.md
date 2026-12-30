@@ -43,27 +43,27 @@ A danger `Alert` with Try again takes the table's place; the controls stay, disa
 
 The block takes its records through props and emits every action; it fetches nothing. `TicketInboxTicket`, `TicketInboxView`, `TicketInboxAgent`, `TicketInboxBulkPayload` and `TicketInboxProps` are exported from `view-ticket-inbox.vue`. `sample.ts` holds the tickets, views, agents and clock the preview and the variants pass; with `tickets` left out the page says You're all caught up. Keep passing `views` while `error` is set: the views load before the tickets, so the View select keeps naming the view that failed; `sampleTicketsOf` stands in for the server deciding which tickets a view holds. `lib/ticket-fields.ts` holds the statuses, the status colours, the priority order and the sort comparators; `statusLabel` reads each status's words from the copy catalog (`statusNew` … `statusSolved`), so the status cell, the Change status menu and the Status filter values translate through `labels` while `status` stays the English key.
 
-| Prop                  | Type                  | What it does                                                                                                    |
-| --------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `tickets`             | `TicketInboxTicket[]` | The active view's tickets; filter, sort, selection and pages run on them in the browser. `[]` is an empty view. |
-| `views`               | `TicketInboxView[]`   | The saved views with their counts; `urgent` marks a count that needs action (Overdue).                          |
-| `agents`              | `TicketInboxAgent[]`  | The agents Assign offers, with presence.                                                                        |
-| `viewKey`             | `string`              | The active view, two-way with `v-model:view-key` (`my-open` by default); fetch the view it names.               |
-| `now`                 | `Date`                | A fixed clock for a test or a server render. Leave it out in the app.                                           |
-| `loading`             | `boolean`             | A request is in flight. With no tickets it is the first load; with tickets a refresh.                           |
-| `error`               | `string`              | Why the load failed, shown in the danger `Alert` with Try again.                                                |
-| `defaultQuery`        | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the inbox already filtered.                               |
-| `defaultSelectedKeys` | `string[]`            | Ticket numbers selected on mount.                                                                               |
-| `labels`              | `TicketInboxLabels`   | Copy that replaces the English defaults, key by key.                                                            |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `tickets` | `TicketInboxTicket[]` | The active view's tickets; filter, sort, selection and pages run on them in the browser. `[]` is an empty view. |
+| `views` | `TicketInboxView[]` | The saved views with their counts; `urgent` marks a count that needs action (Overdue). |
+| `agents` | `TicketInboxAgent[]` | The agents Assign offers, with presence. |
+| `viewKey` | `string` | The active view, two-way with `v-model:view-key` (`my-open` by default); fetch the view it names. |
+| `now` | `Date` | A fixed clock for a test or a server render. Leave it out in the app. |
+| `loading` | `boolean` | A request is in flight. With no tickets it is the first load; with tickets a refresh. |
+| `error` | `string` | Why the load failed, shown in the danger `Alert` with Try again. |
+| `defaultQuery` | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the inbox already filtered. |
+| `defaultSelectedKeys` | `string[]` | Ticket numbers selected on mount. |
+| `labels` | `TicketInboxLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event            | Payload                               | When                                                                                                                    |
-| ---------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `create`         | `(event)`                             | Create ticket.                                                                                                          |
-| `open`           | `(event, ticket)`                     | A row click or Enter on a focused row.                                                                                  |
-| `bulk-action`    | `(event, { action, value, tickets })` | Assign (`value` the agent), Change status (`value` the status), Merge (`value` the number of the ticket kept) or Close. |
-| `refresh`        | `(event)`                             | Refresh.                                                                                                                |
-| `retry`          | `(event)`                             | Try again in the error alert.                                                                                           |
-| `update:viewKey` | `(key)`                               | Another view was picked.                                                                                                |
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event)` | Create ticket. |
+| `open` | `(event, ticket)` | A row click or Enter on a focused row. |
+| `bulk-action` | `(event, { action, value, tickets })` | Assign (`value` the agent), Change status (`value` the status), Merge (`value` the number of the ticket kept) or Close. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `update:viewKey` | `(key)` | Another view was picked. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 

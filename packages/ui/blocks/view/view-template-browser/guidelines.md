@@ -62,19 +62,19 @@ When `error` is set, the search stays, disabled, and the sections give way to a 
 
 The block takes its records through props and emits every action; it fetches nothing. `TemplateBrowserTemplate` and `TemplateBrowserProps` are exported from `view-template-browser.vue`, and `sample.ts` holds the catalog the preview and the variants pass. With `templates` left out the page says No templates yet.
 
-| Prop             | Type                        | What it does                                                                                               |
-| ---------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `templates`      | `TemplateBrowserTemplate[]` | The catalog; the search, the properties and the category sections run on it in the browser.                |
-| `loading`        | `boolean`                   | The catalog is loading: the filter disables and two sections of skeleton tiles hold the layout.            |
-| `error`          | `string`                    | Why the catalog failed to load, shown in the danger `Alert` with Try again over the Import from Git state. |
-| `importHref`     | `string`                    | Where Import from Git leads when the catalog could not load; `/create/import` when left out.               |
-| `defaultText`    | `string`                    | Search text the filter starts with, shown as a free-text token.                                            |
-| `defaultPreview` | `string`                    | Id of the template whose preview drawer starts open, once the catalog has loaded.                          |
-| `labels`         | `TemplateBrowserLabels`     | Copy that replaces the English defaults, key by key.                                                       |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `templates` | `TemplateBrowserTemplate[]` | The catalog; the search, the properties and the category sections run on it in the browser. |
+| `loading` | `boolean` | The catalog is loading: the filter disables and two sections of skeleton tiles hold the layout. |
+| `error` | `string` | Why the catalog failed to load, shown in the danger `Alert` with Try again over the Import from Git state. |
+| `importHref` | `string` | Where Import from Git leads when the catalog could not load; `/create/import` when left out. |
+| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
+| `defaultPreview` | `string` | Id of the template whose preview drawer starts open, once the catalog has loaded. |
+| `labels` | `TemplateBrowserLabels` | Copy that replaces the English defaults, key by key. |
 
-| Slot     | Props          | What it does                                                            |
-| -------- | -------------- | ----------------------------------------------------------------------- |
-| `header` |                | Replaces the page heading.                                              |
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `header` |  | Replaces the page heading. |
 | `readme` | `{ template }` | The previewed template's README; left out, the preview shows no README. |
 
 | Event    | Payload             | When                                     |

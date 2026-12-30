@@ -45,31 +45,31 @@ Remove key opens a `variant="danger"` `ConfirmDialog` that names the provider an
 
 The block takes the provider sections, the saved keys' masked tails and the save state through props and emits what the reader asked for; it never holds a saved key, stores nothing and calls no provider. `SettingsApiKeyProvider`, `SettingsApiKeyGroup`, `SettingsApiKeySavedKey`, `SettingsApiKeyStatus`, `SettingsApiKeyAction`, `SettingsApiKeySaveValue` and `SettingsApiKeyProps` are exported from `settings-api-key.vue`; `sample.ts` holds the sections and saved keys the preview passes, and the page never imports it: with no `groups` it says No integrations to connect, and with no `savedKeys` every row offers Add key.
 
-| Prop          | Type                       | What it does                                                                                                                                            |
-| ------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`       | `string`                   | Heading shown in the page header. Defaults to `Integration keys`.                                                                                       |
-| `description` | `string`                   | One-sentence purpose under the heading. Override per surface (for example, GitHub integration or AI model providers).                                   |
-| `groups`      | `SettingsApiKeyGroup[]`    | The sections (`key`, `title`, `description`) and their providers (`value` is the provider id, `label` its name, `description`, `icon` its colour logo). |
-| `savedKeys`   | `SettingsApiKeySavedKey[]` | One entry per provider with a saved key: masked tail, `addedAt`, and the last test's `status`; `[]` is empty.                                           |
-| `loading`     | `boolean`                  | A save is in flight: the key drawer locks and its submit button spins.                                                                                  |
-| `error`       | `string`                   | Why the save failed, shown in the key drawer's `Alert`.                                                                                                 |
-| `deleting`    | `boolean`                  | The remove request is in flight: the dialog stays open and Remove key spins; when it ends with no `deleteError`, the dialog closes.                     |
-| `deleteError` | `string`                   | Why the remove was refused, shown in the dialog, which stays open for another try.                                                                      |
-| `loadError`   | `ResourceErrorInput`       | Why the keys did not load: 403 the permission state, 404 not found, anything else an `Alert` with Try again.                                            |
-| `labels`      | `SettingsApiKeyLabels`     | Copy that replaces the English defaults from `api-key-copy.ts`, key by key.                                                                             |
-| `storageNote` | `string`                   | Where keys are kept, under the key field. Match it to the app's actual storage (server-side encrypted store or browser-only storage).                   |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `title` | `string` | Heading shown in the page header. Defaults to `Integration keys`. |
+| `description` | `string` | One-sentence purpose under the heading. Override per surface (for example, GitHub integration or AI model providers). |
+| `groups` | `SettingsApiKeyGroup[]` | The sections (`key`, `title`, `description`) and their providers (`value` is the provider id, `label` its name, `description`, `icon` its colour logo). |
+| `savedKeys` | `SettingsApiKeySavedKey[]` | One entry per provider with a saved key: masked tail, `addedAt`, and the last test's `status`; `[]` is empty. |
+| `loading` | `boolean` | A save is in flight: the key drawer locks and its submit button spins. |
+| `error` | `string` | Why the save failed, shown in the key drawer's `Alert`. |
+| `deleting` | `boolean` | The remove request is in flight: the dialog stays open and Remove key spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the remove was refused, shown in the dialog, which stays open for another try. |
+| `loadError` | `ResourceErrorInput` | Why the keys did not load: 403 the permission state, 404 not found, anything else an `Alert` with Try again. |
+| `labels` | `SettingsApiKeyLabels` | Copy that replaces the English defaults from `api-key-copy.ts`, key by key. |
+| `storageNote` | `string` | Where keys are kept, under the key field. Match it to the app's actual storage (server-side encrypted store or browser-only storage). |
 
-| Model                | Type     | What it does                                                                                     |
-| -------------------- | -------- | ------------------------------------------------------------------------------------------------ |
-| `v-model:editingKey` | `string` | The provider id whose key drawer is open; empty closes it.                                       |
-| `v-model:apiKey`     | `string` | The key the reader is typing; starts empty, never the saved key, and clears once the save lands. |
+| Model | Type | What it does |
+| --- | --- | --- |
+| `v-model:editingKey` | `string` | The provider id whose key drawer is open; empty closes it. |
+| `v-model:apiKey` | `string` | The key the reader is typing; starts empty, never the saved key, and clears once the save lands. |
 
-| Event    | Payload                      | When                                                                          |
-| -------- | ---------------------------- | ----------------------------------------------------------------------------- |
-| `save`   | `(event, { provider, key })` | Save key or Replace key with a key typed; the key leaves the block here.      |
-| `test`   | `(event, provider)`          | Test key in a row's menu; set the entry's `status` to `running`, then result. |
-| `remove` | `(event, provider)`          | Remove key, after the confirmation; the key stays until your page removes it. |
-| `retry`  | `(event)`                    | Try again in the load failure `Alert`; load the keys again.                   |
+| Event | Payload | When |
+| --- | --- | --- |
+| `save` | `(event, { provider, key })` | Save key or Replace key with a key typed; the key leaves the block here. |
+| `test` | `(event, provider)` | Test key in a row's menu; set the entry's `status` to `running`, then result. |
+| `remove` | `(event, provider)` | Remove key, after the confirmation; the key stays until your page removes it. |
+| `retry` | `(event)` | Try again in the load failure `Alert`; load the keys again. |
 
 To go live with a platform integration store, bind `groups`, `savedKeys` and the handlers to your API:
 

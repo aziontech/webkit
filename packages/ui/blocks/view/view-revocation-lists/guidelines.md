@@ -71,50 +71,46 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the preview and the variants pass; the block never reads it. With `revocationLists` and `fetch` left out the page says No revocation lists yet, and the detail part with no `list`, nothing loading and no `error` says Revocation list not found. Status is never a field of the record: the page computes it from `nextUpdate` and `now`. The relative times of the tables (Next update, Revoked) read the same clock through a `ConfigProvider` with that `now`, so a row never reads Current beside a next update in the past.
 
-| Prop              | Type                                    | What it does                                                                                                                                    |
-| ----------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `revocationLists` | `RevocationList[]`                      | The rows, filtered, sorted and paged in the browser. `[]` is an account with none.                                                              |
-| `loading`         | `boolean`                               | With no rows, the first load (skeleton rows, disabled controls); with rows, a refresh.                                                          |
-| `error`           | `string`                                | Why the load failed, in the danger `Alert` with Try again.                                                                                      |
-| `defaultText`     | `string`                                | Search text the filter starts with.                                                                                                             |
-| `now`             | `Date`                                  | The time statuses are computed against. Left out, the page reads the clock when it opens; pass it when the page renders on the server.          |
-| `saving`          | `boolean`                               | The create or replace request is in flight; the drawer locks and closes when it ends with no `saveError`.                                       |
-| `saveError`       | `string`                                | Why the save failed, shown in the drawer with the values kept.                                                                                  |
-| `deleting`        | `boolean`                               | The delete request is in flight; the dialog closes when it ends with no `deleteError`.                                                          |
-| `deleteError`     | `string`                                | Why the delete was refused.                                                                                                                     |
-| `defaultPem`      | `string`                                | The PEM the drawer opens with.                                                                                                                  |
-| `fetch`           | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Try again and a finished create, replace or delete call it again.                          |
-| `eventsHref`      | `(list) => string`                      | Builds the Events page filtered to a revocation list over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
-| `labels`          | `ViewRevocationListsLabels`             | Copy that replaces the English defaults of `lib/revocation-lists-copy.ts`, key by key; the detail part takes the same prop.                     |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `revocationLists` | `RevocationList[]` | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
+| `loading` | `boolean` | With no rows, the first load (skeleton rows, disabled controls); with rows, a refresh. |
+| `error` | `string` | Why the load failed, in the danger `Alert` with Try again. |
+| `defaultText` | `string` | Search text the filter starts with. |
+| `now` | `Date` | The time statuses are computed against. Left out, the page reads the clock when it opens; pass it when the page renders on the server. |
+| `saving` | `boolean` | The create or replace request is in flight; the drawer locks and closes when it ends with no `saveError`. |
+| `saveError` | `string` | Why the save failed, shown in the drawer with the values kept. |
+| `deleting` | `boolean` | The delete request is in flight; the dialog closes when it ends with no `deleteError`. |
+| `deleteError` | `string` | Why the delete was refused. |
+| `defaultPem` | `string` | The PEM the drawer opens with. |
+| `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Try again and a finished create, replace or delete call it again. |
+| `eventsHref` | `(list) => string` | Builds the Events page filtered to a revocation list over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `labels` | `ViewRevocationListsLabels` | Copy that replaces the English defaults of `lib/revocation-lists-copy.ts`, key by key; the detail part takes the same prop. |
 
 | Model                | Type             | What it holds                                    |
 | -------------------- | ---------------- | ------------------------------------------------ |
 | `v-model:createOpen` | `boolean`        | The create drawer is open.                       |
 | `v-model:replaceKey` | `string \| null` | The ID of the list the drawer replaces, or none. |
 
-| Event        | Payload                     | When                                                                               |
-| ------------ | --------------------------- | ---------------------------------------------------------------------------------- |
-| `create`     | `(event, values)`           | The drawer was submitted in create mode; `values` holds the PEM and what was read. |
-| `replace`    | `(event, { list, values })` | The drawer was submitted for a row.                                                |
-| `delete`     | `(event, list)`             | The delete dialog was confirmed.                                                   |
-| `refresh`    | `(event)`                   | Refresh.                                                                           |
-| `retry`      | `(event)`                   | Try again in the error alert.                                                      |
-| `row-action` | `(event, { value, list })`  | View details or Download in a row menu, or Enter on a row (`value` is `view`).     |
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event, values)` | The drawer was submitted in create mode; `values` holds the PEM and what was read. |
+| `replace` | `(event, { list, values })` | The drawer was submitted for a row. |
+| `delete` | `(event, list)` | The delete dialog was confirmed. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `row-action` | `(event, { value, list })` | View details or Download in a row menu, or Enter on a row (`value` is `view`). |
 
 The detail part takes `list`, `loading`, `error`, `now`, `saving`, `saveError`, `deleting`, `deleteError` and `defaultPem`, the models `replaceOpen` and `deleteOpen`, and emits `replace`, `delete`, `download` and `retry`. Parse a PEM in the app the same way with `parsePemRevocationList` from `@aziontech/ui/utils/pem`, which the drawer uses.
 
 ### When a value is missing
 
-| Block field                                                               | When there is none                                                                                          |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `issuer`, `lastUpdate`, `nextUpdate`, `revokedCount`, `number`, `revoked` | read them from the stored PEM with `parsePemRevocationList`; the columns stay                               |
-| `usedBy`                                                                  | compute it from the workloads whose mutual TLS names the list; the column and the consequence sentence stay |
+| Block field | When there is none |
+| --- | --- |
+| `issuer`, `lastUpdate`, `nextUpdate`, `revokedCount`, `number`, `revoked` | read them from the stored PEM with `parsePemRevocationList`; the columns stay |
+| `usedBy` | compute it from the workloads whose mutual TLS names the list; the column and the consequence sentence stay |
 
-`create` and `replace` carry the PEM; the issuer, the dates and the count come from the file, so they need
-no upload. Build the file of `row-action` Download and of `download` from the PEM the app keeps. The
-drawer checks the name only against the rows it has loaded, and the issuer by its common name: the
-server must still refuse a duplicate name and verify the full issuer and signature. In server mode the
-Status filter is left out and the Status cell is computed from `nextUpdate` on each render.
+`create` and `replace` carry the PEM; the issuer, the dates and the count come from the file, so they need no upload. Build the file of `row-action` Download and of `download` from the PEM the app keeps. The drawer checks the name only against the rows it has loaded, and the issuer by its common name: the server must still refuse a duplicate name and verify the full issuer and signature. In server mode the Status filter is left out and the Status cell is computed from `nextUpdate` on each render.
 
 ## Do
 

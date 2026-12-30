@@ -38,11 +38,11 @@ One `CodeBlock` per step with `:line-numbers="false"` and a `copy-aria-label` th
 
 The block fetches nothing; the steps are its copy. `GetStartedProps` and `GetStartedPath` are exported from `detail-get-started.vue`, and `sample.ts` holds the resource name `variants/preview.vue` passes. The block never reads it: with `resourceName` left out, the link command holds the `<resource-name>` placeholder (`namePlaceholder` in the copy).
 
-| Prop           | Type                 | What it does                                                                 |
-| -------------- | -------------------- | ---------------------------------------------------------------------------- |
-| `resourceName` | `string`             | The resource slug in the Link your project command; left out, a placeholder. |
-| `v-model`      | `'cli' \| 'actions'` | The open path; left unbound, the toggle keeps it locally.                    |
-| `labels`       | `GetStartedLabels`   | Copy that replaces the English defaults, key by key.                         |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `resourceName` | `string` | The resource slug in the Link your project command; left out, a placeholder. |
+| `v-model` | `'cli' \| 'actions'` | The open path; left unbound, the toggle keeps it locally. |
+| `labels` | `GetStartedLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event               | Payload  | When                       |
 | ------------------- | -------- | -------------------------- |

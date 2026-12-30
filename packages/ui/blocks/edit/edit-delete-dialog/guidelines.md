@@ -38,27 +38,27 @@ The dialog's own footer carries Cancel and `variant="danger"` Delete plus the no
 
 The block takes the resource name and the request state through props and emits the delete; it fetches nothing. `DeleteDialogProps` is exported from `edit-delete-dialog.vue`, and `sample.ts` holds the name the variants pass. With `name` left out there is nothing to type, so Delete stays disabled.
 
-| Prop           | Type                 | What it does                                                                                                                                              |
-| -------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`         | `string`             | The resource to delete; the user types it to confirm. Left out, Delete stays disabled.                                                                    |
-| `loading`      | `boolean`            | The delete is in flight: Delete spins, Cancel and the input lock. When it ends with no error, the dialog closes with the success toast.                   |
-| `error`        | `string`             | Why the server refused the delete, shown in the danger `Alert` in place of the warning; the dialog stays open.                                            |
-| `usedBy`       | `{ label, href }`    | What still uses the resource; with `error`, the `Alert` links there and Delete stays disabled with no typed name until it is free.                        |
-| `noun`         | `string`             | The resource kind as it reads mid-sentence, acronyms kept (`WAF rule`); the title and Delete read `Delete <noun>`. Default: the catalog noun, `resource`. |
-| `consequence`  | `string`             | The sentence that says what is lost with the resource; left out, the catalog sentence names the noun.                                                     |
-| `docsHref`     | `string`             | Where the Help Center explains the delete; left out, the link sentence is not shown.                                                                      |
-| `notify`       | `boolean`            | Raises the success toast when the delete lands (default `true`). Pass `:notify="false"` when the page raises its own toast, so the user doesn't see two.  |
-| `labels`       | `DeleteDialogLabels` | Copy that replaces the English defaults, key by key.                                                                                                      |
-| `defaultOpen`  | `boolean`            | Whether the dialog starts open when `v-model:open` is not bound.                                                                                          |
-| `v-model:open` | `boolean`            | Whether the dialog is open.                                                                                                                               |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `name` | `string` | The resource to delete; the user types it to confirm. Left out, Delete stays disabled. |
+| `loading` | `boolean` | The delete is in flight: Delete spins, Cancel and the input lock. When it ends with no error, the dialog closes with the success toast. |
+| `error` | `string` | Why the server refused the delete, shown in the danger `Alert` in place of the warning; the dialog stays open. |
+| `usedBy` | `{ label, href }` | What still uses the resource; with `error`, the `Alert` links there and Delete stays disabled with no typed name until it is free. |
+| `noun` | `string` | The resource kind as it reads mid-sentence, acronyms kept (`WAF rule`); the title and Delete read `Delete <noun>`. Default: the catalog noun, `resource`. |
+| `consequence` | `string` | The sentence that says what is lost with the resource; left out, the catalog sentence names the noun. |
+| `docsHref` | `string` | Where the Help Center explains the delete; left out, the link sentence is not shown. |
+| `notify` | `boolean` | Raises the success toast when the delete lands (default `true`). Pass `:notify="false"` when the page raises its own toast, so the user doesn't see two. |
+| `labels` | `DeleteDialogLabels` | Copy that replaces the English defaults, key by key. |
+| `defaultOpen` | `boolean` | Whether the dialog starts open when `v-model:open` is not bound. |
+| `v-model:open` | `boolean` | Whether the dialog is open. |
 
 | Event    | Payload         | When                                                           |
 | -------- | --------------- | -------------------------------------------------------------- |
 | `delete` | `(event, name)` | Delete resource, or Enter in the input, once the name matches. |
 
-| Slot      | Props | What it does                                                                             |
-| --------- | ----- | ---------------------------------------------------------------------------------------- |
-| `trigger` |       | The control that opens the dialog; a danger Delete button naming the noun when left out. |
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `trigger` |  | The control that opens the dialog; a danger Delete button naming the noun when left out. |
 
 To go live, render the block from a page that owns the request:
 

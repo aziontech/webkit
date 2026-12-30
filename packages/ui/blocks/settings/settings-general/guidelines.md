@@ -52,17 +52,17 @@ Leaving with edits opens the unsaved-changes `ConfirmDialog` from `useLeaveGuard
 
 The page takes the saved settings and the requests' state through props and emits the values; it fetches nothing and fakes no save. `GeneralSettings`, `GeneralSettingsErrors`, `SettingsGeneralProps` and `SettingsGeneralLabels` are exported from `settings-general.vue`, and `sample.ts` holds the settings the preview passes, and the page never imports it: with no `settings` the form opens blank, with the neutral choices of `general-defaults.ts` and no Organization ID row. Every visible string, the choice labels included (accent colors, time zones, date formats, week starts), lives in `general-copy.ts`; `labels` replaces it key by key and reaches every group. The choice values stay in the parts. Leaving with edits asks first: the page guards itself with `useLeaveGuard`, so an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog (Keep editing, Discard) on every navigation, and the page also exposes `confirmLeave()` for a router the app guards by hand.
 
-| Prop                | Type                            | What it does                                                                                                                  |
-| ------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `settings`          | `GeneralSettings`               | The saved values the form opens on and compares against; a new value resets the form to it. Left out, the form opens blank.   |
-| `defaultDraft`      | `Partial<GeneralSettings>`      | Unsaved edits the form opens with on top of `settings`, so it starts dirty.                                                   |
-| `loading`           | `boolean`                       | The first load is in flight: Skeleton rows replace the groups.                                                                |
-| `error`             | `string`                        | Why the first load failed, in a danger Alert with Try again.                                                                  |
-| `saving`            | `boolean`                       | The save is in flight: the fieldset and Discard disable and Save spins. When it ends with no `saveError`, the toast confirms. |
-| `saveError`         | `string`                        | Why the save failed, in the save bar beside Save; the draft stays dirty.                                                      |
-| `theme`             | `'light' \| 'dark' \| 'system'` | `v-model:theme`, the theme of this browser; default `system`.                                                                 |
-| `keyboardShortcuts` | `boolean`                       | `v-model:keyboard-shortcuts`, shortcuts on or off for this browser; default on.                                               |
-| `labels`            | `SettingsGeneralLabels`         | Copy that replaces the English defaults of `general-copy.ts`, key by key.                                                     |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `settings` | `GeneralSettings` | The saved values the form opens on and compares against; a new value resets the form to it. Left out, the form opens blank. |
+| `defaultDraft` | `Partial<GeneralSettings>` | Unsaved edits the form opens with on top of `settings`, so it starts dirty. |
+| `loading` | `boolean` | The first load is in flight: Skeleton rows replace the groups. |
+| `error` | `string` | Why the first load failed, in a danger Alert with Try again. |
+| `saving` | `boolean` | The save is in flight: the fieldset and Discard disable and Save spins. When it ends with no `saveError`, the toast confirms. |
+| `saveError` | `string` | Why the save failed, in the save bar beside Save; the draft stays dirty. |
+| `theme` | `'light' \| 'dark' \| 'system'` | `v-model:theme`, the theme of this browser; default `system`. |
+| `keyboardShortcuts` | `boolean` | `v-model:keyboard-shortcuts`, shortcuts on or off for this browser; default on. |
+| `labels` | `SettingsGeneralLabels` | Copy that replaces the English defaults of `general-copy.ts`, key by key. |
 
 | Event     | Payload           | When                                                          |
 | --------- | ----------------- | ------------------------------------------------------------- |

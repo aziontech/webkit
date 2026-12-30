@@ -40,17 +40,17 @@ The default slot, inside the `main`: the `ai/ai-chat` page with its own history 
 
 The block fetches nothing. The chats, projects and account are props; a prop left out shows its empty state, never a sample: no chats, no projects, no account at the foot of the rail. `variants/preview.vue` passes the records of `sample.ts`. Every visible string reads from `shell-ai-chat-copy.ts`; `labels` (`ShellAiChatLabels`) replaces it key by key, and the welcome part takes the same `labels`.
 
-| Prop                 | Type                           | What it does                                                                                                                                     |
-| -------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `chats`              | `ConversationHistoryItem[]`    | The reader's conversations, any order.                                                                                                           |
-| `projects`           | `ConversationHistoryProject[]` | The projects listed above the conversations.                                                                                                     |
-| `account`            | `ShellAiChatAccount`           | The signed-in account at the foot of the rail: name, email and plan. Left out, as while the session loads, the rail shows none.                  |
-| `pickers`            | `ShellAiChatPickers`           | What the model picker of the stand-in welcome offers: `providers`, `models`, `modes` and the first choices. Left out, the welcome has no picker. |
-| `now`                | `string`                       | The reference time for the history groups and ages. Left out, the current time.                                                                  |
-| `loading`            | `boolean`                      | The history is loading: the rail holds placeholder rows.                                                                                         |
-| `error`              | `string`                       | Why the history could not load, shown in place of the chats.                                                                                     |
-| `v-model:active-key` | `string \| null`               | The open chat; New chat clears it.                                                                                                               |
-| `labels`             | `ShellAiChatLabels`            | Copy that replaces the English defaults, key by key.                                                                                             |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `chats` | `ConversationHistoryItem[]` | The reader's conversations, any order. |
+| `projects` | `ConversationHistoryProject[]` | The projects listed above the conversations. |
+| `account` | `ShellAiChatAccount` | The signed-in account at the foot of the rail: name, email and plan. Left out, as while the session loads, the rail shows none. |
+| `pickers` | `ShellAiChatPickers` | What the model picker of the stand-in welcome offers: `providers`, `models`, `modes` and the first choices. Left out, the welcome has no picker. |
+| `now` | `string` | The reference time for the history groups and ages. Left out, the current time. |
+| `loading` | `boolean` | The history is loading: the rail holds placeholder rows. |
+| `error` | `string` | Why the history could not load, shown in place of the chats. |
+| `v-model:active-key` | `string \| null` | The open chat; New chat clears it. |
+| `labels` | `ShellAiChatLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event            | Payload          | When                                                       |
 | ---------------- | ---------------- | ---------------------------------------------------------- |

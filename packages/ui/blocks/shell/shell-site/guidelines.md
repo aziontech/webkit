@@ -53,16 +53,16 @@ A row of headline figures inside a `RegistrationFrame`.
 
 The shell takes its navigation and footer through props (`ShellSiteProps` is exported from `shell-site.vue`); `sample.ts` holds the azion.com navigation, footer and figures that `variants/preview.vue` passes.
 
-| Prop         | Type                   | What it does                                                                           |
-| ------------ | ---------------------- | -------------------------------------------------------------------------------------- |
-| `navigation` | `SiteLayoutNavigation` | The header's menus and actions. Left out, the bar shows no menus.                      |
-| `footer`     | `SiteLayoutFooter`     | The footer's columns, socials and status line. Left out, the page has no footer.       |
-| `figures`    | `StatsItem[]`          | The headline figures of the stand-in page. Left out, the stand-in has no figures band. |
-| `labels`     | `ShellSiteLabels`      | Copy that replaces the English defaults, key by key.                                   |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `navigation` | `SiteLayoutNavigation` | The header's menus and actions. Left out, the bar shows no menus. |
+| `footer` | `SiteLayoutFooter` | The footer's columns, socials and status line. Left out, the page has no footer. |
+| `figures` | `StatsItem[]` | The headline figures of the stand-in page. Left out, the stand-in has no figures band. |
+| `labels` | `ShellSiteLabels` | Copy that replaces the English defaults, key by key. |
 
-| Slot      | Props | What it does                                                                              |
-| --------- | ----- | ----------------------------------------------------------------------------------------- |
-| `default` |       | The page's sections: the route's view; a stand-in opening band renders while it is empty. |
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `default` |  | The page's sections: the route's view; a stand-in opening band renders while it is empty. |
 
 ## Do
 

@@ -51,25 +51,25 @@ Four facts in a two-column `KeyValueList` (a value that does not fit half a row 
 
 The block fetches nothing: Azion fills the props from the request it failed to serve.
 
-| Prop        | Type                       | What it does                                                                                                            |
-| ----------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `code`      | `number`                   | HTTP status (`502`).                                                                                                    |
-| `reason`    | `string`                   | Reason phrase beside the code (`Bad gateway`).                                                                          |
-| `title`     | `string`                   | What happened, in the visitor's words; the page's `h1`.                                                                 |
-| `cause`     | `string`                   | The answer to What happened?                                                                                            |
-| `advice`    | `string`                   | The answer to What can I do?; never an account action.                                                                  |
-| `host`      | `string`                   | The host the visitor asked for; the Application hop and the Host fact. Empty hides the fact.                            |
-| `requestId` | `string`                   | The request ID to quote; empty hides the fact.                                                                          |
-| `time`      | `string`                   | When the request was answered, ISO 8601; empty hides the fact.                                                          |
-| `location`  | `string`                   | The Azion data center, its place then its code (`Ashburn, US (IAD)`); the Azion hop and its fact. Empty hides the fact. |
-| `path`      | `StateEdgeErrorPagePath`   | `{ visitor, azion, application }`, each `{ status, severity }`.                                                         |
-| `recovery`  | `'retry' \| 'home'`        | The first button: Try again, or Go to home page.                                                                        |
-| `labels`    | `StateEdgeErrorPageLabels` | Copy that replaces the English defaults, key by key.                                                                    |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `code` | `number` | HTTP status (`502`). |
+| `reason` | `string` | Reason phrase beside the code (`Bad gateway`). |
+| `title` | `string` | What happened, in the visitor's words; the page's `h1`. |
+| `cause` | `string` | The answer to What happened? |
+| `advice` | `string` | The answer to What can I do?; never an account action. |
+| `host` | `string` | The host the visitor asked for; the Application hop and the Host fact. Empty hides the fact. |
+| `requestId` | `string` | The request ID to quote; empty hides the fact. |
+| `time` | `string` | When the request was answered, ISO 8601; empty hides the fact. |
+| `location` | `string` | The Azion data center, its place then its code (`Ashburn, US (IAD)`); the Azion hop and its fact. Empty hides the fact. |
+| `path` | `StateEdgeErrorPagePath` | `{ visitor, azion, application }`, each `{ status, severity }`. |
+| `recovery` | `'retry' \| 'home'` | The first button: Try again, or Go to home page. |
+| `labels` | `StateEdgeErrorPageLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event   | Payload   | When                                                                         |
-| ------- | --------- | ---------------------------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `retry` | `(event)` | Try again was clicked; the page reloads unless the handler prevents default. |
-| `back`  | `(event)` | Go back was clicked; the browser goes back unless the handler prevents it.   |
+| `back` | `(event)` | Go back was clicked; the browser goes back unless the handler prevents it. |
 
 ## Do
 

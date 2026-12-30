@@ -46,22 +46,22 @@ While `loading` is set, the page heading stays over `Skeleton` blocks for the su
 
 The block takes the function and its recent invocations through props, owns the open invocation and the selected span as models, and emits its actions; it fetches nothing. `InvocationsFunction`, `InvocationsInvocation`, `InvocationsLog` and `InvocationsProps` are exported from `detail-invocations.vue`, and `sample.ts` holds the function and runs `variants/preview.vue` passes. The block never reads it: with either prop left out it shows its empty state.
 
-| Prop / model         | Type                      | What it does                                                                                                                               |
-| -------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `functionDetail`     | `InvocationsFunction`     | The function (name, ID, runtime) and the path its requests take (service, resource, rule, origin).                                         |
-| `invocations`        | `InvocationsInvocation[]` | Recent runs, newest first: their status, times, request, outcome, logs and trace spans.                                                    |
-| `v-model:invocation` | `string`                  | The ID of the open run; empty opens the first. Picking one in Recent updates it.                                                           |
-| `v-model:span`       | `string`                  | The selected trace span; empty selects none. A request path node's jump sets it.                                                           |
-| `loading`            | `boolean`                 | The runs are loading: skeletons hold the summary, the path and the logs.                                                                   |
-| `error`              | `string`                  | Why the runs could not load: a danger `Alert` with Try again under the heading.                                                            |
-| `eventsHref`         | `string`                  | The Events page filtered to this function over the last 15 minutes; adds View in Events to the actions menu. Left out, the item is hidden. |
-| `labels`             | `InvocationsLabels`       | Copy that replaces the English defaults, key by key.                                                                                       |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `functionDetail` | `InvocationsFunction` | The function (name, ID, runtime) and the path its requests take (service, resource, rule, origin). |
+| `invocations` | `InvocationsInvocation[]` | Recent runs, newest first: their status, times, request, outcome, logs and trace spans. |
+| `v-model:invocation` | `string` | The ID of the open run; empty opens the first. Picking one in Recent updates it. |
+| `v-model:span` | `string` | The selected trace span; empty selects none. A request path node's jump sets it. |
+| `loading` | `boolean` | The runs are loading: skeletons hold the summary, the path and the logs. |
+| `error` | `string` | Why the runs could not load: a danger `Alert` with Try again under the heading. |
+| `eventsHref` | `string` | The Events page filtered to this function over the last 15 minutes; adds View in Events to the actions menu. Left out, the item is hidden. |
+| `labels` | `InvocationsLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event               | Payload               | When                                                                        |
-| ------------------- | --------------------- | --------------------------------------------------------------------------- |
-| `replay`            | `(event, invocation)` | Replay; the page starts the run and reports it through `toast`.             |
-| `invocation-action` | `(event, value)`      | Function settings (`settings`); View in Events (`events`) follows its link. |
-| `retry`             | `(event)`             | Try again in the load error alert; fetch the runs again.                    |
+| Event | Payload | When |
+| --- | --- | --- |
+| `replay` | `(event, invocation)` | Replay; the page starts the run and reports it through `toast`. |
+| `invocation-action` | `(event, value)` | Function settings (`settings`); View in Events (`events`) follows its link. |
+| `retry` | `(event)` | Try again in the load error alert; fetch the runs again. |
 
 To go live, render the block from a page that owns the request and the route:
 

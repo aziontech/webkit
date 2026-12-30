@@ -43,7 +43,13 @@ test('the site serves block and component pages with their code inlined, the pac
   assert.doesNotMatch(shipped, /^## Code \(/m)
   assert.match(shipped, /^- `blocks\/view\/view-table\/view-table\.vue` \(`Default`\)$/m)
   const main = read('../../../packages/ui/llms/blocks/view/view-table.md')
-  assert.doesNotMatch(main, /^```vue$/m)
+  assert.doesNotMatch(main, /^## Code \(/m)
+  const guidelines = read('../../../packages/ui/blocks/view/view-table/guidelines.md')
+  for (const [sample] of main.matchAll(/^```vue$[\s\S]*?^```$/gm))
+    assert.ok(
+      guidelines.includes(sample),
+      'a code block on the page is not a sample of the guidelines'
+    )
   assert.match(main, /\]\(view-table\/code\.md\)/)
   assert.equal(siteMarkdown('/components/button.md'), pages['components/button.md'])
   assert.equal(siteMarkdown('blocks/view/view-table.md'), main)

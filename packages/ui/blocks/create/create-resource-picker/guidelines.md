@@ -49,23 +49,23 @@ A `ListState` at `size="small"` under the list and outside the `radiogroup`: Loa
 
 The block takes its resources through props, keeps the answer in `v-model`s and emits Load more; it fetches nothing. `ResourcePickerOption`, `ResourcePickerMode` and `ResourcePickerProps` are exported from `create-resource-picker.vue`, and `sample.ts` holds the sample projects and firewalls. The block never reads the sample: the variants import it and pass it as props.
 
-| Prop / model   | Type                     | What it does                                                                                                                                  |
-| -------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `projects`     | `ResourcePickerOption[]` | The resources that can be bound; searched and paged five at a time in the browser. `[]` (the default): none exist, and the card opens on New. |
-| `loading`      | `boolean`                | The next page is loading: skeleton rows follow the visible ones and Load more spins. With no `projects` yet, a skeleton of the first page.    |
-| `error`        | `string`                 | The required message, shown under the search above the list, or under the Name field in New.                                                  |
-| `v-model`      | `string`                 | The `value` of the chosen resource.                                                                                                           |
-| `v-model:mode` | `ResourcePickerMode`     | `existing` or `new`. Left out, the card opens on Existing when anything exists and on New when nothing does.                                  |
-| `v-model:name` | `string`                 | The Name of the resource to create in New.                                                                                                    |
-| `labels`       | `ResourcePickerLabels`   | Copy that replaces the English defaults, key by key.                                                                                          |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `projects` | `ResourcePickerOption[]` | The resources that can be bound; searched and paged five at a time in the browser. `[]` (the default): none exist, and the card opens on New. |
+| `loading` | `boolean` | The next page is loading: skeleton rows follow the visible ones and Load more spins. With no `projects` yet, a skeleton of the first page. |
+| `error` | `string` | The required message, shown under the search above the list, or under the Name field in New. |
+| `v-model` | `string` | The `value` of the chosen resource. |
+| `v-model:mode` | `ResourcePickerMode` | `existing` or `new`. Left out, the card opens on Existing when anything exists and on New when nothing does. |
+| `v-model:name` | `string` | The Name of the resource to create in New. |
+| `labels` | `ResourcePickerLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event       | Payload   | When                                                            |
 | ----------- | --------- | --------------------------------------------------------------- |
 | `load-more` | `(event)` | Load more was pressed; the next five matches are revealed.      |
 | `create`    | `(event)` | The `#create` slot called `create`; open the app's create flow. |
 
-| Slot     | Props               | What it does                                                                      |
-| -------- | ------------------- | --------------------------------------------------------------------------------- |
+| Slot | Props | What it does |
+| --- | --- | --- |
 | `create` | `{ error, create }` | Replaces the inline Name field in New; left empty, the Name field is the default. |
 
 The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (empty, the Existing / New choice is hidden, one line says a new firewall is created and the band only creates one), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page. The answer comes through its models: `v-model:bound` (the opt-in switch), `v-model:mode` (`existing` or `new`), `v-model:selected-key` (the chosen firewall), `v-model:name` and `v-model:module-keys` (the new firewall's name and the modules turned on, `['waf']` by default). `project-name` is the resource it protects; the new name starts from it, and starts blank without it.

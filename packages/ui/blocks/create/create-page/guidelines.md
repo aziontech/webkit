@@ -66,30 +66,30 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block keeps the form as a local draft, validates it and emits `submit` with the values; it sends no request. `CreatePageValues` and `CreatePageProps` are exported from `create-page.vue`. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in a danger `Alert` with Try again under the page heading; on success the page lands on the new domain and toasts its name (After Create).
 
-| Prop                   | Type                        | What it does                                                                                                                        |
-| ---------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `defaultValues`        | `Partial<CreatePageValues>` | The values the form starts from: Name and Domain name empty, DNSSEC off, Active on.                                                 |
-| `loading`              | `boolean`                   | The create request is in flight; the `fieldset` locks and Save spins.                                                               |
-| `error`                | `string`                    | Why the request failed, shown in the danger `Alert` with Try again under the heading.                                               |
-| `labels`               | `CreatePageLabels`          | Copy that replaces the English defaults of `lib/page-copy.ts`, key by key.                                                          |
-| `title`, `description` | `string`                    | The heading and the line under it (empty reads Create domain). The title also names the form, the fieldset and the submit shortcut. |
-| `breadcrumb`           | `BreadcrumbItemData[]`      | The trail beside the brand: the list, then the page title (left out, the module crumb at `listHref`, then the title).               |
-| `backLabel`            | `string`                    | The name of the header Back (empty reads Back to domains).                                                                          |
-| `account`              | `string`                    | The signed-in account, the avatar label; empty, a neutral avatar.                                                                   |
-| `homeHref`, `listHref` | `string`                    | Where the header `Brand` leads (default `/home`) and where the module crumb leads (default `/domains`).                             |
-| `errorTitle`           | `string`                    | The title of the failed-request `Alert`.                                                                                            |
-| `values`               | `object`                    | With your own fields: the values they edit, which the leave guard watches.                                                          |
-| `validate`             | `() => boolean`             | With your own fields: checks and flags them; false stops the submit and focuses the first invalid field.                            |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `defaultValues` | `Partial<CreatePageValues>` | The values the form starts from: Name and Domain name empty, DNSSEC off, Active on. |
+| `loading` | `boolean` | The create request is in flight; the `fieldset` locks and Save spins. |
+| `error` | `string` | Why the request failed, shown in the danger `Alert` with Try again under the heading. |
+| `labels` | `CreatePageLabels` | Copy that replaces the English defaults of `lib/page-copy.ts`, key by key. |
+| `title`, `description` | `string` | The heading and the line under it (empty reads Create domain). The title also names the form, the fieldset and the submit shortcut. |
+| `breadcrumb` | `BreadcrumbItemData[]` | The trail beside the brand: the list, then the page title (left out, the module crumb at `listHref`, then the title). |
+| `backLabel` | `string` | The name of the header Back (empty reads Back to domains). |
+| `account` | `string` | The signed-in account, the avatar label; empty, a neutral avatar. |
+| `homeHref`, `listHref` | `string` | Where the header `Brand` leads (default `/home`) and where the module crumb leads (default `/domains`). |
+| `errorTitle` | `string` | The title of the failed-request `Alert`. |
+| `values` | `object` | With your own fields: the values they edit, which the leave guard watches. |
+| `validate` | `() => boolean` | With your own fields: checks and flags them; false stops the submit and focuses the first invalid field. |
 
-| Event     | Payload           | When                                                                               |
-| --------- | ----------------- | ---------------------------------------------------------------------------------- |
-| `submit`  | `(event, values)` | Save on a valid form, and Try again in the error `Alert`; `values` are trimmed.    |
-| `create`  | `(event)`         | Save on valid fields of the default slot; the app already holds their `values`.    |
-| `cancel`  | `(event)`         | Cancel in the bar or the header Back, once the user confirms leaving a dirty form. |
-| `account` | `(event)`         | The account avatar in the header is clicked.                                       |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Save on a valid form, and Try again in the error `Alert`; `values` are trimmed. |
+| `create` | `(event)` | Save on valid fields of the default slot; the app already holds their `values`. |
+| `cancel` | `(event)` | Cancel in the bar or the header Back, once the user confirms leaving a dirty form. |
+| `account` | `(event)` | The account avatar in the header is clicked. |
 
-| Slot      | Props                   | What it does                                                                      |
-| --------- | ----------------------- | --------------------------------------------------------------------------------- |
+| Slot | Props | What it does |
+| --- | --- | --- |
 | `default` | `{ disabled: boolean }` | Your own sections in place of the Create domain fields; Save then emits `create`. |
 
 ### Your own fields
@@ -151,19 +151,7 @@ To go live, render the block from a page that owns the request:
 
 ### The other create forms
 
-Each form ends in one create request, sent by the page that renders the block when the form
-submits; the block validates and shows the pending and failed states. The variant parts
-(`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same
-`loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by
-`CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and
-`cancel`; the variant files stand in for the request and its toast. `CreatePurgeValues` always
-carries `layer: 'cache'`, so the form has no Layer control. `CreateZoneForm` takes `default-values`
-(`CreateZoneValues`, the records included; left out, it starts blank) and
-`records-source`, the file name its Records hint shows. `CreateOrganizationForm` takes `owner`
-(`CreateOrganizationOwner`, the name and email of the signed-in user; left out, the Owner section is
-hidden) and `taken-names`, the organizations the user already belongs to: one of them is refused on
-submit. All four take `account`, the avatar label; empty shows a neutral avatar. `sample.ts` holds the
-sample records, account and owner; no form reads it, the variants pass it as props.
+Each form ends in one create request, sent by the page that renders the block when the form submits; the block validates and shows the pending and failed states. The variant parts (`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same `loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by `CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and `cancel`; the variant files stand in for the request and its toast. `CreatePurgeValues` always carries `layer: 'cache'`, so the form has no Layer control. `CreateZoneForm` takes `default-values` (`CreateZoneValues`, the records included; left out, it starts blank) and `records-source`, the file name its Records hint shows. `CreateOrganizationForm` takes `owner` (`CreateOrganizationOwner`, the name and email of the signed-in user; left out, the Owner section is hidden) and `taken-names`, the organizations the user already belongs to: one of them is refused on submit. All four take `account`, the avatar label; empty shows a neutral avatar. `sample.ts` holds the sample records, account and owner; no form reads it, the variants pass it as props.
 
 ## After Create
 

@@ -40,18 +40,18 @@ A danger `Alert` above the list says how many files failed and what to do, with 
 
 The block fetches and uploads nothing: it hands the chosen files to the page and renders the upload the page reports back. `ProjectIntakeUpload` and `ProjectIntakeProps` are exported from `state-project-intake.vue`, and `sample.ts` holds the uploads the variants pass.
 
-| Prop          | Type                    | What it does                                                                                                  |
-| ------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `uploads`     | `ProjectIntakeUpload[]` | The files of the upload, in order, with their status and progress. Set, the overlay replaces the drop target. |
-| `title`       | `string`                | The drop target's heading (`Drop or choose your project to deploy it`).                                       |
-| `description` | `string`                | What the drop target accepts.                                                                                 |
-| `labels`      | `ProjectIntakeLabels`   | Copy that replaces the English defaults, key by key.                                                          |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `uploads` | `ProjectIntakeUpload[]` | The files of the upload, in order, with their status and progress. Set, the overlay replaces the drop target. |
+| `title` | `string` | The drop target's heading (`Drop or choose your project to deploy it`). |
+| `description` | `string` | What the drop target accepts. |
+| `labels` | `ProjectIntakeLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event    | Payload          | When                                                                                                                                          |
-| -------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `select` | `(event, files)` | Files were dropped, or chosen with Choose a folder or Choose files.                                                                           |
-| `retry`  | `(event, id)`    | Try again on one failed file (its `id`), or Try again in the `Alert` (`undefined`, every failed file). The row shows uploading again at once. |
-| `cancel` | `(event, id)`    | Cancel on one moving file, or Cancel all (`undefined`). The row shows canceled at once.                                                       |
+| Event | Payload | When |
+| --- | --- | --- |
+| `select` | `(event, files)` | Files were dropped, or chosen with Choose a folder or Choose files. |
+| `retry` | `(event, id)` | Try again on one failed file (its `id`), or Try again in the `Alert` (`undefined`, every failed file). The row shows uploading again at once. |
+| `cancel` | `(event, id)` | Cancel on one moving file, or Cancel all (`undefined`). The row shows canceled at once. |
 
 To go live, start the upload on `select` and pass its progress back:
 

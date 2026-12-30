@@ -55,19 +55,19 @@ When the page sets `v-model:secret` to what the create request returned, the dra
 
 The reveal is its own part, `parts/secret-once.vue` (`SecretOnce`), so any flow that hands back a secret a single time (a personal token, a storage credential's secret access key, a webhook signing secret) copies the part and passes its words. It is the one moment the secret is shown in full: the `CopyText` guidance to mask a value and show only its last characters is for secrets that stay readable later, and does not apply here. Masking stays the default of the `PasswordInput`, with show, but nothing is truncated, the value is never written into the description or a toast, and only the acknowledgement closes the dialog.
 
-| Prop               | Type                          | What it does                                                                         |
-| ------------------ | ----------------------------- | ------------------------------------------------------------------------------------ |
-| `open`             | `boolean`                     | `v-model:open`, required. Only the acknowledgement sets it to `false`.               |
-| `title`            | `string`                      | The dialog title, naming what to copy: `Copy your new token`.                        |
-| `description`      | `string`                      | One sentence under the title: what is ready and that this is the only time it shows. |
-| `label`            | `string`                      | The field label: `Token`, `Secret access key`.                                       |
-| `value`            | `string`                      | The secret, in full.                                                                 |
-| `warning`          | `string`                      | The warning `Alert`: it cannot be shown again, and what to do if it is lost.         |
-| `copyLabel`        | `string`                      | The copy button's accessible name: `Copy token`.                                     |
-| `copiedLabel`      | `string`                      | What the copy button says once it copied: `Token copied`.                            |
-| `acknowledgeLabel` | `string`                      | The footer button before a copy; after a copy it reads `Done`.                       |
-| `fieldId`          | `string`                      | The secret field's id; a generated one when left out.                                |
-| `labels`           | `Partial<PersonalTokensCopy>` | Copy that replaces the English defaults (`Copied to the clipboard.`, `Done`).        |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `open` | `boolean` | `v-model:open`, required. Only the acknowledgement sets it to `false`. |
+| `title` | `string` | The dialog title, naming what to copy: `Copy your new token`. |
+| `description` | `string` | One sentence under the title: what is ready and that this is the only time it shows. |
+| `label` | `string` | The field label: `Token`, `Secret access key`. |
+| `value` | `string` | The secret, in full. |
+| `warning` | `string` | The warning `Alert`: it cannot be shown again, and what to do if it is lost. |
+| `copyLabel` | `string` | The copy button's accessible name: `Copy token`. |
+| `copiedLabel` | `string` | What the copy button says once it copied: `Token copied`. |
+| `acknowledgeLabel` | `string` | The footer button before a copy; after a copy it reads `Done`. |
+| `fieldId` | `string` | The secret field's id; a generated one when left out. |
+| `labels` | `Partial<PersonalTokensCopy>` | Copy that replaces the English defaults (`Copied to the clipboard.`, `Done`). |
 
 It emits `close` `(event)` when the acknowledgement closes it. `parts/token-secret-dialog.vue` shows the wiring: `open` is derived from `secret !== null`, and closing sets `secret` to `null`.
 
@@ -79,31 +79,31 @@ Revoke asks in a danger `ConfirmDialog` that says what stops working and that it
 
 The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensScopeField`, `PersonalTokensScopeOption`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the tokens and the clock the preview passes. With `tokens` left out the page says there is no token yet, never a sample.
 
-| Prop          | Type                           | What it does                                                                                                                                                                                                                                                                          |
-| ------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tokens`      | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                          |
-| `loading`     | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins.                                                                                                                                                            |
-| `error`       | `ResourceErrorInput`           | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `creating`    | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                                                                                                                                                                                       |
-| `createError` | `string`                       | Why the create request failed: a danger `Alert` at the top of the drawer, which stays open with the entries kept.                                                                                                                                                                     |
-| `scopeFields` | `PersonalTokensScopeField[]`   | Fields of a Scope group in the drawer, one `MultiSelect` each (`{ id, label, options, placeholder?, description?, required? }`); their picks travel in `scopes`.                                                                                                                      |
-| `revocable`   | `boolean`                      | Offers Revoke on a live row (default `true`); `false` for a credential that can only be deleted.                                                                                                                                                                                      |
-| `now`         | `Date`                         | The moment Status and the expiry hint count from; left out, the real time.                                                                                                                                                                                                            |
-| `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.                                                                                                                                                                        |
-| `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                                                                                                                                                                                       |
-| `revoking`    | `boolean`                      | The revoke request is in flight: the dialog stays open and Revoke token spins; when it ends with no `revokeError`, the dialog closes.                                                                                                                                                 |
-| `revokeError` | `string`                       | Why the revoke was refused, shown in the dialog, which stays open for another try.                                                                                                                                                                                                    |
-| `deleting`    | `boolean`                      | The delete request is in flight: the dialog stays open and Delete token spins; when it ends with no `deleteError`, the dialog closes.                                                                                                                                                 |
-| `deleteError` | `string`                       | Why the delete was refused, shown in the dialog, which stays open for another try.                                                                                                                                                                                                    |
-| `labels`      | `PersonalTokensLabels`         | Copy that replaces the English defaults of `personal-tokens-copy.ts`, key by key.                                                                                                                                                                                                     |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `tokens` | `PersonalTokensToken[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none. |
+| `loading` | `boolean` | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins. |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `creating` | `boolean` | The create request is in flight; the drawer's fields lock and its submit spins. |
+| `createError` | `string` | Why the create request failed: a danger `Alert` at the top of the drawer, which stays open with the entries kept. |
+| `scopeFields` | `PersonalTokensScopeField[]` | Fields of a Scope group in the drawer, one `MultiSelect` each (`{ id, label, options, placeholder?, description?, required? }`); their picks travel in `scopes`. |
+| `revocable` | `boolean` | Offers Revoke on a live row (default `true`); `false` for a credential that can only be deleted. |
+| `now` | `Date` | The moment Status and the expiry hint count from; left out, the real time. |
+| `secret` | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`. |
+| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
+| `revoking` | `boolean` | The revoke request is in flight: the dialog stays open and Revoke token spins; when it ends with no `revokeError`, the dialog closes. |
+| `revokeError` | `string` | Why the revoke was refused, shown in the dialog, which stays open for another try. |
+| `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete token spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
+| `labels` | `PersonalTokensLabels` | Copy that replaces the English defaults of `personal-tokens-copy.ts`, key by key. |
 
-| Event     | Payload                                                            | When                                                                           |
-| --------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `refresh` | `(event)`                                                          | Refresh.                                                                       |
-| `retry`   | `(event)`                                                          | Try again in the error alert.                                                  |
-| `create`  | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted.                                |
-| `revoke`  | `(event, token)`                                                   | The revoke dialog was confirmed; the row reads Revoked when your page says so. |
-| `delete`  | `(event, token)`                                                   | The delete dialog was confirmed; the row stays until your page removes it.     |
+| Event | Payload | When |
+| --- | --- | --- |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
+| `create` | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted. |
+| `revoke` | `(event, token)` | The revoke dialog was confirmed; the row reads Revoked when your page says so. |
+| `delete` | `(event, token)` | The delete dialog was confirmed; the row stays until your page removes it. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 

@@ -54,14 +54,14 @@ With no domains, the table's `#empty` slot holds a medium `EmptyState`: "No doma
 
 The card takes its domains and the request's state through props and emits every action; it fetches nothing. `DomainsCardDomain` and `DomainsCardProps` are exported from `detail-domains-card.vue`, and `sample.ts` holds the domains `variants/preview.vue` passes. The card never reads it: with `domains` left out it shows its empty state.
 
-| Prop         | Type                                    | What it does                                                                                                                           |
-| ------------ | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `domains`    | `DomainsCardDomain[]`                   | The rows and the footer count. Left out or `[]`, the empty state.                                                                      |
-| `loading`    | `boolean`                               | The request is in flight: the table shows its loading state.                                                                           |
-| `error`      | `string`                                | Why the domains failed to load, shown with Try again in the table's failed state.                                                      |
-| `domainHref` | `(domain: DomainsCardDomain) => string` | The link of a domain's page; left out, the domain is text.                                                                             |
-| `eventsHref` | `(domain) => string`                    | Builds the Events page filtered to a domain over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
-| `labels`     | `DomainsCardLabels`                     | Copy that replaces the English defaults, key by key.                                                                                   |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `domains` | `DomainsCardDomain[]` | The rows and the footer count. Left out or `[]`, the empty state. |
+| `loading` | `boolean` | The request is in flight: the table shows its loading state. |
+| `error` | `string` | Why the domains failed to load, shown with Try again in the table's failed state. |
+| `domainHref` | `(domain: DomainsCardDomain) => string` | The link of a domain's page; left out, the domain is text. |
+| `eventsHref` | `(domain) => string` | Builds the Events page filtered to a domain over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `labels` | `DomainsCardLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event        | Payload                      | When                           |
 | ------------ | ---------------------------- | ------------------------------ |

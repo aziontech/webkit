@@ -87,59 +87,59 @@ The signed-in account (avatar, name and the account menu) has one home in this s
 
 `shell-console.vue` exports `ShellConsoleProps`, `ShellConsoleRecent`, `ShellConsoleCreateItem`, `ShellConsoleAccountItem`, `ShellConsoleSystemStatus` and `ShellConsoleLimit`. Every data prop starts empty: left out, the rail has no rows, the rail's foot shows no account and no account menu, the palette lists no recents, and the AI panel, Plan usage, the agent setup button and the Organization row stay empty or hidden, so a copy shows only what the app passes and never sample content. The sample data lives in `sample.ts` as `sampleShellConsole` (the tree, Applications as the active row, the account, the recents, the chats with their `now`, the limits, the agent prompt, the account tree and the workspace), which the states bind with `v-bind`; the app passes its navigation file, its signed-in user and its own data instead. The states render the shell and fill its slots instead of copying it:
 
-| Slot                | Scope                              | What goes in it                                                                                                                 |
-| ------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `actions`           | `{ compact }`                      | Header actions after Create and Agent (the Notifications bell).                                                                 |
-| `sidebar-header`    | `{ compact }`                      | Content at the top of the sidebar (the AccountSwitch switcher).                                                                 |
-| `activity-panel`    | `{ id, compact, closeNavigation }` | The body of a navigation group with no rows (the AI chats; the AgentHistory part); `closeNavigation` closes the compact drawer. |
-| `sidebar-secondary` | `{ rail, compact }`                | Content pinned at the foot of the sidebar, in place of the agent setup button and Plan usage.                                   |
-| `header-leading`    | `{ compact }`                      | Content before the breadcrumbs in the header (the switcher while compact).                                                      |
-| `search`            | `{ query }`                        | The app's palette groups, before Recents.                                                                                       |
-| `notifications`     |                                    | Flash messages above the page body.                                                                                             |
-| `tools`             |                                    | The tools region beside the content (the notification list, a `HelpPanel`).                                                     |
-| `docked-panels`     |                                    | The panels that stay while the page changes: the assistant and Events, each a `DockedPanel`.                                    |
-| `default`           |                                    | The page body (`<RouterView />` in the app); a stand-in list page when empty.                                                   |
+| Slot | Scope | What goes in it |
+| --- | --- | --- |
+| `actions` | `{ compact }` | Header actions after Create and Agent (the Notifications bell). |
+| `sidebar-header` | `{ compact }` | Content at the top of the sidebar (the AccountSwitch switcher). |
+| `activity-panel` | `{ id, compact, closeNavigation }` | The body of a navigation group with no rows (the AI chats; the AgentHistory part); `closeNavigation` closes the compact drawer. |
+| `sidebar-secondary` | `{ rail, compact }` | Content pinned at the foot of the sidebar, in place of the agent setup button and Plan usage. |
+| `header-leading` | `{ compact }` | Content before the breadcrumbs in the header (the switcher while compact). |
+| `search` | `{ query }` | The app's palette groups, before Recents. |
+| `notifications` |  | Flash messages above the page body. |
+| `tools` |  | The tools region beside the content (the notification list, a `HelpPanel`). |
+| `docked-panels` |  | The panels that stay while the page changes: the assistant and Events, each a `DockedPanel`. |
+| `default` |  | The page body (`<RouterView />` in the app); a stand-in list page when empty. |
 
-| Prop                      | Type                               | What it does                                                                                                                                |
-| ------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `activeKey`               | `string`                           | The rail row to mark current. Left out, the layout follows the route.                                                                       |
-| `breadcrumbs`             | `BreadcrumbItemData[]`             | The trail of the current page from the route meta; `[]` on a first-level page.                                                              |
-| `toolsLabel`              | `string`                           | Accessible name of the tools region the `tools` slot fills.                                                                                 |
-| `navigation`              | `ConsoleLayoutNavGroup[]`          | The rail's navigation tree; empty leaves the rail without rows.                                                                             |
-| `createHref`              | `string`                           | Where Create links when it has no menu; empty keeps it a button that only emits `create`.                                                   |
-| `agentHref`               | `string`                           | Where Agent links; empty leaves Agent out, for a console with no assistant.                                                                 |
-| `agentPanel`              | `boolean`                          | Agent toggles `v-model:agent-open` while the header is not compact, for an assistant in `docked-panels`.                                    |
-| `createItems`             | `ShellConsoleCreateItem[]`         | Entries of the Create menu; empty keeps Create a single link to `createHref`.                                                               |
-| `accountItems`            | `ShellConsoleAccountItem[]`        | The account menu's first group. Left out, Account settings and Personal Tokens render.                                                      |
-| `docsHref`                | `string`                           | Where the account menu's Docs item links; empty keeps it a plain item.                                                                      |
-| `account`                 | `ConsoleLayoutAccount`             | The signed-in account at the rail's foot, with the account menu; left out, the rail shows no account.                                       |
-| `recents`                 | `ShellConsoleRecent[]`             | The pages the search palette lists under Recents; empty leaves Recents out.                                                                 |
-| `systemStatus`            | `ShellConsoleSystemStatus \| null` | The system status at the account menu's foot. Left out, All systems operational renders; `null` leaves the foot out.                        |
-| `chats`                   | `ConversationHistoryItem[]`        | The AI chats the AI panel of the activity bar lists.                                                                                        |
-| `now`                     | `string`                           | Reference time for the ages of the AI chats, as ISO 8601. Empty uses the nearest `ConfigProvider` `now`, then the current time.             |
-| `limits`                  | `ShellConsoleLimit[]`              | The plan's metered resources, in the Plan usage popover at the foot of the sidebar; empty hides the item.                                   |
-| `usageHref`               | `string`                           | Where the Plan usage item leads: the app's usage page.                                                                                      |
-| `agentPrompt`             | `string`                           | The prompt Set up your coding agent copies, above Plan usage at the foot of the sidebar; empty hides the button.                            |
-| `hierarchy`               | `ShellConsoleSwitchAccount[]`      | The account tree (organizations, groups and workspaces) behind the account menu's Organization row; empty hides the row.                    |
-| `labels`                  | `ShellConsoleLabels`               | Copy that replaces the English defaults, key by key.                                                                                        |
-| `v-model:tools-open`      | `boolean`                          | Whether the tools region beside the content is open.                                                                                        |
-| `v-model:agent-open`      | `boolean`                          | Whether the assistant's panel is open; Agent toggles it with `agentPanel`.                                                                  |
-| `v-model:navigation-open` | `boolean`                          | Whether the rail is expanded; `false` leaves its icon rail. Persist it, it is the person's choice.                                          |
-| `v-model:activity-key`    | `string`                           | The navigation group open beside the activity bar (`ai` for the chats); empty follows the current page.                                     |
-| `v-model:active-chat-key` | `string \| null`                   | The chat open in the AI panel; `null` starts a new one.                                                                                     |
-| `v-model:workspace-key`   | `string`                           | Id of the account in `hierarchy` the console works in; the account menu's Organization row names its organization and it.                   |
-| `v-model:agent-setup`     | `boolean`                          | Whether Set up your coding agent shows at the foot of the sidebar; Dismiss sets it to `false`, so persist it to remove the button for good. |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `activeKey` | `string` | The rail row to mark current. Left out, the layout follows the route. |
+| `breadcrumbs` | `BreadcrumbItemData[]` | The trail of the current page from the route meta; `[]` on a first-level page. |
+| `toolsLabel` | `string` | Accessible name of the tools region the `tools` slot fills. |
+| `navigation` | `ConsoleLayoutNavGroup[]` | The rail's navigation tree; empty leaves the rail without rows. |
+| `createHref` | `string` | Where Create links when it has no menu; empty keeps it a button that only emits `create`. |
+| `agentHref` | `string` | Where Agent links; empty leaves Agent out, for a console with no assistant. |
+| `agentPanel` | `boolean` | Agent toggles `v-model:agent-open` while the header is not compact, for an assistant in `docked-panels`. |
+| `createItems` | `ShellConsoleCreateItem[]` | Entries of the Create menu; empty keeps Create a single link to `createHref`. |
+| `accountItems` | `ShellConsoleAccountItem[]` | The account menu's first group. Left out, Account settings and Personal Tokens render. |
+| `docsHref` | `string` | Where the account menu's Docs item links; empty keeps it a plain item. |
+| `account` | `ConsoleLayoutAccount` | The signed-in account at the rail's foot, with the account menu; left out, the rail shows no account. |
+| `recents` | `ShellConsoleRecent[]` | The pages the search palette lists under Recents; empty leaves Recents out. |
+| `systemStatus` | `ShellConsoleSystemStatus \| null` | The system status at the account menu's foot. Left out, All systems operational renders; `null` leaves the foot out. |
+| `chats` | `ConversationHistoryItem[]` | The AI chats the AI panel of the activity bar lists. |
+| `now` | `string` | Reference time for the ages of the AI chats, as ISO 8601. Empty uses the nearest `ConfigProvider` `now`, then the current time. |
+| `limits` | `ShellConsoleLimit[]` | The plan's metered resources, in the Plan usage popover at the foot of the sidebar; empty hides the item. |
+| `usageHref` | `string` | Where the Plan usage item leads: the app's usage page. |
+| `agentPrompt` | `string` | The prompt Set up your coding agent copies, above Plan usage at the foot of the sidebar; empty hides the button. |
+| `hierarchy` | `ShellConsoleSwitchAccount[]` | The account tree (organizations, groups and workspaces) behind the account menu's Organization row; empty hides the row. |
+| `labels` | `ShellConsoleLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:tools-open` | `boolean` | Whether the tools region beside the content is open. |
+| `v-model:agent-open` | `boolean` | Whether the assistant's panel is open; Agent toggles it with `agentPanel`. |
+| `v-model:navigation-open` | `boolean` | Whether the rail is expanded; `false` leaves its icon rail. Persist it, it is the person's choice. |
+| `v-model:activity-key` | `string` | The navigation group open beside the activity bar (`ai` for the chats); empty follows the current page. |
+| `v-model:active-chat-key` | `string \| null` | The chat open in the AI panel; `null` starts a new one. |
+| `v-model:workspace-key` | `string` | Id of the account in `hierarchy` the console works in; the account menu's Organization row names its organization and it. |
+| `v-model:agent-setup` | `boolean` | Whether Set up your coding agent shows at the foot of the sidebar; Dismiss sets it to `false`, so persist it to remove the button for good. |
 
-| Event               | Payload          | When                                                                                                                                                                                                                       |
-| ------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sign-out`          | `(event)`        | Log out in the account menu was chosen.                                                                                                                                                                                    |
-| `create`            | `(event)`        | Create in the header (full or compact) or the palette's Create action.                                                                                                                                                     |
-| `create-select`     | `(event, value)` | An entry of the Create menu (`create-items`) was chosen.                                                                                                                                                                   |
-| `search-select`     | `(event, value)` | Any other palette value: `recent:<id>` or an `action:<id>` the app added.                                                                                                                                                  |
-| `account-select`    | `(event, value)` | Any other account menu value: `profile` (Your profile), `settings`, `personal-tokens`, `docs`, `upgrade`; from the Organization sub-menu `organization:<id>`, `switch-account`, `manage-resources`, `create-organization`. |
-| `chat-create`       | `(event)`        | New chat in the AI panel.                                                                                                                                                                                                  |
-| `upgrade`           | `(event)`        | Upgrade plan in the Plan usage card.                                                                                                                                                                                       |
-| `agent-prompt-copy` | `(event, value)` | Set up your coding agent at the foot of the sidebar copied its prompt; `value` is the prompt.                                                                                                                              |
+| Event | Payload | When |
+| --- | --- | --- |
+| `sign-out` | `(event)` | Log out in the account menu was chosen. |
+| `create` | `(event)` | Create in the header (full or compact) or the palette's Create action. |
+| `create-select` | `(event, value)` | An entry of the Create menu (`create-items`) was chosen. |
+| `search-select` | `(event, value)` | Any other palette value: `recent:<id>` or an `action:<id>` the app added. |
+| `account-select` | `(event, value)` | Any other account menu value: `profile` (Your profile), `settings`, `personal-tokens`, `docs`, `upgrade`; from the Organization sub-menu `organization:<id>`, `switch-account`, `manage-resources`, `create-organization`. |
+| `chat-create` | `(event)` | New chat in the AI panel. |
+| `upgrade` | `(event)` | Upgrade plan in the Plan usage card. |
+| `agent-prompt-copy` | `(event, value)` | Set up your coding agent at the foot of the sidebar copied its prompt; `value` is the prompt. |
 
 ```vue
 <ShellConsole

@@ -38,22 +38,22 @@ While `loading` is set, the toolbar row keeps its level-2 heading over `Skeleton
 
 Both create-flow variants compose `parts/create-flow-card.vue`, which reads the phase from the steps and makes each piece optional:
 
-| Prop / model / slot | Type                 | What it does                                                                                                                  |
-| ------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `steps`             | `LogViewerStep[]`    | The run's steps. Until one leaves `pending`, the card shows the clone splash, or the pending steps when `cloneStep` is false. |
-| `cloneStep`         | `boolean`            | The flow clones a repository first. Defaults to true; false skips the splash and the Cloning status for flows with no clone.  |
-| `repository`        | `string`             | The repository on the splash line, as owner and name.                                                                         |
-| `destination`       | `string`             | The account the repository is cloned into.                                                                                    |
-| `title`             | `string`             | Deployment by default; Provisioning when the flow provisions.                                                                 |
-| `runningLabel`      | `string`             | The header status while steps run. Building by default, or Creating.                                                          |
-| `footerActions`     | `boolean`            | A failed run ends with Edit and Redeploy. Defaults to true; false leaves the footer out when the page owns those actions.     |
-| `editHref`          | `string`             | Where Edit goes. Empty makes Edit a button that emits `edit`.                                                                 |
-| `redeploying`       | `boolean`            | Redeploy loads and the header reads Redeploying.                                                                              |
-| `v-model:view`      | `LogViewerStepsView` | Phased or Complete, switched from the header once the run settles.                                                            |
-| `v-model:open-step` | `string`             | Key of the open step; unbound, the running step, else the failed one.                                                         |
-| `#footer`           | `{ failed }`         | Replaces the Edit and Redeploy footer.                                                                                        |
-| `@edit`             | `(event)`            | Edit was pressed with no `editHref`.                                                                                          |
-| `@redeploy`         | `(event)`            | Redeploy was pressed.                                                                                                         |
+| Prop / model / slot | Type | What it does |
+| --- | --- | --- |
+| `steps` | `LogViewerStep[]` | The run's steps. Until one leaves `pending`, the card shows the clone splash, or the pending steps when `cloneStep` is false. |
+| `cloneStep` | `boolean` | The flow clones a repository first. Defaults to true; false skips the splash and the Cloning status for flows with no clone. |
+| `repository` | `string` | The repository on the splash line, as owner and name. |
+| `destination` | `string` | The account the repository is cloned into. |
+| `title` | `string` | Deployment by default; Provisioning when the flow provisions. |
+| `runningLabel` | `string` | The header status while steps run. Building by default, or Creating. |
+| `footerActions` | `boolean` | A failed run ends with Edit and Redeploy. Defaults to true; false leaves the footer out when the page owns those actions. |
+| `editHref` | `string` | Where Edit goes. Empty makes Edit a button that emits `edit`. |
+| `redeploying` | `boolean` | Redeploy loads and the header reads Redeploying. |
+| `v-model:view` | `LogViewerStepsView` | Phased or Complete, switched from the header once the run settles. |
+| `v-model:open-step` | `string` | Key of the open step; unbound, the running step, else the failed one. |
+| `#footer` | `{ failed }` | Replaces the Edit and Redeploy footer. |
+| `@edit` | `(event)` | Edit was pressed with no `editHref`. |
+| `@redeploy` | `(event)` | Redeploy was pressed. |
 
 ## Deployment page (DeploymentDetail, DeploymentError, DeploymentQueued)
 
@@ -67,15 +67,15 @@ The details card links every record it names: the page part takes them as `targe
 
 The block takes the run through props; it fetches nothing; the deployment page reports Redeploy and its menu through events. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the variants pass; neither the block nor its parts read it. Running or settled, the outcome, the counts, the open step and each step's `StatusIndicator` all follow from the step statuses.
 
-| Prop / model        | Type                   | What it does                                                                                                                                                                                         |
-| ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `steps`             | `DeploymentLogsStep[]` | The steps in run order, each with its status and lines. A `running` or `pending` step keeps the run in flight; an `error` step is where it failed. Left out or empty, the log says No log lines yet. |
-| `duration`          | `string`               | How long the settled run took, shown as Deployed in or Failed after. Empty shows no time.                                                                                                            |
-| `v-model:view`      | `DeploymentLogsView`   | `phased` (one log per step) or `complete` (every line as one log). Starts at `phased`.                                                                                                               |
-| `v-model:open-step` | `string`               | Key of the open step. Unbound, the running step opens, else the failed one, else the last.                                                                                                           |
-| `loading`           | `boolean`              | The steps are loading: the heading over skeleton lines.                                                                                                                                              |
-| `error`             | `string`               | Why the steps could not load: the heading over a danger `Alert` with Try again, which emits `retry`.                                                                                                 |
-| `labels`            | `DeploymentLogsLabels` | Copy that replaces the English defaults, key by key.                                                                                                                                                 |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `steps` | `DeploymentLogsStep[]` | The steps in run order, each with its status and lines. A `running` or `pending` step keeps the run in flight; an `error` step is where it failed. Left out or empty, the log says No log lines yet. |
+| `duration` | `string` | How long the settled run took, shown as Deployed in or Failed after. Empty shows no time. |
+| `v-model:view` | `DeploymentLogsView` | `phased` (one log per step) or `complete` (every line as one log). Starts at `phased`. |
+| `v-model:open-step` | `string` | Key of the open step. Unbound, the running step opens, else the failed one, else the last. |
+| `loading` | `boolean` | The steps are loading: the heading over skeleton lines. |
+| `error` | `string` | Why the steps could not load: the heading over a danger `Alert` with Try again, which emits `retry`. |
+| `labels` | `DeploymentLogsLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event   | Payload   | When                                     |
 | ------- | --------- | ---------------------------------------- |

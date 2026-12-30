@@ -52,16 +52,16 @@ A flush `Card` titled Deployment holding `LogViewer.Steps` over the `steps` prop
 
 The block takes the run through props and emits every action; it fetches nothing and runs no timer. `AsyncSubmitStep`, `AsyncSubmitDeployment` and `AsyncSubmitProps` are exported from `state-async-submit.vue`, and `sample.ts` holds the running and failed steps, the failure reason and the deployment the variants pass.
 
-| Prop           | Type                    | What it does                                                                                                                          |
-| -------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `service`      | `AsyncSubmitService`    | The service the run deploys (`name`, `scope`), named in the heading, the alerts and the toasts; left out, the text says your service. |
-| `loading`      | `boolean`               | A run is in flight: the heading reads Deploying, the logs card streams and the progress toast shows.                                  |
-| `error`        | `string`                | Why the run failed, in the danger `Alert`; the heading reads Failed and the permanent failure toast shows.                            |
-| `errorSummary` | `string`                | One line for the failure toast; left empty, the toast names the failed step.                                                          |
-| `deployment`   | `AsyncSubmitDeployment` | The finished run (`domain`, `attempts`): the heading reads Deployed and the success `Alert` and toast show.                           |
-| `steps`        | `AsyncSubmitStep[]`     | The steps of the current or the failed run, with their log lines; `[]` by default.                                                    |
-| `labels`       | `AsyncSubmitLabels`     | Copy that replaces the English defaults, key by key.                                                                                  |
-| `showToasts`   | `boolean`               | `true` by default: the page raises the run toast. `false` leaves every toast to the run the app starts with `useAsyncRun`.            |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `service` | `AsyncSubmitService` | The service the run deploys (`name`, `scope`), named in the heading, the alerts and the toasts; left out, the text says your service. |
+| `loading` | `boolean` | A run is in flight: the heading reads Deploying, the logs card streams and the progress toast shows. |
+| `error` | `string` | Why the run failed, in the danger `Alert`; the heading reads Failed and the permanent failure toast shows. |
+| `errorSummary` | `string` | One line for the failure toast; left empty, the toast names the failed step. |
+| `deployment` | `AsyncSubmitDeployment` | The finished run (`domain`, `attempts`): the heading reads Deployed and the success `Alert` and toast show. |
+| `steps` | `AsyncSubmitStep[]` | The steps of the current or the failed run, with their log lines; `[]` by default. |
+| `labels` | `AsyncSubmitLabels` | Copy that replaces the English defaults, key by key. |
+| `showToasts` | `boolean` | `true` by default: the page raises the run toast. `false` leaves every toast to the run the app starts with `useAsyncRun`. |
 
 With none of them set the block is Idle. `loading` wins over `error`, and `error` over `deployment`, so a redeploy after a failure reads Deploying.
 

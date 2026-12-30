@@ -59,40 +59,40 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the deploy targets through props and emits every action; it fetches and deploys nothing. The record types (`DeployDrawerResource`, `DeployDrawerProjectGroup`, `DeployDrawerEnvironment`, `DeployDrawerImpact`, `DeployDrawerBuild`, `DeployDrawerValues`) and `DeployDrawerProps` are exported from `create-deploy-drawer.vue`, and `sample.ts` holds the sample records. The block never reads the sample: the variants import it and pass it as props. Every list defaults to `[]`. When `loading` ends on an open drawer the user has not changed, it takes `defaultValues` and the first environment again; a choice already made stays. With no environment chosen Deploy is disabled and the footer says why. `projectGroups` or `impacted` left out or passed as `[]` hides its section.
 
-| Prop                      | Type                          | What it does                                                                                                                         |
-| ------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `resources`               | `DeployDrawerResource[]`      | The resources with their Ready versions and the dependencies they reference. Empty, the card says nothing is bound yet.              |
-| `projectGroups`           | `DeployDrawerProjectGroup[]`  | The projects Use existing offers, in groups. Empty, the Project section is hidden.                                                   |
-| `newProject`              | `DeployDrawerProject`         | The project Create new makes. Without a name, Project offers Use existing only.                                                      |
-| `environments`            | `DeployDrawerEnvironment[]`   | The targets to go live in (environments, or deployments), the first selected by default. Empty, an `EmptyState` and Deploy disabled. |
-| `impacted`                | `DeployDrawerImpact[]`        | The projects the shared Deployment Settings reach. Empty, the section is hidden.                                                     |
-| `targetLabel`             | `string`                      | What a target is called: the section heading and the radio group's name. `Environment`.                                              |
-| `targetHint`              | `string`                      | The hint under the target section.                                                                                                   |
-| `trigger`                 | `boolean`                     | Renders the Deploy trigger (default). `false`: the app opens the drawer with `v-model:open`.                                         |
-| `defaultValues`           | `Partial<DeployDrawerValues>` | The versions, project and environment every open resets to.                                                                          |
-| `build`                   | `DeployDrawerBuild`           | A build in progress: a Building row replaces Resources, the rest is inert, Deploy off.                                               |
-| `loading`                 | `boolean`                     | The deploy targets are loading; `Skeleton` blocks, Deploy disabled.                                                                  |
-| `error`                   | `string`                      | Why they failed to load, in a danger `Alert` with Try again; Deploy disabled.                                                        |
-| `v-model:open`            | `boolean`                     | Whether the drawer shows; the trigger opens it and Deploy closes it.                                                                 |
-| `dependenciesOpen`        | `boolean`                     | Opens every Dependencies disclosure when the drawer opens.                                                                           |
-| `dependenciesLoadingKeys` | `string[]`                    | Resources whose dependencies are reloading: `Skeleton` rows, a status line, Deploy waits.                                            |
-| `impactedLoading`         | `boolean`                     | Projects impacted are reloading: `Skeleton` rows, `aria-busy`, a status line, Deploy waits.                                          |
-| `blocker`                 | `string`                      | Why Deploy cannot run, said in the footer and tied to Deploy by `aria-describedby`.                                                  |
-| `v-model:versions`        | `Record<string, string>`      | The picked version per resource key; every open resets it to `defaultValues`.                                                        |
-| `v-model:environment`     | `string`                      | The chosen environment; every open resets it to `defaultValues`.                                                                     |
-| `targets`                 | `DeployDrawerTarget[]`        | The Deployment Settings the chosen environment goes live through; two or more hand off.                                              |
-| `labels`                  | `DeployDrawerLabels`          | Copy that replaces the English defaults, key by key.                                                                                 |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `resources` | `DeployDrawerResource[]` | The resources with their Ready versions and the dependencies they reference. Empty, the card says nothing is bound yet. |
+| `projectGroups` | `DeployDrawerProjectGroup[]` | The projects Use existing offers, in groups. Empty, the Project section is hidden. |
+| `newProject` | `DeployDrawerProject` | The project Create new makes. Without a name, Project offers Use existing only. |
+| `environments` | `DeployDrawerEnvironment[]` | The targets to go live in (environments, or deployments), the first selected by default. Empty, an `EmptyState` and Deploy disabled. |
+| `impacted` | `DeployDrawerImpact[]` | The projects the shared Deployment Settings reach. Empty, the section is hidden. |
+| `targetLabel` | `string` | What a target is called: the section heading and the radio group's name. `Environment`. |
+| `targetHint` | `string` | The hint under the target section. |
+| `trigger` | `boolean` | Renders the Deploy trigger (default). `false`: the app opens the drawer with `v-model:open`. |
+| `defaultValues` | `Partial<DeployDrawerValues>` | The versions, project and environment every open resets to. |
+| `build` | `DeployDrawerBuild` | A build in progress: a Building row replaces Resources, the rest is inert, Deploy off. |
+| `loading` | `boolean` | The deploy targets are loading; `Skeleton` blocks, Deploy disabled. |
+| `error` | `string` | Why they failed to load, in a danger `Alert` with Try again; Deploy disabled. |
+| `v-model:open` | `boolean` | Whether the drawer shows; the trigger opens it and Deploy closes it. |
+| `dependenciesOpen` | `boolean` | Opens every Dependencies disclosure when the drawer opens. |
+| `dependenciesLoadingKeys` | `string[]` | Resources whose dependencies are reloading: `Skeleton` rows, a status line, Deploy waits. |
+| `impactedLoading` | `boolean` | Projects impacted are reloading: `Skeleton` rows, `aria-busy`, a status line, Deploy waits. |
+| `blocker` | `string` | Why Deploy cannot run, said in the footer and tied to Deploy by `aria-describedby`. |
+| `v-model:versions` | `Record<string, string>` | The picked version per resource key; every open resets it to `defaultValues`. |
+| `v-model:environment` | `string` | The chosen environment; every open resets it to `defaultValues`. |
+| `targets` | `DeployDrawerTarget[]` | The Deployment Settings the chosen environment goes live through; two or more hand off. |
+| `labels` | `DeployDrawerLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event           | Payload                     | When                                                                                              |
-| --------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
-| `submit`        | `(event, values)`           | Deploy; `values` carry the picked version per resource, the project and the environment.          |
-| `retry`         | `(event)`                   | Try again in the load error.                                                                      |
-| `handoff`       | `(event, targets)`          | Deploy of a multi-target deploy (two or more `targets`), right after `submit`; the drawer closes. |
-| `load-versions` | `(event, resourceKey)`      | Load more in a version menu; append older versions to that resource's `versions`.                 |
-| `load-domains`  | `(event, projectId, group)` | Load more in a domain list; append to that group's `domains` and update its `summary`.            |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Deploy; `values` carry the picked version per resource, the project and the environment. |
+| `retry` | `(event)` | Try again in the load error. |
+| `handoff` | `(event, targets)` | Deploy of a multi-target deploy (two or more `targets`), right after `submit`; the drawer closes. |
+| `load-versions` | `(event, resourceKey)` | Load more in a version menu; append older versions to that resource's `versions`. |
+| `load-domains` | `(event, projectId, group)` | Load more in a domain list; append to that group's `domains` and update its `summary`. |
 
-| Slot                 | Props                                                   | What it does                                                                   |
-| -------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Slot | Props | What it does |
+| --- | --- | --- |
 | `environment-alerts` | `{ environment: string; project: DeployDrawerProject }` | Alerts under the environment choices, for what the chosen environment changes. |
 
 The search stays on screen after the last Load more. The search in a version menu or a domain list narrows the records already loaded; Load more emits, and the page appends the next ones.

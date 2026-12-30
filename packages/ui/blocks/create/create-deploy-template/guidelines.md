@@ -42,21 +42,21 @@ An outlined medium `Button` under the step that returns to the template list. It
 
 The block takes the template and the account through props and emits every action; it fetches nothing. `DeployTemplateProps` and `DeployTemplateTemplate` are exported from `create-deploy-template.vue`, and `sample.ts` holds the sample template, account, services and settings, and the imported repository, uploaded project and integration. The block never reads the sample: the variants import it and pass it as props. With no `template` the page shows an `EmptyState` that says there is nothing to deploy yet, with Browse templates, which emits `browse`; every step in `parts/` does the same. Every variant renders a step from `parts/` that renders the block: the header, the preview card, Back and Escape come from it, and the step fills the default slot. A step takes its records through props; every list defaults to `[]`. The Deploy your project step (`parts/deploy-form.vue`) emits `deploy` with the event and a `DeployFormSubmission` (scope, repository name, visibility, preset and every value) only once every required value is filled, `back` once leaving is confirmed and `browse`; the page answers `deploy` by showing the build card, passed to the form's default slot so the header and the preview card stay (the column keeps the `content` measure).
 
-| Prop            | Type                     | What it does                                                                                                                 |
-| --------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `template`      | `DeployTemplateTemplate` | The template: its name in the crumb, the preview card and the connect description. Left out, there is nothing to deploy yet. |
-| `account`       | `string`                 | The signed-in account, the avatar label. Empty, a neutral avatar.                                                            |
-| `accountSrc`    | `string`                 | Photo URL of the signed-in account; replaces the initials.                                                                   |
-| `providersHref` | `string`                 | Where Manage connected providers leads.                                                                                      |
-| `crumb`         | `string`                 | The way the page was reached, the first crumb; Start from a template by default.                                             |
-| `crumbHref`     | `string`                 | Where the first crumb leads: the page the reader came from.                                                                  |
-| `service`       | `string`                 | The service the project deploys to, named in the Connect a Git provider step.                                                |
-| `labels`        | `DeployTemplateLabels`   | Copy that replaces the English defaults, key by key.                                                                         |
-| `homeHref`      | `string`                 | Where the Home breadcrumb links.                                                                                             |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `template` | `DeployTemplateTemplate` | The template: its name in the crumb, the preview card and the connect description. Left out, there is nothing to deploy yet. |
+| `account` | `string` | The signed-in account, the avatar label. Empty, a neutral avatar. |
+| `accountSrc` | `string` | Photo URL of the signed-in account; replaces the initials. |
+| `providersHref` | `string` | Where Manage connected providers leads. |
+| `crumb` | `string` | The way the page was reached, the first crumb; Start from a template by default. |
+| `crumbHref` | `string` | Where the first crumb leads: the page the reader came from. |
+| `service` | `string` | The service the project deploys to, named in the Connect a Git provider step. |
+| `labels` | `DeployTemplateLabels` | Copy that replaces the English defaults, key by key. |
+| `homeHref` | `string` | Where the Home breadcrumb links. |
 
-| Slot      | What it holds                                                                                                                                 |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default` | The step the flow is on; left empty, the Connect a Git provider step with Browse templates.                                                   |
+| Slot | What it holds |
+| --- | --- |
+| `default` | The step the flow is on; left empty, the Connect a Git provider step with Browse templates. |
 | `details` | The source line of the preview card; left empty, Cloning from the provider over the scope and path. A template with no `provider` shows none. |
 
 | Event      | Payload   | When                     |
@@ -71,11 +71,11 @@ The Deploy your project form (`parts/deploy-form.vue`) takes `template`, `scopes
 
 The other steps follow the same contract. WhereItRuns with no `services` offers only Create service and Continue without a service, and takes no other header prop. The other two take `account`, `account-src`, `home-href` and `crumb-href` for the header and emit `back` (after the leave guard), `account` and `browse`. Upload with no `folder` takes the name of `template`:
 
-| Part                                                      | Props                                            | Commit event                                                                         |
-| --------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| WhereItRuns (`parts/where-it-runs-page.vue`)              | `template`, `services`, `account`                | none: a pick moves on to the Git step                                                |
-| Upload (`parts/upload-page.vue`)                          | `template`, `files`, `folder`, `detected-preset` | `deploy` `(event, submission)`: `projectName`, `preset` and the `root` file          |
-| InstallIntegration (`parts/install-integration-page.vue`) | `template`, `service`, `settings`                | `install` `(event, values)`: each setting by name, once every required one is filled |
+| Part | Props | Commit event |
+| --- | --- | --- |
+| WhereItRuns (`parts/where-it-runs-page.vue`) | `template`, `services`, `account` | none: a pick moves on to the Git step |
+| Upload (`parts/upload-page.vue`) | `template`, `files`, `folder`, `detected-preset` | `deploy` `(event, submission)`: `projectName`, `preset` and the `root` file |
+| InstallIntegration (`parts/install-integration-page.vue`) | `template`, `service`, `settings` | `install` `(event, values)`: each setting by name, once every required one is filled |
 
 To go live, render the block from the page that loads the template and pass it:
 

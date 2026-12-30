@@ -64,26 +64,26 @@ In the footer's language slot: `variant="ghost"`, the compact round flag and lan
 
 The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColumn`, `ShellDocsFooterLink`, `ShellDocsSocial` and `ShellDocsStatus` are exported from `shell-docs.vue`). A prop left out shows nothing, never a sample; `variants/preview.vue` passes the tree, the footer and the status of `sample.ts`, so the app may delete both. The theme follows `useColorMode`, the same store as the rest of the app.
 
-| Prop               | Type                        | What it does                                                                                         |
-| ------------------ | --------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `sections`         | `DocLayoutSection[]`        | The top-bar sections. Left out, the bar shows none.                                                  |
-| `navigation`       | `DocLayoutNavGroup[]`       | The sidebar tree. Left out, the rail has no rows.                                                    |
-| `outlineGroups`    | `DocTableOfContentsGroup[]` | The link groups under the table of contents. Left out, none show.                                    |
-| `footerColumns`    | `ShellDocsFooterColumn[]`   | The footer's link columns, each link a `{ label, href }`. Left out, none show.                       |
-| `socials`          | `ShellDocsSocial[]`         | The footer's social profiles. Left out, none show.                                                   |
-| `status`           | `ShellDocsStatus \| null`   | The system status the footer reports, from the app's status source. Left out or `null`, none shows.  |
-| `languages`        | `LanguageSelectOption[]`    | The languages the footer's picker offers. Left out or empty, English and Portuguese (Brazil) render. |
-| `labels`           | `ShellDocsLabels`           | Copy that replaces the English defaults, key by key.                                                 |
-| `v-model:language` | `string`                    | The language picked in the footer, `en` by default.                                                  |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `sections` | `DocLayoutSection[]` | The top-bar sections. Left out, the bar shows none. |
+| `navigation` | `DocLayoutNavGroup[]` | The sidebar tree. Left out, the rail has no rows. |
+| `outlineGroups` | `DocTableOfContentsGroup[]` | The link groups under the table of contents. Left out, none show. |
+| `footerColumns` | `ShellDocsFooterColumn[]` | The footer's link columns, each link a `{ label, href }`. Left out, none show. |
+| `socials` | `ShellDocsSocial[]` | The footer's social profiles. Left out, none show. |
+| `status` | `ShellDocsStatus \| null` | The system status the footer reports, from the app's status source. Left out or `null`, none shows. |
+| `languages` | `LanguageSelectOption[]` | The languages the footer's picker offers. Left out or empty, English and Portuguese (Brazil) render. |
+| `labels` | `ShellDocsLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:language` | `string` | The language picked in the footer, `en` by default. |
 
-| Event           | Payload          | When                                                                                 |
-| --------------- | ---------------- | ------------------------------------------------------------------------------------ |
+| Event | Payload | When |
+| --- | --- | --- |
 | `search-select` | `(event, value)` | A palette entry of the `search` slot was chosen; `value` is the value of that entry. |
 
-| Slot      | Props               | What it does                                                                    |
-| --------- | ------------------- | ------------------------------------------------------------------------------- |
-| `default` |                     | The page body: the route's article; a stand-in guide renders while it is empty. |
-| `search`  | `{ query: string }` | Palette groups of the app, listed before the navigation pages.                  |
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `default` |  | The page body: the route's article; a stand-in guide renders while it is empty. |
+| `search` | `{ query: string }` | Palette groups of the app, listed before the navigation pages. |
 
 The Article, Reference, AgentSetup and AgentGuide page bodies emit `action-click` with the DOM event and the pressed control of the masthead's meta line (`copy`, `markdown`, or the `agent-setup` link). The app serves the Markdown: on `copy` it puts the page's Markdown on the clipboard and says so, on `markdown` it opens the page's `.md` address.
 

@@ -81,38 +81,38 @@ The primary (ResourceOverview) takes the resource through a prop, owns the open 
 
 The parts of those screens report their controls instead of acting on their own: the service summary card takes `service` (required: ID, domains, custom domains, environments, author with photo, creation date, and `deploymentSetting`: its name, `href` (left out, the name is plain text), policies, canary, skew protection and the services it is `sharedWith`; left out, the card draws no Deployment Settings band, and the shared tag and warning show only when `sharedWith` names one) and emits `select` from its actions menu, `add-domain` and `add-environment`; the application Versions tab reads its states (`active`, `ready`, `draft`) from the catalog and emits `add-version`; the application tab panels, the application Build page and their variants emit `application-action (event, value)` (`copy-url`, `settings`) and `add-version`; the first deploy cards and the Application build overview emit `select`, which FirstDeploy reports as `resource-action` and `service-action (event, value, service)`; the Policy variant emits `policy-action` and `open-rules`; the production checklist card emits `expand` from its button and from every step; the resource versions table emits `refresh`, `open` and `deploy`; the resource Build page emits `save (event, settings)`, `deploy` and `connect`, and takes `saving` from the parent, counting the settings as saved when it turns false. The state band sentence is one catalog entry (`deployHint`, `buildHint`) with `{drop}`, `{command}` and `{branch}` placeholders, so a translation can move the command anywhere in the sentence.
 
-| Prop / model    | Type                                 | What it does                                                                                                                                                                                                               |
-| --------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resource`      | `ResourceDetailResource`             | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab addresses.                                                                                                        |
-| `v-model:tab`   | `ResourceDetailTab`                  | The open tab (`overview` by default); a route-driven page sets it from the open child route (see the routes below).                                                                                                        |
-| `loading`       | `boolean`                            | The resource is loading: with no `resource` passed, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the page.                              |
-| `error`         | `ResourceErrorInput`                 | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access, with the request ID; 404: Could not find, with View resources; anything else: Could not load with Try again.                 |
-| `resourcesHref` | `string`                             | The address of the resource list, for View resources on the not-found state (default `/resources`).                                                                                                                        |
-| `tabHref`       | `(tab: ResourceDetailTab) => string` | Builds the address the Open link of a tab with no slot content leads to. Left out, it is `/resources/<name>/<tab>`.                                                                                                        |
-| `eventsHref`    | `string`                             | The Events page filtered to this resource (`/real-time-events?workload=web-app&period=15m`); adds View in Events to the actions menu of the summary card. Pass `period=15m` with the filter. Left out, the item is hidden. |
-| `labels`        | `ResourceDetailLabels`               | Copy that replaces the English defaults, key by key.                                                                                                                                                                       |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `resource` | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab addresses. |
+| `v-model:tab` | `ResourceDetailTab` | The open tab (`overview` by default); a route-driven page sets it from the open child route (see the routes below). |
+| `loading` | `boolean` | The resource is loading: with no `resource` passed, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the page. |
+| `error` | `ResourceErrorInput` | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access, with the request ID; 404: Could not find, with View resources; anything else: Could not load with Try again. |
+| `resourcesHref` | `string` | The address of the resource list, for View resources on the not-found state (default `/resources`). |
+| `tabHref` | `(tab: ResourceDetailTab) => string` | Builds the address the Open link of a tab with no slot content leads to. Left out, it is `/resources/<name>/<tab>`. |
+| `eventsHref` | `string` | The Events page filtered to this resource (`/real-time-events?workload=web-app&period=15m`); adds View in Events to the actions menu of the summary card. Pass `period=15m` with the filter. Left out, the item is hidden. |
+| `labels` | `ResourceDetailLabels` | Copy that replaces the English defaults, key by key. |
 
 The Versions, Build, Deployments and Settings tabs take their content from slots named after them. Left out, a tab shows the `EmptyState` with Open, linking to its route through `tabHref`, so the app either renders the tab in the page or sends the person to its own route, without editing the copy.
 
-| Slot          | Scope          | What goes in it                                                                                                                                                                             |
-| ------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `versions`    | `{ resource }` | The Versions tab: `parts/resource-versions-tab.vue`, a small Versions heading with New version over `parts/resource-versions-table.vue`.                                                    |
-| `build`       | `{ resource }` | The Build tab: `parts/resource-build-tab.vue`, the repository, build configuration and token bands with their save bar.                                                                     |
+| Slot | Scope | What goes in it |
+| --- | --- | --- |
+| `versions` | `{ resource }` | The Versions tab: `parts/resource-versions-tab.vue`, a small Versions heading with New version over `parts/resource-versions-table.vue`. |
+| `build` | `{ resource }` | The Build tab: `parts/resource-build-tab.vue`, the repository, build configuration and token bands with their save bar. |
 | `deployments` | `{ resource }` | The Deployments tab: `parts/application-deployments-tab.vue` inside a `layout-column layout-boundary` column, with the deployments of this resource. `deploymentHref` makes each id a link. |
-| `settings`    | `{ resource }` | The Settings tab, for an app that keeps it on this page instead of the `edit/edit-resource` route.                                                                                          |
+| `settings` | `{ resource }` | The Settings tab, for an app that keeps it on this page instead of the `edit/edit-resource` route. |
 
-| Event                | Payload          | When                                                        |
-| -------------------- | ---------------- | ----------------------------------------------------------- |
-| `resource-action`    | `(event, value)` | Copy URL (`copy-url`) or Settings (`settings`) in the menu. |
-| `connect-repository` | `(event)`        | Connect Git repository under Source.                        |
-| `retry`              | `(event)`        | Try again in the error state.                               |
+| Event | Payload | When |
+| --- | --- | --- |
+| `resource-action` | `(event, value)` | Copy URL (`copy-url`) or Settings (`settings`) in the menu. |
+| `connect-repository` | `(event)` | Connect Git repository under Source. |
+| `retry` | `(event)` | Try again in the error state. |
 
 `parts/resource-build-tab.vue` draws no tab bar, so it fits the `build` slot; `parts/resource-build-page.vue` is the same tab under its own tab bar. The tab takes `connected`, `saving`, `disconnecting`, `disconnectError`, `providersHref` (where Manage connected providers leads; empty hides it), `repository`, `framework` and `token` (an empty `framework` or `token` hides its row or band) and the stored `settings`, which may arrive after the tab mounts, and emits `connect`, `disconnect`, `deploy` and `save` with the settings. It asks before unsaved edits are lost (`useLeaveGuard`, scoped to the tab): with the router guard installed, a change of route or of `?tab=` opens the leave dialog; a page that switches its tabs without the router awaits the tab's exposed `confirmLeave()` first, as `resource-build-page.vue` does.
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild, with a required `name`, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
-| Event        | Payload   | When                                                                                                 |
-| ------------ | --------- | ---------------------------------------------------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `disconnect` | `(event)` | The disconnect was confirmed in its dialog; the repository stays until the page changes `connected`. |
 
 `parts/application-build-page.vue` also takes `application` (required), `versions`, `deployments`, `settings`, `token`, `saving`, `saveError` and `deploying` and binds `v-model:tab`; it sends no request and runs no timer. `saveError` shows in a danger `Alert` at the top of the Build form, scrolled into view and announced, until the next save starts. It emits `save` with the event and the build settings (they count as saved, and the leave guard lets go, when `saving` turns false with no `saveError`, or at once when the `save` handler sets no `saving`) and `deploy` with the event and the source the drawer names; the app runs the deploy and raises its toasts, as ApplicationBuild does with sample timings.
@@ -178,17 +178,15 @@ Then delete `sample.ts` and `variants/`.
 
 List each fact the app has no value for in `unavailable`: it reads Not available instead of a claim.
 
-| Block field (`ResourceDetailResource`) | In `unavailable` | What the card shows                                      |
-| -------------------------------------- | ---------------- | -------------------------------------------------------- |
-| `createdAt`, `createdBy`               | `created`        | Last modified, from `modifiedAt` and `modifiedBy`        |
-| `domain`                               | `domains`        | the subject reads Address not available; Visit is hidden |
-| `deploymentId`, `environment`          | `deployment`     | Deployment reads Not available, never None               |
-| `status`, `statusSeverity`             | `status`         | Status reads Not available, never Not deployed           |
-| `framework`, `frameworkIcon`           | `framework`      | the Framework fact is hidden                             |
+| Block field (`ResourceDetailResource`) | In `unavailable` | What the card shows |
+| --- | --- | --- |
+| `createdAt`, `createdBy` | `created` | Last modified, from `modifiedAt` and `modifiedBy` |
+| `domain` | `domains` | the subject reads Address not available; Visit is hidden |
+| `deploymentId`, `environment` | `deployment` | Deployment reads Not available, never None |
+| `status`, `statusSeverity` | `status` | Status reads Not available, never Not deployed |
+| `framework`, `frameworkIcon` | `framework` | the Framework fact is hidden |
 
-`azion-application.ts` turns an Azion application record into this shape. The block builds the tab
-addresses from `name` by default; pass `tabHref` to build them from an ID (`/resources/1774/build`),
-because a name can change.
+`azion-application.ts` turns an Azion application record into this shape. The block builds the tab addresses from `name` by default; pass `tabHref` to build them from an ID (`/resources/1774/build`), because a name can change.
 
 ## Do
 

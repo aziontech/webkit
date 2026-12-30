@@ -49,22 +49,22 @@ The run lives in the package run store (`@aziontech/ui/use-async-run`) under one
 
 The block takes the run through props and emits every action; it runs no deploy and fakes no progress. `DeployProgressDialogItem` and `DeployProgressDialogProps` are exported from `create-deploy-progress-dialog.vue`, and `sample.ts` holds the sample runs. The block never reads the sample: the variants import it and pass it as props. With no `items` the dialog is titled Nothing to deploy, says so in one line and offers only Close. The page updates each row's `status` as the deploy reports it; the title, the bar, the filter counts and the toast follow from the rows.
 
-| Prop           | Type                                         | What it does                                                                                                                                                                |
-| -------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `items`        | `DeployProgressDialogTarget[]`               | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed; queued when left out) and the failure `message`. Empty, there is nothing to deploy. |
-| `statuses`     | `Record<string, DeployProgressDialogStatus>` | The status per item id; it wins over the item's own, so the targets a drawer handed off pass unchanged.                                                                     |
-| `messages`     | `Record<string, string>`                     | The failure reason per item id; it wins over the item's own.                                                                                                                |
-| `resourceName` | `string`                                     | The resource being deployed, the page heading and the toast description. Empty, the heading reads Deployment.                                                               |
-| `v-model:open` | `boolean`                                    | Whether the dialog shows; `true` by default, Hide and Close set it to `false`.                                                                                              |
-| `labels`       | `DeployProgressDialogLabels`                 | Copy that replaces the English defaults, key by key.                                                                                                                        |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `items` | `DeployProgressDialogTarget[]` | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed; queued when left out) and the failure `message`. Empty, there is nothing to deploy. |
+| `statuses` | `Record<string, DeployProgressDialogStatus>` | The status per item id; it wins over the item's own, so the targets a drawer handed off pass unchanged. |
+| `messages` | `Record<string, string>` | The failure reason per item id; it wins over the item's own. |
+| `resourceName` | `string` | The resource being deployed, the page heading and the toast description. Empty, the heading reads Deployment. |
+| `v-model:open` | `boolean` | Whether the dialog shows; `true` by default, Hide and Close set it to `false`. |
+| `labels` | `DeployProgressDialogLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event      | Payload          | When                                                           |
 | ---------- | ---------------- | -------------------------------------------------------------- |
 | `retry`    | `(event, items)` | Try failed again; `items` are the failed rows to deploy again. |
 | `redeploy` | `(event)`        | Redeploy in the outcome toast; deploy every setting again.     |
 
-| Slot      | What it holds                                                                                           |
-| --------- | ------------------------------------------------------------------------------------------------------- |
+| Slot | What it holds |
+| --- | --- |
 | `actions` | The page actions under the heading; left empty, Show progress. Drop puts Deploy a folder there instead. |
 
 A run whose rows are all queued has not started: the block raises no toast for it. Drop renders the block with its two Deployment Settings queued, opens its own confirm beside it, and on Deploy to production opens the progress dialog and moves the rows through the run.

@@ -50,17 +50,17 @@ Under the actions, in muted text and centred: `Code` and the machine-readable er
 
 The block shows no records and fetches nothing: the app passes the copy, the codes and the reference.
 
-| Prop          | Type                   | What it does                                               |
-| ------------- | ---------------------- | ---------------------------------------------------------- |
-| `code`        | `number`               | HTTP status in the `StatusCode` and the hidden `h1`.       |
-| `errorCode`   | `string`               | Machine-readable code in the reference line (`NOT_FOUND`). |
-| `title`       | `string`               | The `EmptyState` title (`Page not found`).                 |
-| `description` | `string`               | The sentence under it: why, and what to do.                |
-| `requestId`   | `string`               | The request ID, with its copy button; empty hides it.      |
-| `time`        | `string`               | When the request failed, ISO 8601, in UTC; empty hides it. |
-| `homeHref`    | `string`               | Where Go to home goes (`/`).                               |
-| `docsHref`    | `string`               | Where Docs goes, in a new tab; empty hides Docs.           |
-| `labels`      | `StateErrorPageLabels` | Copy that replaces the English defaults, key by key.       |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `code` | `number` | HTTP status in the `StatusCode` and the hidden `h1`. |
+| `errorCode` | `string` | Machine-readable code in the reference line (`NOT_FOUND`). |
+| `title` | `string` | The `EmptyState` title (`Page not found`). |
+| `description` | `string` | The sentence under it: why, and what to do. |
+| `requestId` | `string` | The request ID, with its copy button; empty hides it. |
+| `time` | `string` | When the request failed, ISO 8601, in UTC; empty hides it. |
+| `homeHref` | `string` | Where Go to home goes (`/`). |
+| `docsHref` | `string` | Where Docs goes, in a new tab; empty hides Docs. |
+| `labels` | `StateErrorPageLabels` | Copy that replaces the English defaults, key by key. |
 
 | Slot      | What it does                                       |
 | --------- | -------------------------------------------------- |

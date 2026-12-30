@@ -29,15 +29,15 @@ Every entry was seeded verbatim from its section's `examples/<section>/site-*.js
 
 The site passes the page JSON it serves. With `page` left out the page is empty, never a sample; `variants/preview.vue` passes the page JSON of `sample.ts`.
 
-| Prop        | Type            | What it does                                                                                  |
-| ----------- | --------------- | --------------------------------------------------------------------------------------------- |
-| `page`      | `SitePageProps` | The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the page is empty. |
-| `loading`   | `boolean`       | The site is sending the form: bound onto the form entry as its `loading`.                     |
-| `submitted` | `boolean`       | The site sent the form: bound onto the form entry as its `submitted`.                         |
-| `failed`    | `boolean`       | The site could not send the form: bound onto the form entry as its `failed`.                  |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `page` | `SitePageProps` | The page JSON `{ hero, sections }`, each entry `{ _id, props }`. Left out, the page is empty. |
+| `loading` | `boolean` | The site is sending the form: bound onto the form entry as its `loading`. |
+| `submitted` | `boolean` | The site sent the form: bound onto the form entry as its `submitted`. |
+| `failed` | `boolean` | The site could not send the form: bound onto the form entry as its `failed`. |
 
-| Event    | Payload            | When                                                                                                      |
-| -------- | ------------------ | --------------------------------------------------------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `submit` | `(event, payload)` | The form passed its own validation; the payload carries the entry (with its `submission`) and the values. |
 
 ## Do

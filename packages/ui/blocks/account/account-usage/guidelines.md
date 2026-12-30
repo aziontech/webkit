@@ -39,13 +39,13 @@ While `loading`, three cards of Skeleton rows replace the bands and Change plan 
 
 The page takes the limits and the plan through props and emits every action; it fetches nothing. `UsageLimit`, `AccountUsageProps` and `AccountUsageLabels` are exported from `account-usage.vue`, every visible string lives in `usage-copy.ts` (the values that hold a number or a name are functions), amounts follow the page locale, and `sample.ts` holds the plan and the six limits the preview passes. A left-out `plan` reads as no plan and left-out `limits` as no usage yet, never a sample.
 
-| Prop      | Type                 | What it does                                                                    |
-| --------- | -------------------- | ------------------------------------------------------------------------------- |
-| `limits`  | `UsageLimit[]`       | What the plan includes and this cycle's usage, one row each, banded by `group`. |
-| `plan`    | `string \| null`     | The plan the limits belong to; `null` shows Choose a plan instead of the bands. |
-| `loading` | `boolean`            | The first load is in flight: Skeleton cards replace the bands.                  |
-| `error`   | `string`             | Why the first load failed, in a danger Alert with Try again.                    |
-| `labels`  | `AccountUsageLabels` | Copy that replaces the English defaults of `usage-copy.ts`, key by key.         |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `limits` | `UsageLimit[]` | What the plan includes and this cycle's usage, one row each, banded by `group`. |
+| `plan` | `string \| null` | The plan the limits belong to; `null` shows Choose a plan instead of the bands. |
+| `loading` | `boolean` | The first load is in flight: Skeleton cards replace the bands. |
+| `error` | `string` | Why the first load failed, in a danger Alert with Try again. |
+| `labels` | `AccountUsageLabels` | Copy that replaces the English defaults of `usage-copy.ts`, key by key. |
 
 | Event         | Payload   | When                                                    |
 | ------------- | --------- | ------------------------------------------------------- |

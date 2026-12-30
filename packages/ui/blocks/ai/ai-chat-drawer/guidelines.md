@@ -141,76 +141,76 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-| Prop                    | Type                                      | What it does                                                                                                                                                                                                                   |
-| ----------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `messages`              | `AiChatMessage[]`                         | The conversation, oldest first, as `useChat` returns it. Empty, the empty state renders.                                                                                                                                       |
-| `suggestions`           | `SuggestionGroupItem[]`                   | The starter prompts under the empty state.                                                                                                                                                                                     |
-| `followUps`             | `SuggestionGroupItem[]`                   | Follow-up questions under the last finished response.                                                                                                                                                                          |
-| `loading`               | `boolean`                                 | `isLoading` from `useChat`: the last response thinks, then streams, and the composer shows Stop.                                                                                                                               |
-| `error`                 | `string \| Error`                         | `error` from `useChat` shows the standard sentence on the last response with Try again; a string shows that sentence instead.                                                                                                  |
-| `tools`                 | `Record<string, AiChatTool>`              | How each tool reads, by name: `title` for the call, `question`, `description`, `approveLabel`, `variant` `confirmationPhrase` and `editable` for its approval card.; `answerable` and `options` for a tool the reader answers. |
-| `interrupts`            | `interrupts` of `useChat`                 | The pending approvals and questions; the approve button and Deny resolve the one whose `toolCallId` matches the call, a generic one asks its question, and an unbound one asks it for the app to route.                        |
-| `interruptErrors`       | `interruptErrors` of `useChat`            | Answers that were not sent: an alert with the reason, and Try again when one is retryable.                                                                                                                                     |
-| `queue`                 | `queue` of `useChat`                      | The messages waiting to be sent, shown above the composer; given, the composer sends while a response runs.                                                                                                                    |
-| `moreMessages`          | `boolean`                                 | `hasOlderMessages` of `useChat`: the log offers Load earlier messages.                                                                                                                                                         |
-| `loadingMore`           | `boolean`                                 | The older messages are loading.                                                                                                                                                                                                |
-| `connection`            | `connectionStatus` of `useChat`           | `connecting` shows Reconnecting, `disconnected` or `error` shows Connection lost; default `connected`.                                                                                                                         |
-| `resuming`              | `boolean`                                 | `resuming` of `useChat`: Reconnecting while a run is rejoined.                                                                                                                                                                 |
-| `hydrating`             | `boolean`                                 | `isHydrating` of `useChat`: placeholders stand in for the conversation and the composer waits.                                                                                                                                 |
-| `sessionGenerating`     | `boolean`                                 | `sessionGenerating` of `useChat`: Responding in another tab while this tab is not loading.                                                                                                                                     |
-| `attachable`            | `boolean`                                 | The Attach "+" at the start of the composer; `send` then hands over multimodal content. Default `true`.                                                                                                                        |
-| `accept`                | `string`                                  | The files the reader may attach; default `image/*,application/pdf`.                                                                                                                                                            |
-| `maxFiles`              | `number`                                  | Most files on one message; default 4.                                                                                                                                                                                          |
-| `maxFileSize`           | `number`                                  | Largest file in bytes; default 10 MB.                                                                                                                                                                                          |
-| `resolveAppUrl`         | `(resource) => string \| Promise<string>` | Gives a widget that has no inline HTML a trusted `https` address; left out, only inline widgets show.                                                                                                                          |
-| `toolOptions`           | `PromptInputMenuOption[]`                 | The tools the composer's "+" menu turns on; left out, it offers none. The turned-on ones are `v-model:toolKeys`.                                                                                                               |
-| `voice`                 | `boolean`                                 | An empty composer shows Start voice conversation in place of Send; it emits `voice-start`. Default `true`.                                                                                                                     |
-| `models`                | `PromptInputMenuOption[]`                 | The models of the model picker; left out, the composer has no model picker. The choice is `v-model:modelKey`.                                                                                                                  |
-| `providers`             | `PromptInputMenuOption[]`                 | The makers of `models`, with their marks; each model names its own in `provider`. Left out, the picker shows no provider filter.                                                                                               |
-| `modes`                 | `PromptInputMenuOption[]`                 | The thinking levels of the model picker; left out, the picker shows none. The choice is `v-model:modeKey`.                                                                                                                     |
-| `contexts`              | `PromptInputMenuOption[]`                 | The resources the conversation can be about; the picked one (`v-model:contextKey`) names the empty state and the placeholder.                                                                                                  |
-| `speeds`                | `PromptInputMenuOption[]`                 | The response speeds at the foot of the model picker, one chosen at a time, such as Standard and Fast; left out, none show. The choice is `v-model:speedKey`.                                                                   |
-| `toggles`               | `PromptInputMenuOption[]`                 | The on/off buttons at the foot of the model picker, such as Ultracode; left out, none show. The ones turned on are `v-model:toggleKeys`.                                                                                       |
-| `accessModes`           | `PromptInputMenuOption[]`                 | The access modes at the foot of the model picker, or under the composer with no `models`; left out, the composer has no access picker. The choice is `v-model:accessKey`.                                                      |
-| `v-model:open`          | `boolean`                                 | Whether the assistant is open; closed by default.                                                                                                                                                                              |
-| `v-model:dock`          | `DockedPanelDock`                         | Where the reader keeps it: `pinned` (off), `side` (`end` or `bottom`) and `sizes` in pixels; store it.                                                                                                                         |
-| `v-model:full-screen`   | `boolean`                                 | The conversation covers the console; the button in the header and Escape bring it back. No effect below 640 px.                                                                                                                |
-| `labels`                | `AiChatDrawerLabels`                      | Copy that replaces the English defaults, key by key.                                                                                                                                                                           |
-| `v-model:model-key`     | `string`                                  | The model chosen in the composer, one of `models`.                                                                                                                                                                             |
-| `v-model:mode-key`      | `string`                                  | The thinking level chosen in the composer, one of `modes`.                                                                                                                                                                     |
-| `v-model:context-key`   | `string`                                  | The project or workload chosen in the composer footer, one of `contexts`.                                                                                                                                                      |
-| `v-model:tool-keys`     | `string[]`                                | The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`.                                                                                                              |
-| `v-model:access-key`    | `string`                                  | The access mode chosen in the model picker's footer, one of `accessModes`.                                                                                                                                                     |
-| `v-model:speed-key`     | `string`                                  | The response speed chosen at the foot of the model picker, one of `speeds`.                                                                                                                                                    |
-| `v-model:toggle-keys`   | `string[]`                                | The values of `toggles` turned on in the model picker's footer.                                                                                                                                                                |
-| `v-model:favorite-keys` | `string[]`                                | The models starred as favorites in the model picker.                                                                                                                                                                           |
-| `v-model:voice-active`  | `boolean`                                 | A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it.                                                                                                 |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `messages` | `AiChatMessage[]` | The conversation, oldest first, as `useChat` returns it. Empty, the empty state renders. |
+| `suggestions` | `SuggestionGroupItem[]` | The starter prompts under the empty state. |
+| `followUps` | `SuggestionGroupItem[]` | Follow-up questions under the last finished response. |
+| `loading` | `boolean` | `isLoading` from `useChat`: the last response thinks, then streams, and the composer shows Stop. |
+| `error` | `string \| Error` | `error` from `useChat` shows the standard sentence on the last response with Try again; a string shows that sentence instead. |
+| `tools` | `Record<string, AiChatTool>` | How each tool reads, by name: `title` for the call, `question`, `description`, `approveLabel`, `variant` `confirmationPhrase` and `editable` for its approval card.; `answerable` and `options` for a tool the reader answers. |
+| `interrupts` | `interrupts` of `useChat` | The pending approvals and questions; the approve button and Deny resolve the one whose `toolCallId` matches the call, a generic one asks its question, and an unbound one asks it for the app to route. |
+| `interruptErrors` | `interruptErrors` of `useChat` | Answers that were not sent: an alert with the reason, and Try again when one is retryable. |
+| `queue` | `queue` of `useChat` | The messages waiting to be sent, shown above the composer; given, the composer sends while a response runs. |
+| `moreMessages` | `boolean` | `hasOlderMessages` of `useChat`: the log offers Load earlier messages. |
+| `loadingMore` | `boolean` | The older messages are loading. |
+| `connection` | `connectionStatus` of `useChat` | `connecting` shows Reconnecting, `disconnected` or `error` shows Connection lost; default `connected`. |
+| `resuming` | `boolean` | `resuming` of `useChat`: Reconnecting while a run is rejoined. |
+| `hydrating` | `boolean` | `isHydrating` of `useChat`: placeholders stand in for the conversation and the composer waits. |
+| `sessionGenerating` | `boolean` | `sessionGenerating` of `useChat`: Responding in another tab while this tab is not loading. |
+| `attachable` | `boolean` | The Attach "+" at the start of the composer; `send` then hands over multimodal content. Default `true`. |
+| `accept` | `string` | The files the reader may attach; default `image/*,application/pdf`. |
+| `maxFiles` | `number` | Most files on one message; default 4. |
+| `maxFileSize` | `number` | Largest file in bytes; default 10 MB. |
+| `resolveAppUrl` | `(resource) => string \| Promise<string>` | Gives a widget that has no inline HTML a trusted `https` address; left out, only inline widgets show. |
+| `toolOptions` | `PromptInputMenuOption[]` | The tools the composer's "+" menu turns on; left out, it offers none. The turned-on ones are `v-model:toolKeys`. |
+| `voice` | `boolean` | An empty composer shows Start voice conversation in place of Send; it emits `voice-start`. Default `true`. |
+| `models` | `PromptInputMenuOption[]` | The models of the model picker; left out, the composer has no model picker. The choice is `v-model:modelKey`. |
+| `providers` | `PromptInputMenuOption[]` | The makers of `models`, with their marks; each model names its own in `provider`. Left out, the picker shows no provider filter. |
+| `modes` | `PromptInputMenuOption[]` | The thinking levels of the model picker; left out, the picker shows none. The choice is `v-model:modeKey`. |
+| `contexts` | `PromptInputMenuOption[]` | The resources the conversation can be about; the picked one (`v-model:contextKey`) names the empty state and the placeholder. |
+| `speeds` | `PromptInputMenuOption[]` | The response speeds at the foot of the model picker, one chosen at a time, such as Standard and Fast; left out, none show. The choice is `v-model:speedKey`. |
+| `toggles` | `PromptInputMenuOption[]` | The on/off buttons at the foot of the model picker, such as Ultracode; left out, none show. The ones turned on are `v-model:toggleKeys`. |
+| `accessModes` | `PromptInputMenuOption[]` | The access modes at the foot of the model picker, or under the composer with no `models`; left out, the composer has no access picker. The choice is `v-model:accessKey`. |
+| `v-model:open` | `boolean` | Whether the assistant is open; closed by default. |
+| `v-model:dock` | `DockedPanelDock` | Where the reader keeps it: `pinned` (off), `side` (`end` or `bottom`) and `sizes` in pixels; store it. |
+| `v-model:full-screen` | `boolean` | The conversation covers the console; the button in the header and Escape bring it back. No effect below 640 px. |
+| `labels` | `AiChatDrawerLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:model-key` | `string` | The model chosen in the composer, one of `models`. |
+| `v-model:mode-key` | `string` | The thinking level chosen in the composer, one of `modes`. |
+| `v-model:context-key` | `string` | The project or workload chosen in the composer footer, one of `contexts`. |
+| `v-model:tool-keys` | `string[]` | The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`. |
+| `v-model:access-key` | `string` | The access mode chosen in the model picker's footer, one of `accessModes`. |
+| `v-model:speed-key` | `string` | The response speed chosen at the foot of the model picker, one of `speeds`. |
+| `v-model:toggle-keys` | `string[]` | The values of `toggles` turned on in the model picker's footer. |
+| `v-model:favorite-keys` | `string[]` | The models starred as favorites in the model picker. |
+| `v-model:voice-active` | `boolean` | A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. |
 
-| Event              | Payload                     | When                                                                                                                                                                |
-| ------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `send`             | `(event, content)`          | The composer, a starter prompt or a follow-up: call `sendMessage(content)`. `content` is the text, or with attachments `{ content: parts }`.                        |
-| `stop`             | `(event)`                   | Stop while the response streams: call `stop()`. The block marks the stopped response.                                                                               |
-| `retry`            | `(event, message)`          | Try again: call `reload()`. The block keeps the earlier answer as a version.                                                                                        |
-| `edit`             | `(event, message, text)`    | The reader sent an edited prompt: call `setMessages` with the messages before `message`, then `sendMessage(text)`. The block keeps the earlier prompt as a version. |
-| `version-change`   | `(messages)`                | The reader paged to another version of a prompt or an answer: call `setMessages(messages)`.                                                                         |
-| `share`            | `(event, message)`          | Share on a response: make a link to it.                                                                                                                             |
-| `branch`           | `(event, message)`          | Branch in new chat: start a new chat with the messages up to `message`.                                                                                             |
-| `new-chat`         | `(event)`                   | New chat: call `clear()`.                                                                                                                                           |
-| `feedback`         | `(value, message, reason?)` | The reader rated a response (`value` is `null` when cleared); after Bad response a second `feedback` carries `reason` (`{ reason, details }`) from the dialog.      |
-| `approve`          | `(event, call, input?)`     | The approve button on an approval card; `input` is the edited arguments of an `editable` tool. The block already resolved the matching interrupt.                   |
-| `remove-queued`    | `(event, item)`             | Remove on a queued message: call `cancelQueued(item.id)`.                                                                                                           |
-| `app-message`      | `(message, part, reply)`    | A widget sent a message: check it against the tools the widget may call, then answer with `reply(message)`.                                                         |
-| `load-more`        | `(event)`                   | Load earlier messages, or the top of the log reached: call `loadOlderMessages()`.                                                                                   |
-| `deny`             | `(event, call)`             | Deny on an approval card; the block already resolved the matching interrupt.                                                                                        |
-| `answer-tool`      | `(event, answer)`           | The reader answered an `answerable` tool: call `addToolResult(answer)` (`{ toolCallId, tool, output }`).                                                            |
-| `answer-interrupt` | `(event, interrupt, value)` | The reader answered an unbound interrupt: send `value` to whatever owns it.                                                                                         |
-| `retry-interrupts` | `(event)`                   | Try again on the alert of `interruptErrors`: call `retryInterrupts()`.                                                                                              |
-| `voice-start`      | `(event)`                   | Start voice conversation on an empty composer: open the app's audio session (set `voice` to `false` when there is none).                                            |
+| Event | Payload | When |
+| --- | --- | --- |
+| `send` | `(event, content)` | The composer, a starter prompt or a follow-up: call `sendMessage(content)`. `content` is the text, or with attachments `{ content: parts }`. |
+| `stop` | `(event)` | Stop while the response streams: call `stop()`. The block marks the stopped response. |
+| `retry` | `(event, message)` | Try again: call `reload()`. The block keeps the earlier answer as a version. |
+| `edit` | `(event, message, text)` | The reader sent an edited prompt: call `setMessages` with the messages before `message`, then `sendMessage(text)`. The block keeps the earlier prompt as a version. |
+| `version-change` | `(messages)` | The reader paged to another version of a prompt or an answer: call `setMessages(messages)`. |
+| `share` | `(event, message)` | Share on a response: make a link to it. |
+| `branch` | `(event, message)` | Branch in new chat: start a new chat with the messages up to `message`. |
+| `new-chat` | `(event)` | New chat: call `clear()`. |
+| `feedback` | `(value, message, reason?)` | The reader rated a response (`value` is `null` when cleared); after Bad response a second `feedback` carries `reason` (`{ reason, details }`) from the dialog. |
+| `approve` | `(event, call, input?)` | The approve button on an approval card; `input` is the edited arguments of an `editable` tool. The block already resolved the matching interrupt. |
+| `remove-queued` | `(event, item)` | Remove on a queued message: call `cancelQueued(item.id)`. |
+| `app-message` | `(message, part, reply)` | A widget sent a message: check it against the tools the widget may call, then answer with `reply(message)`. |
+| `load-more` | `(event)` | Load earlier messages, or the top of the log reached: call `loadOlderMessages()`. |
+| `deny` | `(event, call)` | Deny on an approval card; the block already resolved the matching interrupt. |
+| `answer-tool` | `(event, answer)` | The reader answered an `answerable` tool: call `addToolResult(answer)` (`{ toolCallId, tool, output }`). |
+| `answer-interrupt` | `(event, interrupt, value)` | The reader answered an unbound interrupt: send `value` to whatever owns it. |
+| `retry-interrupts` | `(event)` | Try again on the alert of `interruptErrors`: call `retryInterrupts()`. |
+| `voice-start` | `(event)` | Start voice conversation on an empty composer: open the app's audio session (set `voice` to `false` when there is none). |
 
-| Slot         | Props                              | What it draws                                                                                      |
-| ------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `tool`       | `{ call, result?, status, tool? }` | Your view of a tool's result, under its `ToolCall` row; render nothing to leave a call to the row. |
-| `structured` | `{ part, data }`                   | Your view of a structured answer, in place of its JSON; `data` is partial while it streams.        |
+| Slot | Props | What it draws |
+| --- | --- | --- |
+| `tool` | `{ call, result?, status, tool? }` | Your view of a tool's result, under its `ToolCall` row; render nothing to leave a call to the row. |
+| `structured` | `{ part, data }` | Your view of a structured answer, in place of its JSON; `data` is partial while it streams. |
 
 To go live, install `@tanstack/ai`, `@tanstack/ai-vue` and the adapter of your model (`@tanstack/ai-anthropic`, `@tanstack/ai-openai`…), add a server route that streams the model, and bind `useChat` to the block:
 

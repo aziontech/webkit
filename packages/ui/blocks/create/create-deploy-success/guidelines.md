@@ -47,15 +47,15 @@ One secondary large `Button` at the end of the column, sized to its label and al
 
 The block takes what the flow made through props and emits its actions; it fetches nothing. `DeploySuccessProps`, `DeploySuccessDeployment`, `DeploySuccessResource` and `DeploySuccessNextStep` are exported from `create-deploy-success.vue`, and `sample.ts` holds the sample deployment, resources and next steps. The block never reads the sample: the variants import it and pass it as props. A flow can end here with its own `title` and `description`.
 
-| Prop          | Type                              | What it does                                                                                                 |
-| ------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `title`       | `string`                          | The outcome heading, "Resource deployed" by default.                                                         |
-| `description` | `string`                          | The lead sentence under the heading.                                                                         |
-| `deployment`  | `DeploySuccessDeployment \| null` | The live service of the deployment card. `null` or left out, the card is not shown.                          |
-| `resources`   | `DeploySuccessResource[]`         | One row per resource the flow created or bound; empty, no Resources section.                                 |
-| `nextSteps`   | `DeploySuccessNextStep[]`         | The next-step tiles; a step without `href` is a button that emits `next-step`. Empty, no Next steps section. |
-| `getStarted`  | `string`                          | The resource name the Get started commands link; set it to show the CLI and GitHub Actions paths.            |
-| `labels`      | `DeploySuccessLabels`             | Copy that replaces the English defaults, key by key.                                                         |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `title` | `string` | The outcome heading, "Resource deployed" by default. |
+| `description` | `string` | The lead sentence under the heading. |
+| `deployment` | `DeploySuccessDeployment \| null` | The live service of the deployment card. `null` or left out, the card is not shown. |
+| `resources` | `DeploySuccessResource[]` | One row per resource the flow created or bound; empty, no Resources section. |
+| `nextSteps` | `DeploySuccessNextStep[]` | The next-step tiles; a step without `href` is a button that emits `next-step`. Empty, no Next steps section. |
+| `getStarted` | `string` | The resource name the Get started commands link; set it to show the CLI and GitHub Actions paths. |
+| `labels` | `DeploySuccessLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event       | Payload         | When                                           |
 | ----------- | --------------- | ---------------------------------------------- |

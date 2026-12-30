@@ -75,16 +75,16 @@ With no `resource` passed, a medium `EmptyState` takes the form's place: "No pro
 
 ProjectSettings takes the saved settings through props and emits the values on Save; it fetches nothing and saves nothing. `EditResourceProject` and `EditResourceProps` are exported from `edit-resource.vue`, and `sample.ts` holds the project the preview passes. With `resource` left out, an empty state takes the form's place ("No project to edit"), never a sample. StaleRecord passes `defaultDraft` and `stale`; a Danger zone goes in the `sections` slot; the other states are separate screens with their own fields. Those settings pages (`CacheSettingsPage`, `DeployableSettingsPage`, `PolicySettingsPage`, `ProtocolsPage`, `ResourceSettingsPage`, `WafSettingsPage`) keep the same contract: each takes its saved `record` (an empty state when left out), `loading` and `error`, and emits `submit` (`event`, `values`) on Save; it saves nothing itself. A new `record` resets the form, so a record that arrives late or a refetch after the save shows as it was saved. The form becomes the new baseline when `loading` turns off with no `error`; with an `error` it keeps the edits and raises a `toast` error, "The settings weren't saved.", with the reason and Try again. `ProtocolsPage` also takes the account's `trustedCas` and `revocationLists` (both empty when left out) and emits `upload-certificate` (`event`, `{ name, pem }`) from the Upload certificate drawer: the app stores the certificate, which stays picked and listed by its name until `trustedCas` holds it. `DeployableSettingsPage` carries the domains inside `record` (`record.domains`), so an added or removed domain makes the form dirty and goes out with `submit`; it also takes `deleting`, `pageTabs` and `showBreadcrumb` (false when the page that owns the tabs sets the breadcrumb and its environment), the account's `trustedCas` and `revocationLists`, the `linkedEnvironments` of the Deployment Settings table, and `environments` with `v-model:environment` for the switcher, which is hidden with no environments. It emits `delete`, `deploy`, `manage-deployment-settings` and `add-environment` (each `event`). `PolicySettingsPage` takes `projectName`, the project the policy belongs to; its row is hidden when it is left out. The deploys of CacheSettings and Protocols report through the package run store (`useAsyncRun`), so their toast outlives the page. The variant files stand in for the requests.
 
-| Prop           | Type                           | What it does                                                                                                                           |
-| -------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `resource`     | `EditResourceProject`          | The saved settings; the form opens on them and Discard returns to them. A new value resets the form.                                   |
-| `defaultDraft` | `Partial<EditResourceProject>` | Unsaved edits the form opens with on top of `resource`, so the save bar is up.                                                         |
-| `stale`        | `EditResourceProject`          | The version saved elsewhere after the form opened: the Changed elsewhere notice, Reload with Undo, and the overwrite question on Save. |
-| `loading`      | `boolean`                      | The save is in flight: the fields turn read-only, Discard disables and Save spins. When it turns off with no `error`, the bar leaves.  |
-| `error`        | `string`                       | Why the save failed, the description of the error toast with Try again; the edits stay.                                                |
-| `pageTabs`     | `boolean`                      | Draws the resource's own tab bar and hidden `h1`; `false` renders the body alone inside the app's tabs. `true` by default.             |
-| `labels`       | `EditResourceLabels`           | Copy that replaces the English defaults of every settings page, key by key.                                                            |
-| `v-model:tab`  | `EditResourceTab`              | The active page tab, `settings` by default; bind it to the route and open the overview page for any other tab.                         |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `resource` | `EditResourceProject` | The saved settings; the form opens on them and Discard returns to them. A new value resets the form. |
+| `defaultDraft` | `Partial<EditResourceProject>` | Unsaved edits the form opens with on top of `resource`, so the save bar is up. |
+| `stale` | `EditResourceProject` | The version saved elsewhere after the form opened: the Changed elsewhere notice, Reload with Undo, and the overwrite question on Save. |
+| `loading` | `boolean` | The save is in flight: the fields turn read-only, Discard disables and Save spins. When it turns off with no `error`, the bar leaves. |
+| `error` | `string` | Why the save failed, the description of the error toast with Try again; the edits stay. |
+| `pageTabs` | `boolean` | Draws the resource's own tab bar and hidden `h1`; `false` renders the body alone inside the app's tabs. `true` by default. |
+| `labels` | `EditResourceLabels` | Copy that replaces the English defaults of every settings page, key by key. |
+| `v-model:tab` | `EditResourceTab` | The active page tab, `settings` by default; bind it to the route and open the overview page for any other tab. |
 
 | Event     | Payload           | When                                                    |
 | --------- | ----------------- | ------------------------------------------------------- |
@@ -122,30 +122,24 @@ Then delete `sample.ts` and every import of it.
 
 ### The data stream record
 
-Each settings variant reads one record and saves it back; the page that renders the block sends the
-requests and drives `loading` and `error`. The DataStream form edits one flat record
-(`DataStreamRecord`), while an Azion data stream is three lists. `azion-data-stream.ts` maps between
-the two:
+Each settings variant reads one record and saves it back; the page that renders the block sends the requests and drives `loading` and `error`. The DataStream form edits one flat record (`DataStreamRecord`), while an Azion data stream is three lists. `azion-data-stream.ts` maps between the two:
 
-| Form field (`DataStreamRecord`)                            | Stream (`AzionDataStream`)            | Notes                                                                   |
-| ---------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------- |
-| `name`, `active`                                           | the stream                            |                                                                         |
-| `source`, `scope`, `workloads`, `sampling`, `samplingRate` | `inputs[0]`                           | `workloads` only with `scope: 'filtered'`, `sampling` only with `'all'` |
-| `template`, `templateName`, `dataSet`                      | `transform[0]`                        | `templateName` and `dataSet` only for the custom template               |
-| `connector`                                                | `outputs[0].type`                     | picks which fields the output has                                       |
-| `url`, `payloadFormat`, `lineSeparator`, `headers`         | `outputs[0]` with `type: 'standard'`  |                                                                         |
-| `bootstrapServers`, `topic`                                | `outputs[0]` with `type: 'kafka'`     |                                                                         |
-| `bucket`, `region`, `accessKey`, `secretKey`               | `outputs[0]` with `type: 's3'`        |                                                                         |
-| `analyticsUrl`, `apiKey`                                   | `outputs[0]` with `type: 'analytics'` |                                                                         |
+| Form field (`DataStreamRecord`) | Stream (`AzionDataStream`) | Notes |
+| --- | --- | --- |
+| `name`, `active` | the stream |  |
+| `source`, `scope`, `workloads`, `sampling`, `samplingRate` | `inputs[0]` | `workloads` only with `scope: 'filtered'`, `sampling` only with `'all'` |
+| `template`, `templateName`, `dataSet` | `transform[0]` | `templateName` and `dataSet` only for the custom template |
+| `connector` | `outputs[0].type` | picks which fields the output has |
+| `url`, `payloadFormat`, `lineSeparator`, `headers` | `outputs[0]` with `type: 'standard'` |  |
+| `bootstrapServers`, `topic` | `outputs[0]` with `type: 'kafka'` |  |
+| `bucket`, `region`, `accessKey`, `secretKey` | `outputs[0]` with `type: 's3'` |  |
+| `analyticsUrl`, `apiKey` | `outputs[0]` with `type: 'analytics'` |  |
 
-A save sends only the fields of the chosen connector, scope and template, so a hidden row never ships
-a value. The form edits the first input, transform and output; `toAzionDataStream(record, saved)` keeps
-every other entry of the saved stream as it was, so a stream with two outputs never loses one on Save.
+A save sends only the fields of the chosen connector, scope and template, so a hidden row never ships a value. The form edits the first input, transform and output; `toAzionDataStream(record, saved)` keeps every other entry of the saved stream as it was, so a stream with two outputs never loses one on Save.
 
 ### When a record cannot be saved
 
-Render the form with every field read-only and the SaveBar off, under an info `Alert` that says the
-settings cannot be changed here yet. Never show a form whose Save goes nowhere.
+Render the form with every field read-only and the SaveBar off, under an info `Alert` that says the settings cannot be changed here yet. Never show a form whose Save goes nowhere.
 
 ## Do
 

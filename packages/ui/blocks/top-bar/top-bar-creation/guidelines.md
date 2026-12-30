@@ -44,20 +44,20 @@ Names the icon-only back link with the same text as its `aria-label` (`Back to r
 
 The block fetches nothing; it takes the signed-in user and the way out through props and emits the menu choice. `CreationBarAccount`, `CreationBarCrumb` and `CreationBarProps` are exported from `top-bar-creation.vue`, and `sample.ts` holds the user the preview passes. With `account` left out the bar shows no avatar and no menu, never a sample.
 
-| Prop         | Type                 | What it does                                                                                                               |
-| ------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `account`    | `CreationBarAccount` | The signed-in user: the avatar (photo, else initials), the name and email in the menu. Left out, the bar shows no account. |
-| `backHref`   | `string`             | Where the back control goes (`/resources`); empty hides it on terminal screens.                                            |
-| `backLabel`  | `string`             | The back control's name and tooltip (`Back to resources`).                                                                 |
-| `homeHref`   | `string`             | Where the brand goes (`/home`).                                                                                            |
-| `breadcrumb` | `CreationBarCrumb[]` | The trail beside the brand (`Resources › Create resource`); `[]` hides it.                                                 |
-| `labels`     | `CreationBarLabels`  | Copy that replaces the English defaults, key by key.                                                                       |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `account` | `CreationBarAccount` | The signed-in user: the avatar (photo, else initials), the name and email in the menu. Left out, the bar shows no account. |
+| `backHref` | `string` | Where the back control goes (`/resources`); empty hides it on terminal screens. |
+| `backLabel` | `string` | The back control's name and tooltip (`Back to resources`). |
+| `homeHref` | `string` | Where the brand goes (`/home`). |
+| `breadcrumb` | `CreationBarCrumb[]` | The trail beside the brand (`Resources › Create resource`); `[]` hides it. |
+| `labels` | `CreationBarLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event            | Payload          | When                                                                |
-| ---------------- | ---------------- | ------------------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `account-select` | `(event, value)` | Account settings (`settings`), Docs (`docs`) or Log out (`logout`). |
-| `navigate`       | `(event, href)`  | A crumb link was activated; call `preventDefault` to route in-app.  |
-| `back`           | `(event, href)`  | The back link was activated; call `preventDefault` to route in-app. |
+| `navigate` | `(event, href)` | A crumb link was activated; call `preventDefault` to route in-app. |
+| `back` | `(event, href)` | The back link was activated; call `preventDefault` to route in-app. |
 
 To go live, pass the session's user and the list the flow started from:
 

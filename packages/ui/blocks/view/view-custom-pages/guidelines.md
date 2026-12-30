@@ -59,50 +59,50 @@ Fields turn invalid only after a save press: a `FieldError` under each field, th
 
 The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; the page and the form never read it. With `customPages` left out the list is empty; the form in edit mode with no `customPage` and nothing loading opens blank, so check that the set exists before you render it. `lib/custom-page-resource.ts` holds `customPageResourceOf` (the resource, built from the copy), the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
 
-| Prop          | Type                                    | What it does                                                                                                                                |
-| ------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `customPages` | `ViewCustomPagesRecord[]`               | The rows, filtered, sorted and paged in the browser. `[]` is an account with none.                                                          |
-| `loading`     | `boolean`                               | A request is in flight.                                                                                                                     |
-| `error`       | `string`                                | Why the load failed; the danger `Alert` with Try again replaces the table.                                                                  |
-| `defaultText` | `string`                                | Search text the filter starts with.                                                                                                         |
-| `deleting`    | `boolean`                               | The delete is in flight.                                                                                                                    |
-| `deleteError` | `string`                                | Why the delete was refused.                                                                                                                 |
-| `fetch`       | `(params) => Promise<{ items, total }>` | Server mode, in place of `customPages`.                                                                                                     |
-| `eventsHref`  | `(customPage) => string`                | Builds the Events page filtered to a custom page over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
-| `labels`      | `ViewCustomPagesLabels`                 | Copy that replaces the English defaults, key by key.                                                                                        |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `customPages` | `ViewCustomPagesRecord[]` | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
+| `loading` | `boolean` | A request is in flight. |
+| `error` | `string` | Why the load failed; the danger `Alert` with Try again replaces the table. |
+| `defaultText` | `string` | Search text the filter starts with. |
+| `deleting` | `boolean` | The delete is in flight. |
+| `deleteError` | `string` | Why the delete was refused. |
+| `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `customPages`. |
+| `eventsHref` | `(customPage) => string` | Builds the Events page filtered to a custom page over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `labels` | `ViewCustomPagesLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event        | Payload                          | When                                                      |
-| ------------ | -------------------------------- | --------------------------------------------------------- |
-| `create`     | `(event)`                        | Create custom page, in the heading or the empty card.     |
-| `refresh`    | `(event)`                        | Refresh.                                                  |
-| `retry`      | `(event)`                        | Try again in the error alert.                             |
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event)` | Create custom page, in the heading or the empty card. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `row-action` | `(event, { value, customPage })` | Edit or Clone in the row menu, or Enter on a focused row. |
-| `delete`     | `(event, customPage)`            | The delete dialog was confirmed.                          |
+| `delete` | `(event, customPage)` | The delete dialog was confirmed. |
 
 The form, `parts/custom-page-form.vue`, takes:
 
-| Prop           | Type                               | What it does                                                         |
-| -------------- | ---------------------------------- | -------------------------------------------------------------------- |
-| `mode`         | `'create' \| 'edit'`               | The create page or the settings page.                                |
-| `customPage`   | `ViewCustomPagesFormValues`        | The saved page (edit) or the starting values (create).               |
-| `customPageId` | `string`                           | The ID shown beside the title.                                       |
-| `connectors`   | `ViewCustomPagesConnectorOption[]` | The account's connectors, for the connector column.                  |
-| `loading`      | `boolean`                          | The page is loading: skeleton bands.                                 |
-| `error`        | `string`                           | Why it could not load: a danger `Alert` with Try again.              |
-| `saving`       | `boolean`                          | The save is in flight: the fields lock and the primary action spins. |
-| `saveError`    | `string`                           | Why the save failed, under the title with Try again.                 |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `mode` | `'create' \| 'edit'` | The create page or the settings page. |
+| `customPage` | `ViewCustomPagesFormValues` | The saved page (edit) or the starting values (create). |
+| `customPageId` | `string` | The ID shown beside the title. |
+| `connectors` | `ViewCustomPagesConnectorOption[]` | The account's connectors, for the connector column. |
+| `loading` | `boolean` | The page is loading: skeleton bands. |
+| `error` | `string` | Why it could not load: a danger `Alert` with Try again. |
+| `saving` | `boolean` | The save is in flight: the fields lock and the primary action spins. |
+| `saveError` | `string` | Why the save failed, under the title with Try again. |
 
 The form emits `submit(event, values)` only once the values pass `customPageErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 
 ### When a value is missing
 
-| Block field                                         | When there is none                                                               |
-| --------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `id`, `name`, `status`                              | required                                                                         |
+| Block field | When there is none |
+| --- | --- |
+| `id`, `name`, `status` | required |
 | `pages[].code`, `pages[].connector`, `pages[].path` | required; a code with no entry in `ERROR_CODES` prints the code, so add it there |
-| `pages[].ttl`, `pages[].responseCode`               | the column stays                                                                 |
-| `codes`, `connector`, `connectorId` (list)          | derive them from `pages[]` and the connector names                               |
-| `lastEditor`, `modifiedAt`                          | the muted dash of `TableCellTime`; the column stays                              |
+| `pages[].ttl`, `pages[].responseCode` | the column stays |
+| `codes`, `connector`, `connectorId` (list) | derive them from `pages[]` and the connector names |
+| `lastEditor`, `modifiedAt` | the muted dash of `TableCellTime`; the column stays |
 
 ## Do
 

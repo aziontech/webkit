@@ -51,35 +51,35 @@ One form in the order the work happens: name and domain, protocol, the values to
 
 The block takes everything through props and emits every action; it fetches nothing. The types are exported from `account-sso-settings.vue`, and `sample.ts` holds what the variants pass.
 
-| Prop              | Type                                 | What it does                                                                                                                            |
-| ----------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `connection`      | `SsoSettingsConnection \| null`      | The saved provider. Left out, the page says SSO is not set up.                                                                          |
-| `test`            | `SsoSettingsTest`                    | The last test sign-in: `pending`, `running`, `success` or `error` with its `message`. Set it back to `pending` after a save.            |
-| `domain`          | `SsoSettingsDomain \| null`          | The email domain, its state and the TXT record.                                                                                         |
-| `owners`          | `SsoSettingsOwner[]`                 | The account owners; only one with `mfaEnabled` counts as a recovery path.                                                               |
-| `peopleCount`     | `number`                             | How many people the requirement changes, owners left out. Left out, the dialog says everyone but account owners.                        |
-| `serviceProvider` | `SsoSettingsServiceProvider \| null` | The values to copy to the provider. Left out, the drawer says they appear after the first save.                                         |
-| `recoveryUrl`     | `string`                             | The sign-in page that takes an owner's password.                                                                                        |
-| `available`       | `boolean`                            | `false` when the plan has no SSO.                                                                                                       |
-| `loading`         | `boolean`                            | The first load is in flight.                                                                                                            |
-| `error`           | `ResourceErrorInput`                 | Why the load failed. A typed `ResourceError` with 401 or 403 shows the permission state, 404 or 410 not found, others an `Alert`.       |
-| `saving`          | `boolean`                            | The save is in flight. The drawer closes when it ends with no `saveError`.                                                              |
-| `saveError`       | `string`                             | Why the save failed, in the drawer; the form is kept.                                                                                   |
-| `deleting`        | `boolean`                            | The disconnect request is in flight: the dialog stays open and Disconnect spins; when it ends with no `deleteError`, the dialog closes. |
-| `deleteError`     | `string`                             | Why the disconnect was refused, shown in the dialog, which stays open for another try.                                                  |
-| `required`        | `boolean`                            | `v-model:required`: whether everyone but the owners must use SSO.                                                                       |
-| `editing`         | `boolean`                            | `v-model:editing`: whether the details drawer is open.                                                                                  |
-| `labels`          | `SsoSettingsLabels`                  | Copy that replaces the English defaults, key by key.                                                                                    |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `connection` | `SsoSettingsConnection \| null` | The saved provider. Left out, the page says SSO is not set up. |
+| `test` | `SsoSettingsTest` | The last test sign-in: `pending`, `running`, `success` or `error` with its `message`. Set it back to `pending` after a save. |
+| `domain` | `SsoSettingsDomain \| null` | The email domain, its state and the TXT record. |
+| `owners` | `SsoSettingsOwner[]` | The account owners; only one with `mfaEnabled` counts as a recovery path. |
+| `peopleCount` | `number` | How many people the requirement changes, owners left out. Left out, the dialog says everyone but account owners. |
+| `serviceProvider` | `SsoSettingsServiceProvider \| null` | The values to copy to the provider. Left out, the drawer says they appear after the first save. |
+| `recoveryUrl` | `string` | The sign-in page that takes an owner's password. |
+| `available` | `boolean` | `false` when the plan has no SSO. |
+| `loading` | `boolean` | The first load is in flight. |
+| `error` | `ResourceErrorInput` | Why the load failed. A typed `ResourceError` with 401 or 403 shows the permission state, 404 or 410 not found, others an `Alert`. |
+| `saving` | `boolean` | The save is in flight. The drawer closes when it ends with no `saveError`. |
+| `saveError` | `string` | Why the save failed, in the drawer; the form is kept. |
+| `deleting` | `boolean` | The disconnect request is in flight: the dialog stays open and Disconnect spins; when it ends with no `deleteError`, the dialog closes. |
+| `deleteError` | `string` | Why the disconnect was refused, shown in the dialog, which stays open for another try. |
+| `required` | `boolean` | `v-model:required`: whether everyone but the owners must use SSO. |
+| `editing` | `boolean` | `v-model:editing`: whether the details drawer is open. |
+| `labels` | `SsoSettingsLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event             | Payload          | When                                                                                                |
-| ----------------- | ---------------- | --------------------------------------------------------------------------------------------------- |
-| `save`            | `(event, value)` | Save details with a valid form. While SSO was required, `update:required` with `false` comes first. |
-| `test`            | `(event)`        | Test connection.                                                                                    |
-| `verify-domain`   | `(event)`        | Check again.                                                                                        |
-| `disconnect`      | `(event)`        | The disconnect dialog was confirmed; the provider stays until your page removes it.                 |
-| `request-access`  | `(event)`        | Request single sign-on.                                                                             |
-| `retry`           | `(event)`        | Try again after a failed load.                                                                      |
-| `update:required` | `(value)`        | A require or stop dialog was confirmed, or details were saved while SSO was required.               |
+| Event | Payload | When |
+| --- | --- | --- |
+| `save` | `(event, value)` | Save details with a valid form. While SSO was required, `update:required` with `false` comes first. |
+| `test` | `(event)` | Test connection. |
+| `verify-domain` | `(event)` | Check again. |
+| `disconnect` | `(event)` | The disconnect dialog was confirmed; the provider stays until your page removes it. |
+| `request-access` | `(event)` | Request single sign-on. |
+| `retry` | `(event)` | Try again after a failed load. |
+| `update:required` | `(value)` | A require or stop dialog was confirmed, or details were saved while SSO was required. |
 
 To go live, render the page from a route that owns the requests:
 
