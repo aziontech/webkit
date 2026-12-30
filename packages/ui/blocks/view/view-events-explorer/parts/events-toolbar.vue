@@ -4,9 +4,9 @@
   import Select from '@aziontech/ui/select'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
-  import { eventPeriodsOf } from '../lib/event-log'
+  import { defaultPeriod, eventPeriodsOf } from '../lib/event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerFilters } from '../view-events-explorer.vue'
 
@@ -57,7 +57,7 @@
     get: () => {
       const [value] = filters.value.period ?? []
       if (value && typeof value === 'object') return 'custom'
-      return typeof value === 'string' ? value : '24h'
+      return typeof value === 'string' ? value : defaultPeriod
     },
     set: (next) => {
       if (!next || next === 'custom') return
@@ -65,89 +65,96 @@
     }
   })
 
+  const zoneId = useId()
+
   const periodLabel = (value: string) =>
     periodOptions.value.find((option) => option.value === value)?.label ?? ''
 </script>
 
 <template>
-  <header class="flex flex-wrap items-start gap-x-(--layout-group-gap) gap-y-(--spacing-xs)">
-    <div class="flex min-w-0 grow basis-(--container-2xs)">
-      <PropertyFilter
-        v-model:query="query"
-        :properties="properties"
-        :show-clear="false"
-        :show-operations="false"
-        :disabled="disabled"
-        :placeholder="copy.filterPlaceholder"
-        :aria-label="copy.filterAriaLabel"
-        class="w-full"
-        data-testid="events-filter"
-      />
-    </div>
+  <header class="@container/events-toolbar">
     <div
-      class="ms-auto flex min-w-0 flex-wrap in-data-narrow:w-full items-center gap-(--spacing-xs)"
+      class="flex min-w-0 flex-col gap-x-(--layout-group-gap) gap-y-(--spacing-xs) @3xl/events-toolbar:flex-row @3xl/events-toolbar:items-start"
     >
-      <div
-        class="w-44 shrink-0 in-data-narrow:w-auto in-data-narrow:flex-1 in-data-narrow:basis-36"
-      >
-        <Select
-          v-model="period"
-          :options="periodOptions"
-          :display-value="periodLabel"
-          size="medium"
+      <div class="flex min-w-0 @3xl/events-toolbar:flex-1">
+        <PropertyFilter
+          v-model:query="query"
+          :properties="properties"
+          :show-clear="false"
+          :show-operations="false"
           :disabled="disabled"
-          :aria-label="copy.periodField"
-          data-testid="events-period"
-        >
-          <Select.Trigger>
-            <template #leading>
-              <i
-                class="az az-calendar text-(--text-muted)"
-                aria-hidden="true"
-              />
-            </template>
-          </Select.Trigger>
-          <Select.Content />
-        </Select>
+          :placeholder="copy.filterPlaceholder"
+          :aria-label="copy.filterAriaLabel"
+          class="w-full"
+          data-testid="events-filter"
+        />
       </div>
-      <span
-        class="text-label-sm inline-flex items-center gap-(--spacing-2xs) whitespace-nowrap text-(--text-muted)"
-        data-testid="events-time-zone"
-      >
-        <i
-          class="az az-globe"
-          aria-hidden="true"
-        />
-        {{ copy.timesIn(timeZone) }}
-      </span>
-      <Tooltip
-        :content="copy.refresh"
-        class="shrink-0"
-      >
-        <IconButton
-          icon="az az-refresh"
-          variant="outline"
-          size="medium"
-          :loading="loading"
-          :aria-label="copy.refresh"
-          data-testid="refresh-button"
-          @click="(event: MouseEvent) => emit('refresh', event)"
-        />
-      </Tooltip>
-      <Tooltip
-        :content="copy.downloadCsv"
-        class="shrink-0"
-      >
-        <IconButton
-          icon="az az-download"
-          variant="outline"
-          size="medium"
-          :disabled="exportDisabled"
-          :aria-label="copy.downloadCsv"
-          data-testid="export-button"
-          @click="(event: MouseEvent) => emit('export', event)"
-        />
-      </Tooltip>
+      <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+        <div class="min-w-0 flex-1 @3xl/events-toolbar:w-44 @3xl/events-toolbar:flex-none">
+          <Select
+            v-model="period"
+            :options="periodOptions"
+            :display-value="periodLabel"
+            size="medium"
+            :disabled="disabled"
+            :aria-label="copy.periodField"
+            data-testid="events-period"
+          >
+            <Select.Trigger :aria-describedby="zoneId">
+              <template #leading>
+                <i
+                  class="az az-calendar text-(--text-muted)"
+                  aria-hidden="true"
+                />
+              </template>
+            </Select.Trigger>
+            <Select.Content>
+              <template #footer>
+                <p class="m-0 text-body-xs text-(--text-muted)">{{ copy.timesIn(timeZone) }}</p>
+              </template>
+            </Select.Content>
+          </Select>
+        </div>
+        <span
+          :id="zoneId"
+          class="sr-only text-label-sm items-center gap-(--spacing-2xs) whitespace-nowrap text-(--text-muted) @lg/events-toolbar:not-sr-only @lg/events-toolbar:inline-flex"
+          data-testid="events-time-zone"
+        >
+          <i
+            class="az az-globe"
+            aria-hidden="true"
+          />
+          {{ copy.timesIn(timeZone) }}
+        </span>
+        <Tooltip
+          :content="copy.refresh"
+          class="shrink-0"
+        >
+          <IconButton
+            icon="az az-refresh"
+            variant="outline"
+            size="medium"
+            :loading="loading"
+            :aria-label="copy.refresh"
+            data-testid="refresh-button"
+            @click="(event: MouseEvent) => emit('refresh', event)"
+          />
+        </Tooltip>
+        <Tooltip
+          :content="copy.downloadCsv"
+          class="shrink-0"
+        >
+          <IconButton
+            icon="az az-download"
+            variant="outline"
+            size="medium"
+            :disabled="exportDisabled"
+            :aria-label="copy.downloadCsv"
+            data-testid="export-button"
+            @click="(event: MouseEvent) => emit('export', event)"
+          />
+        </Tooltip>
+      </div>
     </div>
   </header>
 </template>

@@ -1,11 +1,19 @@
 <script setup lang="ts">
   import AppLayout from '@aziontech/ui/app-layout'
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import IconButton from '@aziontech/ui/icon-button'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import PageHeader from '@aziontech/ui/page-header'
+  import Tooltip from '@aziontech/ui/tooltip'
+
+  import { sampleConsole } from '../sample'
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const onSelect = (_event: Event, value: DropdownMenuItemValue) => {
+    if (value === 'events') open.value = !open.value
+  }
 
   defineSlots<{
     /** The docked panels of the console. */
@@ -22,28 +30,40 @@
       <main class="layout-boundary">
         <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
           <PageHeader
-            title="storefront"
-            description="Workload, Production"
+            :title="sampleConsole.title"
+            :description="sampleConsole.description"
           >
             <template #actions>
-              <Button
-                label="View in Events"
-                variant="outline"
-                size="medium"
-                :aria-expanded="open"
-                @click="open = !open"
-              />
+              <DropdownMenu
+                side="bottom"
+                align="end"
+                :items="sampleConsole.actions"
+                @select="onSelect"
+              >
+                <DropdownMenu.Trigger>
+                  <Tooltip :content="sampleConsole.actionsLabel">
+                    <IconButton
+                      icon="az az-ellipsis"
+                      variant="outline"
+                      size="medium"
+                      :aria-label="sampleConsole.actionsLabel"
+                    />
+                  </Tooltip>
+                </DropdownMenu.Trigger>
+              </DropdownMenu>
             </template>
           </PageHeader>
           <Card>
             <KeyValueList
               :columns="2"
-              aria-label="Workload details"
+              :aria-label="sampleConsole.detailsLabel"
             >
-              <KeyValueList.Item label="Domains"
-                >www.example.com, shop.example.com</KeyValueList.Item
+              <KeyValueList.Item
+                v-for="fact in sampleConsole.facts"
+                :key="fact.label"
+                :label="fact.label"
+                >{{ fact.value }}</KeyValueList.Item
               >
-              <KeyValueList.Item label="Last deployment">Today, 13:58</KeyValueList.Item>
             </KeyValueList>
           </Card>
         </div>

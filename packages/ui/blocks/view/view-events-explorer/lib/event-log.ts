@@ -88,6 +88,8 @@ export const eventPeriodsOf = (copy: EventsExplorerCopy): FilterOption[] => [
 
 export const fullWindowMinutes = 1440
 
+export const defaultPeriod = '15m'
+
 const periodMinutes: Record<string, number> = {
   '15m': 15,
   '1h': 60,
@@ -127,8 +129,8 @@ export const periodRange = (value: FilterMenuValue, now: Date): FilterMenuRange 
 }
 
 export const matchPeriod = (date: Date, values: FilterMenuValue[], now: Date) => {
-  const [period] = values ?? []
-  if (!period || period === 'custom' || !isDate(date)) return true
+  const period = values?.[0] || defaultPeriod
+  if (period === 'custom' || !isDate(date)) return true
   return withinRange(date, periodRange(period, now))
 }
 
@@ -170,7 +172,7 @@ export const countFieldValues = (list: EventRow[], id: string) => {
 }
 
 const bucketCountFor = (windowMinutes: number) => {
-  if (windowMinutes <= 15) return 12
+  if (windowMinutes <= 15) return 15
   if (windowMinutes <= 60) return 20
   return 32
 }

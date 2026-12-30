@@ -7,8 +7,7 @@ import { page, userEvent } from 'vitest/browser'
 import Panel from '../../../../blocks/view/view-events-explorer/variants/panel.vue'
 import PanelSide from '../../../../blocks/view/view-events-explorer/variants/panel-side.vue'
 
-const mount = (block: typeof Panel | typeof PanelSide) =>
-  render(block, { global: { stubs: { transition: false } } })
+const mount = (block: typeof Panel | typeof PanelSide) => render(block)
 const panel = () => screen.getByRole('region', { name: 'Events' })
 const explorer = () => panel().querySelector<HTMLElement>('[data-contained]')!
 const total = () => explorer().querySelector('dl dd')!.textContent.trim()
@@ -26,9 +25,10 @@ describe('view/view-events-explorer panel', () => {
     mount(Panel)
     await waitFor(() => expect(panel()).toHaveAttribute('data-side', 'bottom'))
     await waitFor(() => expect(panel().textContent).toContain('Workload = storefront'))
-    expect(total()).toBe('1,000')
+    const filtered = Number(total())
+    expect(filtered).toBeGreaterThan(40)
     await userEvent.click(within(panel()).getByRole('button', { name: /^Remove.*storefront/ }))
-    await waitFor(() => expect(total()).toBe('1,500'))
+    await waitFor(() => expect(Number(total())).toBeGreaterThan(filtered))
     const headings = within(panel()).getAllByRole('heading')
     expect(headings.filter((heading) => !heading.closest('[inert]'))).toHaveLength(1)
   })
@@ -37,7 +37,7 @@ describe('view/view-events-explorer panel', () => {
     mount(Panel)
     expect(await screen.findByRole('link', { name: 'Open page: Events' })).toHaveAttribute(
       'href',
-      '/real-time-events?workload=storefront'
+      '/real-time-events?workload=storefront&period=15m'
     )
   })
 

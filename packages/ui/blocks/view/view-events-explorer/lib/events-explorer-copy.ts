@@ -52,6 +52,9 @@ export const EVENTS_EXPLORER_COPY = {
   errorsAriaLabel: (errors: number, share: string, formatted = String(errors)) =>
     `${formatted} ${errors === 1 ? 'error' : 'errors'}, ${share}`,
   avgRequestTime: 'Avg request time',
+  chartToggleAriaLabel: 'Volume chart',
+  hideChart: 'Hide the chart',
+  showChart: 'Show the chart',
   errorShare: (percent: string) => `${percent}% of events`,
   errorShareNone: 'none',
   chartTooltipFooter: 'Click to filter to this bucket, or drag to select a span.',

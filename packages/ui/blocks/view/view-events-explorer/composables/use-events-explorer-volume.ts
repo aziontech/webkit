@@ -1,7 +1,14 @@
 import type { ChartRange, ChartSeries } from '@aziontech/ui/chart'
 import { computed, type ComputedRef, type Ref } from 'vue'
 
-import { eventBuckets, eventSummary, levelColors, levelOrder, periodRange } from '../lib/event-log'
+import {
+  defaultPeriod,
+  eventBuckets,
+  eventSummary,
+  levelColors,
+  levelOrder,
+  periodRange
+} from '../lib/event-log'
 import type { EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type {
   EventsExplorerBucket,
@@ -64,7 +71,7 @@ export function useEventsExplorerVolume(
   copy: () => EventsExplorerCopy
 ): UseEventsExplorerVolumeReturn {
   const { matchedEvents, nowDate } = log
-  const appliedPeriod = computed(() => filters.value.period?.[0] ?? '')
+  const appliedPeriod = computed(() => filters.value.period?.[0] || defaultPeriod)
   const activeWindow = computed(() => periodRange(appliedPeriod.value, nowDate.value))
 
   const windowLabel = computed(() => {
@@ -77,7 +84,7 @@ export function useEventsExplorerVolume(
       '6h': window6h,
       '24h': window24h
     }
-    return windows[String(period)] ?? window24h
+    return windows[String(period)] ?? window15m
   })
 
   const buckets = computed(

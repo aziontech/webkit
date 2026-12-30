@@ -1,5 +1,6 @@
 import { computed, type ComputedRef, type Ref, ref, type WritableComputedRef } from 'vue'
 
+import { defaultPeriod } from '../lib/event-log'
 import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type { EventsExplorerFilters } from '../view-events-explorer.vue'
 
@@ -44,7 +45,7 @@ const sessionLimit = 5
 const blankSession: InvestigationSession = {
   id: '',
   name: '',
-  filters: { period: ['24h'] },
+  filters: { period: [defaultPeriod] },
   search: ''
 }
 
@@ -94,7 +95,7 @@ const sessionActions = ({ sessions, active, notice, copy }: SessionState) => {
     const session = {
       id: `s${seed}`,
       name: copy().newSessionName(seed),
-      filters: { period: ['24h'] },
+      filters: { period: [defaultPeriod] },
       search: ''
     }
     insertAfter(sessions.value.length - 1, session)

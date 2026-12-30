@@ -1,7 +1,7 @@
 import type { DateRangeUnit, DateRangeValue, RelativeOption } from '@aziontech/ui/date-range-picker'
 import { computed, type ComputedRef, ref, type WritableComputedRef } from 'vue'
 
-import { fullWindowMinutes } from '../lib/event-log'
+import { defaultPeriod, fullWindowMinutes } from '../lib/event-log'
 import type { QueryFilterValue } from '../lib/event-query'
 
 /** The time range of the Query variant and its bridge to the Period filter. */
@@ -42,7 +42,7 @@ const presetMinutes: Record<string, number> = { '15m': 15, '1h': 60, '6h': 360, 
 
 const windowOf = (value: DateRangeValue | null, rangeNow: Date) => {
   const now = rangeNow.getTime()
-  if (!value) return { start: new Date(now - fullWindowMinutes * 60000), end: rangeNow }
+  if (!value) return windowOf(rangeOfPreset(defaultPeriod), rangeNow)
   if (value.type === 'relative') {
     return { start: new Date(now - value.amount * unitMs[value.unit]), end: rangeNow }
   }
@@ -51,7 +51,7 @@ const windowOf = (value: DateRangeValue | null, rangeNow: Date) => {
 }
 
 const rangeOfPreset = (value: QueryFilterValue | undefined): DateRangeValue | null => {
-  const minutes = presetMinutes[String(value ?? '24h')] ?? fullWindowMinutes
+  const minutes = presetMinutes[String(value ?? defaultPeriod)] ?? fullWindowMinutes
   const option = relativeOptions.find(
     (candidate) => candidate.amount * unitMs[candidate.unit] === minutes * 60000
   )
@@ -63,18 +63,13 @@ const rangeOfPreset = (value: QueryFilterValue | undefined): DateRangeValue | nu
 export function useEventQueryRange(now?: Date): UseEventQueryRangeReturn {
   const rangeNow = now ?? new Date()
   const rangeMin = new Date(rangeNow.getTime() - 7 * 24 * 3600000)
-  const range = ref<DateRangeValue | null>({
-    type: 'relative',
-    amount: 24,
-    unit: 'hour',
-    key: 'last-24-hours'
-  })
+  const range = ref<DateRangeValue | null>(rangeOfPreset(defaultPeriod))
 
   const activeWindow = computed(() => windowOf(range.value, rangeNow))
 
   const periodValue = computed<QueryFilterValue>(() => {
     const value = range.value
-    if (!value) return '24h'
+    if (!value) return defaultPeriod
     if (value.type === 'relative') {
       const minutes = (value.amount * unitMs[value.unit]) / 60000
       const preset = Object.entries(presetMinutes).find(([, length]) => length === minutes)

@@ -16,7 +16,7 @@
 
   const open = ref(true)
   const dock = ref<DockedPanelDock>({ pinned: true, side })
-  const filters = ref<EventsExplorerFilters>({ period: ['24h'], workload: ['storefront'] })
+  const filters = ref<EventsExplorerFilters>({ period: ['15m'], workload: ['storefront'] })
 </script>
 
 <template>
@@ -27,7 +27,7 @@
     <EventsPanel
       v-model:open="open"
       v-model:dock="dock"
-      events-href="/real-time-events?workload=storefront"
+      events-href="/real-time-events?workload=storefront&period=15m"
     >
       <ViewEventsExplorer
         v-model:filters="filters"

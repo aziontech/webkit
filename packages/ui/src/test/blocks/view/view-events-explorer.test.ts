@@ -199,6 +199,8 @@ describe('view/view-events-explorer block', () => {
   })
 
   it('builds the columns from the fields it is given', async () => {
+    await page.viewport(1280, 900)
+    onTestFinished(() => page.viewport(414, 896))
     const fields: EventsExplorerField[] = [
       { id: 'time', label: 'Time', core: true },
       { id: 'level', label: 'Level', core: true },
@@ -520,7 +522,13 @@ describe('view/view-events-explorer log and filters (A9-B06)', () => {
       record('a', 'First', { at: new Date(Date.UTC(2026, 10, 30, 23, 50)) })
     ]
     const view = render(ViewEventsExplorer, {
-      props: { events, fields, categories, now: new Date(Date.UTC(2026, 11, 1, 1)) }
+      props: {
+        events,
+        fields,
+        categories,
+        now: new Date(Date.UTC(2026, 11, 1, 1)),
+        filters: { period: ['24h'] }
+      }
     })
     await waitFor(() => expect(openNames(view)).toHaveLength(2))
     const timeHead = () =>

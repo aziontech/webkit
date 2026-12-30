@@ -13,6 +13,10 @@ export interface UseEventsExplorerColumnsReturn {
   columns: ComputedRef<TableColumn[]>
   /** The shown fields without a cell of their own. */
   genericColumns: ComputedRef<EventsExplorerField[]>
+  /** The shown fields that fold into each event, when the log has room for its events only. */
+  foldedFields: ComputedRef<EventsExplorerField[]>
+  /** Every field shown, as a column or folded; the CSV file has them all. */
+  shownFields: ComputedRef<EventsExplorerField[]>
 }
 
 /** The fields the columns read. */
@@ -89,11 +93,21 @@ export function useEventsExplorerColumns(
       .map(toColumn)
   ])
 
-  const genericColumns = computed(() =>
-    optionalFields.value.filter(
-      (field) => shown.value.includes(field.id) && !customCellFields.includes(field.id)
-    )
+  const shownOptional = computed(() =>
+    optionalFields.value.filter((field) => shown.value.includes(field.id))
   )
+  const genericColumns = computed(() =>
+    shownOptional.value.filter((field) => !customCellFields.includes(field.id))
+  )
+  const foldedFields = computed(() => (eventsOnly.value ? shownOptional.value : []))
+  const shownFields = computed(() => [...coreFields.value, ...shownOptional.value])
 
-  return { shownColumns: computed(() => shown.value), toggleColumn, columns, genericColumns }
+  return {
+    shownColumns: computed(() => shown.value),
+    toggleColumn,
+    columns,
+    genericColumns,
+    foldedFields,
+    shownFields
+  }
 }

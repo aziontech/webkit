@@ -5,7 +5,7 @@
   import ViewEventsExplorer, { type EventsExplorerFilters } from '../view-events-explorer.vue'
 
   const filters = ref<EventsExplorerFilters>({
-    period: ['24h'],
+    period: ['15m'],
     source: ['security', 'access'],
     level: ['Error']
   })

@@ -5,7 +5,7 @@
   import { sampleCategories, sampleEvents, sampleFields, sampleNow } from '../sample'
   import ViewEventsExplorer, { type EventsExplorerFilters } from '../view-events-explorer.vue'
 
-  const filters = ref<EventsExplorerFilters>({ period: ['24h'] })
+  const filters = ref<EventsExplorerFilters>({ period: ['15m'] })
   const exclusions = ref<EventsExplorerFilters>({ host: ['legacy.example.com'] })
   const selectedKey = ref(
     sampleEvents.find(

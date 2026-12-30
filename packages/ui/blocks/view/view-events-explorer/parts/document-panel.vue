@@ -62,10 +62,15 @@
   }
 
   const onEscape = (event: KeyboardEvent) => {
-    if (props.variant !== 'cover' || event.defaultPrevented) return
+    if (event.key !== 'Escape' || props.variant !== 'cover' || event.defaultPrevented) return
     event.preventDefault()
     open.value = false
   }
+
+  watch(asideEl, (element, _before, onCleanup) => {
+    element?.addEventListener('keydown', onEscape)
+    onCleanup(() => element?.removeEventListener('keydown', onEscape))
+  })
 
   watch(open, async (isOpen) => {
     if (props.variant !== 'cover') return
@@ -90,7 +95,6 @@
       'flex h-full min-h-0 min-w-0 flex-col border-s border-(--border-default) bg-(--bg-surface)',
       'outline-none focus-ring-inset data-cover:absolute data-cover:inset-0 data-cover:z-10 data-cover:border-s-0'
     ]"
-    @keydown.esc="onEscape"
   >
     <div
       class="flex items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) bar-lg"

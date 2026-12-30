@@ -18,6 +18,8 @@
   import { useEventsExplorerSelection } from './composables/use-events-explorer-selection'
   import { useEventsExplorerVolume } from './composables/use-events-explorer-volume'
   import { useFieldsFold } from './composables/use-fields-fold'
+  import { useLogPageScroll } from './composables/use-log-page-scroll'
+  import { defaultPeriod } from './lib/event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './lib/events-explorer-copy'
   import DocumentPanel from './parts/document-panel.vue'
   import EventsError from './parts/events-error.vue'
@@ -190,12 +192,14 @@
   }>()
 
   const filters = defineModel<EventsExplorerFilters>('filters', {
-    default: () => ({ period: ['24h'] })
+    default: () => ({ period: [defaultPeriod] })
   })
   const search = defineModel<string>('search', { default: '' })
   const page = defineModel<number>('page', { default: 1 })
   const pageSize = defineModel<number>('pageSize', { default: 25 })
   const selectedKey = defineModel<string>('selectedKey', { default: '' })
+  /** The volume chart is shown; while unset it shows wherever there is height for it. */
+  const chartOpen = defineModel<boolean>('chartOpen', { default: undefined as never })
   const exclusions = defineModel<EventsExplorerFilters>('exclusions', {
     default: () => ({})
   })
@@ -233,27 +237,26 @@
     return period && typeof period === 'object' ? format.formatPeriod(period) : ''
   })
   const volume = useEventsExplorerVolume(props, filters, log, format, readCopy)
-  const busy = computed(() => props.loading)
 
   const fieldsOpen = ref(!props.contained)
   const fieldsWidth = ref(defaultFieldsWidth)
   const documentWidth = ref(400)
+  const rootEl = ref<HTMLElement | null>(null)
   const explorerEl = ref<HTMLElement | null>(null)
-  const { showFieldsPanel, isWide, isNarrow, isShort } = useEventsExplorerLayout({
+  const { showFieldsPanel, isWide, isNarrow, isPage, isShort } = useEventsExplorerLayout({
     fieldsOpen,
     fieldsWidth,
     documentWidth,
+    rootEl,
     explorerEl,
     contained: () => props.contained,
     documentOpen: () => Boolean(selectedKey.value)
   })
   const compactLog = computed(() => !isWide.value)
+  useLogPageScroll({ rootEl, explorerEl, isPage, page })
 
-  const { shownColumns, toggleColumn, columns, genericColumns } = useEventsExplorerColumns(
-    log,
-    compactLog,
-    isNarrow
-  )
+  const { shownColumns, toggleColumn, columns, genericColumns, foldedFields, shownFields } =
+    useEventsExplorerColumns(log, compactLog, isNarrow)
 
   const selection = useEventsExplorerSelection(selectedKey, matchedEvents, isWide, (event, row) =>
     emit('select', event, log.sourceEvents.value.find((record) => record.id === row.id) ?? row)
@@ -280,14 +283,16 @@
 
 <template>
   <div
+    ref="rootEl"
     data-block="view/view-events-explorer"
     data-layout-fill
     :data-contained="contained || null"
     :data-narrow="isNarrow || null"
-    class="flex h-dvh min-h-0 flex-col"
+    :data-page="isPage || null"
+    class="flex h-dvh min-h-0 flex-col data-page:overflow-y-auto data-page:overscroll-y-contain"
   >
     <header
-      class="flex shrink-0 flex-col gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-lg) py-(--spacing-sm)"
+      class="z-10 shrink-0 border-b border-(--border-default) bg-(--bg-canvas) px-(--spacing-lg) py-(--spacing-sm) in-data-page:top-0 in-data-page:[@media(height>=40rem)]:sticky"
     >
       <slot
         name="toolbar"
@@ -300,7 +305,7 @@
           :properties="filterProperties"
           :custom-period-label="customPeriodLabel"
           :time-zone="timeZone"
-          :loading="busy"
+          :loading="loading"
           :export-disabled="!tableEl"
           :disabled="!!error"
           :labels="labels"
@@ -312,7 +317,7 @@
 
     <section
       ref="explorerEl"
-      class="relative flex min-h-0 min-w-0 flex-1 overflow-hidden"
+      class="relative flex min-h-0 min-w-0 flex-1 overflow-hidden in-data-page:flex-[1_0_auto]"
     >
       <Resizable
         orientation="horizontal"
@@ -335,7 +340,7 @@
             :categories="eventFieldCategories"
             :events="matchedEvents"
             :shown-columns="shownColumns"
-            :count-state="busy ? 'loading' : error ? 'unknown' : 'ready'"
+            :count-state="loading ? 'loading' : error ? 'unknown' : 'ready'"
             :labels="labels"
             @toggle-column="toggleColumn"
           />
@@ -371,7 +376,8 @@
               class="flex min-w-0 flex-1 flex-col overflow-hidden"
             >
               <LogSummary
-                :loading="busy"
+                v-model:chart-open="chartOpen"
+                :loading="loading"
                 :short="isShort"
                 :summary="volume.summary.value"
                 :error-share-label="volume.errorShareLabel.value"
@@ -400,6 +406,9 @@
                 :events="matchedEvents"
                 :columns="columns"
                 :generic-columns="genericColumns"
+                :folded-fields="foldedFields"
+                :shown-fields="shownFields"
+                :grow="isPage"
                 :status-field="log.eventField('status')"
                 :selected-key="selectedKey"
                 :compact="compactLog"
@@ -407,7 +416,7 @@
                 :paging="paging"
                 :more-rows="moreRows"
                 :loading-more="loadingMore"
-                :loading="busy"
+                :loading="loading"
                 :no-traffic="noTraffic"
                 :filtered="filterActive || log.matchNarrows.value"
                 :format-clock="format.formatEventClockSeconds"

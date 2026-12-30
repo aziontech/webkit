@@ -51,7 +51,7 @@
   "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
   "primary": {
     "name": "Default",
-    "summary": "The log with a day of events and no filter. Start here.",
+    "summary": "The log of the last 15 minutes with no filter. Start here.",
     "file": "view-events-explorer.vue",
     "preview": "variants/preview.vue"
   },
@@ -70,6 +70,7 @@
     "composables/use-field-row-focus.ts",
     "composables/use-fields-fold.ts",
     "composables/use-investigation-sessions.ts",
+    "composables/use-log-page-scroll.ts",
     "composables/use-saved-queries.ts",
     "lib/event-filter-query.ts",
     "lib/event-log.ts",
@@ -79,6 +80,7 @@
     "parts/document-panel.vue",
     "parts/document-field-search.vue",
     "parts/event-document.vue",
+    "parts/event-lines.vue",
     "parts/events-panel.vue",
     "parts/sample-console.vue",
     "parts/events-table.vue",
