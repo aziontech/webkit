@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: 2be8508869983ea91d5841d65d25988af52b393b70a190be1d7f2aba20d5f054
+checksum: 4ca9795ab1e3a1fa20c558ea5ccb3859b04a4a716f3d261c8193550a879264f4
 created: 2026-05-28
 last_updated: 2026-12-30
 ---
@@ -32,22 +32,7 @@ The **label header holds the copy control** at its end, and so does the tab stri
 
 The other regions render conditionally from tab data. Tab header appears when `tabs.length > 1`. Filename bar appears when the active tab sets `fileName`. Diff and highlight decorations come from `lineChanges` and `highlightedLine` on the active tab.
 
-**Syntax highlighting** is driven by the active tab's `language` and resolves to one of these tokenisers, all of which emit the same seven token types (`keyword`, `string`, `function`, `type`, `punctuation`, `identifier`, `comment`) so every language shares the one `--code-syntax-*` palette:
-
-| `language`                                | Tokenised as                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `javascript`, `js`, `typescript`, `ts`    | Expressions: keywords, strings, function calls, punctuation. `//` runs to end of line as a `comment`; a `//` inside a quoted string or a template literal stays part of the `string`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `bash`, `sh`, `shell`, `zsh`, `console`   | **Commands.** A command line has a different shape from an expression, so it is read as one: the **first word is the program** being run (`function`), and so is any program after an operator that starts a new command (`\|`, `&&`, `\|\|`, `;`); every `-f` / `--flag` and every shell language word (`if`, `for`, `export`, …) is a `keyword`; quoted text is a `string`, and a quote still open at the end of the line runs to it; a `$VAR` / `${VAR}` / `$1` / `$?` expansion is a `type` — the one thing on the line that is a value; the operators joining commands are `punctuation`; and sub-commands, paths, URLs and whitespace are `identifier`. A `#` at line start or after whitespace runs to end of line as a `comment`. A leading `$ ` prompt is a `prompt` token (drawn in the line-number colour, not selectable) and is never copied: when any line carries a prompt, the copy control copies only the prompted lines (and their `\` continuations). This adds **no** new syntax token: a CLI snippet gets the same palette a JS snippet does. |
-| `hcl`, `terraform`, `tf`                  | **Configuration blocks.** The first word of a line that opens a block (`resource`, `data`, a nested `application {`) is a `keyword`; the first word before `=` is the attribute key and takes `function`, the same colour a key gets in a JavaScript config object; a word before `(` is a call (`function`); quoted labels and values are `string`; `true` / `false` / `null` and numbers are `type`; references (`azion_application.storefront.id`) and whitespace are `identifier`; brackets, `=`, `.` and `,` are `punctuation`. `#` and `//` run to end of line as a `comment`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `graphql`, `gql`                          | **Operations.** A definition word opening the line (`query`, `mutation`, `fragment`, `type`, …), a `@directive` and a fragment's `on` are `keyword`; the operation name and every field called with arguments (`httpMetrics(`, `sum(`) are `function`; a `$variable`, a capitalised type name (`DateTime`), a number and `true` / `false` / `null` are `type`; quoted text is `string`; plain fields, aliases and argument names are `identifier`; brackets, `:`, `!`, `,` and `...` are `punctuation`. `#` runs to end of line as a `comment`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `markdown`, `md`                          | One `comment` token per line. Prose inside a code block (a markdown snippet, an agent prompt) is commentary, not code, so it takes the comment colour rather than being tokenised as identifiers.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `vue`, `html`, `xml`, `svg`               | **Markup.** A tag name is a `type`, an attribute name a `function`, its quoted value a `string` (an unquoted value reads as a name, `function`); `<`, `</`, `>`, `/>` and `=` are `punctuation`, an HTML comment and a `<!DOCTYPE>` or `<?xml ?>` declaration are `comment`, and text between tags is an `identifier`, and so is whitespace. The grammar reads the whole file, so a tag whose attributes run over several lines stays a tag, a quoted value that runs over several lines stays a `string` on every line (a `>` inside it does not close the tag), a `{{ … }}` interpolation on one line is tokenised as JavaScript, and the lines of a `<script>` block, up to its `</script>` on any line, are read by the JavaScript grammar (a `<style>` block stays flat).                                                                                                                                                                                                                                                                                      |
-| `json`, `jsonc`                           | **Data.** A quoted key (a string followed by `:`) is a `function`, any other quoted string a `string`, a number and `true`, `false` or `null` a `type`; braces, brackets, `:` and `,` are `punctuation`. `jsonc` also reads `//` to the end of the line as a `comment`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `sql`, `sqlite`, `postgresql`, `postgres` | **Queries.** A SQL keyword (in any case) is a `keyword`, a column type, `true` / `false` and a number a `type`, a name followed by `(` a `function`, a single-quoted value a `string`, and operators with `(`, `)`, `,`, `;`, `.` and `*` `punctuation`; a double-quoted name stays an `identifier`, and `--` runs to the end of the line as a `comment`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `python`, `py`                            | **Scripts.** A keyword and a `@decorator` are `keyword`; the name after `def` is a `function` and after `class` a `type`; a call is a `function`; a capitalised name, a number and `True`, `False` or `None` are `type`; a string, with or without an `r`, `b` or `f` prefix, is a `string`; `#` runs to the end of the line as a `comment`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `css`, `scss`, `less`                     | **Stylesheet.** The grammar reads the whole file, so a `/* … */` comment over several lines stays a `comment`; `scss` and `less` also read `//` to the end of the line as one, never the `//` of a URL. A selector (`.card > a:hover`, `#main`, `:root`, `&:focus-visible`) is a `type`; a property name, custom properties included, a `function`; an at-rule (`@media`, `@import`), `!important` and a function in a value (`var(`, `calc(`, `url(`) are `keyword`; a number with its unit, a hex colour and quoted text are `string`; other value words are `identifier`; `{ } : ; , ( )` are `punctuation`. A rule nested in a block is told from a declaration by whether `{` comes before the next `;`.                                                                                                                                                                                                                                                                                                                                                       |
-| unset                                     | Flat, like anything else: a tab without `language`, and a `code` block with an empty `language`, keep one colour per line apart from their line comments.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| anything else                             | Flat: one `identifier` token per line, except that a `#` or `//` opening a comment (at the start of the line, or after whitespace or `;`) runs to the end of the line as a `comment`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+Part: [CodeBlock: syntax highlighting](code-block/syntax-highlighting.md), the tokeniser of each `language` and the token each word takes. Open it when you change the highlighter.
 
 ## When to use
 
@@ -147,63 +132,63 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 
 ## Props
 
-| Prop              | Type                   | Default     | Required | JSDoc                                                                                                                                                                                                                                                                               |
-| ----------------- | ---------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tabs`            | `CodeBlockTab[]`       | `[]`        | false    | Tab definitions with label, value, code, and optional language, filename, diff, or highlight metadata.                                                                                                                                                                              |
-| `defaultValue`    | `string`               | `undefined` | false    | Initial active tab when uncontrolled.                                                                                                                                                                                                                                               |
-| `code`            | `string`               | `''`        | false    | Code of a single snippet, used when `tabs` is empty.                                                                                                                                                                                                                                |
-| `language`        | `string`               | `''`        | false    | Language of the single `code` snippet (highlighting and the label header).                                                                                                                                                                                                          |
-| `showLineNumbers` | `boolean`              | —           | false    | Shows a gutter with zero-padded line numbers, as wide as the widest number (at least two digits, right-aligned, tabular figures), before each code line (the same name as `code-editor`). Unset, code of two lines or more shows it; a command, an output and a single line do not. |
-| `copyAriaLabel`   | `string`               | `''`        | false    | Accessible name for the copy control (forwarded to CopyButton's aria-label). Empty uses the locale catalog (`Copy code`).                                                                                                                                                           |
-| `copyable`        | `boolean`              | `undefined` | false    | Shows the copy control. Unset, a `code` block shows it and an `output` block does not; turn it off for a decorative block nobody copies from.                                                                                                                                       |
-| `type`            | `'code' \| 'output'`   | `'code'`    | false    | What the block holds: `code` the reader runs or reads, or `output` — what a command prints — drawn flat and muted under an "Output" label, without a copy control.                                                                                                                  |
-| `showLabel`       | `boolean`              | —           | false    | Shows a header naming the block when there is no tab strip or file name: the active tab's label, else the language's readable name (Shell, JavaScript). Unset, a block that draws its own frame shows it, and a flush block (`bordered` off) does not, because its host names it.   |
-| `title`           | `string`               | `''`        | false    | Text of the label header; empty uses the tab label or the language name, or "Output" for an `output` block.                                                                                                                                                                         |
-| `animateLines`    | `boolean`              | `false`     | false    | Staggered line entrance for website layouts: each line slides from `-8px` with opacity `0 → 1`, `40ms` apart.                                                                                                                                                                       |
-| `bordered`        | `boolean`              | `true`      | false    | Draw the outer card border around the block. On by default; set `:bordered="false"` to render the block flush when it sits inside a surface that already frames it. Internal dividers (tab header, filename bar) are unaffected; the label header's divider goes with the border.   |
-| `diffView`        | `'unified' \| 'split'` | `'unified'` | false    | How a tab with an `original` draws the diff the block computes: `unified` (one column) or `split` (side by side).                                                                                                                                                                   |
-| `size`            | `'small' \| 'medium'`  | `'small'`   | false    | Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer).                                                                                                                                                             |
-| `fill`            | `boolean`              | `false`     | false    | Fills a flex column that has its own height: no height cap, and the code scrolls inside the column.                                                                                                                                                                                 |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `tabs` | `CodeBlockTab[]` | `[]` | false | Tab definitions with label, value, code, and optional language, filename, diff, or highlight metadata. |
+| `defaultValue` | `string` | `undefined` | false | Initial active tab when uncontrolled. |
+| `code` | `string` | `''` | false | Code of a single snippet, used when `tabs` is empty. |
+| `language` | `string` | `''` | false | Language of the single `code` snippet (highlighting and the label header). |
+| `showLineNumbers` | `boolean` | — | false | Shows a gutter with zero-padded line numbers, as wide as the widest number (at least two digits, right-aligned, tabular figures), before each code line (the same name as `code-editor`). Unset, code of two lines or more shows it; a command, an output and a single line do not. |
+| `copyAriaLabel` | `string` | `''` | false | Accessible name for the copy control (forwarded to CopyButton's aria-label). Empty uses the locale catalog (`Copy code`). |
+| `copyable` | `boolean` | `undefined` | false | Shows the copy control. Unset, a `code` block shows it and an `output` block does not; turn it off for a decorative block nobody copies from. |
+| `type` | `'code' \| 'output'` | `'code'` | false | What the block holds: `code` the reader runs or reads, or `output` — what a command prints — drawn flat and muted under an "Output" label, without a copy control. |
+| `showLabel` | `boolean` | — | false | Shows a header naming the block when there is no tab strip or file name: the active tab's label, else the language's readable name (Shell, JavaScript). Unset, a block that draws its own frame shows it, and a flush block (`bordered` off) does not, because its host names it. |
+| `title` | `string` | `''` | false | Text of the label header; empty uses the tab label or the language name, or "Output" for an `output` block. |
+| `animateLines` | `boolean` | `false` | false | Staggered line entrance for website layouts: each line slides from `-8px` with opacity `0 → 1`, `40ms` apart. |
+| `bordered` | `boolean` | `true` | false | Draw the outer card border around the block. On by default; set `:bordered="false"` to render the block flush when it sits inside a surface that already frames it. Internal dividers (tab header, filename bar) are unaffected; the label header's divider goes with the border. |
+| `diffView` | `'unified' \| 'split'` | `'unified'` | false | How a tab with an `original` draws the diff the block computes: `unified` (one column) or `split` (side by side). |
+| `size` | `'small' \| 'medium'` | `'small'` | false | Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer). |
+| `fill` | `boolean` | `false` | false | Fills a flex column that has its own height: no height cap, and the code scrolls inside the column. |
 
 ## Type shapes
 
 ### `CodeBlockTab`
 
-| Field             | Type                    | Required | Notes                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ----------------- | ----------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `label`           | `string`                | true     | Tab label, shown as written (`.text-label-sm`).                                                                                                                                                                                                                                                                                                                                                                                |
-| `value`           | `string`                | true     | Stable tab id for `v-model`.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `code`            | `string`                | true     | Raw source; split on `\n` for rendering. Newlines at its end (and at the end of `original`) draw no row and are not copied.                                                                                                                                                                                                                                                                                                    |
-| `language`        | `string`                | false    | Drives syntax highlighting and default file icon when `fileIcon` is omitted.                                                                                                                                                                                                                                                                                                                                                   |
-| `fileName`        | `string`                | false    | When set on the active tab, renders the 40 px filename bar below the tab header (or as the top region when tabs are hidden). A long name stays on one line, ends in an ellipsis and reads whole in its `title`.                                                                                                                                                                                                                |
-| `fileIcon`        | `string`                | false    | Icon for the filename bar and the tab (Azion icon class, e.g. `'az az-file'`). When omitted it follows the language, else the extension of `fileName` or of a label that names a file: `az-color az-vue`, `az-color az-typescript`, `az-color az-javascript`, `az az-json`, `az-color az-html`, `az az-terminal` for shell, and `az az-file` for a language without a glyph (Markdown, CSS, YAML).                             |
-| `highlightedLine` | `number`                | false    | 1-based line index. Applies info background + leading bar on that row (Figma: Highlighted).                                                                                                                                                                                                                                                                                                                                    |
-| `lineChanges`     | `CodeBlockLineChange[]` | false    | Per-line diff metadata. When non-empty, renders diff gutter markers and row backgrounds (Figma: Diff).                                                                                                                                                                                                                                                                                                                         |
-| `original`        | `string`                | false    | The previous version of `code`. When set, the block computes a line diff of `original` against `code` in-house (Myers, no dependency) and draws it per `diffView`; `lineChanges` is ignored on that tab, and `highlightedLine` counts lines of `code`. Copy copies `code`. An empty `original` is a new file (every line added); an empty `code` beside an `original` is a deleted file (every line removed, no copy control). |
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `label` | `string` | true | Tab label, shown as written (`.text-label-sm`). |
+| `value` | `string` | true | Stable tab id for `v-model`. |
+| `code` | `string` | true | Raw source; split on `\n` for rendering. Newlines at its end (and at the end of `original`) draw no row and are not copied. |
+| `language` | `string` | false | Drives syntax highlighting and default file icon when `fileIcon` is omitted. |
+| `fileName` | `string` | false | When set on the active tab, renders the 40 px filename bar below the tab header (or as the top region when tabs are hidden). A long name stays on one line, ends in an ellipsis and reads whole in its `title`. |
+| `fileIcon` | `string` | false | Icon for the filename bar and the tab (Azion icon class, e.g. `'az az-file'`). When omitted it follows the language, else the extension of `fileName` or of a label that names a file: `az-color az-vue`, `az-color az-typescript`, `az-color az-javascript`, `az az-json`, `az-color az-html`, `az az-terminal` for shell, and `az az-file` for a language without a glyph (Markdown, CSS, YAML). |
+| `highlightedLine` | `number` | false | 1-based line index. Applies info background + leading bar on that row (Figma: Highlighted). |
+| `lineChanges` | `CodeBlockLineChange[]` | false | Per-line diff metadata. When non-empty, renders diff gutter markers and row backgrounds (Figma: Diff). |
+| `original` | `string` | false | The previous version of `code`. When set, the block computes a line diff of `original` against `code` in-house (Myers, no dependency) and draws it per `diffView`; `lineChanges` is ignored on that tab, and `highlightedLine` counts lines of `code`. Copy copies `code`. An empty `original` is a new file (every line added); an empty `code` beside an `original` is a deleted file (every line removed, no copy control). |
 
 ### `CodeBlockLineChange`
 
-| Field             | Type                    | Required | Notes                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ----------------- | ----------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `line`   | `number`               | true     | 1-based line index.                                                      |
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `line` | `number` | true | 1-based line index. |
 | `change` | `'added' \| 'removed'` | true | `added` → success row + `+` marker; `removed` → danger row + `-` marker. |
 
 ## v-model
 
-| Model     | Type                  | Default     | Emits               | Notes                                                                                                                                         |
-| --------- | --------------------- | ----------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
 | `v-model` | `string \| undefined` | `undefined` | `update:modelValue` | Active tab `value` via `defineModel`. While unbound (`undefined`) the block is uncontrolled: it starts at `defaultValue`, else the first tab. |
 
 ## Events
 
-| Event  | Payload                             | Notes                                                       |
-| ------ | ----------------------------------- | ----------------------------------------------------------- |
+| Event | Payload | Notes |
+| --- | --- | --- |
 | `copy` | `(event: MouseEvent, code: string)` | Fires after the active tab code is copied to the clipboard. |
 
 ## Slots
 
-| Slot       | Scope                   | Notes                                                                                                                                                                                       |
-| ---------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slot | Scope | Notes |
+| --- | --- | --- |
 | `tab-icon` | `{ tab: CodeBlockTab }` | Leading mark before a tab's label in the tab strip; falls back to the file icon when the tab names a file (`fileIcon`, `fileName`, or a label with an extension), and to nothing otherwise. |
 
 ## States
@@ -221,15 +206,15 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 
 ### Layout rules (derived from Figma)
 
-| Region                                                                                                                                                                             | Visible when                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Tab header (`CodeBlockHeader`, 40 px strip: a 32 px tab over a 4 px inset)                                                                                                         | `tabs.length > 1`                                                        |
-| Filename bar (`FileName`, 40 px)                                                                                                                                                   | active tab has `fileName`                                                |
+| Region | Visible when |
+| --- | --- |
+| Tab header (`CodeBlockHeader`, 40 px strip: a 32 px tab over a 4 px inset) | `tabs.length > 1` |
+| Filename bar (`FileName`, 40 px) | active tab has `fileName` |
 | Label header (40 px, the icon of the file a `title` names, else the language icon (`az az-code` when the language has none) / `az az-align-left` + label, copy at the end, sticky) | no tab strip, no `fileName`, and `showLabel`, `title` or `type="output"` |
-| Diff gutter (`+`/`-` + 8 px spacer on unchanged lines)                                                                                                                             | active tab `lineChanges.length > 0`, or the active tab has an `original` |
-| Unified diff (removed lines from `original` before the added lines of `code` in each change, numbered on their own side)                                                           | active tab has an `original` and `diffView="unified"`                    |
-| Split diff (two columns, Original and Modified, rows aligned, a change paired line for line)                                                                                       | active tab has an `original` and `diffView="split"`                      |
-| Line highlight (info background + 2 px leading bar)                                                                                                                                | active tab `highlightedLine` is set                                      |
+| Diff gutter (`+`/`-` + 8 px spacer on unchanged lines) | active tab `lineChanges.length > 0`, or the active tab has an `original` |
+| Unified diff (removed lines from `original` before the added lines of `code` in each change, numbered on their own side) | active tab has an `original` and `diffView="unified"` |
+| Split diff (two columns, Original and Modified, rows aligned, a change paired line for line) | active tab has an `original` and `diffView="split"` |
+| Line highlight (info background + 2 px leading bar) | active tab `highlightedLine` is set |
 
 When only one tab is provided and it has no `fileName`, the shell is code content + copy only (minimal block). With a tab strip or a filename bar the copy control (`variant="ghost"` `size="small"`) sits at the end of that header row, the filename bar first.
 
@@ -243,57 +228,57 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 
 ## Motion & Animations
 
-| Trigger                                                                                                | Animation / Transition                                                                                                                      | Token (see `contributing/docs/TOKENS.md` § Animations)                              | Reduced-motion fallback                                                                                                             |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| tab change (indicator)                                                                                 | sliding pill via `transition-transform` on its class                                                                                        | `duration-moderate-02` · `ease-productive-entrance` (TOKENS.md § Motion primitives) | `motion-reduce:transition-none`                                                                                                     |
-| tab panel change — a tab click, a controlled `value` change, or the active tab's `code` being replaced | content enters **line by line**: each row slides from the direction of travel + fades, `24ms` a line, the step capped at 12 lines           | `duration-moderate-02` · `ease-productive-entrance` (TOKENS.md § Motion primitives) | no line motion: the lines swap in one step (`motion-reduce:translate-none motion-reduce:opacity-100 motion-reduce:transition-none`) |
-| tab panel height — on the same triggers as the panel change                                            | none: the shell takes the new panel's height in one step and the line entrance carries the motion, so no layout property animates           | —                                                                                   | —                                                                                                                                   |
-| tab label hover                                                                                        | `transition-colors duration-fast-02 ease-productive-entrance`                                                                               | `duration-fast-02` · `ease-productive-entrance`                                     | `motion-reduce:transition-none`                                                                                                     |
-| code line hover                                                                                        | `transition-opacity duration-fast-02 ease-productive-entrance` on row ghost layer (`--bg-hover`), none on added or removed lines            | `duration-fast-02` · `ease-productive-entrance` (TOKENS.md § Interactive states)    | `motion-reduce:transition-none`                                                                                                     |
-| line entrance (`animateLines`)                                                                         | per-line slide from `-8px` + opacity, staggered `40ms`                                                                                      | `duration-moderate-02` · `ease-productive-entrance`                                 | no line motion: every line shows at once (`motion-reduce:translate-none motion-reduce:opacity-100 motion-reduce:transition-none`)   |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| tab change (indicator) | sliding pill via `transition-transform` on its class | `duration-moderate-02` · `ease-productive-entrance` (TOKENS.md § Motion primitives) | `motion-reduce:transition-none` |
+| tab panel change — a tab click, a controlled `value` change, or the active tab's `code` being replaced | content enters **line by line**: each row slides from the direction of travel + fades, `24ms` a line, the step capped at 12 lines | `duration-moderate-02` · `ease-productive-entrance` (TOKENS.md § Motion primitives) | no line motion: the lines swap in one step (`motion-reduce:translate-none motion-reduce:opacity-100 motion-reduce:transition-none`) |
+| tab panel height — on the same triggers as the panel change | none: the shell takes the new panel's height in one step and the line entrance carries the motion, so no layout property animates | — | — |
+| tab label hover | `transition-colors duration-fast-02 ease-productive-entrance` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
+| code line hover | `transition-opacity duration-fast-02 ease-productive-entrance` on row ghost layer (`--bg-hover`), none on added or removed lines | `duration-fast-02` · `ease-productive-entrance` (TOKENS.md § Interactive states) | `motion-reduce:transition-none` |
+| line entrance (`animateLines`) | per-line slide from `-8px` + opacity, staggered `40ms` | `duration-moderate-02` · `ease-productive-entrance` | no line motion: every line shows at once (`motion-reduce:translate-none motion-reduce:opacity-100 motion-reduce:transition-none`) |
 
 ## Tokens
 
-| Region                   | Token (TOKENS.md)                                                                      |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| tab typography           | `.text-label-sm`                                                                       |
-| filename typography      | `.text-label-code-sm`                                                                  |
-| code typography          | `.text-label-code-sm`; `.text-label-code-md` at `size="medium"`                        |
-| shell surface            | `var(--bg-surface)`                                                                    |
-| filename bar surface     | `var(--bg-surface-raised)`                                                             |
-| label header             | `.text-label-code-sm`, `var(--text-muted)`, `var(--border-default)` divider            |
-| output shell / text      | `var(--bg-canvas)` · `var(--text-muted)`                                               |
-| shell prompt `$ `        | `var(--code-syntax-line-number)`                                                       |
-| border                   | `var(--border-default)`                                                                |
-| tab strip surface        | `var(--bg-canvas)`                                                                     |
-| tab indicator (pill)     | `var(--bg-surface)` fill · `var(--border-default)` hairline · `var(--shadow-sm)`       |
-| text default / muted     | `var(--text-default)` / `var(--text-muted)`                                            |
-| spacing                  | `var(--spacing-2xs)` / `var(--spacing-xs)` / `var(--spacing-sm)` / `var(--spacing-lg)` |
-| shape                    | `var(--shape-control)` / `var(--shape-button)`                                         |
-| ring                     | `var(--ring-color)`                                                                    |
-| syntax keyword           | `var(--code-syntax-keyword)`                                                           |
-| syntax string            | `var(--code-syntax-string)`                                                            |
-| syntax function          | `var(--code-syntax-function)`                                                          |
-| syntax type              | `var(--code-syntax-type)`                                                              |
-| syntax punctuation       | `var(--code-syntax-punctuation)`                                                       |
-| syntax identifier        | `var(--code-syntax-identifier)`                                                        |
-| syntax comment           | `var(--code-syntax-comment)`                                                           |
-| syntax line number       | `var(--code-syntax-line-number)`                                                       |
-| diff removed row         | `var(--danger)`                                                                        |
-| diff removed leading bar | `var(--danger-border)`                                                                 |
-| diff removed marker      | `var(--danger-foreground)`                                                             |
-| diff added row           | `var(--success)`                                                                       |
-| diff added leading bar   | `var(--success-border)`                                                                |
-| diff added marker        | `var(--success-foreground)`                                                            |
-| highlighted row          | `var(--info)`                                                                          |
-| highlighted leading bar  | `var(--info-border)`                                                                   |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| tab typography | `.text-label-sm` |
+| filename typography | `.text-label-code-sm` |
+| code typography | `.text-label-code-sm`; `.text-label-code-md` at `size="medium"` |
+| shell surface | `var(--bg-surface)` |
+| filename bar surface | `var(--bg-surface-raised)` |
+| label header | `.text-label-code-sm`, `var(--text-muted)`, `var(--border-default)` divider |
+| output shell / text | `var(--bg-canvas)` · `var(--text-muted)` |
+| shell prompt `$ ` | `var(--code-syntax-line-number)` |
+| border | `var(--border-default)` |
+| tab strip surface | `var(--bg-canvas)` |
+| tab indicator (pill) | `var(--bg-surface)` fill · `var(--border-default)` hairline · `var(--shadow-sm)` |
+| text default / muted | `var(--text-default)` / `var(--text-muted)` |
+| spacing | `var(--spacing-2xs)` / `var(--spacing-xs)` / `var(--spacing-sm)` / `var(--spacing-lg)` |
+| shape | `var(--shape-control)` / `var(--shape-button)` |
+| ring | `var(--ring-color)` |
+| syntax keyword | `var(--code-syntax-keyword)` |
+| syntax string | `var(--code-syntax-string)` |
+| syntax function | `var(--code-syntax-function)` |
+| syntax type | `var(--code-syntax-type)` |
+| syntax punctuation | `var(--code-syntax-punctuation)` |
+| syntax identifier | `var(--code-syntax-identifier)` |
+| syntax comment | `var(--code-syntax-comment)` |
+| syntax line number | `var(--code-syntax-line-number)` |
+| diff removed row | `var(--danger)` |
+| diff removed leading bar | `var(--danger-border)` |
+| diff removed marker | `var(--danger-foreground)` |
+| diff added row | `var(--success)` |
+| diff added leading bar | `var(--success-border)` |
+| diff added marker | `var(--success-foreground)` |
+| highlighted row | `var(--info)` |
+| highlighted leading bar | `var(--info-border)` |
 
 One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trace and the docs source viewer): code text and line numbers are 12 px Roboto Mono (`--text-body-code-sm-font-size`, set by `.text-body-code-sm` or `.text-label-code-sm`), never a raw size. The one second step is `size="medium"` (14 px), for chat answers. A file name in a header or tab is code too (`.text-label-code-sm`, `var(--text-muted)` or `var(--text-default)`); a tab that names a choice (npm, pnpm) is a label (`.text-label-sm`).
 
 ## Theme gaps
 
-| Gap                                                                                                                                                                                                      | Shipped instead                                                                                                                                                                                                                                           | Why                                                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gap | Shipped instead | Why |
+| --- | --- | --- |
 | The Figma Language switcher frame ([4567:33761](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761)) draws the active tab as a 2 px underline on a `var(--bg-surface)` strip. | A sliding **pill**: the strip steps down to `var(--bg-canvas)` and the active tab carries `var(--bg-surface)` — the code surface itself — under a `var(--border-default)` hairline and `var(--shadow-sm)`, behind a sentence-case `.text-label-sm` label. | The pill ties the tab to the panel it opens (the active tab _is_ the surface below it), which an underline on the same fill cannot say; and it is the anatomy the docs layer's reference reads as. The motion is unchanged — the same measured `transform` / `width` slide, only the indicator's shape and fill differ. Figma frame to be updated to match; raise with design before the next spec revision. |
 
 ## Accessibility (WCAG 2.2 AA)
@@ -309,15 +294,15 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 
 ## Internationalization
 
-| Key                   | English source | Override prop   |
-| --------------------- | -------------- | --------------- |
-| `codeBlock.copy`      | Copy code      | `copyAriaLabel` |
-| `codeBlock.output`    | Output         | `title`         |
-| `codeBlock.added`     | Added          | —               |
-| `codeBlock.removed`   | Removed        | —               |
-| `codeBlock.original`  | Original       | —               |
-| `codeBlock.modified`  | Modified       | —               |
-| `codeBlock.plainText` | Text           | —               |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `codeBlock.copy` | Copy code | `copyAriaLabel` |
+| `codeBlock.output` | Output | `title` |
+| `codeBlock.added` | Added | — |
+| `codeBlock.removed` | Removed | — |
+| `codeBlock.original` | Original | — |
+| `codeBlock.modified` | Modified | — |
+| `codeBlock.plainText` | Text | — |
 
 - Formatting: line numbers are zero-padded digits; code is user data and is never translated.
 

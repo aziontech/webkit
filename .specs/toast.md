@@ -9,9 +9,9 @@ setup: "One-time app-level wiring before the first toast() call — service (rec
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: c0ce97969176a4870594696e4b2ee1efc395e2d16b54f44d3f40af4bc91ca630
+checksum: 54919fb24906313d111c40a0fd2ae285d1fe5a69b92cfcea509710e6ca15ea19
 created: 2026-06-23
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 ---
 
 # Toast — Component Spec
@@ -190,13 +190,13 @@ The imperative API is backed by a small reactive store composable, declared here
 <!-- Root <Toaster> element only (reached as `Toast`). Sub-component props are listed in the Sub-components section.
      The imperative `toast()` function and its options object are documented in Usage and Sub-components. -->
 
-| Prop       | Type                                                                                            | Default        | Required | JSDoc                                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------- | -------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `position` | `'top-start' \| 'top-center' \| 'top-end' \| 'bottom-start' \| 'bottom-center' \| 'bottom-end'` | `'bottom-end'` | false    | Corner (or edge-center) the stack is anchored to; `start` and `end` follow the reading direction.                                  |
-| `duration` | `number`                                                                                        | `4000`         | false    | Default auto-dismiss time in ms each toast inherits; a per-toast `duration` overrides it, and `0` keeps the toast until dismissed. |
-| `max`      | `number`                                                                                        | `3`            | false    | Maximum simultaneously visible toasts per corner before the rest queue behind.                                                     |
-| `expand`   | `boolean`                                                                                       | `false`        | false    | Lay the stack out fully expanded with a gap; when `false` the resting stack overlaps into a peek.                                  |
-| `closable` | `boolean`                                                                                       | `false`        | false    | Show an always-visible close control on every toast; a per-toast `closable` option overrides it.                                   |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `position` | `'top-start' \| 'top-center' \| 'top-end' \| 'bottom-start' \| 'bottom-center' \| 'bottom-end'` | `'bottom-end'` | false | Corner (or edge-center) the stack is anchored to; `start` and `end` follow the reading direction. |
+| `duration` | `number` | `4000` | false | Default auto-dismiss time in ms each toast inherits; a per-toast `duration` overrides it, and `0` keeps the toast until dismissed. |
+| `max` | `number` | `3` | false | Maximum simultaneously visible toasts per corner before the rest queue behind. |
+| `expand` | `boolean` | `false` | false | Lay the stack out fully expanded with a gap; when `false` the resting stack overlaps into a peek. |
+| `closable` | `boolean` | `false` | false | Show an always-visible close control on every toast; a per-toast `closable` option overrides it. |
 
 ## Events
 
@@ -207,8 +207,8 @@ The imperative API is backed by a small reactive store composable, declared here
 
 ## Slots
 
-| Slot      | Scope                | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| --------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slot | Scope | Notes |
+| --- | --- | --- |
 | `default` | `{ toast, dismiss }` | Optional override for a single toast's body. `toast` is the store entry (`{ id, severity, loading?, message, description?, action?, actions?, duration, progress? }`); `dismiss` dismisses that entry. When omitted, the `Toaster` composes `ToastItem` + `Title`/`Description`/`Action`/`Close` from the entry, rendering one `Action` per entry of `actions` (the first two) or the single `action` in a row under the message and description (`data-testid` `${testId}__actions`, absent when the entry has no action), a `Progress` row when the entry has `progress`, and the `Close` control alone in `ToastItem`'s `trailing` slot when the toast is closable. The card's height is re-measured whenever it resizes, so the stack never overlaps a card whose content grows after it appears. |
 
 ## States
@@ -232,12 +232,12 @@ The imperative API is backed by a small reactive store composable, declared here
 
 Toast motion reads its **speeds and curves only from the foundation** (`duration` / `curve` in `packages/theme/src/tokens/primitives/animations/animate.js`, imported as `@aziontech/theme/animations`) as the `duration-*` / `ease-*` utilities (`duration-moderate-02`, `duration-slow-01`, `ease-productive-entrance`, `ease-productive-exit`). The transition is a class, never an inline `transition` style, so `motion-reduce:transition-none` on the same element wins under `prefers-reduced-motion`. Only the geometry (translate, scale, height) is inline. `toast/presets/transitions.ts` keeps the exit duration for the deferred unmount (`TOAST_UNMOUNT_MS`). No component-local `@keyframes`.
 
-| Trigger                                                  | Animation / Transition                                                                                                                                                                                                    | Token (foundation utility)                                 | Reduced-motion fallback                   |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
+| Trigger | Animation / Transition | Token (foundation utility) | Reduced-motion fallback |
+| --- | --- | --- | --- |
 | toast enters the stack | `transition` on `transform` + `opacity`: slides in from the anchored edge (off-edge `translateY` → `0`) while fading in | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none` (instant) |
-| toast leaves the stack                                   | `data-[removing]:duration-slow-01 data-[removing]:ease-productive-exit` on `transform` + `opacity`: slides back off the anchored edge while fading out; DOM unmount deferred (`TOAST_UNMOUNT_MS`) until the exit finishes | `duration['slow-01']` + `curve['productive-exit']`         | `motion-reduce:transition-none` (instant) |
-| stack reflows when a toast is added / removed / expanded | `transition` on each resting card; card and region heights change at once (no layout transition)                                                                                                                          | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none`           |
-| stack makes way for the focused control, and comes back  | `transition-transform` on the region (`translate` to the opposite block edge)                                                                                                                                             | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none` (instant) |
+| toast leaves the stack | `data-[removing]:duration-slow-01 data-[removing]:ease-productive-exit` on `transform` + `opacity`: slides back off the anchored edge while fading out; DOM unmount deferred (`TOAST_UNMOUNT_MS`) until the exit finishes | `duration['slow-01']` + `curve['productive-exit']` | `motion-reduce:transition-none` (instant) |
+| stack reflows when a toast is added / removed / expanded | `transition` on each resting card; card and region heights change at once (no layout transition) | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none` |
+| stack makes way for the focused control, and comes back | `transition-transform` on the region (`translate` to the opposite block edge) | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none` (instant) |
 
 <!-- Enter/leave/reflow apply the foundation `duration`/`curve` tokens as utilities (the
      geometry (directional translate + scale + height) is computed inline so the slide reads correctly from
@@ -247,33 +247,33 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 
 ## Tokens
 
-| Region                      | Token (TOKENS.md)                                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| toast surface               | `var(--bg-surface-raised)`                                                                             |
-| toast border                | `var(--border-default)`                                                                                |
-| border width                | `var(--border-width-default)`                                                                          |
-| elevation                   | `var(--shadow-sm)`                                                                                     |
-| shape                       | `var(--shape-control)`                                                                                 |
-| title typography            | `.text-title-sm` (medium weight)                                                                       |
-| description typography      | `.text-body-xs`                                                                                        |
-| title text                  | `var(--text-default)`                                                                                  |
-| description text            | `var(--text-muted)`                                                                                    |
-| progress bar                | `Progress` (`variant="rounded"`, `size="small"`): `var(--bg-placeholder)` track, `var(--primary)` fill |
-| progress percentage         | `.text-body-xs` · `var(--text-muted)` · `tabular-nums`                                                 |
-| progress row gap            | `var(--spacing-xs)`; `var(--spacing-2xs)` above                                                        |
-| success icon                | `var(--success-mark)`                                                                                  |
-| info icon                   | `var(--info-mark)`                                                                                     |
-| warning icon                | `var(--warning-mark)`                                                                                  |
-| error icon                  | `var(--danger-mark)`                                                                                   |
-| padding                     | `var(--spacing-sm)`                                                                                    |
-| gap                         | `var(--spacing-xs)`                                                                                    |
-| stack inset (viewport edge) | `max(var(--spacing-md), env(safe-area-inset-*))`                                                       |
-| ring                        | `var(--ring-color)`                                                                                    |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| toast surface | `var(--bg-surface-raised)` |
+| toast border | `var(--border-default)` |
+| border width | `var(--border-width-default)` |
+| elevation | `var(--shadow-sm)` |
+| shape | `var(--shape-control)` |
+| title typography | `.text-title-sm` (medium weight) |
+| description typography | `.text-body-xs` |
+| title text | `var(--text-default)` |
+| description text | `var(--text-muted)` |
+| progress bar | `Progress` (`variant="rounded"`, `size="small"`): `var(--bg-placeholder)` track, `var(--primary)` fill |
+| progress percentage | `.text-body-xs` · `var(--text-muted)` · `tabular-nums` |
+| progress row gap | `var(--spacing-xs)`; `var(--spacing-2xs)` above |
+| success icon | `var(--success-mark)` |
+| info icon | `var(--info-mark)` |
+| warning icon | `var(--warning-mark)` |
+| error icon | `var(--danger-mark)` |
+| padding | `var(--spacing-sm)` |
+| gap | `var(--spacing-xs)` |
+| stack inset (viewport edge) | `max(var(--spacing-md), env(safe-area-inset-*))` |
+| ring | `var(--ring-color)` |
 
 ## Theme gaps
 
-| Figma variable                                                                                           | Temporary primitive                                                                                                                           | Follow-up                                                                                                   |
-| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Figma variable | Temporary primitive | Follow-up |
+| --- | --- | --- |
 | block-axis slide-in/out for toasts (the catalog has `slide-in-start` / `slide-in-end` for side panels only) | inline `transform` (computed geometry) + `duration-*` / `ease-*` transition utilities bound to the foundation tokens (enter / leave / reflow) | `TODO: add directional toast slide utilities to packages/theme/src/tokens/primitives/animations/animate.js` |
 
 ## Accessibility (WCAG 2.2 AA)
@@ -291,11 +291,11 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 
 ## Internationalization
 
-| Key                | English source             | Override prop |
-| ------------------ | -------------------------- | ------------- |
-| `toast.close`      | `Close notification`       | —             |
-| `toast.region`     | `Notifications ({hotkey})` | —             |
-| `toast.regionName` | `Notifications`            | —             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `toast.close` | `Close notification` | — |
+| `toast.region` | `Notifications ({hotkey})` | — |
+| `toast.regionName` | `Notifications` | — |
 
 - Formatting: the `toast.progress` percentage uses `Intl.NumberFormat` (`style: 'percent'`, no decimals) with the locale from `ConfigProvider`; messages, descriptions and action labels come from the consumer.
 

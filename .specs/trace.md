@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 21
 template: 2
-checksum: d6a01906c7e45fc28bb3a0e5116126f61b385e29c79c0ccf44bd448fc9ef2efa
+checksum: d4609f7106f80ccef1a4f674120c441ed2d7943f7acabd90b15c8a4cad319648
 created: 2026-11-11
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 ---
 
 # Trace — Component Spec
@@ -94,31 +94,31 @@ The same spans read in three views the reader picks with a `ToggleGroup` in the 
 
 ## Props
 
-| Prop                    | Type          | Default | Required | JSDoc                                                                                                                                 |
-| ----------------------- | ------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `spans`                 | `TraceSpan[]` | `[]`    | false    | Spans of the trace, each `{ id, parentId?, name, service?, icon?, start, duration, status?, message?, attributes? }` in milliseconds. |
-| `ariaLabel`             | `string`      | `''`    | false    | Accessible name of the waterfall. Empty uses the locale catalog.                                                                      |
-| `bordered`              | `boolean`     | `true`  | false    | Draws the outer border and radius. Off for a trace inside a card or panel that has its own.                                           |
-| `loading`               | `boolean`     | `false` | false    | Shows placeholder rows while the spans load; search and selection wait.                                                               |
-| `error`                 | `string`      | `''`    | false    | Message of a load that failed. When set, a danger state with this message replaces the spans, never the empty state.                  |
-| `zoomable`              | `boolean`     | `false` | false    | Shows a minimap under the axis to zoom the waterfall into a window of the run. Supports v-model:range.                                |
-| `highlightSlowest`      | `boolean`     | `false` | false    | Flags the span that took longest, other than the root, in its row and its details.                                                    |
-| `highlightCriticalPath` | `boolean`     | `false` | false    | Draws the critical path of the run under the bars and flags the spans on it in their rows and details.                                |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `spans` | `TraceSpan[]` | `[]` | false | Spans of the trace, each `{ id, parentId?, name, service?, icon?, start, duration, status?, message?, attributes? }` in milliseconds. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the waterfall. Empty uses the locale catalog. |
+| `bordered` | `boolean` | `true` | false | Draws the outer border and radius. Off for a trace inside a card or panel that has its own. |
+| `loading` | `boolean` | `false` | false | Shows placeholder rows while the spans load; search and selection wait. |
+| `error` | `string` | `''` | false | Message of a load that failed. When set, a danger state with this message replaces the spans, never the empty state. |
+| `zoomable` | `boolean` | `false` | false | Shows a minimap under the axis to zoom the waterfall into a window of the run. Supports v-model:range. |
+| `highlightSlowest` | `boolean` | `false` | false | Flags the span that took longest, other than the root, in its row and its details. |
+| `highlightCriticalPath` | `boolean` | `false` | false | Draws the critical path of the run under the bars and flags the spans on it in their rows and details. |
 
 Types (exported from the component): `TraceSpan = { id: string; parentId?: string; name: string; service?: string; icon?: string; start: number; duration: number; status?: 'success' | 'error' | 'running'; message?: string; attributes?: Record<string, string | number>; events?: TraceSpanEvent[] }`, `TraceSpanEvent = { at: number; name: string }` (`at` in milliseconds from the start of the trace), `TraceRange = [number, number]` (start and end of the visible window, in milliseconds), `TraceView = 'waterfall' | 'timeline' | 'tree'`.
 
 ## v-model
 
-| Model                 | Type                 | Default       | Emits                | Notes                                                                                                                                                                                                          |
-| --------------------- | -------------------- | ------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model:selectedKey` | `string`             | `''`          | `update:selectedKey` | Id of the span whose details show under the waterfall, via `defineModel('selectedKey')`. A row was selected, selected again (empty: deselected), or Close used. Unbound, the trace keeps the selection itself. |
-| `v-model:view`        | `TraceView`          | `'waterfall'` | `update:view`        | The view the reader picked in the toolbar, via `defineModel('view')`: `waterfall`, `timeline` or `tree`. Unbound, the trace keeps the choice itself.                                                           |
-| `v-model:range`       | `TraceRange \| null` | `null`        | `update:range`       | The visible window of the run clock, via `defineModel('range')`. `null` shows the whole run. Applied with or without `zoomable`; clamped to the run and widened to at least 1% of it.                          |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:selectedKey` | `string` | `''` | `update:selectedKey` | Id of the span whose details show under the waterfall, via `defineModel('selectedKey')`. A row was selected, selected again (empty: deselected), or Close used. Unbound, the trace keeps the selection itself. |
+| `v-model:view` | `TraceView` | `'waterfall'` | `update:view` | The view the reader picked in the toolbar, via `defineModel('view')`: `waterfall`, `timeline` or `tree`. Unbound, the trace keeps the choice itself. |
+| `v-model:range` | `TraceRange \| null` | `null` | `update:range` | The visible window of the run clock, via `defineModel('range')`. `null` shows the whole run. Applied with or without `zoomable`; clamped to the run and widened to at least 1% of it. |
 
 ## Events
 
-| Event   | Payload               | Description                                                                             |
-| ------- | --------------------- | --------------------------------------------------------------------------------------- |
+| Event | Payload | Description |
+| --- | --- | --- |
 | `retry` | `(event: MouseEvent)` | The Try again action of the failed state was pressed. Listening to it shows the action. |
 
 The three models above emit their `update:*` events.
@@ -142,36 +142,36 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 
 ## Motion & Animations
 
-| Trigger           | Animation / Transition                                                                                                                                                                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| row hover         | `transition-colors duration-moderate-01 ease-productive-entrance`                                                                                                                                                  | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| span open / close | the toggle's `az-chevron-right` turns 90° (`data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`) with `transition-transform duration-fast-02 ease-productive-entrance`, the inline disclosure chevron | `fast-02`                                              | `motion-reduce:transition-none` |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| row hover | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
+| span open / close | the toggle's `az-chevron-right` turns 90° (`data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`) with `transition-transform duration-fast-02 ease-productive-entrance`, the inline disclosure chevron | `fast-02` | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                | Token (TOKENS.md)                                                                                                                                                                                                                                                            |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| surface               | `var(--bg-surface)`, `var(--border-default)`                                                                                                                                                                                                                                 |
-| view switch           | `ToggleGroup` (its own tokens)                                                                                                                                                                                                                                               |
-| tree times            | `var(--text-muted)` start; duration `var(--text-default)`, `var(--text-danger)` when failed                                                                                                                                                                                  |
-| timeline selected bar | `var(--border-selected)` outline                                                                                                                                                                                                                                             |
-| row dividers, grid    | `var(--border-muted)`                                                                                                                                                                                                                                                        |
-| hovered row           | `var(--bg-hover)`                                                                                                                                                                                                                                                            |
-| selected row          | `var(--bg-selected)`                                                                                                                                                                                                                                                         |
-| bars                  | `var(--info)`, `var(--success)`, `var(--danger)`, `var(--warning)` with their `-border` and `-foreground` (the label inside a bar); a duration beside a bar `var(--text-default)`, `var(--text-danger)` when failed; the failure message in the details `var(--text-danger)` |
-| details band          | `var(--bg-canvas)`                                                                                                                                                                                                                                                           |
-| minimap track, window | `var(--bg-canvas)`; window `var(--bg-selected)` at 40% with a `var(--border-selected)` edge                                                                                                                                                                                  |
-| event marker          | `var(--text-default)` with a `var(--bg-surface)` ring                                                                                                                                                                                                                        |
-| slowest flag          | `var(--text-default)` icon; `info` Tag in the details                                                                                                                                                                                                                        |
-| critical path         | `var(--text-default)` line under the bar and `az-route` icon; `neutral` Tag in the details                                                                                                                                                                                   |
-| load states           | `ListState` (its own tokens)                                                                                                                                                                                                                                                 |
-| shape                 | `var(--shape-card)`, `var(--shape-button)`                                                                                                                                                                                                                                   |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| surface | `var(--bg-surface)`, `var(--border-default)` |
+| view switch | `ToggleGroup` (its own tokens) |
+| tree times | `var(--text-muted)` start; duration `var(--text-default)`, `var(--text-danger)` when failed |
+| timeline selected bar | `var(--border-selected)` outline |
+| row dividers, grid | `var(--border-muted)` |
+| hovered row | `var(--bg-hover)` |
+| selected row | `var(--bg-selected)` |
+| bars | `var(--info)`, `var(--success)`, `var(--danger)`, `var(--warning)` with their `-border` and `-foreground` (the label inside a bar); a duration beside a bar `var(--text-default)`, `var(--text-danger)` when failed; the failure message in the details `var(--text-danger)` |
+| details band | `var(--bg-canvas)` |
+| minimap track, window | `var(--bg-canvas)`; window `var(--bg-selected)` at 40% with a `var(--border-selected)` edge |
+| event marker | `var(--text-default)` with a `var(--bg-surface)` ring |
+| slowest flag | `var(--text-default)` icon; `info` Tag in the details |
+| critical path | `var(--text-default)` line under the bar and `az-route` icon; `neutral` Tag in the details |
+| load states | `ListState` (its own tokens) |
+| shape | `var(--shape-card)`, `var(--shape-button)` |
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| —              | —                   | —         |
+| --- | --- | --- |
+| — | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -191,34 +191,34 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 
 ## Internationalization
 
-| Key                                                  | English source                                   | Override prop |
-| ---------------------------------------------------- | ------------------------------------------------ | ------------- |
-| `trace.label`                                        | Trace                                            | `ariaLabel`   |
-| `trace.search`                                       | Search spans                                     | —             |
-| `trace.noMatch`                                      | No span matches “{query}”.                       | —             |
-| `trace.clearSearch`                                  | Clear search                                     | —             |
-| `trace.emptyTitle`                                   | No spans in this trace                           | —             |
-| `trace.loading`                                      | Loading spans                                    | —             |
-| `trace.errorTitle`                                   | Could not load the trace                         | —             |
-| `trace.details`                                      | Details of {name}                                | —             |
-| `trace.close`                                        | Close                                            | —             |
-| `trace.copyName`                                     | Copy span name                                   | —             |
-| `trace.service` / `startedAt` / `duration` / `share` | Service / Started at / Duration / Share of trace | —             |
-| `trace.percent`                                      | {value}%                                         | —             |
-| `trace.failed` / `running`                           | Failed / Running                                 | —             |
-| `trace.attributes`                                   | Attributes                                       | —             |
-| `trace.milliseconds` / `seconds`                     | {value} ms / {value} s                           | —             |
-| `trace.zoom` / `resetZoom`                           | Zoom / Reset zoom                                | —             |
-| `trace.zoomStart` / `zoomEnd`                        | Zoom start / Zoom end                            | —             |
-| `trace.slowest`                                      | Slowest                                          | —             |
-| `trace.criticalPath`                                 | Critical path                                    | —             |
-| `trace.view`                                         | View                                             | —             |
-| `trace.waterfall` / `timeline` / `tree`              | Waterfall / Timeline / Tree                      | —             |
-| `trace.span`                                         | Span                                             | —             |
-| `trace.onCriticalPath`                               | On critical path                                 | —             |
-| `trace.selfTime`                                     | Self time                                        | —             |
-| `trace.events`                                       | Events                                           | —             |
-| `trace.eventCount`                                   | {count} event / {count} events                   | —             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `trace.label` | Trace | `ariaLabel` |
+| `trace.search` | Search spans | — |
+| `trace.noMatch` | No span matches “{query}”. | — |
+| `trace.clearSearch` | Clear search | — |
+| `trace.emptyTitle` | No spans in this trace | — |
+| `trace.loading` | Loading spans | — |
+| `trace.errorTitle` | Could not load the trace | — |
+| `trace.details` | Details of {name} | — |
+| `trace.close` | Close | — |
+| `trace.copyName` | Copy span name | — |
+| `trace.service` / `startedAt` / `duration` / `share` | Service / Started at / Duration / Share of trace | — |
+| `trace.percent` | {value}% | — |
+| `trace.failed` / `running` | Failed / Running | — |
+| `trace.attributes` | Attributes | — |
+| `trace.milliseconds` / `seconds` | {value} ms / {value} s | — |
+| `trace.zoom` / `resetZoom` | Zoom / Reset zoom | — |
+| `trace.zoomStart` / `zoomEnd` | Zoom start / Zoom end | — |
+| `trace.slowest` | Slowest | — |
+| `trace.criticalPath` | Critical path | — |
+| `trace.view` | View | — |
+| `trace.waterfall` / `timeline` / `tree` | Waterfall / Timeline / Tree | — |
+| `trace.span` | Span | — |
+| `trace.onCriticalPath` | On critical path | — |
+| `trace.selfTime` | Self time | — |
+| `trace.events` | Events | — |
+| `trace.eventCount` | {count} event / {count} events | — |
 
 - Formatting: durations under one second print whole milliseconds, longer ones seconds with two decimals, both through `Intl.NumberFormat` of the active locale.
 

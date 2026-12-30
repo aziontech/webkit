@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 9
 template: 2
-checksum: bfd174b7f2797cb9dfde3aec3f448f2a05fe7dc17bc1b944f52c7e25451193e8
+checksum: 496e2ac50ddbc4beaec1d474592aae3bfcac9a43909d6e6c7d1c109129eeb36f
 created: 2026-11-19
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # AgentQuestion — Component Spec
@@ -147,22 +147,22 @@ reader page through every answer once the run is resolved.
 
 ## Props
 
-| Prop             | Type                                                                        | Default     | Required | JSDoc                                                                                                                                      |
-| ---------------- | --------------------------------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `title`          | `string`                                                                    | —           | true     | The question the agent asks, ending with a question mark. Backticks render as code. An empty one reads `agentQuestion.untitled`.           |
-| `description`    | `string`                                                                    | `''`        | false    | One or two sentences on why the agent asks or what it does with the answer; backticks render as code.                                      |
-| `type`           | `'choice' \| 'text' \| 'confirm'`                                           | `'choice'`  | false    | The answer control: `choice` lists `options` as radios, `text` shows a one-line field, `confirm` shows No and Yes buttons.                 |
-| `options`        | `AgentQuestionOption[]`                                                     | `[]`        | false    | The answers of a `choice` question: `{ value, label, description?, disabled? }`, lettered A, B, C. Ignored by the other types.             |
-| `multiple`       | `boolean`                                                                   | `false`     | false    | A `choice` question takes more than one answer: checkboxes instead of radios, and the model is the list of picked values.                  |
-| `questionNumber` | `number`                                                                    | `0`         | false    | Position of this question in a run of questions, shown as `Question 2 of 3`; 0 shows no counter.                                           |
-| `questionCount`  | `number`                                                                    | `0`         | false    | How many questions the run holds; the counter shows only when it is above 1.                                                               |
-| `placeholder`    | `string`                                                                    | `''`        | false    | Short example shown in the empty field of a `text` question.                                                                               |
-| `status`         | `'pending' \| 'running' \| 'success' \| 'error' \| 'canceled' \| 'skipped'` | `'pending'` | false    | `pending` asks; `running` sends the answer; `success`, `skipped` and `canceled` replace the controls with the outcome; `error` asks again. |
-| `error`          | `string`                                                                    | `''`        | false    | Why the last answer was not accepted, shown under the controls. Empty with `status="error"` uses the locale catalog.                       |
-| `skippable`      | `boolean`                                                                   | `false`     | false    | Offers Skip, for a question the agent can go on without.                                                                                   |
-| `submitLabel`    | `string`                                                                    | `''`        | false    | Text of the submit button (Yes on a `confirm` question). Empty uses the locale catalog (`Submit`, `Yes`).                                  |
-| `declineLabel`   | `string`                                                                    | `''`        | false    | Text of the No button of a `confirm` question. Empty uses the locale catalog (`No`).                                                       |
-| `skipLabel`      | `string`                                                                    | `''`        | false    | Text of the Skip button. Empty uses the locale catalog (`Skip`).                                                                           |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | — | true | The question the agent asks, ending with a question mark. Backticks render as code. An empty one reads `agentQuestion.untitled`. |
+| `description` | `string` | `''` | false | One or two sentences on why the agent asks or what it does with the answer; backticks render as code. |
+| `type` | `'choice' \| 'text' \| 'confirm'` | `'choice'` | false | The answer control: `choice` lists `options` as radios, `text` shows a one-line field, `confirm` shows No and Yes buttons. |
+| `options` | `AgentQuestionOption[]` | `[]` | false | The answers of a `choice` question: `{ value, label, description?, disabled? }`, lettered A, B, C. Ignored by the other types. |
+| `multiple` | `boolean` | `false` | false | A `choice` question takes more than one answer: checkboxes instead of radios, and the model is the list of picked values. |
+| `questionNumber` | `number` | `0` | false | Position of this question in a run of questions, shown as `Question 2 of 3`; 0 shows no counter. |
+| `questionCount` | `number` | `0` | false | How many questions the run holds; the counter shows only when it is above 1. |
+| `placeholder` | `string` | `''` | false | Short example shown in the empty field of a `text` question. |
+| `status` | `'pending' \| 'running' \| 'success' \| 'error' \| 'canceled' \| 'skipped'` | `'pending'` | false | `pending` asks; `running` sends the answer; `success`, `skipped` and `canceled` replace the controls with the outcome; `error` asks again. |
+| `error` | `string` | `''` | false | Why the last answer was not accepted, shown under the controls. Empty with `status="error"` uses the locale catalog. |
+| `skippable` | `boolean` | `false` | false | Offers Skip, for a question the agent can go on without. |
+| `submitLabel` | `string` | `''` | false | Text of the submit button (Yes on a `confirm` question). Empty uses the locale catalog (`Submit`, `Yes`). |
+| `declineLabel` | `string` | `''` | false | Text of the No button of a `confirm` question. Empty uses the locale catalog (`No`). |
+| `skipLabel` | `string` | `''` | false | Text of the Skip button. Empty uses the locale catalog (`Skip`). |
 
 Exports: `"./agent-question"`; the `AgentQuestionProps` interface and the types `AgentQuestionType`, `AgentQuestionStatus`,
 `AgentQuestionOption`. Private parts: `parts/agent-question-heading.vue` (title and description) and `parts/agent-question-choices.vue` (the option cards). Composed DS components: `radio-group` (`variant="card"`) for one pick, the `field` choice card (`FieldLabel` around a horizontal `Field` with a `Checkbox`, `FieldTitle` and `FieldDescription`) when `multiple`, a `Field` with its `FieldError` around the answer control, `kbd`, `input`, `button`, `status-indicator`, and `button-group` (`variant="contained"`, Previous answer and Next answer) for the review of a resolved run;
@@ -176,17 +176,17 @@ picked option (the picked values, in option order, when `multiple`), the typed t
 
 ## Events
 
-| Event      | Payload                                     | When                                                                                                                                                   |
-| ---------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `submit`   | `(event: Event, value: string \| string[])` | Submit pressed (or `Enter` in the field or on an option), or Yes / No on a `confirm` question, while `pending` or `error` and the answer is not empty. |
-| `skip`     | `(event: MouseEvent)`                       | Skip pressed while `pending` or `error`.                                                                                                               |
-| `previous` | `(event: MouseEvent)`                       | Back pressed while `pending` or `error`, from question 2 on (`questionNumber` above 1); the answers of the run stay with the consumer.                 |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event: Event, value: string \| string[])` | Submit pressed (or `Enter` in the field or on an option), or Yes / No on a `confirm` question, while `pending` or `error` and the answer is not empty. |
+| `skip` | `(event: MouseEvent)` | Skip pressed while `pending` or `error`. |
+| `previous` | `(event: MouseEvent)` | Back pressed while `pending` or `error`, from question 2 on (`questionNumber` above 1); the answers of the run stay with the consumer. |
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                                      |
-| --------- | ----- | ---------------------------------------------------------------------------------------------------------- |
-| `default` | —     | Context the reader needs to answer, between the question and the control: a `CodeBlock`, a `KeyValueList`. |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | Context the reader needs to answer, between the question and the control: a `CodeBlock`, a `KeyValueList`. |
 
 ## States
 
@@ -207,24 +207,24 @@ picked option (the picked values, in option order, when `multiple`), the typed t
 
 ## Motion & Animations
 
-| Trigger | Animation / Transition             | Token | Reduced-motion fallback |
-| ------- | ---------------------------------- | ----- | ----------------------- |
-| none    | the card adds no motion of its own | —     | —                       |
+| Trigger | Animation / Transition | Token | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| none | the card adds no motion of its own | — | — |
 
 `RadioGroup`, `Checkbox` and `Field` animate their own cards and controls, `Button` its loading spinner and `Input` its color transition.
 
 ## Tokens
 
-| Region          | Token                                                                                                                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| frame           | drawn by the card: `var(--bg-surface)`, a 1 px `var(--border-default)` border, `var(--shape-card)`; the footer (actions, or the outcome) ruled from the body                                                  |
-| title           | `.text-heading-xs`, `var(--text-default)`                                                                                                                                                                     |
-| description     | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                                          |
-| counter         | `.text-body-sm`, `var(--text-muted)`, tabular figures, on the title's first line                                                                                                                              |
-| option card     | from `RadioGroup` (`card`) and the `Field` choice card; the letter `Kbd` sits `var(--spacing-sm)` from the card's top and inline end, and the label keeps `var(--spacing-xl)` clear of it                     |
-| error           | `FieldError`'s own tokens                                                                                                                                                                                     |
-| review position | `.text-body-sm`, `var(--text-muted)`, tabular figures, `3 of 3` before the review buttons in the footer                                                                                                       |
-| padding/gaps    | `var(--spacing-md)` around the body and inline in the footer, `var(--spacing-xs)` above and below the footer buttons, `var(--spacing-sm)` between the body's parts, `var(--spacing-xs)`, `var(--spacing-2xs)` |
+| Region | Token |
+| --- | --- |
+| frame | drawn by the card: `var(--bg-surface)`, a 1 px `var(--border-default)` border, `var(--shape-card)`; the footer (actions, or the outcome) ruled from the body |
+| title | `.text-heading-xs`, `var(--text-default)` |
+| description | `.text-body-sm`, `var(--text-muted)` |
+| counter | `.text-body-sm`, `var(--text-muted)`, tabular figures, on the title's first line |
+| option card | from `RadioGroup` (`card`) and the `Field` choice card; the letter `Kbd` sits `var(--spacing-sm)` from the card's top and inline end, and the label keeps `var(--spacing-xl)` clear of it |
+| error | `FieldError`'s own tokens |
+| review position | `.text-body-sm`, `var(--text-muted)`, tabular figures, `3 of 3` before the review buttons in the footer |
+| padding/gaps | `var(--spacing-md)` around the body and inline in the footer, `var(--spacing-xs)` above and below the footer buttons, `var(--spacing-sm)` between the body's parts, `var(--spacing-xs)`, `var(--spacing-2xs)` |
 
 ## Theme gaps
 
@@ -243,27 +243,27 @@ _None._
 
 ## Internationalization
 
-| Key                                  | English source                                   | Override prop  |
-| ------------------------------------ | ------------------------------------------------ | -------------- |
-| `agentQuestion.progress`             | `Question {index} of {count}`                    | —              |
-| `agentQuestion.previous`             | `Back`                                           | —              |
-| `agentQuestion.untitled`             | `The agent needs an answer to continue.`         | `title`        |
-| `agentQuestion.submit`               | `Submit`                                         | `submitLabel`  |
-| `agentQuestion.yes`                  | `Yes`                                            | `submitLabel`  |
-| `agentQuestion.no`                   | `No`                                             | `declineLabel` |
-| `agentQuestion.skip`                 | `Skip`                                           | `skipLabel`    |
-| `agentQuestion.answered`             | `Answered: {answer}`                             | —              |
-| `agentQuestion.answeredWithoutValue` | `Answered`                                       | —              |
-| `agentQuestion.skipped`              | `Skipped`                                        | —              |
-| `agentQuestion.canceled`             | `Question canceled`                              | —              |
-| `agentQuestion.pickAnswer`           | `Select an answer.`                              | —              |
-| `agentQuestion.answers`              | `Your answers`                                   | —              |
-| `agentQuestion.previousAnswer`       | `Previous answer`                                | —              |
-| `agentQuestion.nextAnswer`           | `Next answer`                                    | —              |
-| `agentQuestion.position`             | `{index} of {count}`                             | —              |
-| `agentQuestion.reviewed`             | `Question {index} of {count}: {title} {outcome}` | —              |
-| `agentQuestion.enterAnswer`          | `Enter an answer.`                               | —              |
-| `agentQuestion.error`                | `The answer could not be sent. Try again.`       | `error`        |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `agentQuestion.progress` | `Question {index} of {count}` | — |
+| `agentQuestion.previous` | `Back` | — |
+| `agentQuestion.untitled` | `The agent needs an answer to continue.` | `title` |
+| `agentQuestion.submit` | `Submit` | `submitLabel` |
+| `agentQuestion.yes` | `Yes` | `submitLabel` |
+| `agentQuestion.no` | `No` | `declineLabel` |
+| `agentQuestion.skip` | `Skip` | `skipLabel` |
+| `agentQuestion.answered` | `Answered: {answer}` | — |
+| `agentQuestion.answeredWithoutValue` | `Answered` | — |
+| `agentQuestion.skipped` | `Skipped` | — |
+| `agentQuestion.canceled` | `Question canceled` | — |
+| `agentQuestion.pickAnswer` | `Select an answer.` | — |
+| `agentQuestion.answers` | `Your answers` | — |
+| `agentQuestion.previousAnswer` | `Previous answer` | — |
+| `agentQuestion.nextAnswer` | `Next answer` | — |
+| `agentQuestion.position` | `{index} of {count}` | — |
+| `agentQuestion.reviewed` | `Question {index} of {count}: {title} {outcome}` | — |
+| `agentQuestion.enterAnswer` | `Enter an answer.` | — |
+| `agentQuestion.error` | `The answer could not be sent. Try again.` | `error` |
 
 - Formatting: `{index}` and `{count}` (`progress`, `position`, `reviewed`) are numbers formatted by `t()` through `Intl.NumberFormat` for the active locale; the answer, title and outcome are user text, never formatted.
 

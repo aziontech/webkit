@@ -3,12 +3,12 @@ name: markdown-editor
 category: input
 structure: monolithic
 status: implemented
-checksum: ede4d0af283f7ea1c474743baf9270af34c3cdb374a51fcca83d68ba367905b4
+checksum: 0f2d5b8755814d02f122c86fdf691d3347046bc29b9545d2d9a52faa2ebef82f
 stability: preview
 spec_version: 6
 template: 2
 created: 2026-11-23
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # MarkdownEditor — Component Spec
@@ -86,17 +86,17 @@ The text area of a reply composer: a person writes Markdown in a `Textarea`, for
 
 ## Props
 
-| Prop          | Type                      | Default | Required | JSDoc                                                                                                                                                      |
-| ------------- | ------------------------- | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `placeholder` | `string`                  | `''`    | false    | Placeholder shown in the empty field.                                                                                                                      |
-| `ariaLabel`   | `string`                  | `''`    | false    | Accessible name of the field when no Field label or aria-labelledby names it; empty uses the built-in Message label. Write it as the aria-label attribute. |
-| `disabled`    | `boolean`                 | `false` | false    | Disables the field, the toolbar and the mention menu.                                                                                                      |
-| `readonly`    | `boolean`                 | `false` | false    | Shows the value without letting it change: renders the Markdown in place of the field, hides the toolbar and never opens the mention menu.                 |
-| `invalid`     | `boolean`                 | `false` | false    | Applies the invalid border to the editor box and sets aria-invalid on the field.                                                                           |
-| `required`    | `boolean`                 | `false` | false    | Marks the field as required and sets aria-required.                                                                                                        |
-| `mentions`    | `MarkdownEditorMention[]` | `[]`    | false    | People the menu offers after `@`; each is `{ value, label, description?, icon?, avatar? }` and inserts `@` plus its `value`. Empty turns the menu off.     |
-| `minRows`     | `number`                  | `4`     | false    | Lines the empty field shows; the field grows with its content from here.                                                                                   |
-| `maxRows`     | `number`                  | `12`    | false    | Lines the field grows to before it scrolls; `0` sets no limit.                                                                                             |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `placeholder` | `string` | `''` | false | Placeholder shown in the empty field. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the field when no Field label or aria-labelledby names it; empty uses the built-in Message label. Write it as the aria-label attribute. |
+| `disabled` | `boolean` | `false` | false | Disables the field, the toolbar and the mention menu. |
+| `readonly` | `boolean` | `false` | false | Shows the value without letting it change: renders the Markdown in place of the field, hides the toolbar and never opens the mention menu. |
+| `invalid` | `boolean` | `false` | false | Applies the invalid border to the editor box and sets aria-invalid on the field. |
+| `required` | `boolean` | `false` | false | Marks the field as required and sets aria-required. |
+| `mentions` | `MarkdownEditorMention[]` | `[]` | false | People the menu offers after `@`; each is `{ value, label, description?, icon?, avatar? }` and inserts `@` plus its `value`. Empty turns the menu off. |
+| `minRows` | `number` | `4` | false | Lines the empty field shows; the field grows with its content from here. |
+| `maxRows` | `number` | `12` | false | Lines the field grows to before it scrolls; `0` sets no limit. |
 
 `MarkdownEditorMention` and `MarkdownEditorProps` are exported types.
 
@@ -104,27 +104,27 @@ Attributes: the consumer `class` and `data-testid` go on the root; every other a
 
 ## v-model
 
-| Model     | Type     | Default | Emits               | Notes                                                                                    |
-| --------- | -------- | ------- | ------------------- | ---------------------------------------------------------------------------------------- |
-| `v-model` | `string` | `''`    | `update:modelValue` | The Markdown text via `defineModel`; updates on every input, toolbar action and mention. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `string` | `''` | `update:modelValue` | The Markdown text via `defineModel`; updates on every input, toolbar action and mention. |
 
 ## Events
 
-| Event            | Payload                                                                | Notes                                                                                                            |
-| ---------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Event | Payload | Notes |
+| --- | --- | --- |
 | `mention-select` | `(event: MouseEvent \| KeyboardEvent, mention: MarkdownEditorMention)` | Fires when a person is picked from the `@` menu (click, Enter or Tab), after `@value` is inserted into the text. |
 
 ## Slots
 
-| Slot     | Scope | Notes                                                                                                                                           |
-| -------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `footer` | —     | Attachments and actions on the toolbar row under the field, after the formatting buttons (an attach button, a Send button); omitted when empty. |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `footer` | — | Attachments and actions on the toolbar row under the field, after the formatting buttons (an attach button, a Send button); omitted when empty. |
 
 ## Exposed
 
-| Method                                | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `focus()`                             | Moves focus to the field (the rendered note when `readonly`), for a host that opens the composer from a "Reply" button and wants the caret ready.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Method | Notes |
+| --- | --- |
+| `focus()` | Moves focus to the field (the rendered note when `readonly`), for a host that opens the composer from a "Reply" button and wants the caret ready. |
 | `insert(text: string): Promise<void>` | Inserts `text` at the caret, or in place of the selected text, for a host that adds a token from its own control (an Insert placeholder menu, a saved reply, a snippet). It closes the `@` menu, writes through the browser's editing command so Ctrl/⌘+Z undoes it in one step, updates `v-model`, and leaves focus in the field with the caret after the inserted text. The edit runs after the current task's focus changes settle, so a menu that returns focus to its trigger on select does not take it back; the promise resolves once the text is in. Where the text goes: the field's current selection; when the field has never had focus, the end of the value. Inserted text never opens the `@` menu. Empty `text`, `disabled` (the prop or a disabled wrapping `Field`) and `readonly` resolve the promise with no change and do not move focus; so does an editor unmounted before the edit runs. |
 
 ## States
@@ -153,47 +153,47 @@ Attributes: the consumer `class` and `data-testid` go on the root; every other a
 
 ## Motion & Animations
 
-| Trigger                   | Animation / Transition                                                                                                                                                                                                                                                                  | Token  | Reduced-motion fallback         |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------- |
-| box state change (border) | `transition-colors duration-moderate-01 ease-productive-entrance`                                                                                                                                                                                                                       | inline | `motion-reduce:transition-none` |
-| Show formatting on        | Vue `Transition`: the formatting row's grid track `grid-cols-[0fr]` to `grid-cols-[1fr]` with `transition-all duration-moderate-01 ease-productive-entrance`, its content fading from `opacity-0` (`transition-opacity`, same tokens); clipped and kept on one line only while it moves | inline | `motion-reduce:transition-none` |
-| Show formatting off       | the same, back to `grid-cols-[0fr]` and `opacity-0` with `duration-fast-02 ease-productive-exit`                                                                                                                                                                                        | inline | `motion-reduce:transition-none` |
+| Trigger | Animation / Transition | Token | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| box state change (border) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
+| Show formatting on | Vue `Transition`: the formatting row's grid track `grid-cols-[0fr]` to `grid-cols-[1fr]` with `transition-all duration-moderate-01 ease-productive-entrance`, its content fading from `opacity-0` (`transition-opacity`, same tokens); clipped and kept on one line only while it moves | inline | `motion-reduce:transition-none` |
+| Show formatting off | the same, back to `grid-cols-[0fr]` and `opacity-0` with `duration-fast-02 ease-productive-exit` | inline | `motion-reduce:transition-none` |
 
 The tooltips, buttons and field it composes carry their own transitions with their `motion-reduce:` fallbacks.
 
 ## Tokens
 
-| Region                    | Token (TOKENS.md)       |
-| ------------------------- | ----------------------- |
-| gap (rows)                | `var(--spacing-xs)`     |
-| gap (toolbar buttons)     | `var(--spacing-2xs)`    |
-| actions row padding       | `var(--spacing-2xs)`    |
-| wrapped line gap (coarse) | `var(--spacing-md)`     |
-| box surface               | `var(--bg-surface)`     |
-| box surface (disabled)    | `var(--bg-disabled)`    |
-| box border                | `var(--border-input)`   |
-| box border (hover)        | `var(--border-strong)`  |
-| box border (invalid)      | `var(--danger-border)`  |
-| box shape                 | `var(--shape-control)`  |
-| box focus ring            | `var(--ring-color)`     |
-| box focus ring offset     | `var(--bg-canvas)`      |
-| separators                | `var(--border-default)` |
-| formatting group frame    | `var(--border-default)` |
-| formatting group shape    | `var(--shape-button)`   |
-| note typography           | `.text-body-xs`         |
-| note typography (coarse)  | `.text-body-md`         |
-| note padding              | `var(--spacing-sm)`     |
-| note text                 | `var(--text-default)`   |
-| note empty text           | `var(--text-muted)`     |
-| note text (disabled)      | `var(--text-disabled)`  |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| gap (rows) | `var(--spacing-xs)` |
+| gap (toolbar buttons) | `var(--spacing-2xs)` |
+| actions row padding | `var(--spacing-2xs)` |
+| wrapped line gap (coarse) | `var(--spacing-md)` |
+| box surface | `var(--bg-surface)` |
+| box surface (disabled) | `var(--bg-disabled)` |
+| box border | `var(--border-input)` |
+| box border (hover) | `var(--border-strong)` |
+| box border (invalid) | `var(--danger-border)` |
+| box shape | `var(--shape-control)` |
+| box focus ring | `var(--ring-color)` |
+| box focus ring offset | `var(--bg-canvas)` |
+| separators | `var(--border-default)` |
+| formatting group frame | `var(--border-default)` |
+| formatting group shape | `var(--shape-button)` |
+| note typography | `.text-body-xs` |
+| note typography (coarse) | `.text-body-md` |
+| note padding | `var(--spacing-sm)` |
+| note text | `var(--text-default)` |
+| note empty text | `var(--text-muted)` |
+| note text (disabled) | `var(--text-disabled)` |
 
 The field inside the box drops its own border, surface and focus ring (`border-0! bg-transparent! focus:ring-0!`, `pe-11!` to clear the Expand button), so the box draws one border and one ring (`has-[[data-slot=textarea]:focus]`) around the field and the toolbar; focusing a toolbar button draws only that button's ring. Toolbar and footer buttons are `IconButton` size `medium` (32 px). The rendered note goes through `StreamingResponse`; headings keep its sizes, and its parser shifts every heading two levels down (`#` → `h3`), so a note that starts with `# Title` never puts an `h1` or `h2` inside the host page.
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| none           | —                   | —         |
+| --- | --- | --- |
+| none | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -213,28 +213,28 @@ The field inside the box drops its own border, surface and focus ring (`border-0
 
 ## Internationalization
 
-| Key                              | English source                               | Override prop |
-| -------------------------------- | -------------------------------------------- | ------------- |
-| `markdownEditor.label`           | `Message`                                    | `ariaLabel`   |
-| `markdownEditor.toolbar`         | `Formatting`                                 | —             |
-| `markdownEditor.showFormatting`  | `Show formatting`                            | —             |
-| `markdownEditor.bold`            | `Bold`                                       | —             |
-| `markdownEditor.italic`          | `Italic`                                     | —             |
-| `markdownEditor.link`            | `Link`                                       | —             |
-| `markdownEditor.bulletedList`    | `Bulleted list`                              | —             |
-| `markdownEditor.numberedList`    | `Numbered list`                              | —             |
-| `markdownEditor.quote`           | `Quote`                                      | —             |
-| `markdownEditor.code`            | `Code`                                       | —             |
-| `markdownEditor.codeBlock`       | `Code block`                                 | —             |
-| `markdownEditor.rule`            | `Divider`                                    | —             |
-| `markdownEditor.expand`          | `Expand`                                     | —             |
-| `markdownEditor.collapse`        | `Collapse`                                   | —             |
-| `markdownEditor.shortcut`        | `{label} ({keys})`                           | —             |
-| `markdownEditor.linkPlaceholder` | `url`                                        | —             |
-| `markdownEditor.emptyTitle`      | `Nothing to preview`                         | —             |
-| `markdownEditor.previewLoading`  | `Loading preview`                            | —             |
-| `markdownEditor.mentionMenu`     | `People`                                     | —             |
-| `markdownEditor.mentionResults`  | one `{count} person`, other `{count} people` | —             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `markdownEditor.label` | `Message` | `ariaLabel` |
+| `markdownEditor.toolbar` | `Formatting` | — |
+| `markdownEditor.showFormatting` | `Show formatting` | — |
+| `markdownEditor.bold` | `Bold` | — |
+| `markdownEditor.italic` | `Italic` | — |
+| `markdownEditor.link` | `Link` | — |
+| `markdownEditor.bulletedList` | `Bulleted list` | — |
+| `markdownEditor.numberedList` | `Numbered list` | — |
+| `markdownEditor.quote` | `Quote` | — |
+| `markdownEditor.code` | `Code` | — |
+| `markdownEditor.codeBlock` | `Code block` | — |
+| `markdownEditor.rule` | `Divider` | — |
+| `markdownEditor.expand` | `Expand` | — |
+| `markdownEditor.collapse` | `Collapse` | — |
+| `markdownEditor.shortcut` | `{label} ({keys})` | — |
+| `markdownEditor.linkPlaceholder` | `url` | — |
+| `markdownEditor.emptyTitle` | `Nothing to preview` | — |
+| `markdownEditor.previewLoading` | `Loading preview` | — |
+| `markdownEditor.mentionMenu` | `People` | — |
+| `markdownEditor.mentionResults` | one `{count} person`, other `{count} people` | — |
 
 - Every key is in `en.ts`, `pt-BR.ts` and `es.ts`; a `ConfigProvider` message override replaces any of them.
 - The Ctrl key name in a tooltip comes from the shared `kbd.ctrl` key; on Apple platforms the tooltip prints ⌘.

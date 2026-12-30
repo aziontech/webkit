@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 17
 template: 2
-checksum: 57c8bc97a1d872a90ed2976360baf703736085191c86bfbd24fb29b26d7d3769
+checksum: 06fc8a837d99ed84ad9a7a81357f4756478169c2478028e2374f51cb08cb16fa
 created: 2026-11-11
 last_updated: 2026-12-30
 ---
@@ -125,21 +125,21 @@ Query mode:
 
 ## Props
 
-| Prop             | Type                                                                             | Default    | Required | JSDoc                                                                                                                                                                                                      |
-| ---------------- | -------------------------------------------------------------------------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `properties`     | `FilteringProperty[]`                                                            | `[]`       | false    | Properties the suggestions offer, with their operators and values.                                                                                                                                         |
-| `totalCount`     | `number`                                                                         | undefined  | false    | Items that match the query, announced next to the tokens. Hidden when unset.                                                                                                                               |
-| `placeholder`    | `string`                                                                         | `''`       | false    | Placeholder of the field. Empty uses the locale catalog.                                                                                                                                                   |
-| `ariaLabel`      | `string`                                                                         | `''`       | false    | Accessible name of the field. Empty uses the locale catalog.                                                                                                                                               |
-| `freeText`       | `boolean`                                                                        | `true`     | false    | Accepts typed text with no property as a free-text token.                                                                                                                                                  |
-| `disabled`       | `boolean`                                                                        | `false`    | false    | Disables the field and the tokens.                                                                                                                                                                         |
-| `mode`           | `'tokens' \| 'query'`                                                            | `'tokens'` | false    | `tokens` turns each choice into a token; `query` edits one query string.                                                                                                                                   |
-| `validate`       | `(text: string) => string`                                                       | undefined  | false    | Checks the query string in query mode: '' when valid, else the message shown under the field. Replaces the built-in check.                                                                                 |
-| `suggest`        | `(text: string, caret: number) => PropertyFilterQuerySuggestion[]`               | undefined  | false    | Suggestions for the word at the caret in query mode. Replaces the built-in field, operator, value and AND / OR suggestions.                                                                                |
-| `grouped`        | `boolean`                                                                        | `false`    | false    | Tokens mode: tokens go into groups with their own Match all / Match any; Add group starts the next one.                                                                                                    |
-| `showOperations` | `boolean`                                                                        | `true`     | false    | Shows the Match all / Match any toggle; false keeps the tokens combined with AND (a model that holds only AND conditions, such as a table's filters).                                                      |
-| `loadValues`     | `(property: FilteringProperty, text: string) => Promise<PropertyFilterOption[]>` | undefined  | false    | Fetches the values of a property for the typed text, after the operator. Replaces its `options` in the suggestions.                                                                                        |
-| `showClear`      | `boolean`                                                                        | `true`     | false    | Shows the Clear filters button and the match count beside the tokens; false while the host shows its own no-match state with the way back, so the page offers one Clear filters, not two.                  |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `properties` | `FilteringProperty[]` | `[]` | false | Properties the suggestions offer, with their operators and values. |
+| `totalCount` | `number` | undefined | false | Items that match the query, announced next to the tokens. Hidden when unset. |
+| `placeholder` | `string` | `''` | false | Placeholder of the field. Empty uses the locale catalog. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the field. Empty uses the locale catalog. |
+| `freeText` | `boolean` | `true` | false | Accepts typed text with no property as a free-text token. |
+| `disabled` | `boolean` | `false` | false | Disables the field and the tokens. |
+| `mode` | `'tokens' \| 'query'` | `'tokens'` | false | `tokens` turns each choice into a token; `query` edits one query string. |
+| `validate` | `(text: string) => string` | undefined | false | Checks the query string in query mode: '' when valid, else the message shown under the field. Replaces the built-in check. |
+| `suggest` | `(text: string, caret: number) => PropertyFilterQuerySuggestion[]` | undefined | false | Suggestions for the word at the caret in query mode. Replaces the built-in field, operator, value and AND / OR suggestions. |
+| `grouped` | `boolean` | `false` | false | Tokens mode: tokens go into groups with their own Match all / Match any; Add group starts the next one. |
+| `showOperations` | `boolean` | `true` | false | Shows the Match all / Match any toggle; false keeps the tokens combined with AND (a model that holds only AND conditions, such as a table's filters). |
+| `loadValues` | `(property: FilteringProperty, text: string) => Promise<PropertyFilterOption[]>` | undefined | false | Fetches the values of a property for the typed text, after the operator. Replaces its `options` in the suggestions. |
+| `showClear` | `boolean` | `true` | false | Shows the Clear filters button and the match count beside the tokens; false while the host shows its own no-match state with the way back, so the page offers one Clear filters, not two. |
 
 Types (from `@aziontech/ui/use-collection`): `PropertyFilterQuery = { tokens: PropertyFilterToken[]; operation: 'and' | 'or' }`; `PropertyFilterToken = { propertyKey?: string; operator: '=' | '!=' | ':' | '!:' | '^' | '!^' | '>' | '<' | '>=' | '<='; value: string }`; `FilteringProperty = { key: string; label: string; operators?: PropertyFilterOperator[]; options?: PropertyFilterOption[]; type?: 'text' | 'number' | 'date'; customValue?: boolean }`; `PropertyFilterOption = { value: string; label?: string; count?: number }`. Since v4, `PropertyFilterQuery` may carry `groups?: PropertyFilterTokenGroup[]` (`{ tokens, operation }`): each group is one condition next to the tokens, combined with the query's `operation`; `useCollection` matches it, sends it to `fetch` and keeps it in the URL (`groups` key). From `@aziontech/ui/property-filter`: `PropertyFilterQuerySuggestion = { label: string; insert: string; description?: string }` (`insert` replaces the word at the caret); `PropertyFilterSubmit = { text: string; query: PropertyFilterQuery | null }`.
 
@@ -147,21 +147,21 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 
 ## v-model
 
-| Model           | Type                  | Default                            | Emits          | Notes                                                                                                                                                       |
-| --------------- | --------------------- | ---------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
 | `v-model:query` | `PropertyFilterQuery` | `{ tokens: [], operation: 'and' }` | `update:query` | Via `defineModel('query')`. A token was added or removed, the operation changed, or all cleared. Tokens mode only. Unbound, the field keeps its own tokens. |
-| `v-model:text`  | `string`              | `''`                               | `update:text`  | Via `defineModel('text')`. The query string changed (typing, a suggestion, Escape clearing). Query mode only. Unbound, the field keeps its own text.        |
+| `v-model:text` | `string` | `''` | `update:text` | Via `defineModel('text')`. The query string changed (typing, a suggestion, Escape clearing). Query mode only. Unbound, the field keeps its own text. |
 
 ## Events
 
-| Event    | Payload                                                 | Notes                                                                                             |
-| -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Event | Payload | Notes |
+| --- | --- | --- |
 | `submit` | `(event: KeyboardEvent, payload: PropertyFilterSubmit)` | Enter with no active suggestion and a valid query; `event` is the Enter keydown. Query mode only. |
 
 ## Slots
 
-| Slot    | Scope                                                                                               | Notes                                                                                                                                                                                      |
-| ------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Slot | Scope | Notes |
+| --- | --- | --- |
 | `value` | `{ property: FilteringProperty, operator: PropertyFilterOperator, apply: (value: string) => void }` | Tokens mode. Rendered under the field, in a named `group`, once the typed text has a property marked `customValue` and an operator; `apply` adds the token and returns focus to the field. |
 
 ## States
@@ -179,38 +179,38 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 
 ## Motion & Animations
 
-| Trigger           | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| suggestions open  | `animate-popup-scale-in`                                          | semantic (150ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
-| suggestions close | `animate-popup-scale-out`                                         | semantic (110ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
-| option hover      | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| values loading    | inherits from `Spinner`                                           | inherits from `Spinner`                                | inherits from `Spinner`         |
-| strip arrow       | `animate-fade-in`                                                 | semantic                                               | `motion-reduce:animate-none`    |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| suggestions open | `animate-popup-scale-in` | semantic (150ms · cubic-bezier) | `motion-reduce:animate-none` |
+| suggestions close | `animate-popup-scale-out` | semantic (110ms · cubic-bezier) | `motion-reduce:animate-none` |
+| option hover | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
+| values loading | inherits from `Spinner` | inherits from `Spinner` | inherits from `Spinner` |
+| strip arrow | `animate-fade-in` | semantic | `motion-reduce:animate-none` |
 
 ## Tokens
 
-| Region                   | Token (TOKENS.md)                                                 |
-| ------------------------ | ----------------------------------------------------------------- |
-| suggestions surface      | `var(--bg-surface-raised)`                                        |
-| suggestions border       | `var(--border-default)`                                           |
-| suggestions shadow       | `var(--shadow-xs)`                                                |
-| active option            | `var(--bg-hover)`                                                 |
-| row fill inset (2px gap) | `border-y border-transparent bg-clip-padding`                     |
-| muted text               | `var(--text-muted)`                                               |
-| gaps                     | `var(--spacing-xs)`                                               |
-| shape                    | `var(--shape-control)`                                            |
-| group border             | `var(--border-default)`                                           |
-| group padding            | `var(--spacing-2xs)` / `var(--spacing-xs)`                        |
-| value count              | `.text-label-sm` + `var(--text-muted)`, `tabular-nums`            |
-| section heading          | `.text-label-sm` + `var(--text-muted)`                            |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| suggestions surface | `var(--bg-surface-raised)` |
+| suggestions border | `var(--border-default)` |
+| suggestions shadow | `var(--shadow-xs)` |
+| active option | `var(--bg-hover)` |
+| row fill inset (2px gap) | `border-y border-transparent bg-clip-padding` |
+| muted text | `var(--text-muted)` |
+| gaps | `var(--spacing-xs)` |
+| shape | `var(--shape-control)` |
+| group border | `var(--border-default)` |
+| group padding | `var(--spacing-2xs)` / `var(--spacing-xs)` |
+| value count | `.text-label-sm` + `var(--text-muted)`, `tabular-nums` |
+| section heading | `.text-label-sm` + `var(--text-muted)` |
 | error row icon | `var(--danger-mark)` |
-| value editor             | `var(--border-default)`, `var(--bg-surface)`, `var(--spacing-xs)` |
+| value editor | `var(--border-default)`, `var(--bg-surface)`, `var(--spacing-xs)` |
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| —              | —                   | —         |
+| --- | --- | --- |
+| — | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -232,35 +232,35 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 
 ## Internationalization
 
-| Key                                                    | English source                                                                                | Override prop |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------- |
-| `propertyFilter.label`                                 | Filter                                                                                        | `ariaLabel`   |
-| `propertyFilter.focusShortcut`                         | Focus search                                                                                  | —             |
-| `propertyFilter.placeholder`                           | Filter by property or text                                                                    | `placeholder` |
-| `propertyFilter.suggestions`                           | Suggestions                                                                                   | —             |
-| `propertyFilter.useText`                               | Use: “{text}”                                                                                 | —             |
-| `propertyFilter.properties`                            | Properties                                                                                    | —             |
-| `propertyFilter.values`                                | Values                                                                                        | —             |
-| `propertyFilter.tokens`                                | Applied filters                                                                               | —             |
-| `propertyFilter.previous`                              | Previous filters                                                                              | —             |
-| `propertyFilter.next`                                  | Next filters                                                                                  | —             |
-| `propertyFilter.operation`                             | Combine filters                                                                               | —             |
-| `propertyFilter.matchAll` / `matchAny`                 | Match all / Match any                                                                         | —             |
-| `propertyFilter.and` / `or`                            | and / or                                                                                      | —             |
-| `propertyFilter.clear`                                 | Clear filters                                                                                 | —             |
-| `propertyFilter.matches`                               | {count} match / {count} matches (plural)                                                      | —             |
-| `propertyFilter.equals` … `lessOrEqual`                | operator names (Equals, Contains, …)                                                          | —             |
-| `propertyFilter.equality` / `comparison` / `textMatch` | Equality / Comparison / Text match (operator groups)                                          | —             |
-| `propertyFilter.addGroup` / `newGroup`                 | Add group / New group                                                                         | —             |
-| `propertyFilter.group`                                 | Filter group {index}                                                                          | —             |
-| `propertyFilter.groupOperation`                        | Combine filters in group {index}                                                              | —             |
-| `propertyFilter.loadingValues` / `valuesError`         | Loading values / Could not load values                                                        | —             |
-| `propertyFilter.valueEditor`                           | Value of {property}                                                                           | —             |
-| `propertyFilter.queryLabel`                            | Query                                                                                         | `ariaLabel`   |
-| `propertyFilter.queryPlaceholder`                      | Type a query, for example status = Active AND requests > 10                                   | `placeholder` |
-| `propertyFilter.queryFields`                           | Fields                                                                                        | —             |
-| `propertyFilter.queryAll` / `queryAny`                 | Every condition matches / Any condition matches (AND / OR)                                    | —             |
-| `propertyFilter.unknownField` … `unclosedQuote`        | the built-in check messages (`{field}`, `{operator}`, `{word}`, `{connective}`, `{position}`) | `validate`    |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `propertyFilter.label` | Filter | `ariaLabel` |
+| `propertyFilter.focusShortcut` | Focus search | — |
+| `propertyFilter.placeholder` | Filter by property or text | `placeholder` |
+| `propertyFilter.suggestions` | Suggestions | — |
+| `propertyFilter.useText` | Use: “{text}” | — |
+| `propertyFilter.properties` | Properties | — |
+| `propertyFilter.values` | Values | — |
+| `propertyFilter.tokens` | Applied filters | — |
+| `propertyFilter.previous` | Previous filters | — |
+| `propertyFilter.next` | Next filters | — |
+| `propertyFilter.operation` | Combine filters | — |
+| `propertyFilter.matchAll` / `matchAny` | Match all / Match any | — |
+| `propertyFilter.and` / `or` | and / or | — |
+| `propertyFilter.clear` | Clear filters | — |
+| `propertyFilter.matches` | {count} match / {count} matches (plural) | — |
+| `propertyFilter.equals` … `lessOrEqual` | operator names (Equals, Contains, …) | — |
+| `propertyFilter.equality` / `comparison` / `textMatch` | Equality / Comparison / Text match (operator groups) | — |
+| `propertyFilter.addGroup` / `newGroup` | Add group / New group | — |
+| `propertyFilter.group` | Filter group {index} | — |
+| `propertyFilter.groupOperation` | Combine filters in group {index} | — |
+| `propertyFilter.loadingValues` / `valuesError` | Loading values / Could not load values | — |
+| `propertyFilter.valueEditor` | Value of {property} | — |
+| `propertyFilter.queryLabel` | Query | `ariaLabel` |
+| `propertyFilter.queryPlaceholder` | Type a query, for example status = Active AND requests > 10 | `placeholder` |
+| `propertyFilter.queryFields` | Fields | — |
+| `propertyFilter.queryAll` / `queryAny` | Every condition matches / Any condition matches (AND / OR) | — |
+| `propertyFilter.unknownField` … `unclosedQuote` | the built-in check messages (`{field}`, `{operator}`, `{word}`, `{connective}`, `{position}`) | `validate` |
 
 - Formatting: value counts use `Intl.NumberFormat` of the active locale; the match count goes through the plural rules and number format of the active locale (`Intl.PluralRules`, `Intl.NumberFormat`).
 

@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: b0bebe5b2efdf62c0b092528907edead2c6f6c42a9c51de49d7ef43f4732bd67
+checksum: 3279a183ecc484ad85d8a377986058db217577af502f6be933c9db552699899e
 created: 2026-11-15
 last_updated: 2026-12-30
 ---
@@ -127,40 +127,40 @@ An editable, spreadsheet-like grid: rows of records and typed columns where peop
 
 ## Props
 
-| Prop                | Type               | Default | Required | JSDoc                                                                                                                              |
-| ------------------- | ------------------ | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `columns`           | `DataGridColumn[]` | `[]`    | false    | Columns in order: `{ id, header, type?, options?, editable?, width?, minWidth?, align? }`; `type` picks the editor (default text). |
-| `rowKey`            | `string`           | `'id'`  | false    | Field used as the stable row id (cursor, selection and edits follow it).                                                           |
-| `selectable`        | `boolean`          | `false` | false    | Adds a leading checkbox column with Select all.                                                                                    |
-| `frozenFirstColumn` | `boolean`          | `false` | false    | Pins the first data column to the inline start edge while the grid scrolls sideways.                                               |
-| `readonly`          | `boolean`          | `false` | false    | No cell can be edited; the cursor, range selection and copy still work.                                                            |
-| `maxHeight`         | `string`           | `''`    | false    | Max height (CSS length) of the scrolling viewport; the header stays on top.                                                        |
-| `ariaLabel`         | `string`           | `''`    | false    | Accessible name of the grid when no visible heading names it.                                                                      |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `columns` | `DataGridColumn[]` | `[]` | false | Columns in order: `{ id, header, type?, options?, editable?, width?, minWidth?, align? }`; `type` picks the editor (default text). |
+| `rowKey` | `string` | `'id'` | false | Field used as the stable row id (cursor, selection and edits follow it). |
+| `selectable` | `boolean` | `false` | false | Adds a leading checkbox column with Select all. |
+| `frozenFirstColumn` | `boolean` | `false` | false | Pins the first data column to the inline start edge while the grid scrolls sideways. |
+| `readonly` | `boolean` | `false` | false | No cell can be edited; the cursor, range selection and copy still work. |
+| `maxHeight` | `string` | `''` | false | Max height (CSS length) of the scrolling viewport; the header stays on top. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the grid when no visible heading names it. |
 
 `DataGridColumn` = `{ id: string; header: string; type?: DataGridColumnType; options?: { label: string; value: string | number }[]; editable?: boolean; width?: number; minWidth?: number; align?: 'start' | 'end' }`, `DataGridColumnType` = `'text' | 'number' | 'boolean' | 'select'`. `DataGridColumnAlign` = `'start' | 'end'`. `width` (px) is the starting width (160 when unset); every header carries a resize handle that drags the width between `minWidth` (64 when unset) and 960 px. The component is generic over its row (`generic="TRow extends object"`), inferred from `v-model`.
 
 ## v-model
 
-| Model                   | Type       | Default | Emits                 | Notes                                                                                                                                                         |
-| ----------------------- | ---------- | ------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model`               | `TRow[]`   | `[]`    | `update:modelValue`   | The rows. A committed edit writes a new array with a copy of the edited row; a paste writes one new array for the whole block, copying only the changed rows. |
-| `v-model:selected-keys` | `string[]` | `[]`    | `update:selectedKeys` | Keys of the selected rows, read from `rowKey` (the same shape as DataTable's `selectedKeys`). Space on the checkbox column and Select all change it.          |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `TRow[]` | `[]` | `update:modelValue` | The rows. A committed edit writes a new array with a copy of the edited row; a paste writes one new array for the whole block, copying only the changed rows. |
+| `v-model:selected-keys` | `string[]` | `[]` | `update:selectedKeys` | Keys of the selected rows, read from `rowKey` (the same shape as DataTable's `selectedKeys`). Space on the checkbox column and Select all change it. |
 
 ## Events
 
-| Event        | Payload                                  | Notes                                                                                                                                                                          |
-| ------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `change`     | `(event: Event, edit: DataGridCellEdit)` | A cell edit was committed (Enter, Tab, blur, a toggle), or once per changed cell of a paste (`event` is the `ClipboardEvent`); `edit` is `{ row, columnId, value, previous }`. |
-| `row-add`    | `(event: Event)`                         | The `add` function of the toolbar slot ran; the app appends a row to the `v-model`.                                                                                            |
-| `row-remove` | `(event: Event, rows: TRow[])`           | The `remove` function of the toolbar slot ran with rows selected; the app removes them from the `v-model`.                                                                     |
-| `copy`       | `(event: ClipboardEvent, text: string)`  | Ctrl+C or Cmd+C copied the selected cell range as tab-separated text (rows by line), written to the clipboard through the `copy` event's `clipboardData`.                      |
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `change` | `(event: Event, edit: DataGridCellEdit)` | A cell edit was committed (Enter, Tab, blur, a toggle), or once per changed cell of a paste (`event` is the `ClipboardEvent`); `edit` is `{ row, columnId, value, previous }`. |
+| `row-add` | `(event: Event)` | The `add` function of the toolbar slot ran; the app appends a row to the `v-model`. |
+| `row-remove` | `(event: Event, rows: TRow[])` | The `remove` function of the toolbar slot ran with rows selected; the app removes them from the `v-model`. |
+| `copy` | `(event: ClipboardEvent, text: string)` | Ctrl+C or Cmd+C copied the selected cell range as tab-separated text (rows by line), written to the clipboard through the `copy` event's `clipboardData`. |
 
 ## Slots
 
-| Slot      | Scope                                                                                                          | Notes                                                                                       |
-| --------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Slot | Scope | Notes |
+| --- | --- | --- |
 | `toolbar` | `{ selectedRows: TRow[]; selectedCount: number; add: (event: Event) => void; remove: (event: Event) => void }` | Action band above the grid (add and delete buttons); `add` and `remove` emit the row hooks. |
-| `empty`   | —                                                                                                              | Shown in place of the rows when there are none. Replaces `ListState`'s empty state.         |
+| `empty` | — | Shown in place of the rows when there are none. Replaces `ListState`'s empty state. |
 
 ## States
 
@@ -175,32 +175,32 @@ An editable, spreadsheet-like grid: rows of records and typed columns where peop
 
 ## Motion & Animations
 
-| Trigger                 | Animation / Transition                                            | Token  | Reduced-motion fallback         |
-| ----------------------- | ----------------------------------------------------------------- | ------ | ------------------------------- |
+| Trigger | Animation / Transition | Token | Reduced-motion fallback |
+| --- | --- | --- | --- |
 | row hover / cell select | `transition-colors duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                         | Token (TOKENS.md)             |
-| ------------------------------ | ----------------------------- |
-| surface                        | `var(--bg-surface)`           |
-| scroll cue (edge fade)         | `var(--bg-surface)`           |
-| header surface                 | `var(--bg-surface-raised)`    |
-| header typography              | `.text-label-sm`              |
-| cell typography                | `.text-body-sm`               |
-| invalid message typography     | `.text-label-sm`              |
-| text                           | `var(--text-default)`         |
-| text muted (header, read-only) | `var(--text-muted)`           |
-| divider                        | `var(--border-default)`       |
-| divider width                  | `var(--border-width-default)` |
-| invalid ring and message edge  | `var(--danger-border)`        |
-| row hover                      | `var(--bg-canvas)`            |
-| selected cells / rows          | `var(--bg-selected)`          |
-| active cell and focus ring     | `var(--ring-color)`           |
-| cell padding x                 | `var(--spacing-sm)`           |
-| gap                            | `var(--spacing-xs)`           |
-| message padding / offset       | `var(--spacing-2xs)`          |
-| shape (frame, editor)          | `var(--shape-control)`        |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| surface | `var(--bg-surface)` |
+| scroll cue (edge fade) | `var(--bg-surface)` |
+| header surface | `var(--bg-surface-raised)` |
+| header typography | `.text-label-sm` |
+| cell typography | `.text-body-sm` |
+| invalid message typography | `.text-label-sm` |
+| text | `var(--text-default)` |
+| text muted (header, read-only) | `var(--text-muted)` |
+| divider | `var(--border-default)` |
+| divider width | `var(--border-width-default)` |
+| invalid ring and message edge | `var(--danger-border)` |
+| row hover | `var(--bg-canvas)` |
+| selected cells / rows | `var(--bg-selected)` |
+| active cell and focus ring | `var(--ring-color)` |
+| cell padding x | `var(--spacing-sm)` |
+| gap | `var(--spacing-xs)` |
+| message padding / offset | `var(--spacing-2xs)` |
+| shape (frame, editor) | `var(--shape-control)` |
 
 Fixed sizes: cell and header height `--height-row-lg` (40 px), `--height-touch` (44 px) on touch screens; the selection column 40 px; column width 160 px by default, 64–960 px when resized, 16 px per resize key press; the resize hit area `w-6` (24 px), `pointer-coarse:w-11` (44 px), centred on the column edge (`-end-3`), its visible rule `after:w-px` inset `after:inset-y-2`; stacking `z-1` (frozen cells, resize handle), `z-2` (sticky header), `z-3` (invalid message).
 
@@ -227,20 +227,20 @@ _none_
 
 ## Internationalization
 
-| Key                         | English source                                                                         | Override prop |
-| --------------------------- | -------------------------------------------------------------------------------------- | ------------- |
-| `dataGrid.selectAll`        | `Select all rows`                                                                      | —             |
-| `dataGrid.selectRow`        | `Select row {row}`                                                                     | —             |
-| `dataGrid.resize`           | `Resize {column}`                                                                      | —             |
-| `dataGrid.invalidNumber`    | `Enter a number`                                                                       | —             |
-| `dataGrid.emptyTitle`       | `No rows yet`                                                                          | `empty` slot  |
-| `dataGrid.emptyDescription` | `Add a row to start editing.`                                                          | `empty` slot  |
-| `dataGrid.pasted`           | `Pasted {count} cells` (plural: `Pasted {count} cell`)                                 | —             |
-| `dataGrid.pastedSkipped`    | `Pasted {count} cells, {skippedCells}` (plural: `Pasted {count} cell, {skippedCells}`) | —             |
-| `dataGrid.skipped`          | `{count} skipped` (fills `{skippedCells}`; `{skipped}` is the bare number)             | —             |
-| `dataGrid.pasteReadonly`    | `Read-only, nothing pasted`                                                            | —             |
-| `dataGrid.true`             | `Yes`                                                                                  | —             |
-| `dataGrid.false`            | `No`                                                                                   | —             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `dataGrid.selectAll` | `Select all rows` | — |
+| `dataGrid.selectRow` | `Select row {row}` | — |
+| `dataGrid.resize` | `Resize {column}` | — |
+| `dataGrid.invalidNumber` | `Enter a number` | — |
+| `dataGrid.emptyTitle` | `No rows yet` | `empty` slot |
+| `dataGrid.emptyDescription` | `Add a row to start editing.` | `empty` slot |
+| `dataGrid.pasted` | `Pasted {count} cells` (plural: `Pasted {count} cell`) | — |
+| `dataGrid.pastedSkipped` | `Pasted {count} cells, {skippedCells}` (plural: `Pasted {count} cell, {skippedCells}`) | — |
+| `dataGrid.skipped` | `{count} skipped` (fills `{skippedCells}`; `{skipped}` is the bare number) | — |
+| `dataGrid.pasteReadonly` | `Read-only, nothing pasted` | — |
+| `dataGrid.true` | `Yes` | — |
+| `dataGrid.false` | `No` | — |
 
 - Formatting: `number` cells render with `Intl.NumberFormat` in the locale of the nearest `ConfigProvider`; the editor and the copied text use the raw number. Strings come from the locale catalog through `useTranslate` (`dataGrid` group).
 

@@ -3,11 +3,11 @@ name: conversation-history
 category: ai
 structure: monolithic
 status: implemented
-checksum: dd22729cf097ec4b3dab9e4ec45f0c7b4c4b88dbb1accac779b375cd7d18ef70
+checksum: 983efc5cffeebc59192409b108c495dd691fbf5074f8fe0c4ec1aa8ca7e48ef5
 spec_version: 24
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # ConversationHistory — Component Spec
@@ -78,62 +78,62 @@ The chat list of an assistant, in a side panel or a `Drawer` on phones: rows gro
 
 ## Props
 
-| Prop               | Type                                                                | Default     | Required | JSDoc                                                                                                                            |
-| ------------------ | ------------------------------------------------------------------- | ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `items`            | `ConversationHistoryItem[]`                                         | `[]`        | false    | Conversations, any order; sorted newest first in their group or project.                                                         |
-| `projects`         | `ConversationHistoryProject[]`                                      | `[]`        | false    | Projects shown in a Projects section above Recents; empty keeps the plain groups.                                                |
-| `now`              | `string \| number \| Date`                                          | `undefined` | false    | Reference time for groups and ages. Empty uses the nearest ConfigProvider now, then the current time.                            |
-| `removable`        | `boolean`                                                           | `false`     | false    | Lets each row be deleted (emits `remove`): a Delete button, or Delete in the row menu when `itemActions` is set.                 |
-| `creatable`        | `boolean`                                                           | `false`     | false    | Shows New chat (a row, or a toolbar button with `showToolbar`) that emits `create`.                                              |
-| `projectCreatable` | `boolean`                                                           | `false`     | false    | Shows New project (in the Projects header, or the toolbar) that emits `project-create`.                                          |
-| `searchable`       | `boolean`                                                           | `false`     | false    | Shows a search field that hides conversations whose title does not contain the typed text.                                       |
-| `showToolbar`      | `boolean`                                                           | `false`     | false    | Shows a top toolbar: a Search button that emits `search-open`, then New project and New chat as icon buttons.                    |
-| `itemActions`      | `('pin' \| 'rename' \| 'share' \| 'lock' \| 'move' \| 'archive')[]` | `[]`        | false    | Row actions: a Pin button and a More menu on each row; `move` needs `projects`.                                                  |
-| `projectActions`   | `('pin' \| 'settings' \| 'remove' \| 'chat-create')[]`              | `[]`        | false    | Project row actions: a More menu (pin, settings, remove) and a New chat button (`chat-create`).                                  |
-| `groupBy`          | `'date' \| 'status'`                                                | `'date'`    | false    | Groups chats outside projects by last activity, or into Working (`status: 'running'`) and Settled (the rest and archived chats). |
-| `showTime`         | `boolean`                                                           | `false`     | false    | Shows each chat's age (`10m`, `15h`, `3d`) at the end of its row.                                                                |
-| `loading`          | `boolean`                                                           | `false`     | false    | Shows placeholder rows while the history loads.                                                                                  |
-| `error`            | `string`                                                            | `''`        | false    | Message of a failed load, shown in a danger state in place of the conversations. Empty shows the conversations.                  |
-| `ariaLabel`        | `string`                                                            | `''`        | false    | Accessible name of the list. Empty uses the locale catalog (`Conversation history`).                                             |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `items` | `ConversationHistoryItem[]` | `[]` | false | Conversations, any order; sorted newest first in their group or project. |
+| `projects` | `ConversationHistoryProject[]` | `[]` | false | Projects shown in a Projects section above Recents; empty keeps the plain groups. |
+| `now` | `string \| number \| Date` | `undefined` | false | Reference time for groups and ages. Empty uses the nearest ConfigProvider now, then the current time. |
+| `removable` | `boolean` | `false` | false | Lets each row be deleted (emits `remove`): a Delete button, or Delete in the row menu when `itemActions` is set. |
+| `creatable` | `boolean` | `false` | false | Shows New chat (a row, or a toolbar button with `showToolbar`) that emits `create`. |
+| `projectCreatable` | `boolean` | `false` | false | Shows New project (in the Projects header, or the toolbar) that emits `project-create`. |
+| `searchable` | `boolean` | `false` | false | Shows a search field that hides conversations whose title does not contain the typed text. |
+| `showToolbar` | `boolean` | `false` | false | Shows a top toolbar: a Search button that emits `search-open`, then New project and New chat as icon buttons. |
+| `itemActions` | `('pin' \| 'rename' \| 'share' \| 'lock' \| 'move' \| 'archive')[]` | `[]` | false | Row actions: a Pin button and a More menu on each row; `move` needs `projects`. |
+| `projectActions` | `('pin' \| 'settings' \| 'remove' \| 'chat-create')[]` | `[]` | false | Project row actions: a More menu (pin, settings, remove) and a New chat button (`chat-create`). |
+| `groupBy` | `'date' \| 'status'` | `'date'` | false | Groups chats outside projects by last activity, or into Working (`status: 'running'`) and Settled (the rest and archived chats). |
+| `showTime` | `boolean` | `false` | false | Shows each chat's age (`10m`, `15h`, `3d`) at the end of its row. |
+| `loading` | `boolean` | `false` | false | Shows placeholder rows while the history loads. |
+| `error` | `string` | `''` | false | Message of a failed load, shown in a danger state in place of the conversations. Empty shows the conversations. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the list. Empty uses the locale catalog (`Conversation history`). |
 
 Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the group, the order and the age), and optional `projectId` (files it under that project), `pinned` (Pinned group on top), `archived` (hidden by date; under Settled by status), `locked` (lock glyph, Unlock in the menu), `status` (`'running' | 'success' | 'error'`, `ConversationHistoryStatus`: running shows a `Spinner`, error a danger mark), `tag` (a short `Tag` before the title), `tagSeverity` and `tagIcon` (that tag's colour meaning and glyph, such as `danger` and `az az-bug` for a bug; neutral and no glyph when unset), `description` (a second line), `branch` (the branch the chat works on, first on the second line after an `az-git-branch` glyph) and `pullRequests` (`ConversationHistoryPullRequest[]`: `title`, `repository`, `number`, and optional `href`, `state` `'open' | 'merged' | 'closed'` (`ConversationHistoryPullRequestState`, default `open`), `additions`, `deletions`). These are optional fields of the item type; no prop, event, slot or model changes. A project (`ConversationHistoryProject`) has `id`, `title` and optional `pinned` (listed first).
 
 ## v-model
 
-| Model                     | Type                                                    | Default                  | Emits                    | Notes                                                                                                |
-| ------------------------- | ------------------------------------------------------- | ------------------------ | ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `v-model`                 | `string \| null`                                        | `null`                   | `update:modelValue`      | Id of the open conversation; its row is `aria-current="page"`.                                       |
-| `v-model:openKeys`        | `string[]`                                              | `[]`                     | `update:openKeys`        | Ids of the expanded projects.                                                                        |
-| `v-model:projectsOpen`    | `boolean`                                               | `true`                   | `update:projectsOpen`    | Whether the Projects section is expanded.                                                            |
-| `v-model:projectSort`     | `'recent' \| 'name'` (`ConversationHistoryProjectSort`) | `'recent'`               | `update:projectSort`     | Project order from the Organize menu: by newest chat (empty projects last) or by name; pinned first. |
-| `v-model:openSectionKeys` | `string[]`                                              | `['recents', 'working']` | `update:openSectionKeys` | Expanded sections, of `recents`, `working`, `settled` (`ConversationHistorySection`).                |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `string \| null` | `null` | `update:modelValue` | Id of the open conversation; its row is `aria-current="page"`. |
+| `v-model:openKeys` | `string[]` | `[]` | `update:openKeys` | Ids of the expanded projects. |
+| `v-model:projectsOpen` | `boolean` | `true` | `update:projectsOpen` | Whether the Projects section is expanded. |
+| `v-model:projectSort` | `'recent' \| 'name'` (`ConversationHistoryProjectSort`) | `'recent'` | `update:projectSort` | Project order from the Organize menu: by newest chat (empty projects last) or by name; pinned first. |
+| `v-model:openSectionKeys` | `string[]` | `['recents', 'working']` | `update:openSectionKeys` | Expanded sections, of `recents`, `working`, `settled` (`ConversationHistorySection`). |
 
 ## Events
 
-| Event                   | Payload                                                                     | When                                                                                                 |
-| ----------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `remove`                | `(event: MouseEvent \| KeyboardEvent, id: string)`                          | Delete chosen on a row (with `removable`).                                                           |
-| `create`                | `(event: MouseEvent)`                                                       | New chat pressed (with `creatable`).                                                                 |
-| `project-create`        | `(event: MouseEvent)`                                                       | New project pressed (with `projectCreatable`).                                                       |
-| `search-open`           | `(event: MouseEvent \| KeyboardEvent)`                                      | The toolbar Search button pressed, or ⌘K / Ctrl+K (with `showToolbar`).                              |
-| `item-pin`              | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Pin or Unpin chosen; flip `item.pinned`.                                                             |
-| `item-rename`           | `(event: KeyboardEvent \| FocusEvent, payload: { item; title: string })`    | A new title saved from the inline rename field (Enter or blur; Escape cancels).                      |
-| `item-share`            | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Share chosen.                                                                                        |
-| `item-lock`             | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Lock or Unlock chosen; flip `item.locked`.                                                           |
-| `item-move`             | `(event: MouseEvent \| KeyboardEvent, payload: { item; project })`          | A project chosen in Move to project; set `item.projectId`.                                           |
-| `item-archive`          | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Archive or Unarchive chosen; flip `item.archived`.                                                   |
-| `project-pin`           | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Pin or Unpin project chosen; flip `project.pinned`.                                                  |
-| `project-settings-open` | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Project settings chosen.                                                                             |
-| `project-remove`        | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Delete project chosen.                                                                               |
-| `project-chat-create`   | `(event: MouseEvent, project: ConversationHistoryProject)`                  | New chat in project pressed.                                                                         |
-| `retry`                 | `(event: MouseEvent)`                                                       | Try again pressed in the failed state (always shown, as in every list); the app reloads the history. |
+| Event | Payload | When |
+| --- | --- | --- |
+| `remove` | `(event: MouseEvent \| KeyboardEvent, id: string)` | Delete chosen on a row (with `removable`). |
+| `create` | `(event: MouseEvent)` | New chat pressed (with `creatable`). |
+| `project-create` | `(event: MouseEvent)` | New project pressed (with `projectCreatable`). |
+| `search-open` | `(event: MouseEvent \| KeyboardEvent)` | The toolbar Search button pressed, or ⌘K / Ctrl+K (with `showToolbar`). |
+| `item-pin` | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)` | Pin or Unpin chosen; flip `item.pinned`. |
+| `item-rename` | `(event: KeyboardEvent \| FocusEvent, payload: { item; title: string })` | A new title saved from the inline rename field (Enter or blur; Escape cancels). |
+| `item-share` | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)` | Share chosen. |
+| `item-lock` | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)` | Lock or Unlock chosen; flip `item.locked`. |
+| `item-move` | `(event: MouseEvent \| KeyboardEvent, payload: { item; project })` | A project chosen in Move to project; set `item.projectId`. |
+| `item-archive` | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)` | Archive or Unarchive chosen; flip `item.archived`. |
+| `project-pin` | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Pin or Unpin project chosen; flip `project.pinned`. |
+| `project-settings-open` | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Project settings chosen. |
+| `project-remove` | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Delete project chosen. |
+| `project-chat-create` | `(event: MouseEvent, project: ConversationHistoryProject)` | New chat in project pressed. |
+| `retry` | `(event: MouseEvent)` | Try again pressed in the failed state (always shown, as in every list); the app reloads the history. |
 
 ## Slots
 
-| Slot           | Scope                               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| -------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `item`         | `{ item: ConversationHistoryItem }` | Replaces a chat row's tag, title, branch and description; the row keeps its button, its pull requests and actions.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `item-meta`    | `{ item: ConversationHistoryItem }` | Replaces the end of a chat row (age, lock, status).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `item` | `{ item: ConversationHistoryItem }` | Replaces a chat row's tag, title, branch and description; the row keeps its button, its pull requests and actions. |
+| `item-meta` | `{ item: ConversationHistoryItem }` | Replaces the end of a chat row (age, lock, status). |
 | `item-actions` | `{ item: ConversationHistoryItem }` | Replaces the row actions (Pin, More, Delete) with the app's own controls, outside the row button; they show like the built-in actions. The row content keeps its place while they show; set `--conversation-history-item-actions-width` on the list to make the row end that wide while they show (default: the row's own end padding, so nothing moves). On a row of several lines, set `--conversation-history-item-actions-top` to the centre of its first line so the actions sit on that line (default: the middle of the row). |
 
 ## States
@@ -155,35 +155,35 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 
 ## Motion & Animations
 
-| Trigger                    | Animation / Transition              | Token                                           | Reduced-motion fallback         |
-| -------------------------- | ----------------------------------- | ----------------------------------------------- | ------------------------------- |
-| row hover / focus / active | background colour                   | `transition-colors` (the `SidebarMenuItem` row) | `motion-reduce:transition-none` |
-| row hover / focus          | row actions fade in (fine pointers) | `duration-fast-02 ease-productive-entrance`     | `motion-reduce:transition-none` |
-| pull requests hover / open | background and text colour          | `transition-colors`                             | `motion-reduce:transition-none` |
-| pull request row hover     | background colour                   | `transition-colors`                             | `motion-reduce:transition-none` |
-| section header hover       | background and text colour          | `transition-colors` (the `SidebarMenuItem` row) | `motion-reduce:transition-none` |
+| Trigger | Animation / Transition | Token | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| row hover / focus / active | background colour | `transition-colors` (the `SidebarMenuItem` row) | `motion-reduce:transition-none` |
+| row hover / focus | row actions fade in (fine pointers) | `duration-fast-02 ease-productive-entrance` | `motion-reduce:transition-none` |
+| pull requests hover / open | background and text colour | `transition-colors` | `motion-reduce:transition-none` |
+| pull request row hover | background colour | `transition-colors` | `motion-reduce:transition-none` |
+| section header hover | background and text colour | `transition-colors` (the `SidebarMenuItem` row) | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                 | Token                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| group label            | `--height-row-md`, `var(--spacing-sm)` inline padding, `.text-label-sm`, `var(--text-muted)`                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| section header         | the row below with `.text-label-sm`, `var(--text-muted)`; `var(--bg-hover)` and `var(--text-default)` on hover                                                                                                                                                                                                                                                                                                                                                                                                           |
-| project row, New chat  | a 32 px icon box (`var(--spacing-2xs)` start padding), a 16 px glyph in `var(--text-muted)`; project chats indent `var(--spacing-md)`                                                                                                                                                                                                                                                                                                                                                                                    |
-| row                    | `--height-row-md`, `--height-touch`, padding `var(--spacing-xs)` end, `var(--spacing-2xs)` block, `var(--spacing-sm)` start, `.text-label-md`, `var(--text-default)`, `var(--bg-hover)`, `var(--bg-selected)`, `var(--shape-control)`, ring `var(--ring-color)` 2 px offset 2 px `var(--bg-canvas)`                                                                                                                                                                                                                         |
-| rich row               | `--height-row-xl`, `var(--spacing-xs)` block padding; description `.text-body-xs` `var(--text-muted)`; age `.text-label-sm` `var(--text-muted)`; tag `Tag` `size="small"`, `severity` from `tagSeverity` (default `neutral`) and its glyph from `tagIcon`                                                                                                                                                                                                                                                                       |
-| actions, toolbar       | `IconButton` `variant="ghost"`, `small` on rows, `medium` beside the `SearchTrigger`; menus `DropdownMenu`; danger items `var(--text-danger)`; tooltips `Tooltip` (`var(--bg-contrast)`, `var(--text-contrast)`)                                                                                                                                                                                                                                                                                                         |
-| second line            | `.text-body-xs`, `var(--text-muted)`, `var(--spacing-2xs)` gap; branch glyph `az-git-branch`                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| pull requests          | trigger `.text-label-sm` `var(--text-muted)`, `var(--spacing-2xs)` padding and gap, `var(--shape-control)`, `var(--bg-mask)` and `var(--text-default)` on hover and open; list rows `.text-label-md` title over `.text-body-xs` `var(--text-muted)`, `var(--spacing-xs)` padding, `var(--bg-hover)` on hover; state `var(--success-mark)`, `var(--info-mark)`, `var(--danger-mark)`; diff `+additions` `var(--text-default)` beside a `var(--success-mark)` dot, `−deletions` `var(--text-danger)`; touch hit area 44 px |
-| list                   | `w-full`, `min-w-48` (12rem), `min-h-full`                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| search, rename         | `Input`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| empty, error, no match | `ListState` `size="medium"` (its `EmptyState` `size="small"`, `severity="danger"` for the error)                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Region | Token |
+| --- | --- |
+| group label | `--height-row-md`, `var(--spacing-sm)` inline padding, `.text-label-sm`, `var(--text-muted)` |
+| section header | the row below with `.text-label-sm`, `var(--text-muted)`; `var(--bg-hover)` and `var(--text-default)` on hover |
+| project row, New chat | a 32 px icon box (`var(--spacing-2xs)` start padding), a 16 px glyph in `var(--text-muted)`; project chats indent `var(--spacing-md)` |
+| row | `--height-row-md`, `--height-touch`, padding `var(--spacing-xs)` end, `var(--spacing-2xs)` block, `var(--spacing-sm)` start, `.text-label-md`, `var(--text-default)`, `var(--bg-hover)`, `var(--bg-selected)`, `var(--shape-control)`, ring `var(--ring-color)` 2 px offset 2 px `var(--bg-canvas)` |
+| rich row | `--height-row-xl`, `var(--spacing-xs)` block padding; description `.text-body-xs` `var(--text-muted)`; age `.text-label-sm` `var(--text-muted)`; tag `Tag` `size="small"`, `severity` from `tagSeverity` (default `neutral`) and its glyph from `tagIcon` |
+| actions, toolbar | `IconButton` `variant="ghost"`, `small` on rows, `medium` beside the `SearchTrigger`; menus `DropdownMenu`; danger items `var(--text-danger)`; tooltips `Tooltip` (`var(--bg-contrast)`, `var(--text-contrast)`) |
+| second line | `.text-body-xs`, `var(--text-muted)`, `var(--spacing-2xs)` gap; branch glyph `az-git-branch` |
+| pull requests | trigger `.text-label-sm` `var(--text-muted)`, `var(--spacing-2xs)` padding and gap, `var(--shape-control)`, `var(--bg-mask)` and `var(--text-default)` on hover and open; list rows `.text-label-md` title over `.text-body-xs` `var(--text-muted)`, `var(--spacing-xs)` padding, `var(--bg-hover)` on hover; state `var(--success-mark)`, `var(--info-mark)`, `var(--danger-mark)`; diff `+additions` `var(--text-default)` beside a `var(--success-mark)` dot, `−deletions` `var(--text-danger)`; touch hit area 44 px |
+| list | `w-full`, `min-w-48` (12rem), `min-h-full` |
+| search, rename | `Input` |
+| empty, error, no match | `ListState` `size="medium"` (its `EmptyState` `size="small"`, `severity="danger"` for the error) |
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| --- | --- | --- |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -200,67 +200,67 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 
 ## Internationalization
 
-| Key                                      | English source                                                                             | Override prop |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------ | ------------- |
-| `conversationHistory.label`              | `Conversation history`                                                                     | `ariaLabel`   |
-| `conversationHistory.today`              | `Today`                                                                                    | —             |
-| `conversationHistory.yesterday`          | `Yesterday`                                                                                | —             |
-| `conversationHistory.previous7`          | `Previous 7 days`                                                                          | —             |
-| `conversationHistory.previous30`         | `Previous 30 days`                                                                         | —             |
-| `conversationHistory.older`              | `Older`                                                                                    | —             |
-| `conversationHistory.emptyTitle`         | `No conversations yet`                                                                     | —             |
-| `conversationHistory.emptyDescription`   | `Your chats with the assistant appear here after you ask it something.`                    | —             |
-| `conversationHistory.errorTitle`         | `Could not load the conversations`                                                         | —             |
-| `conversationHistory.delete`             | `Delete {title}`                                                                           | —             |
-| `conversationHistory.newChat`            | `New chat`                                                                                 | —             |
-| `conversationHistory.search`             | `Search conversations`                                                                     | —             |
-| `conversationHistory.noMatch`            | `No conversations match “{query}”.`                                                        | —             |
-| `conversationHistory.projects`           | `Projects`                                                                                 | —             |
-| `conversationHistory.recents`            | `Recents`                                                                                  | —             |
-| `conversationHistory.newProject`         | `New project`                                                                              | —             |
-| `conversationHistory.organizeProjects`   | `Organize projects`                                                                        | —             |
-| `conversationHistory.sortBy`             | `Sort by`                                                                                  | —             |
-| `conversationHistory.sortRecent`         | `Recent activity`                                                                          | —             |
-| `conversationHistory.sortName`           | `Name`                                                                                     | —             |
-| `conversationHistory.projectEmptyTitle`  | `No chats in this project yet.`                                                            | —             |
-| `conversationHistory.pinned`             | `Pinned`                                                                                   | —             |
-| `conversationHistory.working`            | `Working`                                                                                  | —             |
-| `conversationHistory.settled`            | `Settled`                                                                                  | —             |
-| `conversationHistory.failed`             | `Failed`                                                                                   | —             |
-| `conversationHistory.locked`             | `Locked`                                                                                   | —             |
-| `conversationHistory.justNow`            | `now`                                                                                      | —             |
-| `conversationHistory.searchChats`        | `Search chats`                                                                             | —             |
-| `conversationHistory.pin`                | `Pin`                                                                                      | —             |
-| `conversationHistory.unpin`              | `Unpin`                                                                                    | —             |
-| `conversationHistory.pinTitle`           | `Pin {title}`                                                                              | —             |
-| `conversationHistory.unpinTitle`         | `Unpin {title}`                                                                            | —             |
-| `conversationHistory.moreActions`        | `More actions for {title}`                                                                 | —             |
-| `conversationHistory.rename`             | `Rename`                                                                                   | —             |
-| `conversationHistory.renameTitle`        | `Rename {title}`                                                                           | —             |
-| `conversationHistory.share`              | `Share`                                                                                    | —             |
-| `conversationHistory.lock`               | `Lock`                                                                                     | —             |
-| `conversationHistory.unlock`             | `Unlock`                                                                                   | —             |
-| `conversationHistory.moveToProject`      | `Move to project`                                                                          | —             |
-| `conversationHistory.archive`            | `Archive`                                                                                  | —             |
-| `conversationHistory.unarchive`          | `Unarchive`                                                                                | —             |
-| `conversationHistory.remove`             | `Delete`                                                                                   | —             |
-| `conversationHistory.pinProject`         | `Pin project`                                                                              | —             |
-| `conversationHistory.unpinProject`       | `Unpin project`                                                                            | —             |
-| `conversationHistory.projectSettings`    | `Project settings`                                                                         | —             |
-| `conversationHistory.removeProject`      | `Delete project`                                                                           | —             |
-| `conversationHistory.newChatIn`          | `New chat in {title}`                                                                      | —             |
-| `conversationHistory.more`               | `More actions`                                                                             | —             |
-| `conversationHistory.branch`             | `Branch` (spoken only)                                                                     | —             |
-| `conversationHistory.pullRequestCount`   | `{count} pull request` / `{count} pull requests` (the tooltip)                             | —             |
-| `conversationHistory.pullRequestCountOf` | `{count} pull request in {title}` / `{count} pull requests in {title}` (the button's name) | —             |
-| `conversationHistory.pullRequestsOf`     | `Pull requests of {title}`                                                                 | —             |
-| `conversationHistory.pullRequestOpen`    | `Open`                                                                                     | —             |
-| `conversationHistory.pullRequestMerged`  | `Merged`                                                                                   | —             |
-| `conversationHistory.pullRequestClosed`  | `Closed`                                                                                   | —             |
-| `conversationHistory.diffStat`           | `{additions} lines added, {deletions} lines removed` (spoken only)                         | —             |
-| `listState.loading`                      | `Loading` (spoken only)                                                                    | —             |
-| `listState.count`                        | `{count} result` / `{count} results` (spoken only)                                         | —             |
-| `listState.retry`                        | `Try again`                                                                                | —             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `conversationHistory.label` | `Conversation history` | `ariaLabel` |
+| `conversationHistory.today` | `Today` | — |
+| `conversationHistory.yesterday` | `Yesterday` | — |
+| `conversationHistory.previous7` | `Previous 7 days` | — |
+| `conversationHistory.previous30` | `Previous 30 days` | — |
+| `conversationHistory.older` | `Older` | — |
+| `conversationHistory.emptyTitle` | `No conversations yet` | — |
+| `conversationHistory.emptyDescription` | `Your chats with the assistant appear here after you ask it something.` | — |
+| `conversationHistory.errorTitle` | `Could not load the conversations` | — |
+| `conversationHistory.delete` | `Delete {title}` | — |
+| `conversationHistory.newChat` | `New chat` | — |
+| `conversationHistory.search` | `Search conversations` | — |
+| `conversationHistory.noMatch` | `No conversations match “{query}”.` | — |
+| `conversationHistory.projects` | `Projects` | — |
+| `conversationHistory.recents` | `Recents` | — |
+| `conversationHistory.newProject` | `New project` | — |
+| `conversationHistory.organizeProjects` | `Organize projects` | — |
+| `conversationHistory.sortBy` | `Sort by` | — |
+| `conversationHistory.sortRecent` | `Recent activity` | — |
+| `conversationHistory.sortName` | `Name` | — |
+| `conversationHistory.projectEmptyTitle` | `No chats in this project yet.` | — |
+| `conversationHistory.pinned` | `Pinned` | — |
+| `conversationHistory.working` | `Working` | — |
+| `conversationHistory.settled` | `Settled` | — |
+| `conversationHistory.failed` | `Failed` | — |
+| `conversationHistory.locked` | `Locked` | — |
+| `conversationHistory.justNow` | `now` | — |
+| `conversationHistory.searchChats` | `Search chats` | — |
+| `conversationHistory.pin` | `Pin` | — |
+| `conversationHistory.unpin` | `Unpin` | — |
+| `conversationHistory.pinTitle` | `Pin {title}` | — |
+| `conversationHistory.unpinTitle` | `Unpin {title}` | — |
+| `conversationHistory.moreActions` | `More actions for {title}` | — |
+| `conversationHistory.rename` | `Rename` | — |
+| `conversationHistory.renameTitle` | `Rename {title}` | — |
+| `conversationHistory.share` | `Share` | — |
+| `conversationHistory.lock` | `Lock` | — |
+| `conversationHistory.unlock` | `Unlock` | — |
+| `conversationHistory.moveToProject` | `Move to project` | — |
+| `conversationHistory.archive` | `Archive` | — |
+| `conversationHistory.unarchive` | `Unarchive` | — |
+| `conversationHistory.remove` | `Delete` | — |
+| `conversationHistory.pinProject` | `Pin project` | — |
+| `conversationHistory.unpinProject` | `Unpin project` | — |
+| `conversationHistory.projectSettings` | `Project settings` | — |
+| `conversationHistory.removeProject` | `Delete project` | — |
+| `conversationHistory.newChatIn` | `New chat in {title}` | — |
+| `conversationHistory.more` | `More actions` | — |
+| `conversationHistory.branch` | `Branch` (spoken only) | — |
+| `conversationHistory.pullRequestCount` | `{count} pull request` / `{count} pull requests` (the tooltip) | — |
+| `conversationHistory.pullRequestCountOf` | `{count} pull request in {title}` / `{count} pull requests in {title}` (the button's name) | — |
+| `conversationHistory.pullRequestsOf` | `Pull requests of {title}` | — |
+| `conversationHistory.pullRequestOpen` | `Open` | — |
+| `conversationHistory.pullRequestMerged` | `Merged` | — |
+| `conversationHistory.pullRequestClosed` | `Closed` | — |
+| `conversationHistory.diffStat` | `{additions} lines added, {deletions} lines removed` (spoken only) | — |
+| `listState.loading` | `Loading` (spoken only) | — |
+| `listState.count` | `{count} result` / `{count} results` (spoken only) | — |
+| `listState.retry` | `Try again` | — |
 
 - Groups use calendar days in the browser's time zone; ages use `Intl.NumberFormat` narrow units of the active locale (`10m`, `15h` in English, `10 min` in Portuguese), minutes to years.
 - The pull request count, `+additions` and `−deletions` go through `Intl.NumberFormat` in the active locale; `#number` is an identifier and is not grouped.

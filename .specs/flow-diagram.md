@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 24
 template: 2
-checksum: 01821a3584a7c0d5f8eca4deac4da8e2d528bf0d7fcaa856ebaed073bc34695d
+checksum: d1ee5812a2fc24b9354dc7e87a90bfaf380a8e7cbaf784ad3ac030bef85a39f1
 created: 2026-06-25
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 ---
 
 # FlowDiagram — Component Spec
@@ -88,20 +88,20 @@ The data-mode card is a lazy chunk, so a composed diagram never downloads it.
 
 ## Props
 
-| Prop              | Type                     | Default   | Required | JSDoc                                                                                                                                                     |
-| ----------------- | ------------------------ | --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nodes`           | `FlowDiagramNodeData[]`  | `[]`      | false    | Nodes of a data-driven diagram: people, devices, services, data; each renders as a card. Leave empty to compose the parts by hand.                        |
-| `groups`          | `FlowDiagramGroupData[]` | `[]`      | false    | Frames around the nodes: clouds, regions, networks, clusters. Nest one in another with its `group`.                                                       |
-| `edges`           | `FlowDiagramEdgeData[]`  | `[]`      | false    | Connectors between nodes or groups by id; they also decide the columns. Empty joins each step to the next.                                                |
-| `highlightedKeys` | `string[]`               | `[]`      | false    | Ids of the nodes on one path, such as an attack path or a request path; the rest of the diagram fades.                                                    |
-| `showControls`    | `boolean`                | `false`   | false    | Shows the Graph and List switch, the zoom buttons and the buttons that open and close groups.                                                             |
-| `align`           | `'start' \| 'center'`    | `'start'` | false    | Vertical alignment of the steps in a row.                                                                                                                 |
-| `uniform`         | `boolean`                | `false`   | false    | Gives every step the width and height of the largest one.                                                                                                 |
-| `loading`         | `boolean`                | `false`   | false    | Shows placeholder steps while the diagram loads.                                                                                                          |
-| `error`           | `string`                 | `''`      | false    | Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state.                                      |
-| `movable`         | `boolean`                | `false`   | false    | Lets people drag the nodes of the graph to new places, or move them with the arrow keys from their move handle. Keep the places with `v-model:positions`. |
-| `showPorts`       | `boolean`                | `true`    | false    | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views.                                                       |
-| `ariaLabel`       | `string`                 | `''`      | false    | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`).                                                                                |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `nodes` | `FlowDiagramNodeData[]` | `[]` | false | Nodes of a data-driven diagram: people, devices, services, data; each renders as a card. Leave empty to compose the parts by hand. |
+| `groups` | `FlowDiagramGroupData[]` | `[]` | false | Frames around the nodes: clouds, regions, networks, clusters. Nest one in another with its `group`. |
+| `edges` | `FlowDiagramEdgeData[]` | `[]` | false | Connectors between nodes or groups by id; they also decide the columns. Empty joins each step to the next. |
+| `highlightedKeys` | `string[]` | `[]` | false | Ids of the nodes on one path, such as an attack path or a request path; the rest of the diagram fades. |
+| `showControls` | `boolean` | `false` | false | Shows the Graph and List switch, the zoom buttons and the buttons that open and close groups. |
+| `align` | `'start' \| 'center'` | `'start'` | false | Vertical alignment of the steps in a row. |
+| `uniform` | `boolean` | `false` | false | Gives every step the width and height of the largest one. |
+| `loading` | `boolean` | `false` | false | Shows placeholder steps while the diagram loads. |
+| `error` | `string` | `''` | false | Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state. |
+| `movable` | `boolean` | `false` | false | Lets people drag the nodes of the graph to new places, or move them with the arrow keys from their move handle. Keep the places with `v-model:positions`. |
+| `showPorts` | `boolean` | `true` | false | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`). |
 
 Types: `FlowDiagramNodeData = { id; title?; type?; group?; count?; badge?; eyebrow?; icon?; description?; href?; status?; severity?; metrics?: { label; value }[]; message?; fields?: { label; value; href?; copyable? }[]; dashed?; disabled?; terminal?; bindable?; bindOptions?; boundValue?; removable? }`; `FlowDiagramEdgeData = { from; to; label?; severity?; step?; dashed? }`; `FlowDiagramGroupData = { id; title; type?; icon?; group?; dashed? }`; `FlowDiagramNodeType` = the 71 node types of the `azion-ui-architecture-maps` pattern (people and devices, edge and network, places, compute, data, security, operations, business; `azion` marks an Azion group, `provider` any other vendor); `FlowDiagramSeverity = Severity`; `FlowDiagramNodePosition = { x; y }` (pixels from the node's place in the layout).
 
@@ -115,20 +115,20 @@ Types: `FlowDiagramNodeData = { id; title?; type?; group?; count?; badge?; eyebr
 
 ## Events
 
-| Event   | Payload               | Description                                                                             |
-| ------- | --------------------- | --------------------------------------------------------------------------------------- |
+| Event | Payload | Description |
+| --- | --- | --- |
 | `retry` | `(event: MouseEvent)` | The Try again action of the failed state was pressed. Listening to it shows the action. |
 
 The bind events live on the `flow-diagram-bind` companion.
 
 ## Slots
 
-| Slot            | Scope                             | Notes                                                                                                                                                                                                                 |
-| --------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default`       | —                                 | Composed mode: nodes and groups, in flow order.                                                                                                                                                                       |
-| `actions`       | `{ node: FlowDiagramNodeData }`   | Data mode: a node's controls, such as add, remove or bind. They float on the card's top edge, at the end, joined in one bordered group, while the node is selected, and never take room from the title.               |
-| `group-actions` | `{ group: FlowDiagramGroupData }` | Data mode: controls in a group header, such as a button that adds a resource inside it.                                                                                                                               |
-| `empty`         | —                                 | Replaces the `EmptyState` shown when there are no nodes.                                                                                                                                                              |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | Composed mode: nodes and groups, in flow order. |
+| `actions` | `{ node: FlowDiagramNodeData }` | Data mode: a node's controls, such as add, remove or bind. They float on the card's top edge, at the end, joined in one bordered group, while the node is selected, and never take room from the title. |
+| `group-actions` | `{ group: FlowDiagramGroupData }` | Data mode: controls in a group header, such as a button that adds a resource inside it. |
+| `empty` | — | Replaces the `EmptyState` shown when there are no nodes. |
 
 ## States
 
@@ -154,30 +154,30 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Motion & Animations
 
-| Trigger                                       | Animation / Transition                                                                                                                                                                                        | Token                                               | Reduced-motion fallback         |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
-| composed connectors, on mount                 | `animate-flow-dash-settle`                                                                                                                                                                                    | catalog `flow-dash-settle` (700ms × 6)              | `motion-reduce:animate-none`    |
-| data-mode connectors and nodes, fade on trace | `transition-opacity duration-fast-02` / `transition-colors duration-fast-02 ease-productive-entrance` on the node card (never `transition`, which would also ease the inline `translate` that moves the card) | duration `fast-02`, curve `productive-entrance`     | `motion-reduce:transition-none` |
-| details open / close                          | `transition-all duration-moderate-01 ease-productive-entrance`                                                                                                                                                | duration `moderate-01`, curve `productive-entrance` | `motion-reduce:transition-none` |
-| chevron, hover                                | `transition-transform` / `transition-colors` `duration-moderate-01`                                                                                                                                           | duration `moderate-01`                              | `motion-reduce:transition-none` |
+| Trigger | Animation / Transition | Token | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| composed connectors, on mount | `animate-flow-dash-settle` | catalog `flow-dash-settle` (700ms × 6) | `motion-reduce:animate-none` |
+| data-mode connectors and nodes, fade on trace | `transition-opacity duration-fast-02` / `transition-colors duration-fast-02 ease-productive-entrance` on the node card (never `transition`, which would also ease the inline `translate` that moves the card) | duration `fast-02`, curve `productive-entrance` | `motion-reduce:transition-none` |
+| details open / close | `transition-all duration-moderate-01 ease-productive-entrance` | duration `moderate-01`, curve `productive-entrance` | `motion-reduce:transition-none` |
+| chevron, hover | `transition-transform` / `transition-colors` `duration-moderate-01` | duration `moderate-01` | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region          | Token                                                                                                                                                                                                                                                                        |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| box node        | `var(--bg-surface-raised)`, `var(--shape-button)`, `var(--shadow-xs)`                                                                                                                                                                                                        |
-| card node       | `var(--bg-surface)`, `var(--shape-card)`, `var(--border-default)`                                                                                                                                                                                                            |
-| dividers        | `var(--border-muted)`                                                                                                                                                                                                                                                        |
-| connector, port | `var(--accent)`; severity `var(--<severity>-mark)`                                                                                                                                                                                                                           |
-| edge label      | `var(--bg-canvas)`, `var(--border-default)`, `.text-body-xs`; danger: `var(--danger-border)` + `var(--text-danger)`, warning: `var(--warning-border)` + `var(--text-default)`; faded: `var(--border-muted)` + `var(--text-muted)`, its step badge `var(--bg-surface-raised)` |
-| text            | `.text-label-md` title, `.text-label-sm` eyebrow, `.text-body-xs` muted                                                                                                                                                                                                      |
-| gaps            | `var(--spacing-xl)` steps, `var(--spacing-2xl)` labelled, `var(--spacing-md)` group                                                                                                                                                                                          |
+| Region | Token |
+| --- | --- |
+| box node | `var(--bg-surface-raised)`, `var(--shape-button)`, `var(--shadow-xs)` |
+| card node | `var(--bg-surface)`, `var(--shape-card)`, `var(--border-default)` |
+| dividers | `var(--border-muted)` |
+| connector, port | `var(--accent)`; severity `var(--<severity>-mark)` |
+| edge label | `var(--bg-canvas)`, `var(--border-default)`, `.text-body-xs`; danger: `var(--danger-border)` + `var(--text-danger)`, warning: `var(--warning-border)` + `var(--text-default)`; faded: `var(--border-muted)` + `var(--text-muted)`, its step badge `var(--bg-surface-raised)` |
+| text | `.text-label-md` title, `.text-label-sm` eyebrow, `.text-body-xs` muted |
+| gaps | `var(--spacing-xl)` steps, `var(--spacing-2xl)` labelled, `var(--spacing-md)` group |
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| —              | —                   | —         |
+| --- | --- | --- |
+| — | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -191,20 +191,20 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Internationalization
 
-| Key                                                                                                        | English source                                                                                                         | Override prop |
-| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `flowDiagram.label`                                                                                        | Diagram                                                                                                                | `ariaLabel`   |
-| `flowDiagram.notBound`                                                                                     | Not bound                                                                                                              | node `status` |
-| `flowDiagram.bind` / `change` / `remove` / `create` / `apply` / `cancel`                                   | Bind {kind} / Change {kind} / … / Cancel                                                                               | —             |
-| `flowDiagram.pending` / `existing` / `noOptions` / `copy`                                                  | Pending / Existing / No options yet. / Copy {field}                                                                    | —             |
-| `flowDiagram.details`                                                                                      | Details                                                                                                                | —             |
-| `flowDiagram.connectsTo` / `over` / `stepLink` / `danger` / `warning`                                      | Connects to {names} / {name} over {label} / {name} (step {step}) / {name}, at risk / {name}, with a warning            | —             |
-| `flowDiagram.show` / `hide` / `resources` / `times`                                                        | Show {title} / Hide {title} / {count} resources / ×{count}                                                             | —             |
-| `flowDiagram.layout` / `graph` / `list` / `zoom` / `zoomIn` / `zoomOut` / `resetZoom` / `fit` / `viewport` | Diagram layout / Graph / List / Zoom / Zoom in / Zoom out / Reset zoom, now {level} / Fit the diagram / Diagram canvas | —             |
-| `flowDiagram.focusSelection` / `arrange` / `undo` / `lock` / `move` / `resetLayout`                        | Zoom to the selected node / Arrange / Undo the last move / Lock the nodes in place / Move {name} / Reset the layout    | —             |
-| `flowDiagram.snap` / `menu` / `zoomTo` / `putBack` / `actualSize`                                          | Snap to the grid / Diagram actions / Zoom to {name} / Put {name} back in place / Zoom to 100%                          | —             |
-| `flowDiagram.emptyTitle` / `loading`                                                                       | Nothing is connected yet / Loading the diagram                                                                         | `empty` slot  |
-| `flowDiagram.errorTitle` / `retry`                                                                         | Could not load the diagram / Try again                                                                                 | —             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `flowDiagram.label` | Diagram | `ariaLabel` |
+| `flowDiagram.notBound` | Not bound | node `status` |
+| `flowDiagram.bind` / `change` / `remove` / `create` / `apply` / `cancel` | Bind {kind} / Change {kind} / … / Cancel | — |
+| `flowDiagram.pending` / `existing` / `noOptions` / `copy` | Pending / Existing / No options yet. / Copy {field} | — |
+| `flowDiagram.details` | Details | — |
+| `flowDiagram.connectsTo` / `over` / `stepLink` / `danger` / `warning` | Connects to {names} / {name} over {label} / {name} (step {step}) / {name}, at risk / {name}, with a warning | — |
+| `flowDiagram.show` / `hide` / `resources` / `times` | Show {title} / Hide {title} / {count} resources / ×{count} | — |
+| `flowDiagram.layout` / `graph` / `list` / `zoom` / `zoomIn` / `zoomOut` / `resetZoom` / `fit` / `viewport` | Diagram layout / Graph / List / Zoom / Zoom in / Zoom out / Reset zoom, now {level} / Fit the diagram / Diagram canvas | — |
+| `flowDiagram.focusSelection` / `arrange` / `undo` / `lock` / `move` / `resetLayout` | Zoom to the selected node / Arrange / Undo the last move / Lock the nodes in place / Move {name} / Reset the layout | — |
+| `flowDiagram.snap` / `menu` / `zoomTo` / `putBack` / `actualSize` | Snap to the grid / Diagram actions / Zoom to {name} / Put {name} back in place / Zoom to 100% | — |
+| `flowDiagram.emptyTitle` / `loading` | Nothing is connected yet / Loading the diagram | `empty` slot |
+| `flowDiagram.errorTitle` / `retry` | Could not load the diagram / Try again | — |
 
 - Formatting: the connection list uses `Intl.ListFormat` (unit) through `useLocale`; metrics and labels arrive formatted.
 

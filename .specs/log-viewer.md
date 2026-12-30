@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3950-34695
   node_id: 3950:34695
-checksum: 24196a0d71b2f392bd4e7bce360aa00bae48afff5f286c11b3804ada9f6aadee
+checksum: be884966afb3edcf8fc5dbd08fa06083a05910254aed87cfc83104c55b0f4285
 created: 2026-05-26
 last_updated: 2026-12-30
 ---
@@ -130,66 +130,66 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 
 ## Props
 
-| Prop                | Type                   | Default | Required | JSDoc                                                                                                                                                                                                                                                               |
-| ------------------- | ---------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lines`             | `LogViewerLine[]`      | `[]`    | false    | Log entries; filtered in LogViewerContent by search and level.                                                                                                                                                                                                      |
-| `bordered`          | `boolean`              | `true`  | false    | Draw the outer card border and corner radius around the log shell. On by default; set `:bordered="false"` to render the shell flush inside a surface that already frames it (an accordion panel, a drawer). Internal dividers (header/footer edges) are unaffected. |
-| `searchPlaceholder` | `string`               | `''`    | false    | Placeholder for the default header search field. Empty uses the locale catalog (`Find in logs`).                                                                                                                                                                    |
-| `copyable`          | `boolean`              | `true`  | false    | Shows the copy-to-clipboard control: a CopyButton at the end of LogViewerHeader, or pinned top-right beside the log body when no header is composed.                                                                                                                |
-| `disabled`          | `boolean`              | `false` | false    | Disables toolbar controls in LogViewerHeader.                                                                                                                                                                                                                       |
-| `loading`           | `boolean`              | `false` | false    | Replaces the LogViewerContent log body with the ListState loading row.                                                                                                                                                                                              |
-| `loadingLabel`      | `string`               | `''`    | false    | Text of the ListState loading row while `loading`. Empty uses the locale catalog (`Loading…`).                                                                                                                                                                      |
-| `levels`            | `LogViewerLineLevel[]` | `[]`    | false    | Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty offers only the `warn` toggle, while the log has a warning line.                                                                                 |
-| `error`             | `string`               | `''`    | false    | Message of a load that failed, shown in a danger state in place of the log body, never as empty. Empty shows the log.                                                                                                                                               |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `lines` | `LogViewerLine[]` | `[]` | false | Log entries; filtered in LogViewerContent by search and level. |
+| `bordered` | `boolean` | `true` | false | Draw the outer card border and corner radius around the log shell. On by default; set `:bordered="false"` to render the shell flush inside a surface that already frames it (an accordion panel, a drawer). Internal dividers (header/footer edges) are unaffected. |
+| `searchPlaceholder` | `string` | `''` | false | Placeholder for the default header search field. Empty uses the locale catalog (`Find in logs`). |
+| `copyable` | `boolean` | `true` | false | Shows the copy-to-clipboard control: a CopyButton at the end of LogViewerHeader, or pinned top-right beside the log body when no header is composed. |
+| `disabled` | `boolean` | `false` | false | Disables toolbar controls in LogViewerHeader. |
+| `loading` | `boolean` | `false` | false | Replaces the LogViewerContent log body with the ListState loading row. |
+| `loadingLabel` | `string` | `''` | false | Text of the ListState loading row while `loading`. Empty uses the locale catalog (`Loading…`). |
+| `levels` | `LogViewerLineLevel[]` | `[]` | false | Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty offers only the `warn` toggle, while the log has a warning line. |
+| `error` | `string` | `''` | false | Message of a load that failed, shown in a danger state in place of the log body, never as empty. Empty shows the log. |
 
 ## v-model
 
-| Model            | Type                       | Default | Emits           | Notes                                                                                                                    |
-| ---------------- | -------------------------- | ------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `v-model:search` | `string`                   | `''`    | `update:search` | Two-way search query; filters LogViewerContent and highlights matches.                                                   |
-| `v-model:level`  | `LogViewerLineLevel \| ''` | `''`    | `update:level`  | The level the log is filtered to; empty shows every level. A level toggle sets it and pressing the active one clears it. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:search` | `string` | `''` | `update:search` | Two-way search query; filters LogViewerContent and highlights matches. |
+| `v-model:level` | `LogViewerLineLevel \| ''` | `''` | `update:level` | The level the log is filtered to; empty shows every level. A level toggle sets it and pressing the active one clears it. |
 
 ## Events
 
-| Event   | Payload                              | Notes                                                                                   |
-| ------- | ------------------------------------ | --------------------------------------------------------------------------------------- |
-| `copy`  | `(event: MouseEvent, value: string)` | Fires after a successful copy; payload is the copied plain text.                        |
-| `retry` | `(event: MouseEvent)`                | The Try again action of the failed state was pressed. Listening to it shows the action. |
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `copy` | `(event: MouseEvent, value: string)` | Fires after a successful copy; payload is the copied plain text. |
+| `retry` | `(event: MouseEvent)` | The Try again action of the failed state was pressed. Listening to it shows the action. |
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                              |
-| --------- | ----- | -------------------------------------------------------------------------------------------------- |
-| `default` | —     | Sub-components (LogViewerHeader, LogViewerContent, LogViewerFooter) composed in the desired order. |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | Sub-components (LogViewerHeader, LogViewerContent, LogViewerFooter) composed in the desired order. |
 
 ## Data types
 
 `LogViewerLine` (exported from `injection-key.ts`):
 
-| Field        | Type                                                     | Notes                                                                                                                         |
-| ------------ | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `id`         | `string`                                                 | Stable row key.                                                                                                               |
-| `time`       | `string`                                                 | Timestamp label.                                                                                                              |
-| `type`       | `'text' \| 'folder' \| 'framework-version' \| 'success'` | Log line variant; a warning is a `text` line with `level: 'warn'`.                                                            |
-| `message`    | `string`                                                 | Primary log text.                                                                                                             |
-| `folderType` | `string`                                                 | Optional filename highlight for `folder`.                                                                                     |
-| `size`       | `string`                                                 | Optional raw size for `folder`.                                                                                               |
-| `gzipSize`   | `string`                                                 | Optional gzip size for `folder`, shown after `size`.                                                                          |
-| `suffix`     | `string`                                                 | Optional highlight for `framework-version`.                                                                                   |
-| `level`      | `'debug' \| 'info' \| 'warn' \| 'error'`                 | Optional log level (`LogViewerLineLevel`): adds the level column, tints `warn` and `error` rows, and drives the level filter. |
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | `string` | Stable row key. |
+| `time` | `string` | Timestamp label. |
+| `type` | `'text' \| 'folder' \| 'framework-version' \| 'success'` | Log line variant; a warning is a `text` line with `level: 'warn'`. |
+| `message` | `string` | Primary log text. |
+| `folderType` | `string` | Optional filename highlight for `folder`. |
+| `size` | `string` | Optional raw size for `folder`. |
+| `gzipSize` | `string` | Optional gzip size for `folder`, shown after `size`. |
+| `suffix` | `string` | Optional highlight for `framework-version`. |
+| `level` | `'debug' \| 'info' \| 'warn' \| 'error'` | Optional log level (`LogViewerLineLevel`): adds the level column, tints `warn` and `error` rows, and drives the level filter. |
 
 `time` is a label, so it holds a clock time (`13:47:33`) or a run offset (`120 ms`). The time and level are columns of the whole log: the time column is as wide as the longest `time` in `lines` (tabular numbers, aligned to the end) and the level column as wide as the longest `level`, so every message starts at the same x on every row, whatever the filter shows. A line with an empty `time` or no `level` keeps an empty cell; a log where no line has a `time` (or a `level`) drops that column.
 
 `LogViewerStep` (exported from `injection-key.ts`, read by `LogViewer.Steps`):
 
-| Field        | Type                                                     | Notes                                                                                                                         |
-| ------------ | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `id`          | `string`                                                      | Stable step id; `v-model:open-step` holds it.         |
-| `title`       | `string`                                                      | Step name.                                            |
-| `description` | `string`                                                      | Optional summary or failure reason, in the open step. |
-| `status`      | `'success' \| 'running' \| 'error' \| 'skipped' \| 'pending'` | `LogViewerStepStatus`; drives the glyph.              |
-| `duration`    | `string`                                                      | Optional time label (`4s`).                           |
-| `lines`       | `LogViewerLine[]`                                             | The step's own log lines.                             |
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | `string` | Stable step id; `v-model:open-step` holds it. |
+| `title` | `string` | Step name. |
+| `description` | `string` | Optional summary or failure reason, in the open step. |
+| `status` | `'success' \| 'running' \| 'error' \| 'skipped' \| 'pending'` | `LogViewerStepStatus`; drives the glyph. |
+| `duration` | `string` | Optional time label (`4s`). |
+| `lines` | `LogViewerLine[]` | The step's own log lines. |
 
 ## States
 
@@ -207,35 +207,35 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 
 ## Motion & Animations
 
-| Trigger                                    | Animation / Transition                                                                                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                          |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
-| log line hover (LogViewerContent)          | `transition-colors duration-moderate-01 ease-productive-entrance`                                                                 | inline (matches catalog)                               | `motion-reduce:transition-none`                                  |
-| running step description (LogViewer.Steps) | text shimmer: a `var(--text-muted)` → `var(--text-default)` gradient clipped to the text, `bg-[length:200%_100%] animate-shimmer` | `--animate-shimmer`                                    | `motion-reduce:animate-none` (and `motion-safe:` on the shimmer) |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| log line hover (LogViewerContent) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
+| running step description (LogViewer.Steps) | text shimmer: a `var(--text-muted)` → `var(--text-default)` gradient clipped to the text, `bg-[length:200%_100%] animate-shimmer` | `--animate-shimmer` | `motion-reduce:animate-none` (and `motion-safe:` on the shimmer) |
 
 ## Tokens
 
-| Region                                               | Token (TOKENS.md)                                                                                                              |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| typography (header line count and level toggles)     | `.text-label-sm`, counts `tabular-nums`                                                                                        |
-| typography (log lines)                               | `.text-label-code-sm`                                                                                                          |
-| surface (header/footer)                              | `var(--bg-surface)`                                                                                                            |
-| surface (log canvas)                                 | `var(--bg-canvas)`                                                                                                             |
-| surface (line hover)                                 | `var(--bg-surface-raised)`                                                                                                     |
-| text (default line)                                  | `var(--text-default)`                                                                                                          |
-| text (timestamp)                                     | `var(--text-muted)`                                                                                                            |
-| text (`warn` line message)                           | `var(--warning-foreground)`                                                                                                    |
-| text (success line)                                  | `var(--text-default)`, its ✓ mark `var(--success-mark)` (no fill, so no `-foreground`)                                         |
-| text (framework suffix, folder type)                 | `var(--text-muted)`                                                                                                            |
-| surface (`error` level row)                          | `var(--danger)`                                                                                                                |
-| text (timestamp on an `error` level row)             | `var(--text-default)` (muted fails contrast on the danger tint)                                                                |
-| text (`error` level line, error level label and dot) | `var(--danger-foreground)`                                                                                                     |
-| text (`warn` level label and dot)                    | `var(--warning-foreground)`                                                                                                    |
-| text (`info` level label and dot)                    | `var(--text-default)` (an `info` line has no fill; `-foreground` stays on the `warn` and `error` fills)                        |
-| level toggle (rest / active)                         | `var(--border-default)`, `var(--bg-surface)` / `var(--border-selected)`, `var(--bg-selected)`, `var(--border-strong)` on hover |
-| border (outer card, `bordered` prop)                 | `var(--border-default)`                                                                                                        |
-| shape (outer card, `bordered` prop)                  | `var(--shape-control)`                                                                                                         |
-| spacing (ListState loading block, vertical)          | `var(--spacing-xl)`                                                                                                            |
-| ring                                                 | `var(--ring-color)`                                                                                                            |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| typography (header line count and level toggles) | `.text-label-sm`, counts `tabular-nums` |
+| typography (log lines) | `.text-label-code-sm` |
+| surface (header/footer) | `var(--bg-surface)` |
+| surface (log canvas) | `var(--bg-canvas)` |
+| surface (line hover) | `var(--bg-surface-raised)` |
+| text (default line) | `var(--text-default)` |
+| text (timestamp) | `var(--text-muted)` |
+| text (`warn` line message) | `var(--warning-foreground)` |
+| text (success line) | `var(--text-default)`, its ✓ mark `var(--success-mark)` (no fill, so no `-foreground`) |
+| text (framework suffix, folder type) | `var(--text-muted)` |
+| surface (`error` level row) | `var(--danger)` |
+| text (timestamp on an `error` level row) | `var(--text-default)` (muted fails contrast on the danger tint) |
+| text (`error` level line, error level label and dot) | `var(--danger-foreground)` |
+| text (`warn` level label and dot) | `var(--warning-foreground)` |
+| text (`info` level label and dot) | `var(--text-default)` (an `info` line has no fill; `-foreground` stays on the `warn` and `error` fills) |
+| level toggle (rest / active) | `var(--border-default)`, `var(--bg-surface)` / `var(--border-selected)`, `var(--bg-selected)`, `var(--border-strong)` on hover |
+| border (outer card, `bordered` prop) | `var(--border-default)` |
+| shape (outer card, `bordered` prop) | `var(--shape-control)` |
+| spacing (ListState loading block, vertical) | `var(--spacing-xl)` |
+| ring | `var(--ring-color)` |
 
 One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trace and the docs source viewer): code text and line numbers are 12 px Roboto Mono (`--text-body-code-sm-font-size`, set by `.text-body-code-sm` or `.text-label-code-sm`), never a raw size and never a second code size. A file name in a header or tab is code too (`.text-label-code-sm`, `var(--text-muted)` or `var(--text-default)`); a tab that names a choice (npm, pnpm) is a label (`.text-label-sm`).
 
@@ -251,8 +251,8 @@ the height of a single row the moment the root stopped stretching.
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| --- | --- | --- |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -267,33 +267,33 @@ the height of a single row the moment the root stopped stretching.
 
 ## Internationalization
 
-| Key                           | English source                                          | Override prop       |
-| ----------------------------- | ------------------------------------------------------- | ------------------- |
-| `logViewer.searchPlaceholder` | Find in logs                                            | `searchPlaceholder` |
-| `logViewer.search`            | Search logs                                             | —                   |
-| `logViewer.loading`           | Loading…                                                | `loadingLabel`      |
-| `logViewer.lines`             | {count} line / {count} lines (plural)                   | —                   |
-| `logViewer.gzip`              | gzip:                                                   | —                   |
-| `logViewer.empty`             | No log lines match the current filters.                 | —                   |
-| `logViewer.noLines`           | No log lines yet.                                       | `empty` slot        |
-| `logViewer.noMatch`           | No line matches “{query}”.                              | —                   |
-| `logViewer.errorTitle`        | Could not load the logs                                 | —                   |
-| `logViewer.clearSearch`       | Clear search                                            | —                   |
-| `logViewer.copy`              | Copy logs                                               | —                   |
-| `logViewer.copied`            | Copied logs                                             | —                   |
-| `logViewer.levels`            | Log levels                                              | —                   |
-| `logViewer.levelCount`        | {level}, {count} line / {level}, {count} lines (plural) | —                   |
-| `logViewer.stepsView`         | Log view                                                | —                   |
-| `logViewer.stepsPhased`       | Phased                                                  | —                   |
-| `logViewer.stepsComplete`     | Complete                                                | —                   |
-| `logViewer.stepsProgress`     | Run progress                                            | —                   |
-| `logViewer.stepsWaiting`      | Waiting to start…                                       | —                   |
-| `logViewer.stepsNeverRan`     | Never ran.                                              | `step-empty` slot   |
-| `logViewer.stepDone`          | Done                                                    | —                   |
-| `logViewer.stepFailed`        | Failed                                                  | —                   |
-| `logViewer.stepSkipped`       | Skipped                                                 | —                   |
-| `logViewer.stepRunning`       | Running                                                 | —                   |
-| `logViewer.stepPending`       | Not started                                             | —                   |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `logViewer.searchPlaceholder` | Find in logs | `searchPlaceholder` |
+| `logViewer.search` | Search logs | — |
+| `logViewer.loading` | Loading… | `loadingLabel` |
+| `logViewer.lines` | {count} line / {count} lines (plural) | — |
+| `logViewer.gzip` | gzip: | — |
+| `logViewer.empty` | No log lines match the current filters. | — |
+| `logViewer.noLines` | No log lines yet. | `empty` slot |
+| `logViewer.noMatch` | No line matches “{query}”. | — |
+| `logViewer.errorTitle` | Could not load the logs | — |
+| `logViewer.clearSearch` | Clear search | — |
+| `logViewer.copy` | Copy logs | — |
+| `logViewer.copied` | Copied logs | — |
+| `logViewer.levels` | Log levels | — |
+| `logViewer.levelCount` | {level}, {count} line / {level}, {count} lines (plural) | — |
+| `logViewer.stepsView` | Log view | — |
+| `logViewer.stepsPhased` | Phased | — |
+| `logViewer.stepsComplete` | Complete | — |
+| `logViewer.stepsProgress` | Run progress | — |
+| `logViewer.stepsWaiting` | Waiting to start… | — |
+| `logViewer.stepsNeverRan` | Never ran. | `step-empty` slot |
+| `logViewer.stepDone` | Done | — |
+| `logViewer.stepFailed` | Failed | — |
+| `logViewer.stepSkipped` | Skipped | — |
+| `logViewer.stepRunning` | Running | — |
+| `logViewer.stepPending` | Not started | — |
 
 - Formatting: counts go through the plural rules of the active locale. Level names (`debug`, `info`, `warn`, `error`) are log tokens and stay untranslated, as they appear in the log itself.
 

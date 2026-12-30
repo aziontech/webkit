@@ -3,7 +3,7 @@ name: command
 category: overlay
 structure: composition
 status: implemented
-checksum: f06d50729a385882aaf0f4db588e3b181e23691a490f42e7c0f0f099f0d686dd
+checksum: 4249d261e43923ee914e0d3f5a7aaa2ef1dd71879142563c4ea27be2c5555a27
 spec_version: 21
 template: 2
 created: 2026-07-23
@@ -161,43 +161,43 @@ The root ships a compound API via `index.ts` (`Object.assign` attaches every sub
 
 ## Props
 
-| Prop               | Type                | Default    | Required | JSDoc                                                                                                                                  |
-| ------------------ | ------------------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `defaultOpen`      | `boolean`           | `false`    | false    | Initial open state when uncontrolled.                                                                                                  |
-| `dismissible`      | `boolean`           | `true`     | false    | When true, backdrop click and Escape close the palette.                                                                                |
-| `shortcut`         | `string`            | `'meta+k'` | false    | Global `'+'`-delimited keyboard shortcut that toggles the palette open (e.g. `'meta+k'`); matched against Ctrl on non-macOS platforms. |
-| `items`            | `CommandItemData[]` | `[]`       | false    | Items as data, rendered through `Command.Item` (and `Command.Group` by their `group` field) when `Command.List` has no slot content.   |
-| `loading`          | `boolean`           | `false`    | false    | The list is loading: a loading row shows below the list and the list carries `aria-busy`.                                              |
-| `error`            | `string`            | `''`       | false    | Message of a failed load. Non-empty shows it with a Try again button that emits `retry`.                                               |
-| `moreRows`         | `boolean`           | `false`    | false    | More items exist after the last one: a Load more button emits `load-more`.                                                             |
-| `loadingMore`      | `boolean`           | `false`    | false    | The next items are loading: a loading-more row replaces the Load more button.                                                          |
-| `moreCount`        | `number`            | `0`        | false    | Items the next load brings. Above zero Load more reads Load N more.                                                                    |
-| `emptyTitle`       | `string`            | `''`       | false    | Title shown when there are no items and no query narrows them. Empty uses the locale catalog.                                          |
-| `emptyDescription` | `string`            | `''`       | false    | Supporting line under the empty title.                                                                                                 |
-| `noMatch`          | `string`            | `''`       | false    | Text shown when the query leaves no items. Empty uses `command.noMatch` from the locale catalog.                                       |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled. |
+| `dismissible` | `boolean` | `true` | false | When true, backdrop click and Escape close the palette. |
+| `shortcut` | `string` | `'meta+k'` | false | Global `'+'`-delimited keyboard shortcut that toggles the palette open (e.g. `'meta+k'`); matched against Ctrl on non-macOS platforms. |
+| `items` | `CommandItemData[]` | `[]` | false | Items as data, rendered through `Command.Item` (and `Command.Group` by their `group` field) when `Command.List` has no slot content. |
+| `loading` | `boolean` | `false` | false | The list is loading: a loading row shows below the list and the list carries `aria-busy`. |
+| `error` | `string` | `''` | false | Message of a failed load. Non-empty shows it with a Try again button that emits `retry`. |
+| `moreRows` | `boolean` | `false` | false | More items exist after the last one: a Load more button emits `load-more`. |
+| `loadingMore` | `boolean` | `false` | false | The next items are loading: a loading-more row replaces the Load more button. |
+| `moreCount` | `number` | `0` | false | Items the next load brings. Above zero Load more reads Load N more. |
+| `emptyTitle` | `string` | `''` | false | Title shown when there are no items and no query narrows them. Empty uses the locale catalog. |
+| `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
+| `noMatch` | `string` | `''` | false | Text shown when the query leaves no items. Empty uses `command.noMatch` from the locale catalog. |
 
 `CommandItemData` (exported from `index.ts`): `{ value: string \| number; label?: string; group?: string; description?: string; keywords?: string[]; disabled?: boolean; disabledReason?: string; shortcut?: string }`, each field is the `Command.Item` prop of the same name, `label` is the row text (the `value` when absent), and `group` is the label of the `Command.Group` the entry sits in.
 
 ## v-model
 
-| Model             | Type      | Default     | Emits            | Notes                                                                                                                                                                                                                                                                                                                                                                                               |
-| ----------------- | --------- | ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model:open`    | `boolean` | `undefined` | `update:open`    | Open state via `defineModel('open')`, the only declaration of `open`, so `@update:open` is typed `(value: boolean) => void` and fires once per open/closed transition (trigger, the `shortcut`, item activation, `Esc`, backdrop click). While unbound the palette is uncontrolled and starts at `defaultOpen`.                                                                                     |
-| `v-model:pageKey` | `string`  | `''`        | `update:pageKey` | The current page via `defineModel('pageKey')`; `''` is the first page. Item activation with `page`, the back control, `Backspace` in an empty field and `Esc` on a nested page update it. Set it before opening to open straight on a page; otherwise each opening starts on the first page. Opening a page clears the query; going back restores the query the previous page had when it was left. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | Open state via `defineModel('open')`, the only declaration of `open`, so `@update:open` is typed `(value: boolean) => void` and fires once per open/closed transition (trigger, the `shortcut`, item activation, `Esc`, backdrop click). While unbound the palette is uncontrolled and starts at `defaultOpen`. |
+| `v-model:pageKey` | `string` | `''` | `update:pageKey` | The current page via `defineModel('pageKey')`; `''` is the first page. Item activation with `page`, the back control, `Backspace` in an empty field and `Esc` on a nested page update it. Set it before opening to open straight on a page; otherwise each opening starts on the first page. Opening a page clears the query; going back restores the query the previous page had when it was left. |
 
 ## Events
 
-| Event       | Payload                                                         | Notes                                                                                                                                                                                                                             |
-| ----------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `select`    | `(event: MouseEvent \| KeyboardEvent, value: string \| number)` | Fires when an enabled item is activated (click or `Enter`). `event` is the activation event; `value` is the item's identifier. The palette closes automatically and focus returns to the element that was focused before opening. |
-| `retry`     | `(event: MouseEvent)`                                           | Fires when Try again is pressed in the failed state. The app loads the items again (or the next ones, when the failed load was a Load more).                                                                                      |
-| `load-more` | `(event: MouseEvent)`                                           | Fires when Load more is pressed. The app appends the next items and sets `loadingMore` while it loads.                                                                                                                            |
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `select` | `(event: MouseEvent \| KeyboardEvent, value: string \| number)` | Fires when an enabled item is activated (click or `Enter`). `event` is the activation event; `value` is the item's identifier. The palette closes automatically and focus returns to the element that was focused before opening. |
+| `retry` | `(event: MouseEvent)` | Fires when Try again is pressed in the failed state. The app loads the items again (or the next ones, when the failed load was a Load more). |
+| `load-more` | `(event: MouseEvent)` | Fires when Load more is pressed. The app appends the next items and sets `loadingMore` while it loads. |
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                                                 |
-| --------- | ----- | --------------------------------------------------------------------------------------------------------------------- |
-| `default` | —     | The palette content: a `<Command.Input>` followed by a `<Command.List>`. Rendered inside the teleported dialog panel. |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | The palette content: a `<Command.Input>` followed by a `<Command.List>`. Rendered inside the teleported dialog panel. |
 
 ## States
 
@@ -218,41 +218,41 @@ The root ships a compound API via `index.ts` (`Object.assign` attaches every sub
 
 The palette panel's open/close scale animation is owned by the wrapped `Dialog` (its `DialogContent`), including its reduced-motion escape: Command Menu renders no panel animation of its own. The only motion this component's own markup introduces is the item hover/active color transition:
 
-| Trigger                    | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| -------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| item hover / active change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| item hover / active change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                                  | Token (TOKENS.md)                                                                                                                                                                                                |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| panel surface / border / shape / shadow | inherited from `Dialog` (`var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`, `var(--shadow-sm)`)                                                                                                  |
-| input header divider                    | `border-b border-(--border-default)`                                                                                                                                                                             |
-| search bar                              | row `border-b var(--border-default)`, `px-(--spacing-md)`, icon box `size-4` + `var(--spacing-xs)` gap; field `bg-transparent`, `.text-body-md`, `var(--text-default)`, placeholder and icon `var(--text-muted)` |
-| input placeholder / search icon         | `var(--text-muted)`                                                                                                                                                                                              |
-| group heading typography                | `.text-label-sm` + `text-(--text-muted)`                                                                                                                                                                         |
-| item label typography                   | `.text-field`    + `text-(--text-default)`                                                                                                                                                                       |
-| item shape                              | `var(--shape-button)`                                                                                                                                                                                            |
-| item min-height                         | `--height-row-md` (32px)                                                                                                                                                                                                 |
-| item spacing.x                          | `var(--spacing-sm)`                                                                                                                                                                                              |
-| item spacing.y                          | `var(--spacing-2xs)`                                                                                                                                                                                             |
-| item gap                                | `var(--spacing-xs)`                                                                                                                                                                                              |
-| item icon box                           | `size-4` (16px), rendered only on an item that carries a `leading`                                                                                                                                               |
-| list spacing.x / spacing.y              | `var(--spacing-2xs)` / `var(--spacing-xs)` — the vertical seam is one step up from the row inset, matching the DropdownMenu panel                                                                                |
-| item active surface                     | `var(--bg-selected)`                                                                                                                                                                                             |
-| item hover surface                      | `var(--bg-hover)`                                                                                                                                                                                                |
-| row fill inset (2px gap)                | `border-y border-transparent bg-clip-padding`                                                                                                                                                                    |
-| item disabled text                      | `var(--text-disabled)`                                                                                                                                                                                           |
-| item match highlight                    | `underline underline-offset-2` on a transparent `<mark>`, `var(--text-default)`                                                                                                                                  |
-| item page chevron                       | `az az-chevron-right` in `text-(--text-muted)`, `rtl:-scale-x-100`                                                                                                                                               |
-| back control                            | `.text-field`    + `text-(--text-default)`, `var(--shape-control)`, `--height-row-md`, `px-(--spacing-xs)`, hover `var(--bg-hover)`, focus ring `var(--ring-color)`                                                          |
-| back control glyph                      | `az az-chevron-left` in `text-(--text-muted)`, `rtl:-scale-x-100`                                                                                                                                                |
-| separator                               | `border-t border-(--border-default)`                                                                                                                                                                             |
-| separator spacing.above                 | `var(--spacing-sm)`                                                                                                                                                                                              |
-| separator spacing.below                 | `var(--spacing-xs)`                                                                                                                                                                                              |
-| group spacing (after another group)     | `var(--spacing-sm)`                                                                                                                                                                                              |
-| empty-state text                        | `.text-label-sm` + `text-(--text-muted)`                                                                                                                                                                         |
-| focus ring                              | `var(--ring-color)`                                                                                                                                                                                              |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| panel surface / border / shape / shadow | inherited from `Dialog` (`var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`, `var(--shadow-sm)`) |
+| input header divider | `border-b border-(--border-default)` |
+| search bar | row `border-b var(--border-default)`, `px-(--spacing-md)`, icon box `size-4` + `var(--spacing-xs)` gap; field `bg-transparent`, `.text-body-md`, `var(--text-default)`, placeholder and icon `var(--text-muted)` |
+| input placeholder / search icon | `var(--text-muted)` |
+| group heading typography | `.text-label-sm` + `text-(--text-muted)` |
+| item label typography | `.text-field`    + `text-(--text-default)` |
+| item shape | `var(--shape-button)` |
+| item min-height | `--height-row-md` (32px) |
+| item spacing.x | `var(--spacing-sm)` |
+| item spacing.y | `var(--spacing-2xs)` |
+| item gap | `var(--spacing-xs)` |
+| item icon box | `size-4` (16px), rendered only on an item that carries a `leading` |
+| list spacing.x / spacing.y | `var(--spacing-2xs)` / `var(--spacing-xs)` — the vertical seam is one step up from the row inset, matching the DropdownMenu panel |
+| item active surface | `var(--bg-selected)` |
+| item hover surface | `var(--bg-hover)` |
+| row fill inset (2px gap) | `border-y border-transparent bg-clip-padding` |
+| item disabled text | `var(--text-disabled)` |
+| item match highlight | `underline underline-offset-2` on a transparent `<mark>`, `var(--text-default)` |
+| item page chevron | `az az-chevron-right` in `text-(--text-muted)`, `rtl:-scale-x-100` |
+| back control | `.text-field`    + `text-(--text-default)`, `var(--shape-control)`, `--height-row-md`, `px-(--spacing-xs)`, hover `var(--bg-hover)`, focus ring `var(--ring-color)` |
+| back control glyph | `az az-chevron-left` in `text-(--text-muted)`, `rtl:-scale-x-100` |
+| separator | `border-t border-(--border-default)` |
+| separator spacing.above | `var(--spacing-sm)` |
+| separator spacing.below | `var(--spacing-xs)` |
+| group spacing (after another group) | `var(--spacing-sm)` |
+| empty-state text | `.text-label-sm` + `text-(--text-muted)` |
+| focus ring | `var(--ring-color)` |
 
 ## Theme gaps
 
@@ -275,15 +275,15 @@ _none_
 
 ## Internationalization
 
-| Key                                                                                  | English source                                                                                                | Override prop                                  |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `command.title`                                                                      | `Command menu`                                                                                                | —                                              |
-| `command.placeholder`                                                                | `Search everything`                                                                                           | `placeholder` (Input)                          |
-| `command.noMatch`                                                                    | `No results found`                                                                                            | `noMatch` (root), search empty state title     |
-| `command.noMatchDescription`                                                         | `Try another word or check the spelling.`                                                                     | search empty state description                 |
-| `command.clearSearch`                                                                | `Clear search`                                                                                                | Clear search action of the search empty state  |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `command.title` | `Command menu` | — |
+| `command.placeholder` | `Search everything` | `placeholder` (Input) |
+| `command.noMatch` | `No results found` | `noMatch` (root), search empty state title |
+| `command.noMatchDescription` | `Try another word or check the spelling.` | search empty state description |
+| `command.clearSearch` | `Clear search` | Clear search action of the search empty state |
 | `listState.*` (loading, loadingMore, errorTitle, retry, loadMore, emptyTitle, count) | `Loading`, `Loading more`, `Could not load the list`, `Try again`, `Load more`, `No items`, `{count} results` | `emptyTitle` (root); the rest from the catalog |
-| `command.back`                                                                       | `Back from {page}`                                                                                            | —                                              |
+| `command.back` | `Back from {page}` | — |
 
 - Item labels, keywords, group and page headings are consumer copy.
 - Matching is case-insensitive with `toLowerCase()`; it does not fold accents, so a consumer adds unaccented spellings as `keywords` when people type them.

@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5087-17336
   node_id: 5087:17336
-checksum: 0b2a3c146e75bee5a77cecde5053899a0ef4866229f98bcf8ee3e13d4126c0dc
+checksum: d84841a7830cf0478528ea8a68bd418a0c81485ab399802bc56c5e26c00ca4dd
 created: 2026-06-25
 last_updated: 2026-12-30
 ---
@@ -98,51 +98,51 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 ## Props
 
-| Prop          | Type                             | Default      | Required | JSDoc                                                                                                                                                      |
-| ------------- | -------------------------------- | ------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `size`        | `'small' \| 'medium' \| 'large'` | `'medium'`   | false    | Size token; affects the trigger, day-cell hit-area, and typography.                                                                                        |
-| `min`         | `Date \| undefined`              | `undefined`  | false    | Earliest selectable date; earlier days render disabled.                                                                                                    |
-| `max`         | `Date \| undefined`              | `undefined`  | false    | Latest selectable date; later days render disabled.                                                                                                        |
-| `disabled`    | `boolean`                        | `false`      | false    | Disables the trigger, grid, and all controls, applying disabled tokens.                                                                                    |
-| `invalid`     | `boolean`                        | `false`      | false    | Marks the trigger invalid: sets `aria-invalid` and the danger border. An enclosing `Field`'s `invalid` sets it too.                                        |
-| `defaultOpen` | `boolean`                        | `false`      | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                                             |
-| `placeholder` | `string`                         | `''`         | false    | Trigger text shown when there is no selection. Empty uses the locale catalog (`Select a date`).                                                            |
-| `showFields`  | `boolean`                        | `true`       | false    | Shows the date field (and the time field with `showTime`) in the panel. Set false when the grid is the whole interaction and typing a date is not offered. |
-| `showTime`    | `boolean`                        | `false`      | false    | Shows a time field beside the date field, so the value carries a time of day.                                                                              |
-| `orientation` | `'vertical' \| 'horizontal'`     | `'vertical'` | false    | Places the fields and Apply column below the calendar (vertical) or beside it (horizontal).                                                                |
-| `ariaLabel`   | `string`                         | `''`         | false    | Accessible name of the trigger; the current value is appended (`Due date: Nov 15, 2026`). Empty leaves the name to the Field label or the trigger text.    |
-| `clearable`   | `boolean`                        | `false`      | false    | Shows a clear control on the trigger that empties the committed selection.                                                                                 |
-| `showApply`   | `boolean`                        | `true`       | false    | Stages edits in a draft and shows Cancel and Apply; when false, every edit commits immediately and neither button renders.                                 |
-| `split`       | `boolean`                        | `false`      | false    | Renders the trigger as a split control with a separate chevron affordance.                                                                                 |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Size token; affects the trigger, day-cell hit-area, and typography. |
+| `min` | `Date \| undefined` | `undefined` | false | Earliest selectable date; earlier days render disabled. |
+| `max` | `Date \| undefined` | `undefined` | false | Latest selectable date; later days render disabled. |
+| `disabled` | `boolean` | `false` | false | Disables the trigger, grid, and all controls, applying disabled tokens. |
+| `invalid` | `boolean` | `false` | false | Marks the trigger invalid: sets `aria-invalid` and the danger border. An enclosing `Field`'s `invalid` sets it too. |
+| `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled (`v-model:open` unbound). |
+| `placeholder` | `string` | `''` | false | Trigger text shown when there is no selection. Empty uses the locale catalog (`Select a date`). |
+| `showFields` | `boolean` | `true` | false | Shows the date field (and the time field with `showTime`) in the panel. Set false when the grid is the whole interaction and typing a date is not offered. |
+| `showTime` | `boolean` | `false` | false | Shows a time field beside the date field, so the value carries a time of day. |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | false | Places the fields and Apply column below the calendar (vertical) or beside it (horizontal). |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the trigger; the current value is appended (`Due date: Nov 15, 2026`). Empty leaves the name to the Field label or the trigger text. |
+| `clearable` | `boolean` | `false` | false | Shows a clear control on the trigger that empties the committed selection. |
+| `showApply` | `boolean` | `true` | false | Stages edits in a draft and shows Cancel and Apply; when false, every edit commits immediately and neither button renders. |
+| `split` | `boolean` | `false` | false | Renders the trigger as a split control with a separate chevron affordance. |
 
 ## v-model
 
-| Model               | Type           | Default     | Emits               | Notes                                                                                                                                                                                                                                                                                       |
-| ------------------- | -------------- | ----------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model`           | `Date \| null` | `null`      | `update:modelValue` | The committed date via `defineModel`; `null` on clear. Only updated on Apply (or immediately when `showApply` is false). Uncontrolled when unbound.                                                                                                                                         |
-| `v-model:open`      | `boolean`      | `undefined` | `update:open`       | Open state of the popover via `defineModel`. Fires when the popover opens or closes. Unbound, the popover keeps its own state and starts at `defaultOpen`.                                                                                                                                  |
-| `v-model:time-zone` | `string`       | `''`        | `update:timeZone`   | IANA time zone the value is shown and picked in, via `defineModel('timeZone')`: the trigger formats in it, and the grid, the fields and `min` / `max` are its wall-clock time, so picking 16:00 commits 16:00 there. Empty resolves to the local zone. Same name as on `date-range-picker`. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `Date \| null` | `null` | `update:modelValue` | The committed date via `defineModel`; `null` on clear. Only updated on Apply (or immediately when `showApply` is false). Uncontrolled when unbound. |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | Open state of the popover via `defineModel`. Fires when the popover opens or closes. Unbound, the popover keeps its own state and starts at `defaultOpen`. |
+| `v-model:time-zone` | `string` | `''` | `update:timeZone` | IANA time zone the value is shown and picked in, via `defineModel('timeZone')`: the trigger formats in it, and the grid, the fields and `min` / `max` are its wall-clock time, so picking 16:00 commits 16:00 there. Empty resolves to the local zone. Same name as on `date-range-picker`. |
 
 **Booleans that default to true.** `showFields` and `showApply` default to `true`: they switch off parts of the default panel. Inverting them (`hideFields`, `instant`) would break every consumer, so they are the exceptions to props.md's default-false rule.
 
 ## Events
 
-| Event          | Payload                               | Notes                                                                                                                              |
-| -------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `month-change` | `DatePickerMonth`                     | Emitted when the first visible month changes via navigation or keyboard paging. Payload is `{ year, month }` (month is 0-indexed). |
-| `apply`        | `(event: Event, value: Date \| null)` | Emitted when the draft selection is committed via Apply; `event` is the activating click or key event, `value` the committed date. |
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `month-change` | `DatePickerMonth` | Emitted when the first visible month changes via navigation or keyboard paging. Payload is `{ year, month }` (month is 0-indexed). |
+| `apply` | `(event: Event, value: Date \| null)` | Emitted when the draft selection is committed via Apply; `event` is the activating click or key event, `value` the committed date. |
 
 ## Slots
 
-| Slot      | Scope                           | Notes                                                                                                                                                                                     |
-| --------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trigger` | `{ open, value, displayValue }` | Replaces the default trigger button; scope exposes the open state, raw value, and formatted label.                                                                                        |
-| `footer`  | —                               | Custom footer content (e.g. `<DatePicker.Clear>`), on the date field's row at its trailing end, bottom-aligned with the field; it wraps below when the row has no room (with `showTime`). |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `trigger` | `{ open, value, displayValue }` | Replaces the default trigger button; scope exposes the open state, raw value, and formatted label. |
+| `footer` | — | Custom footer content (e.g. `<DatePicker.Clear>`), on the date field's row at its trailing end, bottom-aligned with the field; it wraps below when the row has no room (with `showTime`). |
 
 ## Exposed
 
-| Method    | Notes                                                                                                                                                                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Method | Notes |
+| --- | --- |
 | `focus()` | Moves focus to the trigger button. For a form that focuses the first field in error after a failed submit: `const picker = ref<InstanceType<typeof DatePicker> \| null>(null)` on `<DatePicker ref="picker" />`, then `picker.value?.focus()`. |
 
 ## States
@@ -162,51 +162,51 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 ## Motion & Animations
 
-| Trigger                        | Animation / Transition                                                                                                                                                                                                                                                                                                                                                                                                             | Token (see `contributing/docs/TOKENS.md` § Animations)                                                                        | Reduced-motion fallback                                                                                 |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| popover open                   | `animate-popup-scale-in`                                                                                                                                                                                                                                                                                                                                                                                                           | semantic (150ms · cubic-bezier)                                                                                               | `motion-reduce:animate-none` (instant)                                                                  |
-| popover close                  | `animate-popup-scale-out`                                                                                                                                                                                                                                                                                                                                                                                                          | semantic (110ms · cubic-bezier)                                                                                               | `motion-reduce:animate-none` (instant)                                                                  |
-| phone backdrop open / close    | Vue `<Transition>`: `animate-fade-in` / `animate-fade-out`                                                                                                                                                                                                                                                                                                                                                                         | `animate-fade-in` / `animate-fade-out`                                                                                        | `motion-reduce:animate-none`                                                                            |
-| hover/focus state change       | `transition-colors duration-moderate-01 ease-productive-entrance`                                                                                                                                                                                                                                                                                                                                                                  | inline (matches catalog)                                                                                                      | `motion-reduce:transition-none`                                                                         |
-| trigger chevron on open        | `transition-transform duration-moderate-01 ease-productive-entrance` + `data-[state=open]:rotate-180`                                                                                                                                                                                                                                                                                                                              | inline (matches catalog)                                                                                                      | `motion-reduce:transition-none`                                                                         |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| popover open | `animate-popup-scale-in` | semantic (150ms · cubic-bezier) | `motion-reduce:animate-none` (instant) |
+| popover close | `animate-popup-scale-out` | semantic (110ms · cubic-bezier) | `motion-reduce:animate-none` (instant) |
+| phone backdrop open / close | Vue `<Transition>`: `animate-fade-in` / `animate-fade-out` | `animate-fade-in` / `animate-fade-out` | `motion-reduce:animate-none` |
+| hover/focus state change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
+| trigger chevron on open | `transition-transform duration-moderate-01 ease-productive-entrance` + `data-[state=open]:rotate-180` | inline (matches catalog) | `motion-reduce:transition-none` |
 | month change (next / previous) | only the **month strip** slides horizontally — next enters from `translate-x-full` and the outgoing leaves to `-translate-x-full`, previous mirrors it; both strips are on screen at once so it reads as a continuous scroll rather than a fade. The month label and the prev/next controls are **outside** the transition and never move, so the control the user just pressed stays put (and keeps focus) while the days travel. | `duration['moderate-02']` + `curve['productive-entrance']` from the theme animation catalog, via the shared Tabs panel preset | `motion-safe:` gates both the offset and the fade, so a reduced-motion swap is instant with no movement |
 
 ## Tokens
 
-| Region                                  | Token (TOKENS.md)                                                                              |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| popover surface                         | `var(--bg-surface-raised)`                                                                     |
-| popover border                          | `var(--border-default)`                                                                        |
-| popover shape                           | `var(--shape-card)`                                                                            |
-| popover elevation                       | `var(--shadow-md)`                                                                             |
-| trigger / field surface                 | `var(--bg-surface)`                                                                            |
-| trigger / field surface (disabled)      | `var(--bg-disabled)`                                                                           |
-| trigger / field border                  | `var(--border-input)`, the colour of every box            |
-| trigger / field border (hover)          | `var(--border-strong)`                                                                         |
-| trigger / field shape                   | `var(--shape-control)`                                                                         |
-| section divider                         | `var(--border-default)`                                                                        |
-| label typography                        | `.text-label-sm`                                                                               |
-| trigger / field value typography        | `.text-field`                                                                                  |
-| weekday typography                      | `.text-label-sm`                                                                               |
-| day typography (small)                  | `.text-body-xs`                                                                                |
-| day typography (medium)                 | `.text-body-sm`                                                                                |
-| day typography (large)                  | `.text-body-md`                                                                                |
-| month header typography                 | `.text-body-sm`                                                                                |
-| header / muted text, adjacent-month day | `var(--text-muted)`                                                                            |
-| default text                            | `var(--text-default)`                                                                          |
-| disabled text                           | `var(--text-disabled)`                                                                         |
-| selected day surface                    | `var(--secondary)`                                                                             |
-| selected day text                       | `var(--secondary-foreground)`                                                                  |
-| hover surface                           | `var(--bg-hover)`                                                                              |
-| spacing (padding)                       | `var(--spacing-sm)`                                                                            |
-| spacing (gap)                           | `var(--spacing-2xs)`                                                                           |
-| spacing (sections)                      | `var(--spacing-md)`                                                                            |
-| ring                                    | `var(--ring-color)`                                                                            |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| popover surface | `var(--bg-surface-raised)` |
+| popover border | `var(--border-default)` |
+| popover shape | `var(--shape-card)` |
+| popover elevation | `var(--shadow-md)` |
+| trigger / field surface | `var(--bg-surface)` |
+| trigger / field surface (disabled) | `var(--bg-disabled)` |
+| trigger / field border | `var(--border-input)`, the colour of every box |
+| trigger / field border (hover) | `var(--border-strong)` |
+| trigger / field shape | `var(--shape-control)` |
+| section divider | `var(--border-default)` |
+| label typography | `.text-label-sm` |
+| trigger / field value typography | `.text-field` |
+| weekday typography | `.text-label-sm` |
+| day typography (small) | `.text-body-xs` |
+| day typography (medium) | `.text-body-sm` |
+| day typography (large) | `.text-body-md` |
+| month header typography | `.text-body-sm` |
+| header / muted text, adjacent-month day | `var(--text-muted)` |
+| default text | `var(--text-default)` |
+| disabled text | `var(--text-disabled)` |
+| selected day surface | `var(--secondary)` |
+| selected day text | `var(--secondary-foreground)` |
+| hover surface | `var(--bg-hover)` |
+| spacing (padding) | `var(--spacing-sm)` |
+| spacing (gap) | `var(--spacing-2xs)` |
+| spacing (sections) | `var(--spacing-md)` |
+| ring | `var(--ring-color)` |
 
 ## Theme gaps
 
-| Figma variable                          | Temporary primitive                                                           | Follow-up                                                                                                                                                                                                                                                                                                                                 |
-| --------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Figma variable | Temporary primitive | Follow-up |
+| --- | --- | --- |
 | `Typography/Heading/xss` (14px regular) | `.text-body-sm` (0.875rem / 14px regular — matches the Figma size and weight) | `TODO: catalog` — no heading-named token exists at 14px; `.text-body-sm` matches the size/weight, so the gap is naming-only. Applies to the day grid only: the **trigger / field value** deliberately uses `.text-field` to match the shared inputs field contract (see § States), overriding the Figma frame's 14px on that region. |
 
 ## Accessibility (WCAG 2.2 AA)

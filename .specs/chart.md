@@ -3,11 +3,11 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: 5c0c8bf4594912c83a09ddb472e6d16be4cc41d9f47d51c6422007307df4d96f
+checksum: b8c78892419b8ba408271ffdfcb991ff316f6012359a4dd0763917cf29872fab
 spec_version: 22
 template: 2
 created: 2026-10-20
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # Chart — Component Spec
@@ -180,52 +180,52 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 ## Props
 
-| Prop               | Type                            | Default         | Required | JSDoc                                                                                                                                                  |
-| ------------------ | ------------------------------- | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `series`           | `ChartSeries[]`                 | `[]`            | false    | Series to plot, each `{ id, name, values, color?, dashed? }`. The first eight take the fixed categorical slots in order; the rest fold into Other.     |
-| `labels`           | `ChartLabel[]`                  | `[]`            | false    | One category label per index: a string, a number, or a Date.                                                                                           |
-| `orientation`      | `'vertical' \| 'horizontal'`    | `'vertical'`    | false    | Value axis direction. Horizontal lays categories down the side, for ordered bars.                                                                      |
-| `labelScale`       | `'category' \| 'linear'`        | `'category'`    | false    | How categories sit along their axis. `linear` places numeric or Date labels by value, for scatter plots and uneven time buckets.                       |
-| `min`              | `number`                        | `0`             | false    | Floor of the value axis. Marks grow from one baseline.                                                                                                 |
-| `max`              | `number`                        | `undefined`     | false    | Ceiling of the value axis. When absent, the nice ceiling of the visible data.                                                                          |
-| `cap`              | `number`                        | `8`             | false    | Series kept before the rest fold into Other.                                                                                                           |
-| `otherLabel`       | `string`                        | `''`            | false    | Name of the folded series. Empty uses the locale catalog (`Other`).                                                                                    |
-| `formatValue`      | `(value: number) => string`     | `formatCompact` | false    | Formats ticks, tooltip values and legend totals.                                                                                                       |
-| `formatLabel`      | `(label: ChartLabel) => string` | `formatLabel`   | false    | Formats category labels on the axis and in the tooltip.                                                                                                |
-| `timeZone`         | `string`                        | `''`            | false    | IANA time zone the default label format prints Date labels in. Empty prints UTC on the server and in the first client render, then the runtime's zone. |
-| `height`           | `number`                        | `240`           | false    | Minimum plot height in pixels; the plot grows to fill a taller container.                                                                              |
-| `loading`          | `boolean`                       | `false`         | false    | Renders a Skeleton sized to the plot and suppresses interaction.                                                                                       |
-| `refetching`       | `boolean`                       | `false`         | false    | Holds the previous render while new data loads; only the marks dim, the axis labels, value labels and legend keep full contrast.                       |
-| `error`            | `string`                        | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks.                                                 |
-| `emptyTitle`       | `string`                        | `''`            | false    | Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`).                                        |
-| `emptyDescription` | `string`                        | `''`            | false    | Supporting line under the empty title: why the range is empty, or what to do next.                                                                     |
-| `tableView`        | `boolean`                       | `false`         | false    | Shows the data table in place of the marks. The table is always present for assistive tech.                                                            |
-| `ariaLabel`        | `string`                        | `''`            | false    | Accessible name of the chart when it is not inside a ChartCard with a title.                                                                           |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `series` | `ChartSeries[]` | `[]` | false | Series to plot, each `{ id, name, values, color?, dashed? }`. The first eight take the fixed categorical slots in order; the rest fold into Other. |
+| `labels` | `ChartLabel[]` | `[]` | false | One category label per index: a string, a number, or a Date. |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | false | Value axis direction. Horizontal lays categories down the side, for ordered bars. |
+| `labelScale` | `'category' \| 'linear'` | `'category'` | false | How categories sit along their axis. `linear` places numeric or Date labels by value, for scatter plots and uneven time buckets. |
+| `min` | `number` | `0` | false | Floor of the value axis. Marks grow from one baseline. |
+| `max` | `number` | `undefined` | false | Ceiling of the value axis. When absent, the nice ceiling of the visible data. |
+| `cap` | `number` | `8` | false | Series kept before the rest fold into Other. |
+| `otherLabel` | `string` | `''` | false | Name of the folded series. Empty uses the locale catalog (`Other`). |
+| `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats ticks, tooltip values and legend totals. |
+| `formatLabel` | `(label: ChartLabel) => string` | `formatLabel` | false | Formats category labels on the axis and in the tooltip. |
+| `timeZone` | `string` | `''` | false | IANA time zone the default label format prints Date labels in. Empty prints UTC on the server and in the first client render, then the runtime's zone. |
+| `height` | `number` | `240` | false | Minimum plot height in pixels; the plot grows to fill a taller container. |
+| `loading` | `boolean` | `false` | false | Renders a Skeleton sized to the plot and suppresses interaction. |
+| `refetching` | `boolean` | `false` | false | Holds the previous render while new data loads; only the marks dim, the axis labels, value labels and legend keep full contrast. |
+| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks. |
+| `emptyTitle` | `string` | `''` | false | Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`). |
+| `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why the range is empty, or what to do next. |
+| `tableView` | `boolean` | `false` | false | Shows the data table in place of the marks. The table is always present for assistive tech. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the chart when it is not inside a ChartCard with a title. |
 
 ## v-model
 
-| Model                  | Type                       | Default | Emits                 | Notes                                                                                                                                                 |
-| ---------------------- | -------------------------- | ------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model:activeIndex`  | `number \| null`           | `null`  | `update:activeIndex`  | The category index under the pointer or keyboard focus. Bind it to sync crosshairs across charts. An index with no category reads as no active index. |
-| `v-model:hiddenSeries` | `string[]`                 | `[]`    | `update:hiddenSeries` | Ids of series the legend has hidden. A hidden series keeps its color slot.                                                                            |
-| `v-model:range`        | `[number, number] \| null` | `null`  | `update:range`        | The selected span of category indexes, first to last, when a `Chart.Brush` is placed.                                                                 |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:activeIndex` | `number \| null` | `null` | `update:activeIndex` | The category index under the pointer or keyboard focus. Bind it to sync crosshairs across charts. An index with no category reads as no active index. |
+| `v-model:hiddenSeries` | `string[]` | `[]` | `update:hiddenSeries` | Ids of series the legend has hidden. A hidden series keeps its color slot. |
+| `v-model:range` | `[number, number] \| null` | `null` | `update:range` | The selected span of category indexes, first to last, when a `Chart.Brush` is placed. |
 
 ## Events
 
-| Event           | Payload                                                   | Notes                                                                                                                                                                                                                                                                                                                           |
-| --------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `point-click`   | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). A drag that selected a span with a `Chart.Brush` does not fire it, as Enter on a drafted span does not. `point` carries the index, the label and every visible series value. |
-| `legend-toggle` | `(event: MouseEvent, series: ChartSeries)`                | A legend entry toggled; `series` is the consumer's own series object.                                                                                                                                                                                                                                                           |
-| `retry`         | `(event: MouseEvent)`                                     | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here.                                                                                                                                                                    |
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `point-click` | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). A drag that selected a span with a `Chart.Brush` does not fire it, as Enter on a drafted span does not. `point` carries the index, the label and every visible series value. |
+| `legend-toggle` | `(event: MouseEvent, series: ChartSeries)` | A legend entry toggled; `series` is the consumer's own series object. |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
-| Slot            | Scope | Notes                                                                                                                                 |
-| --------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `default`       | —     | The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order.                        |
-| `empty`         | —     | Replaces the label card of the empty placeholder.                                                                                     |
-| `empty-actions` | —     | Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
-| `error`         | —     | Replaces the label card of the failed placeholder.                                                                                    |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order. |
+| `empty` | — | Replaces the label card of the empty placeholder. |
+| `empty-actions` | — | Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
+| `error` | — | Replaces the label card of the failed placeholder. |
 
 ## States
 
@@ -244,44 +244,44 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 ## Motion & Animations
 
-| Trigger                           | Animation / Transition                                                                                                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                         |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
-| line and area edge entrance       | `transition-all duration-slow-02 ease-productive-entrance`, `pathLength="1"`, dash offset 1 to 0 on `data-entered`, staggered per series by `transition-delay` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` (drawn at once) |
-| area wash entrance                | `transition-opacity duration-slow-01 ease-productive-entrance`, opacity 0 to 1 on `data-entered`                                                               | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
-| bar entrance                      | `transition duration-slow-01 ease-productive-entrance`, grows from the baseline on `data-entered`                                                              | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
-| crosshair and tooltip follow      | `transition duration-fast-02 ease-productive-entrance`                                                                                                         | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
-| legend emphasis dim, refetch hold | `transition-opacity duration-moderate-01`                                                                                                                      | `moderate-01`                                          | `motion-reduce:transition-none`                 |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| line and area edge entrance | `transition-all duration-slow-02 ease-productive-entrance`, `pathLength="1"`, dash offset 1 to 0 on `data-entered`, staggered per series by `transition-delay` | `slow-02` · `productive-entrance` | `motion-reduce:transition-none` (drawn at once) |
+| area wash entrance | `transition-opacity duration-slow-01 ease-productive-entrance`, opacity 0 to 1 on `data-entered` | `slow-01` · `productive-entrance` | `motion-reduce:transition-none` |
+| bar entrance | `transition duration-slow-01 ease-productive-entrance`, grows from the baseline on `data-entered` | `slow-01` · `productive-entrance` | `motion-reduce:transition-none` |
+| crosshair and tooltip follow | `transition duration-fast-02 ease-productive-entrance` | `fast-02` · `productive-entrance` | `motion-reduce:transition-none` |
+| legend emphasis dim, refetch hold | `transition-opacity duration-moderate-01` | `moderate-01` | `motion-reduce:transition-none` |
 
 The entrance is a composition assembling on first paint with a per-series stagger, so it is the `data-entered` transition recipe from the animation-add skill, not a catalog keyframe. No component-local `@keyframes`.
 
 ## Tokens
 
-| Region                         | Token (TOKENS.md)                                                                                                                                                    |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| series 1 to 8                  | `var(--chart-series-1)` … `var(--chart-series-8)`                                                                                                                    |
-| folded series                  | `var(--chart-series-other)`                                                                                                                                          |
-| status series                  | `var(--chart-status-danger)`, `var(--chart-status-success)`, `var(--chart-status-warning)`, `var(--chart-status-info)`                                               |
-| severity series                | `var(--severity-critical)`, `var(--severity-high)`, `var(--severity-medium)`, `var(--severity-low)`, `var(--severity-info)`                                          |
-| gridlines                      | `var(--chart-grid)`                                                                                                                                                  |
-| axis rule                      | `var(--chart-axis)`                                                                                                                                                  |
-| tick labels                    | `var(--chart-label)`, `.text-label-sm`                                                                                                                               |
-| brush band                     | `var(--bg-selected)`, `var(--border-selected)`                                                                                                                       |
-| crosshair                      | `var(--chart-crosshair)`                                                                                                                                             |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| series 1 to 8 | `var(--chart-series-1)` … `var(--chart-series-8)` |
+| folded series | `var(--chart-series-other)` |
+| status series | `var(--chart-status-danger)`, `var(--chart-status-success)`, `var(--chart-status-warning)`, `var(--chart-status-info)` |
+| severity series | `var(--severity-critical)`, `var(--severity-high)`, `var(--severity-medium)`, `var(--severity-low)`, `var(--severity-info)` |
+| gridlines | `var(--chart-grid)` |
+| axis rule | `var(--chart-axis)` |
+| tick labels | `var(--chart-label)`, `.text-label-sm` |
+| brush band | `var(--bg-selected)`, `var(--border-selected)` |
+| crosshair | `var(--chart-crosshair)` |
 | reference line, band and label | `var(--chart-label)` (neutral), `var(--chart-status-success)`, `-warning`, `-danger`, `-info`, `var(--severity-*)` (findings levels); label halo `var(--bg-surface)` |
-| tooltip surface                | `var(--chart-tooltip-bg)`, `var(--chart-tooltip-text)`, `var(--chart-tooltip-muted)`, `var(--chart-tooltip-border)`                                                  |
-| tooltip label and series names | `.text-label-md`                                                                                                                                                     |
-| tooltip values                 | `.text-label-code-md`                                                                                                                                                |
-| tooltip total label and hint   | `.text-label-md`, `.text-body-sm`                                                                                                                                    |
-| marker ring                    | `var(--bg-surface)`                                                                                                                                                  |
-| tooltip and legend shape       | `var(--shape-control)`                                                                                                                                               |
-| spacing                        | `var(--spacing-xs)`, `var(--spacing-sm)`                                                                                                                             |
-| focus                          | `var(--ring-color)`                                                                                                                                                  |
+| tooltip surface | `var(--chart-tooltip-bg)`, `var(--chart-tooltip-text)`, `var(--chart-tooltip-muted)`, `var(--chart-tooltip-border)` |
+| tooltip label and series names | `.text-label-md` |
+| tooltip values | `.text-label-code-md` |
+| tooltip total label and hint | `.text-label-md`, `.text-body-sm` |
+| marker ring | `var(--bg-surface)` |
+| tooltip and legend shape | `var(--shape-control)` |
+| spacing | `var(--spacing-xs)`, `var(--spacing-sm)` |
+| focus | `var(--ring-color)` |
 
 ## Theme gaps
 
-| Figma variable | Temporary primitive | Follow-up                                       |
-| -------------- | ------------------- | ----------------------------------------------- |
-| _none_         | —                   | The `--chart-*` role ships with this component. |
+| Figma variable | Temporary primitive | Follow-up |
+| --- | --- | --- |
+| _none_ | — | The `--chart-*` role ships with this component. |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -299,16 +299,16 @@ The entrance is a composition assembling on first paint with a per-series stagge
 
 ## Internationalization
 
-| Key                                                           | English source                                                                                   | Override prop         |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------- |
-| `chart.emptyTitle`                                            | `No data available`                                                                              | `emptyTitle`          |
-| `chart.noData` / `label` / `roleDescription`                  | `no data` / `Label` / `chart`                                                                    | —                     |
-| `chart.summary`                                               | `{seriesCount} over {pointCount}{range}.`                                                        | `ariaLabel` (caption) |
-| `chart.seriesCount` / `pointCount` / `summaryRange`           | `{count} series` (plural) / `{count} points` (plural: `{count} point`) / `, from {from} to {to}` | —                     |
-| `chart.otherSeries`                                           | `Other`                                                                                          | `otherLabel`          |
-| `chart.rangeDraft` / `rangeSelected` / `total`                | `Selecting from {from} to {to}` / `Selected from {from} to {to}` / `Total`                       | —                     |
-| `chart.reference`                                             | `Reference`                                                                                      | `label` (Reference)   |
-| `chart.referenceLine` / `referenceBand` / `referenceCategory` | `{label} at {value}.` / `{label} from {from} to {to}.` / `{label} at {at}.`                      | —                     |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `chart.emptyTitle` | `No data available` | `emptyTitle` |
+| `chart.noData` / `label` / `roleDescription` | `no data` / `Label` / `chart` | — |
+| `chart.summary` | `{seriesCount} over {pointCount}{range}.` | `ariaLabel` (caption) |
+| `chart.seriesCount` / `pointCount` / `summaryRange` | `{count} series` (plural) / `{count} points` (plural: `{count} point`) / `, from {from} to {to}` | — |
+| `chart.otherSeries` | `Other` | `otherLabel` |
+| `chart.rangeDraft` / `rangeSelected` / `total` | `Selecting from {from} to {to}` / `Selected from {from} to {to}` / `Total` | — |
+| `chart.reference` | `Reference` | `label` (Reference) |
+| `chart.referenceLine` / `referenceBand` / `referenceCategory` | `{label} at {value}.` / `{label} from {from} to {to}.` / `{label} at {at}.` | — |
 
 - Formatting: `Intl.NumberFormat` (compact values) and `Intl.DateTimeFormat` (Date labels, in `timeZone`) with the locale from `ConfigProvider`.
 

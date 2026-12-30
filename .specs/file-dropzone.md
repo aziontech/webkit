@@ -3,10 +3,10 @@ name: file-dropzone
 category: input
 structure: monolithic
 status: implemented
-checksum: ff72e2ac67bac200194d58c2bbdf6f56046ba52f37449bda7ce4bb2a7ae5327d
+checksum: b67091f56fe44a426b08d88bbc86e344073933647d45395209046ed74349a0cb
 spec_version: 13
 created: 2026-11-10
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # FileDropzone — Component Spec
@@ -113,17 +113,17 @@ The drop target itself is pointer-only. It is never a keyboard control. The keyb
 
 ## Props
 
-| Prop          | Type                    | Default    | Required | JSDoc                                                                                                                                                                                                    |
-| ------------- | ----------------------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`     | `'inline' \| 'overlay'` | `'inline'` | false    | Placement. Inline is an always-visible dashed region; overlay stays hidden until files are dragged over the window, then covers its nearest positioned ancestor.                                         |
-| `title`       | `string`                | `''`       | false    | Instruction shown under the icon, at rest and on the drop layer in both variants. Empty uses the locale catalog: `Drop files to upload`, or `Choose files to upload` inline at rest on a coarse pointer. |
-| `description` | `string`                | `''`       | false    | Secondary line under the title, typically the accepted types and limits. Not rendered when empty.                                                                                                        |
-| `accept`      | `string`                | `''`       | false    | Comma-separated file filter using the native input accept syntax (extensions, MIME types, type wildcards). Files that do not match are rejected. Empty accepts every file.                               |
-| `multiple`    | `boolean`               | `true`     | false    | When false, only the first accepted file of a drop is accepted and the rest are rejected. `true` by default (recorded exception to the default-false rule; inverting it would break consumers).          |
-| `directories` | `boolean`               | `false`    | false    | Accepts dropped folders: walks every dropped folder and emits the files inside, each with its `webkitRelativePath` (`assets/img/logo.svg`). The events fire after the walk.                              |
-| `disabled`    | `boolean`               | `false`    | false    | Ignores drags and drops: no active state, no events.                                                                                                                                                     |
-| `invalid`     | `boolean`               | `false`    | false    | Paints the inline region with the danger border so a wrapping field can show a validation error. Drops still work.                                                                                       |
-| `icon`        | `string`                | `''`       | false    | Azion icon class for the glyph above the title. Empty draws the cloud-upload glyph (`az az-cloud-upload`).                                                                                               |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `variant` | `'inline' \| 'overlay'` | `'inline'` | false | Placement. Inline is an always-visible dashed region; overlay stays hidden until files are dragged over the window, then covers its nearest positioned ancestor. |
+| `title` | `string` | `''` | false | Instruction shown under the icon, at rest and on the drop layer in both variants. Empty uses the locale catalog: `Drop files to upload`, or `Choose files to upload` inline at rest on a coarse pointer. |
+| `description` | `string` | `''` | false | Secondary line under the title, typically the accepted types and limits. Not rendered when empty. |
+| `accept` | `string` | `''` | false | Comma-separated file filter using the native input accept syntax (extensions, MIME types, type wildcards). Files that do not match are rejected. Empty accepts every file. |
+| `multiple` | `boolean` | `true` | false | When false, only the first accepted file of a drop is accepted and the rest are rejected. `true` by default (recorded exception to the default-false rule; inverting it would break consumers). |
+| `directories` | `boolean` | `false` | false | Accepts dropped folders: walks every dropped folder and emits the files inside, each with its `webkitRelativePath` (`assets/img/logo.svg`). The events fire after the walk. |
+| `disabled` | `boolean` | `false` | false | Ignores drags and drops: no active state, no events. |
+| `invalid` | `boolean` | `false` | false | Paints the inline region with the danger border so a wrapping field can show a validation error. Drops still work. |
+| `icon` | `string` | `''` | false | Azion icon class for the glyph above the title. Empty draws the cloud-upload glyph (`az az-cloud-upload`). |
 
 `multiple` defaults to `true` on purpose, against the "booleans default to `false`" habit. Most drops carry several files (a folder's contents, a batch of assets), and the positive name `multiple` matches the native `multiple` attribute of a file input and the `multiple` option of `useFilePicker`, which the consumer pairs it with. The inverse (`single`) would be a new term with no native counterpart.
 
@@ -131,16 +131,16 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 
 ## Events
 
-| Event    | Payload                             | Notes                                                                                                                                                                                                                                                                                                                                                                                            |
-| -------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `drop`   | `(event: DragEvent, files: File[])` | Activation event. Fires when files are dropped on the target (the inline root, or the visible overlay) and at least one passes `accept` / `multiple`. `files` holds only the accepted files, in `dataTransfer.files` order, and is never empty. Not emitted when `disabled`. Declaring `drop` means a consumer `@drop` listener binds to this event, never to the native DOM `drop` on the root. |
-| `reject` | `(event: DragEvent, files: File[])` | Activation event. Fires on the same drop when one or more files were filtered out, because they do not match `accept` or exceed `multiple="false"`. `files` holds only the rejected files and is never empty. When a drop has both variants of file, `drop` fires first, then `reject`, with the same `event`. Not emitted when `disabled`.                                                      |
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `drop` | `(event: DragEvent, files: File[])` | Activation event. Fires when files are dropped on the target (the inline root, or the visible overlay) and at least one passes `accept` / `multiple`. `files` holds only the accepted files, in `dataTransfer.files` order, and is never empty. Not emitted when `disabled`. Declaring `drop` means a consumer `@drop` listener binds to this event, never to the native DOM `drop` on the root. |
+| `reject` | `(event: DragEvent, files: File[])` | Activation event. Fires on the same drop when one or more files were filtered out, because they do not match `accept` or exceed `multiple="false"`. `files` holds only the rejected files and is never empty. When a drop has both variants of file, `drop` fires first, then `reject`, with the same `event`. Not emitted when `disabled`. |
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                                                                                                                                                                     |
-| --------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default` | —     | Actions or extra content under the description, typically a "Browse files" `Button`. Rendered only in `variant="inline"`. The overlay is `aria-hidden` decoration, so interactive content there would be unreachable and is not rendered. |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | Actions or extra content under the description, typically a "Browse files" `Button`. Rendered only in `variant="inline"`. The overlay is `aria-hidden` decoration, so interactive content there would be unreachable and is not rendered. |
 
 ## States
 
@@ -175,41 +175,41 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 
 ## Motion & Animations
 
-| Trigger                                    | Animation / Transition                                                           | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| ------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| overlay shows (files enter the window)     | `animate-fade-in` on the Vue `Transition` enter phase of the overlay root        | semantic (220ms · ease-in-out)                         | `motion-reduce:animate-none` (instant) |
-| overlay hides (drag leave / drop / Escape) | `animate-fade-out` on the Vue `Transition` leave phase of the overlay root       | semantic (220ms · ease-in-out)                         | `motion-reduce:animate-none` (instant) |
-| inline drop layer shows / hides            | `animate-fade-in` / `animate-fade-out` on the Vue `Transition` of the drop layer | semantic (220ms · ease-in-out)                         | `motion-reduce:animate-none` (instant) |
-| inline idle ↔ hover (border colour)        | `transition-colors duration-fast-02 ease-productive-entrance`                    | TOKENS.md § Interactive states                         | `motion-reduce:transition-none`        |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| overlay shows (files enter the window) | `animate-fade-in` on the Vue `Transition` enter phase of the overlay root | semantic (220ms · ease-in-out) | `motion-reduce:animate-none` (instant) |
+| overlay hides (drag leave / drop / Escape) | `animate-fade-out` on the Vue `Transition` leave phase of the overlay root | semantic (220ms · ease-in-out) | `motion-reduce:animate-none` (instant) |
+| inline drop layer shows / hides | `animate-fade-in` / `animate-fade-out` on the Vue `Transition` of the drop layer | semantic (220ms · ease-in-out) | `motion-reduce:animate-none` (instant) |
+| inline idle ↔ hover (border colour) | `transition-colors duration-fast-02 ease-productive-entrance` | TOKENS.md § Interactive states | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                           | Token (TOKENS.md)                                                                                                                            |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| shape (both variants)            | `var(--shape-card)`                                                                                                                          |
-| inline border (idle)             | `var(--border-input)`, hover `var(--border-strong)`                                                                                          |
-| inline / overlay border (active) | `var(--border-selected)`                                                                                                                     |
-| inline border (disabled)         | `var(--border-default)`                                                                                                                      |
-| inline border (invalid)          | `var(--danger-border)`                                                                                                                       |
-| inline surface (idle)            | `var(--bg-surface)`                                                                                                                          |
-| inline surface (disabled)        | `var(--bg-disabled)`                                                                                                                         |
-| drop layer surface (both)        | `var(--bg-canvas)`                                                                                                                           |
-| overlay stacking                 | `z-(--z-control)`                                                                                                                            |
-| padding                          | `var(--spacing-lg)`                                                                                                                          |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| shape (both variants) | `var(--shape-card)` |
+| inline border (idle) | `var(--border-input)`, hover `var(--border-strong)` |
+| inline / overlay border (active) | `var(--border-selected)` |
+| inline border (disabled) | `var(--border-default)` |
+| inline border (invalid) | `var(--danger-border)` |
+| inline surface (idle) | `var(--bg-surface)` |
+| inline surface (disabled) | `var(--bg-disabled)` |
+| drop layer surface (both) | `var(--bg-canvas)` |
+| overlay stacking | `z-(--z-control)` |
+| padding | `var(--spacing-lg)` |
 | gap (icon → text → slot) | `var(--spacing-md)` |
 | gap (title → description) | `var(--spacing-2xs)` |
-| text column max width            | `var(--container-md)`                                                                                                                        |
-| icon frame                       | `var(--bg-surface-raised)` fill, `var(--border-default)` border, `var(--shape-control)` radius                                               |
-| icon halo                        | two `var(--border-strong)` rings on `var(--bg-canvas)`, `var(--shape-card)` radius, 48px at 10% and 56px at 5% opacity (the EmptyState halo) |
-| icon glyph                       | `.text-body-lg`, `var(--text-default)`                                                                                                       |
-| typography (title)               | `.text-heading-xs`, `var(--text-default)`                                                                                                    |
-| typography (description)         | `.text-body-sm`, `var(--text-muted)`                                                                                                         |
-| text / icon (disabled)           | `var(--text-disabled)`                                                                                                                       |
+| text column max width | `var(--container-md)` |
+| icon frame | `var(--bg-surface-raised)` fill, `var(--border-default)` border, `var(--shape-control)` radius |
+| icon halo | two `var(--border-strong)` rings on `var(--bg-canvas)`, `var(--shape-card)` radius, 48px at 10% and 56px at 5% opacity (the EmptyState halo) |
+| icon glyph | `.text-body-lg`, `var(--text-default)` |
+| typography (title) | `.text-heading-xs`, `var(--text-default)` |
+| typography (description) | `.text-body-sm`, `var(--text-muted)` |
+| text / icon (disabled) | `var(--text-disabled)` |
 
 ## Theme gaps
 
-| Figma variable                                               | Temporary primitive                                                                                                                                                             | Follow-up                                                                                                                                                                |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Figma variable | Temporary primitive | Follow-up |
+| --- | --- | --- |
 | (no Figma frame) overlay stacking layer inside its container | `z-(--z-control)` (1): enough to paint above a Button's `z-1` label when the overlay is the container's last child. | `TODO: tokenize` a semantic in-container overlay layer in `z-index.js` + TOKENS.md (the theme has only `z-control` / `z-control-overlay`, none documented in TOKENS.md) |
 
 ## Accessibility (WCAG 2.2 AA)

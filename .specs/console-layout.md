@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 32
 template: 2
-checksum: 89d6624d23c792f20e5a6b2c52a9390843804ed1e1971c773812eec64606cb68
+checksum: b0622854f8745e510a9940165a9ae3714a435aeb5794d99780b66b661545437c
 created: 2026-11-12
 last_updated: 2026-12-30
 ---
@@ -98,52 +98,52 @@ The root ships a compound API via `index.ts` (`Object.assign` attaches the part;
 
 ## Props
 
-| Prop                    | Type                      | Default       | Required | JSDoc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ----------------------- | ------------------------- | ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
 | `navigation` | `ConsoleLayoutNavGroup[]` | `[]` | false | The navigation tree: groups (`{ id?, label?, icon?, pinned?, items, groups? }`, where `groups` are labelled groups inside the group: the activity bar opens them under its button, the plain rail lists them in its place; `pinned` puts the group's button at the foot of the activity bar, apart from the product groups) of rows, each `{ id, label, lang?, icon?, href?, tagValue?, disabled?, type?, children?, groups? }` (`lang` marks a label in another language than the page, on the row and its rail tooltip); an in-app `href` is followed with the app's router. |
-| `activeKey`             | `string`                  | `''`          | false    | Id of the current row. Empty matches the current route against each row's `href`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `breadcrumbs`           | `BreadcrumbItemData[]`    | `[]`          | false    | The trail shown in the header (while compact, hidden below a 28rem header); each is `{ label, href? }` and the last one is the current page.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `home`                  | `string`                  | `'/'`         | false    | Where the brand mark links.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `account`               | `ConsoleLayoutAccount`    | `undefined`   | false    | The signed-in account, `{ name, email?, src? }`, shown at the foot of the rail (the foot of the icon bar with `activityBar`) and never in the header; nothing is rendered when absent.                                                                                                                                                                                                                                                                                                                                                                                         |
-| `ariaLabel`             | `string`                  | `''`          | false    | Accessible name of the navigation landmark. Empty uses the locale catalog (`Main navigation`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `searchPlaceholder`     | `string`                  | `''`          | false    | Placeholder of the palette's input. Empty uses the locale catalog (`Search pages and commands`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `toolsLabel`            | `string`                  | `''`          | false    | Title of the tools region (help, notifications). Empty uses `AppLayout`'s catalog (`Help`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `activityBar`           | `boolean`                 | `false`       | false    | Shows the navigation as two bars, both at the layout's full height beside the content: an icon bar that never collapses, with the symbol, one button per group (its `id`, `label` and `icon`) and the account, and the sidebar with the open group's labelled groups (its own rows, then its `groups`), which collapses.                                                                                                                                                                                                                                                       |
-| `navigationCollapsible` | `SidebarCollapsible`      | `'offcanvas'` | false    | How the rail collapses on wide layouts: `'offcanvas'` takes it out of the layout (with the edge affordance that brings it back), `'icon'` keeps it as an icon rail (the Sidebar's `collapsible`). It has no effect while compact, where the rail is a drawer.                                                                                                                                                                                                                                                                                                                  |
+| `activeKey` | `string` | `''` | false | Id of the current row. Empty matches the current route against each row's `href`. |
+| `breadcrumbs` | `BreadcrumbItemData[]` | `[]` | false | The trail shown in the header (while compact, hidden below a 28rem header); each is `{ label, href? }` and the last one is the current page. |
+| `home` | `string` | `'/'` | false | Where the brand mark links. |
+| `account` | `ConsoleLayoutAccount` | `undefined` | false | The signed-in account, `{ name, email?, src? }`, shown at the foot of the rail (the foot of the icon bar with `activityBar`) and never in the header; nothing is rendered when absent. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the navigation landmark. Empty uses the locale catalog (`Main navigation`). |
+| `searchPlaceholder` | `string` | `''` | false | Placeholder of the palette's input. Empty uses the locale catalog (`Search pages and commands`). |
+| `toolsLabel` | `string` | `''` | false | Title of the tools region (help, notifications). Empty uses `AppLayout`'s catalog (`Help`). |
+| `activityBar` | `boolean` | `false` | false | Shows the navigation as two bars, both at the layout's full height beside the content: an icon bar that never collapses, with the symbol, one button per group (its `id`, `label` and `icon`) and the account, and the sidebar with the open group's labelled groups (its own rows, then its `groups`), which collapses. |
+| `navigationCollapsible` | `SidebarCollapsible` | `'offcanvas'` | false | How the rail collapses on wide layouts: `'offcanvas'` takes it out of the layout (with the edge affordance that brings it back), `'icon'` keeps it as an icon rail (the Sidebar's `collapsible`). It has no effect while compact, where the rail is a drawer. |
 
 ## v-model
 
-| Model                     | Type      | Default | Emits                   | Notes                                                                                                                                                                                      |
-| ------------------------- | --------- | ------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `v-model:search-open`     | `boolean` | `false` | `update:searchOpen`     | Palette open; set by the trigger, ⌘K / Ctrl K and `openSearch()`.                                                                                                                          |
-| `v-model:tools-open`      | `boolean` | `false` | `update:toolsOpen`      | Tools region (help or notifications) open beside the content; a drawer while compact.                                                                                                      |
-| `v-model:activity-key`    | `string`  | `''`    | `update:activityKey`    | With `activityBar`, the shown group's `id`; follows the current row's group on page change, written by a group's button.                                                                   |
-| `v-model:navigation-open` | `boolean` | `true`  | `update:navigationOpen` | Rail shown on wide layouts (the Sidebar's `open`), written by its collapse control, edge affordance and ⌘B / Ctrl B; no effect while compact. Same name as `AppLayout`'s `navigationOpen`. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:search-open` | `boolean` | `false` | `update:searchOpen` | Palette open; set by the trigger, ⌘K / Ctrl K and `openSearch()`. |
+| `v-model:tools-open` | `boolean` | `false` | `update:toolsOpen` | Tools region (help or notifications) open beside the content; a drawer while compact. |
+| `v-model:activity-key` | `string` | `''` | `update:activityKey` | With `activityBar`, the shown group's `id`; follows the current row's group on page change, written by a group's button. |
+| `v-model:navigation-open` | `boolean` | `true` | `update:navigationOpen` | Rail shown on wide layouts (the Sidebar's `open`), written by its collapse control, edge affordance and ⌘B / Ctrl B; no effect while compact. Same name as `AppLayout`'s `navigationOpen`. |
 
 ## Events
 
-| Event            | Payload                                                            | Notes                                                                                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigate`       | `(event: MouseEvent \| KeyboardEvent, item: ConsoleLayoutNavItem)` | Fired when a navigation row or a palette page is chosen; the layout then follows its `href` (an in-app path with the app's router). A row without `href` is left to this handler. Event first.                      |
-| `search-select`  | `(event: MouseEvent \| KeyboardEvent, value: string \| number)`    | Fired when a palette item from the `search` slot is chosen; `value` is that item's value. Event first.                                                                                                              |
-| `account-select` | `(event: MouseEvent \| KeyboardEvent, value: string \| number)`    | Fired when an option of the `account-menu` slot is chosen, by click or by keyboard (`Enter` / `Space`), from the account row or avatar at the foot of the navigation; `value` is the option's `value`. Event first. |
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `navigate` | `(event: MouseEvent \| KeyboardEvent, item: ConsoleLayoutNavItem)` | Fired when a navigation row or a palette page is chosen; the layout then follows its `href` (an in-app path with the app's router). A row without `href` is left to this handler. Event first. |
+| `search-select` | `(event: MouseEvent \| KeyboardEvent, value: string \| number)` | Fired when a palette item from the `search` slot is chosen; `value` is that item's value. Event first. |
+| `account-select` | `(event: MouseEvent \| KeyboardEvent, value: string \| number)` | Fired when an option of the `account-menu` slot is chosen, by click or by keyboard (`Enter` / `Space`), from the account row or avatar at the foot of the navigation; `value` is the option's `value`. Event first. |
 
 ## Slots
 
-| Slot                | Scope                                                           | Notes                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default`           | —                                                               | The page body, rendered inside the layout's `<main>`; a body whose root carries `data-layout-fill` fills a fixed-height, non-scrolling main.                                                                                                                                                                                                                                                                      |
-| `actions`           | `{ compact: boolean, toggleTools: () => void }`                 | The app's header actions, after the search trigger, at the end of the header; render them icon-only while `compact`; `toggleTools` opens and closes the tools region (a notifications bell).                                                                                                                                                                                                                      |
-| `header-leading`    | `{ compact: boolean }`                                          | Content at the start of the header, before the breadcrumbs (an account or organization switcher).                                                                                                                                                                                                                                                                                                                 |
-| `sidebar-header`    | `{ compact: boolean }`                                          | Content in the rail under the wordmark, above the navigation (a full-width account or organization switcher); `compact` is true when the rail is the compact drawer (render nothing there to keep the switcher in `header-leading`). Rendered only when given; a region whose slot renders nothing (a false `v-if`) is a spacer of the page boundary.                                                             |
-| `activity-panel`    | `{ id: string; compact: boolean; closeNavigation: () => void }` | With `activityBar`, the sidebar's body for a group that has no rows (an AI chat list); `id` is the selected group's `id`, `compact` is true in the compact drawer; `closeNavigation` closes that drawer, for an action in the panel that opens a page (New chat). A group with rows shows them instead.                                                                                                           |
-| `sidebar-secondary` | `{ rail: boolean, compact: boolean }`                           | Pinned content in the rail between the navigation and the account row (plan usage, announcements); it does not scroll with the navigation. `rail` is true while the rail is collapsed to its icon rail (swap the content for one compact control), `compact` when the rail is the compact drawer. Rendered only when given. The content is the app's: the layout only places it (the Sidebar's `secondary` slot). |
-| `breadcrumbs`       | —                                                               | An app-wide composed trail that replaces the one built from `breadcrumbs`; a page's `ConsoleLayout.Breadcrumb` replaces both; while compact, hidden below a 28rem header.                                                                                                                                                                                                                                         |
-| `notifications`     | —                                                               | Flash messages (`Alert`) above the page, kept in view while the page scrolls.                                                                                                                                                                                                                                                                                                                                     |
-| `tools`             | —                                                               | The tools region's body (a `HelpPanel` or the notifications list), opened with `v-model:tools-open`.                                                                                                                                                                                                                                                                                                              |
-| `search`            | `{ query: string }`                                             | Extra `Command.Group`s (recent resources, commands) listed before the navigation pages in the palette.                                                                                                                                                                                                                                                                                                            |
-| `docked-panels`     | —                                                               | [`DockedPanel`](./docked-panel.md)s, outside the `<main>`: a page change keeps them mounted.                                                                                                                                                                                                                                                                                                                      |
-| `account-menu`      | —                                                               | `DropdownMenu.Group`s of the account menu, opened from the account row or avatar at the foot of the navigation (never from the header); a chosen option is reported by `account-select`.                                                                                                                                                                                                                          |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | The page body, rendered inside the layout's `<main>`; a body whose root carries `data-layout-fill` fills a fixed-height, non-scrolling main. |
+| `actions` | `{ compact: boolean, toggleTools: () => void }` | The app's header actions, after the search trigger, at the end of the header; render them icon-only while `compact`; `toggleTools` opens and closes the tools region (a notifications bell). |
+| `header-leading` | `{ compact: boolean }` | Content at the start of the header, before the breadcrumbs (an account or organization switcher). |
+| `sidebar-header` | `{ compact: boolean }` | Content in the rail under the wordmark, above the navigation (a full-width account or organization switcher); `compact` is true when the rail is the compact drawer (render nothing there to keep the switcher in `header-leading`). Rendered only when given; a region whose slot renders nothing (a false `v-if`) is a spacer of the page boundary. |
+| `activity-panel` | `{ id: string; compact: boolean; closeNavigation: () => void }` | With `activityBar`, the sidebar's body for a group that has no rows (an AI chat list); `id` is the selected group's `id`, `compact` is true in the compact drawer; `closeNavigation` closes that drawer, for an action in the panel that opens a page (New chat). A group with rows shows them instead. |
+| `sidebar-secondary` | `{ rail: boolean, compact: boolean }` | Pinned content in the rail between the navigation and the account row (plan usage, announcements); it does not scroll with the navigation. `rail` is true while the rail is collapsed to its icon rail (swap the content for one compact control), `compact` when the rail is the compact drawer. Rendered only when given. The content is the app's: the layout only places it (the Sidebar's `secondary` slot). |
+| `breadcrumbs` | — | An app-wide composed trail that replaces the one built from `breadcrumbs`; a page's `ConsoleLayout.Breadcrumb` replaces both; while compact, hidden below a 28rem header. |
+| `notifications` | — | Flash messages (`Alert`) above the page, kept in view while the page scrolls. |
+| `tools` | — | The tools region's body (a `HelpPanel` or the notifications list), opened with `v-model:tools-open`. |
+| `search` | `{ query: string }` | Extra `Command.Group`s (recent resources, commands) listed before the navigation pages in the palette. |
+| `docked-panels` | — | [`DockedPanel`](./docked-panel.md)s, outside the `<main>`: a page change keeps them mounted. |
+| `account-menu` | — | `DropdownMenu.Group`s of the account menu, opened from the account row or avatar at the foot of the navigation (never from the header); a chosen option is reported by `account-select`. |
 
 ## States
 
@@ -162,31 +162,31 @@ The root ships a compound API via `index.ts` (`Object.assign` attaches the part;
 
 ## Motion & Animations
 
-| Trigger           | Animation / Transition                                                                                    | Token (see `contributing/docs/TOKENS.md` § Animations)                       | Reduced-motion fallback         |
-| ----------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------- |
-| route path change | `animate-page-enter` on the `<main>`, keyed on the path; not between the child routes of one nested page  | semantic (`page-enter`)                                                      | `motion-reduce:animate-none`    |
-| brand hover       | `transition-opacity` on the brand link                                                                    | `duration-fast-02` · `ease-productive-entrance`                              | `motion-reduce:transition-none` |
-| activity sidebar  | the `Sidebar`'s own column motion (`collapsible="column"`, see `.specs/sidebar.md`); the layout adds none | `duration-moderate-02` · `ease-productive-entrance` / `ease-productive-exit` | `motion-reduce:transition-none` |
-| activity button   | `transition-colors` on a group's button                                                                   | `duration-fast-02` · `ease-productive-entrance`                              | `motion-reduce:transition-none` |
-| palette, drawer   | `Command`, `AppLayout` drawers                                                                            | component                                                                    | handled by those components     |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| route path change | `animate-page-enter` on the `<main>`, keyed on the path; not between the child routes of one nested page | semantic (`page-enter`) | `motion-reduce:animate-none` |
+| brand hover | `transition-opacity` on the brand link | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
+| activity sidebar | the `Sidebar`'s own column motion (`collapsible="column"`, see `.specs/sidebar.md`); the layout adds none | `duration-moderate-02` · `ease-productive-entrance` / `ease-productive-exit` | `motion-reduce:transition-none` |
+| activity button | `transition-colors` on a group's button | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
+| palette, drawer | `Command`, `AppLayout` drawers | component | handled by those components |
 
 ## Tokens
 
-| Region                 | Token (TOKENS.md)                                                                                                      |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| rail width             | `var(--container-2xs)` through `--sidebar-width`                                                                       |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| rail width | `var(--container-2xs)` through `--sidebar-width` |
 | activity sidebar width | `var(--container-3xs)` (256 px), both `--sidebar-width` and the Sidebar's `maxWidthToken`, so a drag only collapses it |
-| rail brand row         | `var(--border-default)` rule, `var(--spacing-md)` pad                                                                  |
-| account row text       | `.text-label-sm`, `var(--text-default)`                                                                                |
-| account menu identity  | `.text-label-md`, `.text-body-xs`, `var(--text-muted)`                                                                 |
-| gaps                   | `var(--spacing-xs)`                                                                                                    |
-| ring                   | `var(--ring-color)`, offset `var(--bg-surface)`                                                                        |
+| rail brand row | `var(--border-default)` rule, `var(--spacing-md)` pad |
+| account row text | `.text-label-sm`, `var(--text-default)` |
+| account menu identity | `.text-label-md`, `.text-body-xs`, `var(--text-muted)` |
+| gaps | `var(--spacing-xs)` |
+| ring | `var(--ring-color)`, offset `var(--bg-surface)` |
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| --- | --- | --- |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -203,18 +203,18 @@ The root ships a compound API via `index.ts` (`Object.assign` attaches the part;
 
 ## Internationalization
 
-| Key                               | English source                            | Override prop          |
-| --------------------------------- | ----------------------------------------- | ---------------------- |
-| `consoleLayout.navigation`        | `Main navigation`                         | `ariaLabel`            |
-| `consoleLayout.home`              | `Azion home`                              | —                      |
-| `consoleLayout.openNavigation`    | `Open navigation`                         | —                      |
-| `consoleLayout.accountMenu`       | `Account menu`                            | —                      |
-| `consoleLayout.activityBar`       | `Sections`                                | —                      |
-| `consoleLayout.searchPlaceholder` | `Search pages and commands`               | `searchPlaceholder`    |
-| `consoleLayout.noMatch`           | `No page or command matches your search.` | —                      |
-| `consoleLayout.pages`             | `Pages`                                   | —                      |
-| `consoleLayout.searchShortcut`    | `Search pages and commands`               | —                      |
-| `consoleLayout.info`              | `Info`                                    | `ToolsTrigger` `label` |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `consoleLayout.navigation` | `Main navigation` | `ariaLabel` |
+| `consoleLayout.home` | `Azion home` | — |
+| `consoleLayout.openNavigation` | `Open navigation` | — |
+| `consoleLayout.accountMenu` | `Account menu` | — |
+| `consoleLayout.activityBar` | `Sections` | — |
+| `consoleLayout.searchPlaceholder` | `Search pages and commands` | `searchPlaceholder` |
+| `consoleLayout.noMatch` | `No page or command matches your search.` | — |
+| `consoleLayout.pages` | `Pages` | — |
+| `consoleLayout.searchShortcut` | `Search pages and commands` | — |
+| `consoleLayout.info` | `Info` | `ToolsTrigger` `label` |
 
 - Formatting: none. Navigation, breadcrumb and account text is consumer data.
 

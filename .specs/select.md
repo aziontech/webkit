@@ -7,7 +7,7 @@ spec_version: 28
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: 89bb6570b9fffecb102e7085976441422d7fc3f7740c602fb781bb8ed9e4ad56
+checksum: 5277ed2f43d9d5487c297d2dc315122f0acd41df6349efefc60e5c8bceb5ebfb
 created: 2026-06-15
 last_updated: 2026-12-30
 ---
@@ -90,19 +90,19 @@ Select control for choosing exactly one option from a list; several values are `
 - `select-trigger/select-trigger.vue`: Bordered trigger field (its value text carries `data-slot="value"`, so a composing component can style it) with an optional `#leading` slot before the value and an optional `#trailing` slot after it (both typed with `defineSlots`; `#trailing` sits at the inline end, before the chevron, and never shrinks while the value truncates), selected-value label, and chevron-down. Mirrors `Input` size/state visuals. The selected value renders inside a `<bdi>`, so its own direction is isolated from the trigger's: an English value on a right-to-left page, or an Arabic value on a left-to-right one, keeps its character order and truncates at its own end while the label still aligns to the inline start. Prop `valueDir?: 'ltr' | 'rtl' | 'auto'` (default `undefined`, i.e. the `<bdi>` follows the value's first strong character) sets the `<bdi>`'s `dir`; pass `ltr` for values with no strong character whose order matters, such as a bare dial code (`+1` never reads `1+`).
 - `select-content/select-content.vue`: Popover panel teleported to `body` and anchored with `useAnchoredPopover`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its option list when content exceeds `max-h-[320px]`. With no `default` slot it renders the root's `options` as `Select.Item` rows (the `label` as the row text, `icon` and `disabled` passed on), entries that share a `group` inside one `Select.Group` headed by that text, in the order each group first appears. It owns the list state contract, rendered by the shared `ListState` part (`size="small"`) placed in the panel after the list element, outside `role="listbox"`: `loading` and a non-empty `error` replace the options; no option rows show `emptyTitle` (and `emptyDescription`), or `noMatch` when the `#search` slot is used (the footer action row is not counted); `moreRows` adds a Load more button that emits `load-more`, `loadingMore` its loading row; the failed state's Try again button emits `retry`. The list carries `aria-busy="true"` while `loading` or `loadingMore`. `ListState` speaks each state through the page's one announcer (`useAnnouncer`); the panel writes no live region of its own. Content props (the list state contract lives on the part that renders the list, the same for `MultiSelect.Content`):
 
-  | Prop                   | Type      | Default               | JSDoc                                                                                                  |
-  | ---------------------- | --------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
-  | `loading`              | `boolean` | `false`               | The options are loading: a loading row stands in for them.                                             |
-  | `error`                | `string`  | `''`                  | Message of a failed load; non-empty replaces the options with it and a Try again button.               |
-  | `moreRows`             | `boolean` | `false`               | More options exist after the last one: a Load more button emits `load-more`.                           |
-  | `loadingMore`          | `boolean` | `false`               | The next options are loading: a loading row replaces the Load more button.                             |
-  | `moreCount`            | `number`  | `0`                   | Options the next load brings. Above zero Load more reads Load N more.                                  |
-  | `emptyTitle`           | `string`  | `''`                  | Text shown when there are no options. Empty uses the locale catalog.                                   |
-  | `emptyDescription`     | `string`  | `''`                  | Supporting line under the empty title.                                                                 |
-  | `noMatch`              | `string`  | `''`                  | Text shown when a search leaves no options. Empty uses the locale catalog.                             |
-  | `actionLabel`          | `string`  | `''`                  | Text of the footer action row, such as Create domain; non-empty renders the row, which emits `action`. |
-  | `actionIcon`           | `string`  | `'az az-circle-plus'` | Azion icon class drawn in the action row's leading column.                                             |
-  | `actionDisabledReason` | `string`  | `''`                  | Why the footer action is unavailable; non-empty disables the row and shows the reason as its title.    |
+| Prop | Type | Default | JSDoc |
+| --- | --- | --- | --- |
+| `loading` | `boolean` | `false` | The options are loading: a loading row stands in for them. |
+| `error` | `string` | `''` | Message of a failed load; non-empty replaces the options with it and a Try again button. |
+| `moreRows` | `boolean` | `false` | More options exist after the last one: a Load more button emits `load-more`. |
+| `loadingMore` | `boolean` | `false` | The next options are loading: a loading row replaces the Load more button. |
+| `moreCount` | `number` | `0` | Options the next load brings. Above zero Load more reads Load N more. |
+| `emptyTitle` | `string` | `''` | Text shown when there are no options. Empty uses the locale catalog. |
+| `emptyDescription` | `string` | `''` | Supporting line under the empty title. |
+| `noMatch` | `string` | `''` | Text shown when a search leaves no options. Empty uses the locale catalog. |
+| `actionLabel` | `string` | `''` | Text of the footer action row, such as Create domain; non-empty renders the row, which emits `action`. |
+| `actionIcon` | `string` | `'az az-circle-plus'` | Azion icon class drawn in the action row's leading column. |
+| `actionDisabledReason` | `string` | `''` | Why the footer action is unavailable; non-empty disables the row and shows the reason as its title. |
 
   Content events: `retry` `(event: MouseEvent)`: the Try again button of the failed state; `load-more` `(event: MouseEvent)`: the Load more button. `action` `(event: MouseEvent | KeyboardEvent)`: the footer action row (`actionLabel`), on click, `Enter` or `Space`; the panel closes and focus returns to the field before it fires, so a handler can open a drawer.
 
@@ -116,19 +116,19 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 
 ## Props
 
-| Prop           | Type                             | Default     | Required | JSDoc                                                                                                                                                                                                                                                                                                          |
-| -------------- | -------------------------------- | ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defaultOpen`  | `boolean`                        | `false`     | false    | Initial open state when uncontrolled.                                                                                                                                                                                                                                                                          |
-| `placeholder`  | `string`                         | `''`        | false    | Trigger placeholder shown when no option is selected.                                                                                                                                                                                                                                                          |
-| `size`         | `'small' \| 'medium' \| 'large'` | `'medium'`  | false    | Size token; affects trigger height (small=28px, medium=32px, large=40px) matching `Input`.                                                                                                                                                                                                                     |
-| `variant`      | `'outline' \| 'ghost'`           | `'outline'` | false    | Trigger look: `outline` is the bordered field; `ghost` has no border or fill until hover, sized to its value, for a switcher inside a line of text such as the environment at the end of a breadcrumb.                                                                                                         |
-| `disabled`     | `boolean`                        | `false`     | false    | Disables the trigger and prevents opening; applies disabled tokens.                                                                                                                                                                                                                                            |
-| `readonly`     | `boolean`                        | `false`     | false    | Marks the field read-only; the current selection is visible but the dropdown cannot open.                                                                                                                                                                                                                      |
-| `required`     | `boolean`                        | `false`     | false    | Marks the field as required and sets `aria-required` on the trigger, matching `Input`; it draws no border of its own. The label's Required tag is owned by the wrapping form-field, not by this component.                                                                                                     |
-| `invalid`      | `boolean`                        | `false`     | false    | Applies the invalid border + ring tokens and sets `aria-invalid` on the trigger.                                                                                                                                                                                                                               |
-| `displayValue` | `(value: TValue) => string`      | `undefined` | false    | Custom formatter used by the trigger to render the selection; receives the current `modelValue`, typed as the bound model. Unset, the trigger shows the selected options' labels.                                                                                                                              |
-| `options`      | `SelectOptionItem<TValue>[]`     | `[]`        | false    | Options as data, rendered by `Select.Content` through `Select.Item` (and `Select.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens.                                                                                                  |
-| `name`         | `string`                         | `''`        | false    | Form field name. Set, the root renders one hidden input per selected value (`String(value)`, objects as JSON) so a native `form` and `FormData` submit the selection; `required` then adds a hidden required proxy that blocks an empty submit, and `disabled` leaves the value out, as a native control does. |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled. |
+| `placeholder` | `string` | `''` | false | Trigger placeholder shown when no option is selected. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Size token; affects trigger height (small=28px, medium=32px, large=40px) matching `Input`. |
+| `variant` | `'outline' \| 'ghost'` | `'outline'` | false | Trigger look: `outline` is the bordered field; `ghost` has no border or fill until hover, sized to its value, for a switcher inside a line of text such as the environment at the end of a breadcrumb. |
+| `disabled` | `boolean` | `false` | false | Disables the trigger and prevents opening; applies disabled tokens. |
+| `readonly` | `boolean` | `false` | false | Marks the field read-only; the current selection is visible but the dropdown cannot open. |
+| `required` | `boolean` | `false` | false | Marks the field as required and sets `aria-required` on the trigger, matching `Input`; it draws no border of its own. The label's Required tag is owned by the wrapping form-field, not by this component. |
+| `invalid` | `boolean` | `false` | false | Applies the invalid border + ring tokens and sets `aria-invalid` on the trigger. |
+| `displayValue` | `(value: TValue) => string` | `undefined` | false | Custom formatter used by the trigger to render the selection; receives the current `modelValue`, typed as the bound model. Unset, the trigger shows the selected options' labels. |
+| `options` | `SelectOptionItem<TValue>[]` | `[]` | false | Options as data, rendered by `Select.Content` through `Select.Item` (and `Select.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens. |
+| `name` | `string` | `''` | false | Form field name. Set, the root renders one hidden input per selected value (`String(value)`, objects as JSON) so a native `form` and `FormData` submit the selection; `required` then adds a hidden required proxy that blocks an empty submit, and `disabled` leaves the value out, as a native control does. |
 
 **Generic.** Props stay an inline literal in `defineProps` because the root is generic (a named `interface Props` fails declaration emit, TS4025). The root is generic over `TValue extends SelectValue` (`string | number | undefined`, the default), inferred from the bound `modelValue`: with a `string` model, `displayValue` takes `(value: string) => string` and `update:modelValue` sends a `string`, so a handler needs no narrowing.
 
@@ -136,10 +136,10 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 
 ## v-model
 
-| Model          | Type      | Default     | Emits               | Notes                                                                                                                                                                         |
-| -------------- | --------- | ----------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model`      | `TValue`  | `undefined` | `update:modelValue` | The selection via `defineModel`: the one picked value. Its type flows to `displayValue` and `update:modelValue`. Fires when an option is selected. Uncontrolled when unbound. |
-| `v-model:open` | `boolean` | `undefined` | `update:open`       | Open state of the dropdown via `defineModel`. Fires when the dropdown opens or closes. Unbound, the dropdown keeps its own state, seeded by `defaultOpen`.                    |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `TValue` | `undefined` | `update:modelValue` | The selection via `defineModel`: the one picked value. Its type flows to `displayValue` and `update:modelValue`. Fires when an option is selected. Uncontrolled when unbound. |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | Open state of the dropdown via `defineModel`. Fires when the dropdown opens or closes. Unbound, the dropdown keeps its own state, seeded by `defaultOpen`. |
 
 **Empty value.** `undefined` and `null` mean no selection: the trigger shows the placeholder. `''` is a selection when an option has `value=""` (an `Auto` or `Any` choice): the trigger shows that option's label (or `displayValue('')`), `data-filled` is set and a named field submits `''`. With no such option, `''` means no selection, so a model seeded with `ref('')` still shows the placeholder.
 
@@ -149,9 +149,9 @@ _none_
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                               |
-| --------- | ----- | --------------------------------------------------------------------------------------------------- |
-| `default` | —     | Composition slot; receives `<SelectTrigger>` and `<SelectContent>` (and the option tree inside it). |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | Composition slot; receives `<SelectTrigger>` and `<SelectContent>` (and the option tree inside it). |
 
 ## States
 
@@ -172,52 +172,52 @@ _none_
 
 ## Motion & Animations
 
-| Trigger                                  | Animation / Transition                                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| ---------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| dropdown open (on `SelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)                             | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
-| dropdown close (on `SelectContent` only) | `animate-popup-scale-out`                                                           | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
-| trigger state change (border/ring/bg)    | `transition-colors duration-moderate-01 ease-productive-entrance`                   | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| chevron turns on open                    | `transition-transform duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| dropdown open (on `SelectContent` only) | `animate-popup-scale-in` (origin from `--popup-origin`) | semantic (`moderate-01` · `productive-entrance`) | `motion-reduce:animate-none` (instant) |
+| dropdown close (on `SelectContent` only) | `animate-popup-scale-out` | semantic (`fast-02` · `productive-exit`) | `motion-reduce:animate-none` (instant) |
+| trigger state change (border/ring/bg) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
+| chevron turns on open | `transition-transform duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog) | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                               | Token (TOKENS.md)                                                                                                               |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| typography (trigger, option label)   | `.text-field`                                                                                                                   |
-| typography (group heading)           | `.text-label-sm` + `text-(--text-muted)`                                                                                        |
-| surface (trigger)                    | `var(--bg-surface)`                                                                                                             |
-| surface (trigger disabled)           | `var(--bg-disabled)`                                                                                                            |
-| surface (transparent hover / open)   | `var(--bg-mask)`                                                                                                                |
-| typography (transparent trigger)     | `.text-label-md`                                                                                                                |
-| panel min width (both variants)      | `var(--container-3xs)`                                                                                                          |
-| surface (panel)                      | `var(--bg-surface-raised)`                                                                                                      |
-| surface (option hover)               | `var(--bg-hover)`                                                                                                               |
-| surface (option selected)            | `var(--bg-selected)`                                                                                                            |
-| row fill inset (2px gap)             | `border-y border-transparent bg-clip-padding`                                                                                   |
-| text                                 | `var(--text-default)`                                                                                                           |
-| text (placeholder, group heading)    | `var(--text-muted)`                                                                                                             |
-| text (disabled)                      | `var(--text-disabled)`                                                                                                          |
-| border (default)                     | `var(--border-input)`                                                                                                           |
-| border (in a header or toolbar)      | `var(--border-default)`                                                                                                         |
-| border (hover)                       | `var(--border-strong)`                                                                                                          |
-| border (invalid)                     | `var(--danger-border)`                                                                                                          |
-| ring (focus)                         | `var(--ring-color)`                                                                                                             |
-| ring (invalid focus)                 | `var(--danger)`                                                                                                                 |
-| spacing (trigger horizontal padding) | `var(--spacing-sm)`                                                                                                             |
-| spacing (panel list padding.x)       | `var(--spacing-2xs)`                                                                                                            |
-| spacing (panel list padding.y)       | `var(--spacing-xs)` — the vertical seam is one step up from the row inset so the first/last row does not crowd the panel border |
-| spacing (between groups)             | `var(--spacing-sm)`                                                                                                             |
-| option leading column                | `size-4` (16px), reserved for every option when any option has a glyph                                                          |
-| spacing (option padding)             | `var(--spacing-xs)`                                                                                                             |
-| spacing (option gap)                 | `var(--spacing-xs)`                                                                                                             |
-| shape                                | `var(--shape-control)`                                                                                                          |
-| shadow (panel)                       | `var(--shadow-xs)`                                                                                                              |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| typography (trigger, option label) | `.text-field` |
+| typography (group heading) | `.text-label-sm` + `text-(--text-muted)` |
+| surface (trigger) | `var(--bg-surface)` |
+| surface (trigger disabled) | `var(--bg-disabled)` |
+| surface (transparent hover / open) | `var(--bg-mask)` |
+| typography (transparent trigger) | `.text-label-md` |
+| panel min width (both variants) | `var(--container-3xs)` |
+| surface (panel) | `var(--bg-surface-raised)` |
+| surface (option hover) | `var(--bg-hover)` |
+| surface (option selected) | `var(--bg-selected)` |
+| row fill inset (2px gap) | `border-y border-transparent bg-clip-padding` |
+| text | `var(--text-default)` |
+| text (placeholder, group heading) | `var(--text-muted)` |
+| text (disabled) | `var(--text-disabled)` |
+| border (default) | `var(--border-input)` |
+| border (in a header or toolbar) | `var(--border-default)` |
+| border (hover) | `var(--border-strong)` |
+| border (invalid) | `var(--danger-border)` |
+| ring (focus) | `var(--ring-color)` |
+| ring (invalid focus) | `var(--danger)` |
+| spacing (trigger horizontal padding) | `var(--spacing-sm)` |
+| spacing (panel list padding.x) | `var(--spacing-2xs)` |
+| spacing (panel list padding.y) | `var(--spacing-xs)` — the vertical seam is one step up from the row inset so the first/last row does not crowd the panel border |
+| spacing (between groups) | `var(--spacing-sm)` |
+| option leading column | `size-4` (16px), reserved for every option when any option has a glyph |
+| spacing (option padding) | `var(--spacing-xs)` |
+| spacing (option gap) | `var(--spacing-xs)` |
+| shape | `var(--shape-control)` |
+| shadow (panel) | `var(--shadow-xs)` |
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| --- | --- | --- |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 

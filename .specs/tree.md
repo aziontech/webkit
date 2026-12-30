@@ -3,11 +3,11 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: 8ceadd73bb77b8be143a71cae1a506a3518fdf058293d0e2bb2b51cd95627988
+checksum: 834f9e160c375dcf3ace6be320a2ffa8d07cd4fdddd6818ce108b63ca4724dbf
 spec_version: 19
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # Tree — Component Spec
@@ -93,53 +93,53 @@ A hierarchical list of nodes, each row a name with an optional glyph and one lin
 
 ## Props
 
-| Prop               | Type                        | Default    | Required | JSDoc                                                                                                                                                                                           |
-| ------------------ | --------------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `items`            | `TreeItem[]`                | `[]`       | false    | Nodes to render; each is `{ id: string; label: string; icon?: string; description?: string; disabled?: boolean; children?: TreeItem[] }`. A node with a non-empty `children` array is a parent. |
-| `selectable`       | `boolean \| TreeSelectable` | `false`    | false    | Enables selection: `true` or `'single'` writes one id to `v-model:selected-key`; `'multiple'` writes ids to `v-model:selected-keys`. Every treeitem then carries `aria-selected`.               |
-| `editable`         | `boolean`                   | `false`    | false    | Lets the user rename a node in place with F2, or through the exposed `startRename(id)`; the result arrives as the `rename` event.                                                               |
-| `loading`          | `boolean`                   | `false`    | false    | Renders Skeleton rows in place of the tree and sets `aria-busy`.                                                                                                                                |
-| `error`            | `string`                    | `''`       | false    | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`; below the nodes when the tree has nodes, in place of the tree when it has none.          |
-| `moreRows`         | `boolean`                   | `false`    | false    | More top-level nodes exist after the last one: a Load more button after the tree emits `load-more`. Lazy children of a node stay on `TreeItem.lazy`.                                            |
-| `loadingMore`      | `boolean`                   | `false`    | false    | The next top-level nodes are loading: a loading-more row replaces the Load more button, and the tree carries `aria-busy`.                                                                       |
-| `size`             | `TreeSize`                  | `'medium'` | false    | Row density: `small` is 24px rows, `medium` 32px, `large` 40px. Height, padding, type, glyph size and indentation step together (see Tokens).                                                   |
-| `emptyTitle`       | `string`                    | `''`       | false    | Title of the default empty state shown when `items` is empty. Empty uses the locale catalog (`No items`).                                                                                       |
-| `emptyDescription` | `string`                    | `''`       | false    | Supporting line under the empty title.                                                                                                                                                          |
-| `noMatch`          | `string`                    | `''`       | false    | Text shown when the app's filter leaves no nodes. Non-empty while `items` is empty shows the no-match state instead of the empty state, so set it only while a filter is applied.               |
-| `ariaLabel`        | `string`                    | `''`       | false    | Accessible name of the tree. Empty uses the locale catalog (`tree.label`, `Tree`), so the `tree` role always has a name.                                                                        |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `items` | `TreeItem[]` | `[]` | false | Nodes to render; each is `{ id: string; label: string; icon?: string; description?: string; disabled?: boolean; children?: TreeItem[] }`. A node with a non-empty `children` array is a parent. |
+| `selectable` | `boolean \| TreeSelectable` | `false` | false | Enables selection: `true` or `'single'` writes one id to `v-model:selected-key`; `'multiple'` writes ids to `v-model:selected-keys`. Every treeitem then carries `aria-selected`. |
+| `editable` | `boolean` | `false` | false | Lets the user rename a node in place with F2, or through the exposed `startRename(id)`; the result arrives as the `rename` event. |
+| `loading` | `boolean` | `false` | false | Renders Skeleton rows in place of the tree and sets `aria-busy`. |
+| `error` | `string` | `''` | false | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`; below the nodes when the tree has nodes, in place of the tree when it has none. |
+| `moreRows` | `boolean` | `false` | false | More top-level nodes exist after the last one: a Load more button after the tree emits `load-more`. Lazy children of a node stay on `TreeItem.lazy`. |
+| `loadingMore` | `boolean` | `false` | false | The next top-level nodes are loading: a loading-more row replaces the Load more button, and the tree carries `aria-busy`. |
+| `size` | `TreeSize` | `'medium'` | false | Row density: `small` is 24px rows, `medium` 32px, `large` 40px. Height, padding, type, glyph size and indentation step together (see Tokens). |
+| `emptyTitle` | `string` | `''` | false | Title of the default empty state shown when `items` is empty. Empty uses the locale catalog (`No items`). |
+| `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
+| `noMatch` | `string` | `''` | false | Text shown when the app's filter leaves no nodes. Non-empty while `items` is empty shows the no-match state instead of the empty state, so set it only while a filter is applied. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the tree. Empty uses the locale catalog (`tree.label`, `Tree`), so the `tree` role always has a name. |
 
 Exported types (declared in `tree.vue` with `export type`): `TreeItem` = `{ id: string; label: string; icon?: string; description?: string; disabled?: boolean; children?: TreeItem[]; lazy?: boolean; loading?: boolean }`, `lazy` makes a node a parent before its `children` exist, `loading` renders a loading row in place of the children while the node is expanded; `TreeSelectable` = `'single' | 'multiple'`; `TreeSize` = `'small' | 'medium' | 'large'`; `TreeRenamePayload` = `{ item: TreeItem; label: string }`. `icon` is an icon class string (`az az-folder`, `az az-…`), the same convention `empty-state` uses.
 
 ## v-model
 
-| Model                   | Type       | Default | Emits                 | Notes                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------- | ---------- | ------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model:open-keys`     | `string[]` | `[]`    | `update:openKeys`     | Ids of the open parents, via `defineModel<string[]>('openKeys', { default: () => [] })`. Uncontrolled when unbound. Ids of leaves or of unknown nodes are ignored. Collapsing a parent removes only its own id: descendants keep theirs, so re-expanding restores the subtree as it was. Always emits a new array.                     |
-| `v-model:selected-keys` | `string[]` | `[]`    | `update:selectedKeys` | Ids of the selected nodes while `selectable="multiple"`, via `defineModel<string[]>('selectedKeys', { default: () => [] })`. Ordered by selection (range and select-all in visible order), without duplicates; emits only when the set changes. Disabled nodes are never added.                                                        |
-| `v-model:selectedKey`   | `string`   | `''`    | `update:selectedKey`  | Id of the selected node, via `defineModel<string>('selectedKey', { default: '' })`. Written only while `selectable`; read only while `selectable` (otherwise no node is marked selected). `''` means nothing is selected. Emits only when the id changes. Single selection only; activating the selected node again does not clear it. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:open-keys` | `string[]` | `[]` | `update:openKeys` | Ids of the open parents, via `defineModel<string[]>('openKeys', { default: () => [] })`. Uncontrolled when unbound. Ids of leaves or of unknown nodes are ignored. Collapsing a parent removes only its own id: descendants keep theirs, so re-expanding restores the subtree as it was. Always emits a new array. |
+| `v-model:selected-keys` | `string[]` | `[]` | `update:selectedKeys` | Ids of the selected nodes while `selectable="multiple"`, via `defineModel<string[]>('selectedKeys', { default: () => [] })`. Ordered by selection (range and select-all in visible order), without duplicates; emits only when the set changes. Disabled nodes are never added. |
+| `v-model:selectedKey` | `string` | `''` | `update:selectedKey` | Id of the selected node, via `defineModel<string>('selectedKey', { default: '' })`. Written only while `selectable`; read only while `selectable` (otherwise no node is marked selected). `''` means nothing is selected. Emits only when the id changes. Single selection only; activating the selected node again does not clear it. |
 
 ## Events
 
-| Event               | Payload                                                            | Notes                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `item-click`        | `(event: MouseEvent \| KeyboardEvent, item: TreeItem)`             | A node activated: click on its row, or Enter / Space on the focused node. `item` is the consumer's own node object. Fires after `update:selectedKey` when `selectable`. Not fired for a `disabled` node, nor for a click on the chevron, inside the `actions` region or in the rename field. With `selectable="multiple"`, Space toggles selection without firing it. |
-| `item-double-click` | `(event: MouseEvent, item: TreeItem)`                              | A row was double-clicked, to open or preview the node. Not fired for a `disabled` node, the chevron, the `actions` region or the rename field. The two clicks before it still fire `item-click`.                                                                                                                                                                      |
-| `retry`             | `(event: MouseEvent)`                                              | Try again was pressed in the failed state (`error`); the app repeats the request that failed.                                                                                                                                                                                                                                                                         |
-| `load-more`         | `(event: MouseEvent)`                                              | Load more was pressed after the tree (`moreRows`); the app fetches the next top-level nodes and appends them to `items`. Not fired while `loadingMore`.                                                                                                                                                                                                               |
-| `rename`            | `(event: KeyboardEvent \| FocusEvent, payload: TreeRenamePayload)` | An in-place rename was submitted (Enter, or the field losing focus) with a trimmed label that is non-empty and differs from `item.label`. `payload.item` is the consumer's node. Escape, an empty label or an unchanged one closes the field without emitting.                                                                                                        |
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `item-click` | `(event: MouseEvent \| KeyboardEvent, item: TreeItem)` | A node activated: click on its row, or Enter / Space on the focused node. `item` is the consumer's own node object. Fires after `update:selectedKey` when `selectable`. Not fired for a `disabled` node, nor for a click on the chevron, inside the `actions` region or in the rename field. With `selectable="multiple"`, Space toggles selection without firing it. |
+| `item-double-click` | `(event: MouseEvent, item: TreeItem)` | A row was double-clicked, to open or preview the node. Not fired for a `disabled` node, the chevron, the `actions` region or the rename field. The two clicks before it still fire `item-click`. |
+| `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state (`error`); the app repeats the request that failed. |
+| `load-more` | `(event: MouseEvent)` | Load more was pressed after the tree (`moreRows`); the app fetches the next top-level nodes and appends them to `items`. Not fired while `loadingMore`. |
+| `rename` | `(event: KeyboardEvent \| FocusEvent, payload: TreeRenamePayload)` | An in-place rename was submitted (Enter, or the field losing focus) with a trimmed label that is non-empty and differs from `item.label`. `payload.item` is the consumer's node. Escape, an empty label or an unchanged one closes the field without emitting. |
 
 ## Slots
 
-| Slot      | Scope                                                  | Notes                                                                                                                                                                                                                                                                                                                |
-| --------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `item`    | `{ item: TreeItem; level: number; expanded: boolean }` | Replaces the label region of every row (glyph + label + description). The fallback inside the slot renders `item.icon`, `item.label` and `item.description`. `level` is 1 for top-level nodes; `expanded` is false for leaves. The chevron, indentation, row states and the `actions` region stay owned by the tree. |
-| `actions` | `{ item: TreeItem; level: number }`                    | Trailing per-row controls, end-aligned in the row (e.g. an `IconButton` that opens a `dropdown`). Clicks and keys inside it do not activate the row nor move tree focus. No fallback; when unused, the region is not rendered.                                                                                       |
-| `empty`   | —                                                      | Replaces the default empty state (not the no-match state). The fallback is `list-state`'s `EmptyState` titled by `emptyTitle` with `emptyDescription`.                                                                                                                                                               |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `item` | `{ item: TreeItem; level: number; expanded: boolean }` | Replaces the label region of every row (glyph + label + description). The fallback inside the slot renders `item.icon`, `item.label` and `item.description`. `level` is 1 for top-level nodes; `expanded` is false for leaves. The chevron, indentation, row states and the `actions` region stay owned by the tree. |
+| `actions` | `{ item: TreeItem; level: number }` | Trailing per-row controls, end-aligned in the row (e.g. an `IconButton` that opens a `dropdown`). Clicks and keys inside it do not activate the row nor move tree focus. No fallback; when unused, the region is not rendered. |
+| `empty` | — | Replaces the default empty state (not the no-match state). The fallback is `list-state`'s `EmptyState` titled by `emptyTitle` with `emptyDescription`. |
 
 ## Exposed
 
-| Method            | Notes                                                                                                                                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Method | Notes |
+| --- | --- |
 | `startRename(id)` | Opens the rename field on the node with this id when `editable` and the node is not disabled; for a `Rename` entry in the row actions. Needs no visible node. |
 
 ## States
@@ -164,40 +164,40 @@ Exported types (declared in `tree.vue` with `export type`): `TreeItem` = `{ id: 
 
 ## Motion & Animations
 
-| Trigger                            | Animation / Transition                                                                                                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| parent expand / collapse (chevron) | `transition-transform duration-fast-02 ease-productive-entrance` + `data-[state=open]:rotate-90` on the chevron glyph        | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`        |
-| row hover                          | ghost layer `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance` + `hover:before:opacity-100` | `fast-02` · `productive-entrance`                      | `motion-reduce:before:transition-none` |
-| row selected change                | `transition-colors duration-fast-02 ease-productive-entrance`                                                                | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`        |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| parent expand / collapse (chevron) | `transition-transform duration-fast-02 ease-productive-entrance` + `data-[state=open]:rotate-90` on the chevron glyph | `fast-02` · `productive-entrance` | `motion-reduce:transition-none` |
+| row hover | ghost layer `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance` + `hover:before:opacity-100` | `fast-02` · `productive-entrance` | `motion-reduce:before:transition-none` |
+| row selected change | `transition-colors duration-fast-02 ease-productive-entrance` | `fast-02` · `productive-entrance` | `motion-reduce:transition-none` |
 
 The chevron transition names `rotate`, not `transform`: Tailwind v4 compiles `rotate-90` to the standalone `rotate` property (see `contributing/rules/styling.md` § Transitions). The children group appears and disappears instantly; there is no height reveal. The loading shimmer belongs to the composed `Skeleton`, which already suppresses it under reduced motion; Tree adds no animation for it.
 
 ## Tokens
 
-| Region                                            | Token (TOKENS.md)                                                                                                                                   |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| label                                             | `.text-label-md` (`large`: `.text-label-lg`), `var(--text-default)`                                                                                 |
-| description                                       | `.text-label-sm` (`large`: `.text-label-md`), `var(--text-muted)`                                                                                   |
-| glyph (item icon) and chevron                     | `var(--text-muted)`; sized by the row's type class (`small`: `.text-label-md`, 14px; `medium` and `large`: `.text-label-lg`, 16px)                  |
-| disabled label, description, glyph                | `var(--text-disabled)`                                                                                                                              |
-| row hover (ghost layer)                           | `var(--bg-hover)`                                                                                                                                   |
-| row active (ghost layer)                          | `var(--bg-active)`                                                                                                                                  |
-| row selected                                      | `var(--bg-selected)`                                                                                                                                |
-| row shape                                         | `var(--shape-control)`                                                                                                                              |
-| row padding-x                                     | `small` `var(--spacing-2xs)`, `medium` `var(--spacing-xs)`, `large` `var(--spacing-sm)`                                                             |
-| gap between chevron / glyph / label               | `small` `var(--spacing-2xs)`, `medium` and `large` `var(--spacing-xs)`                                                                              |
-| gap between label and description                 | `var(--spacing-2xs)`                                                                                                                                |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| label | `.text-label-md` (`large`: `.text-label-lg`), `var(--text-default)` |
+| description | `.text-label-sm` (`large`: `.text-label-md`), `var(--text-muted)` |
+| glyph (item icon) and chevron | `var(--text-muted)`; sized by the row's type class (`small`: `.text-label-md`, 14px; `medium` and `large`: `.text-label-lg`, 16px) |
+| disabled label, description, glyph | `var(--text-disabled)` |
+| row hover (ghost layer) | `var(--bg-hover)` |
+| row active (ghost layer) | `var(--bg-active)` |
+| row selected | `var(--bg-selected)` |
+| row shape | `var(--shape-control)` |
+| row padding-x | `small` `var(--spacing-2xs)`, `medium` `var(--spacing-xs)`, `large` `var(--spacing-sm)` |
+| gap between chevron / glyph / label | `small` `var(--spacing-2xs)`, `medium` and `large` `var(--spacing-xs)` |
+| gap between label and description | `var(--spacing-2xs)` |
 | indentation per level (nested group margin-start) | row padding-x plus half the 1rem chevron box: `small` `var(--spacing-sm)`, `medium` `var(--spacing-md)`, `large` `calc(var(--spacing-sm) + 0.5rem)` |
-| indent guide line (nested group border-start)     | `var(--border-muted)`                                                                                                                               |
-| focus indicator                                   | 1px `var(--ring-color)` border drawn inside the row (`after:` layer), no offset                                                                     |
+| indent guide line (nested group border-start) | `var(--border-muted)` |
+| focus indicator | 1px `var(--ring-color)` border drawn inside the row (`after:` layer), no offset |
 
 Sizes:
 
-| `size`   | Row height | Label            | Description      | Glyph and chevron | Padding-x / gap         | Indent step                    |
-| -------- | ---------- | ---------------- | ---------------- | ----------------- | ----------------------- | ------------------------------ |
-| `small`  | 24px       | `.text-label-md` | `.text-label-sm` | 14px              | `--spacing-2xs` / `2xs` | `--spacing-sm` (12px)          |
-| `medium` | 32px       | `.text-label-md` | `.text-label-sm` | 16px              | `--spacing-xs` / `xs`   | `--spacing-md` (16px)          |
-| `large`  | 40px       | `.text-label-lg` | `.text-label-md` | 16px              | `--spacing-sm` / `xs`   | `--spacing-sm` + 0.5rem (20px) |
+| `size` | Row height | Label | Description | Glyph and chevron | Padding-x / gap | Indent step |
+| --- | --- | --- | --- | --- | --- | --- |
+| `small` | 24px | `.text-label-md` | `.text-label-sm` | 14px | `--spacing-2xs` / `2xs` | `--spacing-sm` (12px) |
+| `medium` | 32px | `.text-label-md` | `.text-label-sm` | 16px | `--spacing-xs` / `xs` | `--spacing-md` (16px) |
+| `large` | 40px | `.text-label-lg` | `.text-label-md` | 16px | `--spacing-sm` / `xs` | `--spacing-sm` + 0.5rem (20px) |
 
 `medium` is the default (the house default for everything that is not an action). The three steps follow the market: Carbon's tree view (`xs` 24px / `sm` 32px), Fluent UI's tree (`small` / `medium`), the 22–24px rows of the VS Code and JetBrains explorers for `small`, and Primer's 32px rows (44px on coarse pointers) for `medium` / `large`.
 
@@ -206,8 +206,8 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| --- | --- | --- |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 

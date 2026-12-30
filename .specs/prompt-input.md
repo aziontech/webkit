@@ -6,8 +6,8 @@ status: implemented
 spec_version: 22
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-29
-checksum: e2ea433385277614415e03ee9421ef5ef7737e967ddcc1a9358df1cfb034db51
+last_updated: 2026-12-30
+checksum: b79b916df0d488e1e5e57cba8bc350301f9fd2468b16dc91163859c65f1da78b
 ---
 
 # PromptInput — Component Spec
@@ -130,106 +130,7 @@ Every part disables with the composer. The compound attaches the three pickers a
 components, so `@aziontech/ui/prompt-input` does not carry `DropdownMenu` until a picker
 renders; their standalone paths are static.
 
-- `prompt-input-attach-button/prompt-input-attach-button.vue`: the attach control: a ghost
-  `IconButton` (`az az-plus`) that opens a hidden `input type="file"` with the root's `accept` and
-  `multiple` unless `maxFiles` is `1`. Its presence turns on dropping and pasting files into the box:
-  it registers drag and paste handlers with the root on setup and takes them back on dispose, sorts
-  every picked, dropped or pasted batch against `accept`, `maxFileSize` and `maxFiles`, appends the
-  accepted files and reports the rest through the root (`reject`, the line under the box). A
-  composer that offers no way to attach does not take files silently. With `tools` the control is
-  the composer's "+" menu: after mount it loads a private part (`parts/prompt-input-add-menu.vue`,
-  a lazy chunk with `DropdownMenu` and `Chip`) whose `DropdownMenu` opens above the control with an
-  `Add` group (Camera on coarse pointers, Photos while `accept` takes images, Files) and a `Tools`
-  group of checkbox options. Camera opens a file input with `accept="image/*"` and
-  `capture="environment"`, Photos one with `accept="image/*"`, Files the control's own input; every
-  pick goes through the same sorting against `accept`, `maxFileSize` and `maxFiles`. The turned-on
-  tools follow the control as removable `Chip`s (their icon before the label) in a list named
-  `Enabled tools`, and while one shows the box stacks (the root's `setChips`), so the text keeps the
-  full width. Until the part has loaded the control is the plain attach `IconButton`.
-  - Props: `ariaLabel?: string` (default `''`: empty uses `Attach files`); `icon?: string` (default `''`: empty uses `az az-plus`); `tools?: PromptInputMenuOption[]` (default `[]`: given, the control opens the "+" menu). It takes no `disabledReason`: it is disabled only with the whole composer, whose `fieldset` disables every control natively, so the composer's `disabledReason` says why.
-  - v-model: `v-model` `string[]` (default `[]`; emits `update:modelValue`): the turned-on tools, in `tools` order.
-  - Events: _none_ (picked files go through the root: `update:files` / `reject`).
-  - Slots: _none_.
-  - `data-testid` fallback: `prompt-input-attach-button`.
-- `prompt-input-dictate-button/prompt-input-dictate-button.vue`: dictation. With `transcriber`
-  `browser` it uses the Web Speech API (`SpeechRecognition`, `webkitSpeechRecognition`) where the
-  browser has it and renders nothing where it does not (checked after mount, so the server HTML
-  never shows a control that will not work). While listening the transcript is written into the
-  prompt after the text that was there, interim words included; text the reader types meanwhile is
-  kept and dictation goes on after it, and a prompt the reader or the owner empties while listening (sent, or cleared) ends
-  dictation without writing the rest. The control turns into Stop
-  dictation. Its name changes with the action (`Dictate` / `Stop dictation`); it carries no
-  `aria-pressed`. Errors end dictation: `not-allowed` reads `Microphone access is blocked`,
-  `no-speech` and `aborted` read `Dictation stopped`, anything else `Dictation stopped. Try again`. With `transcriber` `app` the control only toggles `v-model:listening`; the app records
-  and writes the text into the root's `v-model` itself (its own speech-to-text service).
-  - Props: `ariaLabel?: string` (default `''`: empty uses `Dictate` / `Stop dictation`); `lang?: string` (default `''`: empty uses the provider locale); `transcriber?: 'browser' | 'app'` (default `'browser'`); `disabledReason?: string` (default `''`: why dictation is unavailable during a voice conversation: the control then stays focusable, `aria-disabled`, and carries the reason as its description, through `IconButton`'s `disabledReason`; while the whole composer is disabled its `fieldset` disables the control natively and the composer's own `disabledReason` says why).
-  - v-model: `v-model:listening` `boolean` (default `false`; emits `update:listening`): whether dictation is on.
-  - Events: _none_.
-  - Slots: _none_.
-  - `data-testid` fallback: `prompt-input-dictate-button`.
-- `prompt-input-model-picker/prompt-input-model-picker.vue`: the model and mode picker: a ghost
-  small `Button` showing the selected model's provider icon (when set), the model's label and the
-  mode's label (muted), with a trailing `az az-chevron-down`, that opens a `Popover` above it
-  (aligned to the end; `large` with providers or modes, `medium` otherwise). The panel
-  holds an optional vertical provider filter rail (`providers`, named `Providers`), a search input
-  (`Search models`), a scrollable list of model rows and, with `modes`, a 176 px
-  settings column. A row is a full-width ghost `Button` (`aria-pressed`, provider icon, label,
-  check on the chosen model, which carries `data-autofocus`) followed by a star `IconButton`
-  (`aria-pressed`, a lazy `Tooltip`) that toggles the model in `favoriteKeys` and shows on row
-  hover or focus, on a coarse pointer and while starred, then the shortcut or the muted
-  description. Rows are 32 px (44 px on a coarse pointer) with a 2 px gap between their fills;
-  `Ctrl+D` (`Cmd+D` on a Mac) on a focused row stars it and announces the change, and is dropped
-  with the keyboard shortcuts. The rail's first button filters to the favorites (`No favorites
-  yet. Star a model to keep it here.` when none), a provider button to that provider, with a 2 px
-  `--primary` bar on the active one; pressing it again shows every model; a search with no match
-  reads `No matches`. The settings column shows the mode label with the model's whole name
-  under it (it wraps, never cut), then one row per mode (label, check on the chosen one). With the
-  `footer` slot the panel ends in a bar under its columns (`border-t`, wraps; its last control sits
-  at the inline end), for the answer's own settings: a speed `ToggleGroup`, a pressed `Button` and
-  `PromptInput.AccessPicker`. The panel stays
-  open on a choice; Escape or an outside click closes it. In a composer narrower than 552 px the
-  trigger is a small icon-only `IconButton` (the model's icon) that opens a `Dialog`, loaded on
-  first open: `Favorites`, then one section per provider, the modes as a `ToggleGroup`,
-  the `footer` slot, and the search in its footer.
-  With no `models` the control is disabled; a `v-model` that matches no model shows `Model`, and a
-  mode that matches none shows no mode label.
-  - Props: `models?: PromptInputMenuOption[]` (default `[]`); `providers?: PromptInputMenuOption[]` (default `[]`: optional provider rail at the inline start and the sections of the dialog); `modes?: PromptInputMenuOption[]` (default `[]`); `modeLabel?: string` (default `''`: empty uses `Mode`; the mode column's label, such as `Thinking Level` or `Effort`).
-  - v-model: `v-model` `string` (default `''`; emits `update:modelValue`): the model; `v-model:mode` `string` (default `''`; emits `update:mode`); `v-model:favoriteKeys` `string[]` (default `[]`; emits `update:favoriteKeys`): the starred models' values, in the order they were starred.
-  - Events: _none_.
-  - Slots: `footer`: a bar under the panel's columns.
-  - `data-testid` fallback: `prompt-input-model-picker`.
-- `prompt-input-access-picker/prompt-input-access-picker.vue`: the access-mode picker (what the
-  agent may do without asking, such as Supervised, Auto-accept edits, Auto or Full access): a ghost
-  small `Button` with the chosen mode's icon and label and a trailing `az az-chevron-up` (named
-  `<title>: <label>`), that opens a `small` `Popover` above it, aligned to the end, holding the
-  `title` (`.text-label-sm`, muted, `Permissions` by default), a small fluid icon-only `ToggleGroup`
-  (`showLabels` false) of the modes, and the chosen mode's label (`.text-label-md`) and description
-  (`.text-body-xs`, muted), all on `var(--spacing-xs)` padding and gaps (a change by arrow key
-  announces them through `useAnnouncer`). An option without `icon` uses `az az-shield`. It sits in the model picker's
-  `footer` or in the composer's `footer`. With no `options` the control is disabled.
-  - Props: `options?: PromptInputMenuOption[]` (default `[]`: each with `icon`, `label` and `description`); `title?: string` (default `''`: empty uses `Permissions`).
-  - v-model: `v-model` `string` (default `''`; emits `update:modelValue`): the chosen mode.
-  - Events: _none_.
-  - Slots: _none_.
-  - `data-testid` fallback: `prompt-input-access-picker`.
-- `prompt-input-context-picker/prompt-input-context-picker.vue`: the context picker ("Choose
-  project"): a ghost small `Button` with the option's icon (else `icon`) and the chosen label (else
-  the placeholder) that opens a `DropdownMenu` of options (the chosen one checked; a choice closes
-  the panel) and, once one is chosen, a `Remove context` action. With no `options` the control is
-  disabled and shows the placeholder.
-  - Props: `options?: PromptInputMenuOption[]` (default `[]`); `placeholder?: string` (default `''`: empty uses `Choose context`); `icon?: string` (default `''`: empty uses `az az-folder`).
-  - v-model: `v-model` `string` (default `''`; emits `update:modelValue`): the chosen option; `''` is none.
-  - Events: _none_.
-  - Slots: _none_.
-  - `data-testid` fallback: `prompt-input-context-picker`.
-- `prompt-input-tools/prompt-input-tools.vue`: the tools menu ("Plugins"): a ghost small `Button`
-  (`az az-wrench`, `label` else `Tools`) that opens a `DropdownMenu` of checkbox options, followed by
-  the enabled tools as removable `Chip`s in a list named `Enabled tools`.
-  - Props: `tools?: PromptInputMenuOption[]` (default `[]`); `label?: string` (default `''`: empty uses `Tools`).
-  - v-model: `v-model` `string[]` (default `[]`; emits `update:modelValue`): the enabled tools, in `tools` order.
-  - Events: _none_.
-  - Slots: _none_.
-  - `data-testid` fallback: `prompt-input-tools`.
+Part: [PromptInput: toolbar controls](prompt-input/controls.md), attach, dictate, the model, access and context pickers and the tools menu with their props, events and behaviour. Open it when you change one of them.
 
 Exported types: `PromptInputStatus`, `PromptInputMenu`, `PromptInputMenuOption`,
 `PromptInputReference`, `PromptInputFile`, `PromptInputRejectReason`,
@@ -238,7 +139,7 @@ attach, dictate), `button`, `dropdown-menu`, `popover`, `dialog`, `toggle-group`
 `input`, `spinner`, `tooltip`, `chip`. The attached files render in the private part
 `parts/prompt-input-files.vue` (loaded on first file), not in `FileTokenGroup`: it keeps
 `FileTokenGroup`'s item type, its `fileTokenGroup` messages (`label`, `remove`, `cancelUpload`,
-`uploadProgress`) and `formatFileSize`, and draws its own token (see Decisions for why).
+`uploadProgress`) and `formatFileSize`, and draws its own token.
 
 Extension points (`CODE_QUALITY.md` § 3.5): every exported part carries `data-slot` on its root
 with its own name (`prompt-input`, `prompt-input-footer`, `prompt-input-attach-button`,
@@ -254,53 +155,53 @@ types are exported from `./prompt-input`: `PromptInputProps` and the parts' `Pro
 
 ## Props
 
-| Prop             | Type                                  | Default   | Required | JSDoc                                                                                                                                                                                                                        |
-| ---------------- | ------------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `placeholder`    | `string`                              | `''`      | false    | Hint shown while empty, a suggested question with no end punctuation. Empty uses the locale catalog (`Ask a question`).                                                                                                      |
-| `ariaLabel`      | `string`                              | `''`      | false    | Accessible name of the text area; the input has no visible label. Empty uses the locale catalog (`Prompt`).                                                                                                                  |
-| `maxLength`      | `number`                              | `0`       | false    | Character limit; an `n/max` counter shows from 80% of it and submit is blocked over it. `0` means no limit.                                                                                                                  |
-| `minRows`        | `number`                              | `1`       | false    | Rows shown while empty.                                                                                                                                                                                                      |
-| `maxRows`        | `number`                              | `6`       | false    | Rows the text area grows to before it scrolls.                                                                                                                                                                               |
-| `status`         | `'ready' \| 'pending' \| 'streaming'` | `'ready'` | false    | Request lifecycle: `pending` and `streaming` swap Submit for Stop and block another submit (unless `queueable`); typing stays allowed.                                                                                       |
-| `disabled`       | `boolean`                             | `false`   | false    | Disables the submit control and every control in the slots' rows, and the text area too unless `disabledReason` is set (then the text area is `aria-disabled` and read-only).                                                |
-| `disabledReason` | `string`                              | `''`      | false    | Why the composer is disabled, shown as a line under the box while `disabled` is `true`; the text area then stays focusable (`aria-disabled`, read-only) and is described by it. Empty keeps the text area natively disabled. |
-| `menus`          | `PromptInputMenu[]`                   | `[]`      | false    | Shortcut menus opened by a trigger character at the start of a word: `/` for commands, `@` for things to reference. Choosing an option inserts `<trigger><label>` and adds it to `references`.                               |
-| `accept`         | `string`                              | `''`      | false    | File filter in the native accept syntax (extensions, MIME types, wildcards) for picked, dropped and pasted files. Empty accepts every file.                                                                                  |
-| `maxFiles`       | `number`                              | `0`       | false    | Most files attached at once; files past it are rejected. `0` means no limit.                                                                                                                                                 |
-| `maxFileSize`    | `number`                              | `0`       | false    | Largest file in bytes; larger files are rejected. `0` means no limit.                                                                                                                                                        |
-| `voice`          | `boolean`                             | `false`   | false    | Shows a Start voice conversation control in place of Submit while there is nothing to send; it emits `voice-start`.                                                                                                          |
-| `voiceActive`    | `boolean`                             | `false`   | false    | Marks a live voice conversation as active: swaps the voice control to End voice conversation (`voice-end`) and disables `PromptInput.DictateButton` with a muted microphone icon.                                            |
-| `queueable`      | `boolean`                             | `false`   | false    | While `status` is `pending` or `streaming`, keeps Submit beside Stop and lets Enter submit, so the owner queues the prompt for after the response.                                                                           |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `placeholder` | `string` | `''` | false | Hint shown while empty, a suggested question with no end punctuation. Empty uses the locale catalog (`Ask a question`). |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the text area; the input has no visible label. Empty uses the locale catalog (`Prompt`). |
+| `maxLength` | `number` | `0` | false | Character limit; an `n/max` counter shows from 80% of it and submit is blocked over it. `0` means no limit. |
+| `minRows` | `number` | `1` | false | Rows shown while empty. |
+| `maxRows` | `number` | `6` | false | Rows the text area grows to before it scrolls. |
+| `status` | `'ready' \| 'pending' \| 'streaming'` | `'ready'` | false | Request lifecycle: `pending` and `streaming` swap Submit for Stop and block another submit (unless `queueable`); typing stays allowed. |
+| `disabled` | `boolean` | `false` | false | Disables the submit control and every control in the slots' rows, and the text area too unless `disabledReason` is set (then the text area is `aria-disabled` and read-only). |
+| `disabledReason` | `string` | `''` | false | Why the composer is disabled, shown as a line under the box while `disabled` is `true`; the text area then stays focusable (`aria-disabled`, read-only) and is described by it. Empty keeps the text area natively disabled. |
+| `menus` | `PromptInputMenu[]` | `[]` | false | Shortcut menus opened by a trigger character at the start of a word: `/` for commands, `@` for things to reference. Choosing an option inserts `<trigger><label>` and adds it to `references`. |
+| `accept` | `string` | `''` | false | File filter in the native accept syntax (extensions, MIME types, wildcards) for picked, dropped and pasted files. Empty accepts every file. |
+| `maxFiles` | `number` | `0` | false | Most files attached at once; files past it are rejected. `0` means no limit. |
+| `maxFileSize` | `number` | `0` | false | Largest file in bytes; larger files are rejected. `0` means no limit. |
+| `voice` | `boolean` | `false` | false | Shows a Start voice conversation control in place of Submit while there is nothing to send; it emits `voice-start`. |
+| `voiceActive` | `boolean` | `false` | false | Marks a live voice conversation as active: swaps the voice control to End voice conversation (`voice-end`) and disables `PromptInput.DictateButton` with a muted microphone icon. |
+| `queueable` | `boolean` | `false` | false | While `status` is `pending` or `streaming`, keeps Submit beside Stop and lets Enter submit, so the owner queues the prompt for after the response. |
 
 Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInputMenuOption[] }`, `PromptInputMenuOption = { value: string; label: string; description?: string; icon?: string; provider?: string; shortcut?: string }` (the option shape of the menus and of the model, provider, mode, context and tools pickers), `PromptInputReference = { trigger: string; value: string; label: string }`, `PromptInputFile = FileTokenGroupItem` (`{ file: File | FileTokenGroupFile; loading?: boolean; progress?: number; error?: string; warning?: string }`), `PromptInputRejectReason = 'accept' | 'max-files' | 'max-file-size'`, `PromptInputDictateTranscriber = 'browser' | 'app'`.
 
 ## v-model
 
-| Model                | Type                     | Default | Emits               | Notes                                                                                                                                                                               |
-| -------------------- | ------------------------ | ------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model`            | `string`                 | `''`    | `update:modelValue` | The prompt (`defineModel`); the owner clears it on `submit`.                                                                                                                        |
-| `v-model:references` | `PromptInputReference[]` | `[]`    | `update:references` | Added by the menus, shown as removable chips above the text; removing one also removes its `<trigger><label>` text.                                                                 |
-| `v-model:files`      | `PromptInputFile[]`      | `[]`    | `update:files`      | Removable tokens above the text; accepted picks, drops and pastes append `{ file }`; the owner adds `loading`, `progress`, `error` while uploading and clears the list on `submit`. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `string` | `''` | `update:modelValue` | The prompt (`defineModel`); the owner clears it on `submit`. |
+| `v-model:references` | `PromptInputReference[]` | `[]` | `update:references` | Added by the menus, shown as removable chips above the text; removing one also removes its `<trigger><label>` text. |
+| `v-model:files` | `PromptInputFile[]` | `[]` | `update:files` | Removable tokens above the text; accepted picks, drops and pastes append `{ file }`; the owner adds `loading`, `progress`, `error` while uploading and clears the list on `submit`. |
 
 ## Events
 
-| Event         | Payload                                                                                                                          | When                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `submit`      | `(event: MouseEvent \| KeyboardEvent, payload: { value: string; references: PromptInputReference[]; files: PromptInputFile[] })` | Enter (without Shift, outside an IME composition) or Submit, while `status` is `ready` (or any status with `queueable`), the prompt is within the limit, it has text or files, and no file is loading or failed. `event` is the Enter keydown or the Submit click; `payload.value` is trimmed; `payload.references` holds the references whose `<trigger><label>` is still in the text; `payload.files` is `files`. |
-| `stop`        | `(event: MouseEvent)`                                                                                                            | Stop pressed while `pending` or `streaming`.                                                                                                                                                                                                                                                                                                                                                                        |
-| `voice-start` | `(event: MouseEvent)`                                                                                                            | The Start voice conversation control was pressed (`voice`, nothing to send, `status` `ready`). The app opens and owns the audio session.                                                                                                                                                                                                                                                                            |
-| `voice-end`   | `(event: MouseEvent)`                                                                                                            | The End voice conversation control was pressed (`voiceActive`, nothing to send, `status` `ready`). The app closes the live audio session.                                                                                                                                                                                                                                                                           |
-| `reject`      | `(event: Event, payload: { files: File[]; reason: PromptInputRejectReason })`                                                    | Picked, dropped or pasted files were not attached: they do not match `accept`, are larger than `maxFileSize`, or are past `maxFiles`. Once per reason; `event` is the change, drop or paste event. The composer also shows the reason under the box.                                                                                                                                                                |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event: MouseEvent \| KeyboardEvent, payload: { value: string; references: PromptInputReference[]; files: PromptInputFile[] })` | Enter (without Shift, outside an IME composition) or Submit, while `status` is `ready` (or any status with `queueable`), the prompt is within the limit, it has text or files, and no file is loading or failed. `event` is the Enter keydown or the Submit click; `payload.value` is trimmed; `payload.references` holds the references whose `<trigger><label>` is still in the text; `payload.files` is `files`. |
+| `stop` | `(event: MouseEvent)` | Stop pressed while `pending` or `streaming`. |
+| `voice-start` | `(event: MouseEvent)` | The Start voice conversation control was pressed (`voice`, nothing to send, `status` `ready`). The app opens and owns the audio session. |
+| `voice-end` | `(event: MouseEvent)` | The End voice conversation control was pressed (`voiceActive`, nothing to send, `status` `ready`). The app closes the live audio session. |
+| `reject` | `(event: Event, payload: { files: File[]; reason: PromptInputRejectReason })` | Picked, dropped or pasted files were not attached: they do not match `accept`, are larger than `maxFileSize`, or are past `maxFiles`. Once per reason; `event` is the change, drop or paste event. The composer also shows the reason under the box. |
 
 ## Slots
 
-| Slot          | Scope | Notes                                                                                                                                                                                                                                                                                              |
-| ------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `attachments` | —     | Attached context the app draws itself, above the text, before the file tokens and the references.                                                                                                                                                                                                  |
-| `actions`     | —     | Controls at the inline start of the bar (`PromptInput.AttachButton`); inside a `fieldset` disabled with the input.                                                                                                                                                                                 |
-| `end`         | —     | Controls at the inline end of the bar, before Submit (`PromptInput.ModelPicker`, `PromptInput.DictateButton`); disabled with the input.                                                                                                                                                            |
-| `footer`      | —     | A secondary row under the bar (`PromptInput.ContextPicker`, `PromptInput.Tools`, links); one line that never wraps and scrolls sideways with faded edges when its controls do not fit; disabled with the input. Optional: for the single-bar look, place the pickers in `actions` / `end` instead. |
-| `hint`        | —     | Constraint text under everything; referenced by `aria-describedby`.                                                                                                                                                                                                                                |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `attachments` | — | Attached context the app draws itself, above the text, before the file tokens and the references. |
+| `actions` | — | Controls at the inline start of the bar (`PromptInput.AttachButton`); inside a `fieldset` disabled with the input. |
+| `end` | — | Controls at the inline end of the bar, before Submit (`PromptInput.ModelPicker`, `PromptInput.DictateButton`); disabled with the input. |
+| `footer` | — | A secondary row under the bar (`PromptInput.ContextPicker`, `PromptInput.Tools`, links); one line that never wraps and scrolls sideways with faded edges when its controls do not fit; disabled with the input. Optional: for the single-bar look, place the pickers in `actions` / `end` instead. |
+| `hint` | — | Constraint text under everything; referenced by `aria-describedby`. |
 
 ## States
 
@@ -320,31 +221,31 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 
 ## Motion & Animations
 
-| Trigger                     | Animation / Transition                                                                                                           | Token                               | Reduced-motion fallback         |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------- |
-| focus / invalid             | `transition-colors duration-fast-02 ease-productive-entrance`                                                                    | `fast-02`, `productive-entrance`    | `motion-reduce:transition-none` |
-| `@` / `/` menu open / close | Vue `<Transition>`: `animate-popup-scale-in` / `animate-popup-scale-out`, `--popup-origin` on the input edge the menu opens from | `popup-scale-in`, `popup-scale-out` | `motion-reduce:animate-none`    |
-| file token state            | `transition-colors duration-fast-02 ease-productive-entrance`                                                                    | `fast-02`, `productive-entrance`    | `motion-reduce:transition-none` |
+| Trigger | Animation / Transition | Token | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| focus / invalid | `transition-colors duration-fast-02 ease-productive-entrance` | `fast-02`, `productive-entrance` | `motion-reduce:transition-none` |
+| `@` / `/` menu open / close | Vue `<Transition>`: `animate-popup-scale-in` / `animate-popup-scale-out`, `--popup-origin` on the input edge the menu opens from | `popup-scale-in`, `popup-scale-out` | `motion-reduce:animate-none` |
+| file token state | `transition-colors duration-fast-02 ease-productive-entrance` | `fast-02`, `productive-entrance` | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                   | Token                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| container                | `var(--bg-surface-raised)` at 88 % (`color-mix`), `backdrop-blur-md`, `var(--shadow-lg)`, `var(--border-input)`, hover `var(--border-strong)`; `var(--shape-card)`, single row and stacked; focus `var(--ring-color)` (the ring only)                                                                                                                                       |
-| invalid border           | `var(--danger-border)`                                                                                                                                                                                                                                                                                                                                                      |
-| disabled surface         | `var(--bg-disabled)`                                                                                                                                                                                                                                                                                                                                                        |
-| disabled reason          | `.text-body-xs`, `var(--text-muted)`; under the box, before the rejected-files line, the `footer` row and `hint`                                                                                                                                                                                                                                                            |
-| drop panel               | `var(--bg-selected)`, dashed `var(--border-selected)`, `.text-label-md`, `var(--text-default)`                                                                                                                                                                                                                                                                              |
-| text                     | `.text-body-md`, `var(--text-default)`; placeholder `var(--text-muted)`; `minRows` lines plus `var(--spacing-2xs)` above and below, at least 44 px on a coarse pointer                                                                                                                                                                                                      |
-| Submit, Stop, voice      | medium `IconButton` (32 px), `var(--shape-button)`; Attach, Dictate and the pickers' triggers keep their own `var(--shape-button)` too                                                                                                                                                                                                                                      |
-| counter, hint            | `.text-body-xs`, `var(--text-muted)`; over limit and rejected files `var(--text-danger)`                                                                                                                                                                                                                                                                                    |
-| mode label               | `var(--text-muted)` inside the model `Button`                                                                                                                                                                                                                                                                                                                               |
-| padding / gaps           | `var(--spacing-xs)`, `var(--spacing-2xs)`, `var(--spacing-sm)`                                                                                                                                                                                                                                                                                                              |
-| row fill inset (2px gap) | `border-y border-transparent bg-clip-padding`                                                                                                                                                                                                                                                                                                                               |
-| file token               | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-control)`; thumbnail `var(--bg-surface-raised)`; name `.text-label-sm`, size `.text-body-xs` `var(--text-muted)`; warning `var(--warning-border)`, `var(--warning-mark)`                                                                                                                                         |
-| failed file token        | `var(--bg-surface)`, `var(--danger-border)`, name `var(--text-danger)`, glyph `var(--danger-mark)`                                                                                                                                                                                                                                                                          |
-| model panel              | rows `var(--bg-hover)` / `var(--bg-selected)`, `var(--shape-control)`; rail active bar `var(--primary)` (2 px, a mark beside the rail button, on its inline end edge, never text); columns divided by `var(--border-default)`; the model's name under the mode label `.text-body-xs` in `var(--text-muted)` |
-| access panel             | `var(--spacing-xs)` padding and gaps; `.text-label-sm`, `.text-label-md`, `.text-body-xs`                                                                                                                                                                                                                                                                                   |
+| Region | Token |
+| --- | --- |
+| container | `var(--bg-surface-raised)` at 88 % (`color-mix`), `backdrop-blur-md`, `var(--shadow-lg)`, `var(--border-input)`, hover `var(--border-strong)`; `var(--shape-card)`, single row and stacked; focus `var(--ring-color)` (the ring only) |
+| invalid border | `var(--danger-border)` |
+| disabled surface | `var(--bg-disabled)` |
+| disabled reason | `.text-body-xs`, `var(--text-muted)`; under the box, before the rejected-files line, the `footer` row and `hint` |
+| drop panel | `var(--bg-selected)`, dashed `var(--border-selected)`, `.text-label-md`, `var(--text-default)` |
+| text | `.text-body-md`, `var(--text-default)`; placeholder `var(--text-muted)`; `minRows` lines plus `var(--spacing-2xs)` above and below, at least 44 px on a coarse pointer |
+| Submit, Stop, voice | medium `IconButton` (32 px), `var(--shape-button)`; Attach, Dictate and the pickers' triggers keep their own `var(--shape-button)` too |
+| counter, hint | `.text-body-xs`, `var(--text-muted)`; over limit and rejected files `var(--text-danger)` |
+| mode label | `var(--text-muted)` inside the model `Button` |
+| padding / gaps | `var(--spacing-xs)`, `var(--spacing-2xs)`, `var(--spacing-sm)` |
+| row fill inset (2px gap) | `border-y border-transparent bg-clip-padding` |
+| file token | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-control)`; thumbnail `var(--bg-surface-raised)`; name `.text-label-sm`, size `.text-body-xs` `var(--text-muted)`; warning `var(--warning-border)`, `var(--warning-mark)` |
+| failed file token | `var(--bg-surface)`, `var(--danger-border)`, name `var(--text-danger)`, glyph `var(--danger-mark)` |
+| model panel | rows `var(--bg-hover)` / `var(--bg-selected)`, `var(--shape-control)`; rail active bar `var(--primary)` (2 px, a mark beside the rail button, on its inline end edge, never text); columns divided by `var(--border-default)`; the model's name under the mode label `.text-body-xs` in `var(--text-muted)` |
+| access panel | `var(--spacing-xs)` padding and gaps; `.text-label-sm`, `.text-label-md`, `.text-body-xs` |
 
 ## Theme gaps
 
@@ -366,32 +267,32 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 
 ## Internationalization
 
-| Key                                                                                                 | English source                                                                                                                                                                  | Override prop                 |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `promptInput.label`                                                                                 | `Prompt`                                                                                                                                                                        | `ariaLabel`                   |
-| `promptInput.placeholder`                                                                           | `Ask a question`                                                                                                                                                                | `placeholder`                 |
-| `promptInput.submit` / `stop` / `count` / `overLimit`                                               | `Submit` / `Stop generating` / `{count}/{max}` / `{count} characters over the limit`                                                                                            | —                             |
-| `promptInput.menuResults` / `noMatch` / `menuReferences`                                            | `{count} suggestion(s)` (plural) / `No matches` / `References`                                                                                                                  | —                             |
-| `promptInput.voice` / `voiceEnd`                                                                    | `Start voice conversation` / `End voice conversation`                                                                                                                           | —                             |
-| `promptInput.attach`                                                                                | `Attach files`                                                                                                                                                                  | `ariaLabel` (AttachButton)    |
-| `promptInput.drop`                                                                                  | `Drop files to attach`                                                                                                                                                          | —                             |
-| `promptInput.rejectedAccept` / `rejectedSize` / `rejectedCount`                                     | `{count} file(s) not added: not an accepted type` (plural) / `{count} file(s) not added: larger than {size}` (plural) / `{count} file(s) not added: up to {max} files` (plural) | —                             |
-| `promptInput.dictate`                                                                               | `Dictate`                                                                                                                                                                       | `ariaLabel` (DictateButton)   |
-| `promptInput.dictateStop` / `listening` / `dictationEnded` / `dictationBlocked` / `dictationFailed` | `Stop dictation` / `Listening` / `Dictation stopped` / `Microphone access is blocked` / `Dictation stopped. Try again`                                                          | —                             |
-| `promptInput.model`                                                                                 | `Model`                                                                                                                                                                         | —                             |
-| `promptInput.mode`                                                                                  | `Mode`                                                                                                                                                                          | `modeLabel` (ModelPicker)     |
-| `promptInput.searchModels` / `providers` / `favorites` / `addFavorite` / `removeFavorite`           | `Search models` / `Providers` / `Favorites` / `Add to favorites` / `Remove from favorites`                                                                                      | —                             |
-| `promptInput.addFavoriteFor` / `removeFavoriteFor` / `favoriteAdded` / `favoriteRemoved`            | `Add to favorites: {model}` / `Remove from favorites: {model}` / `{model} added to favorites` / `{model} removed from favorites`                                                | —                             |
-| `promptInput.modelTrigger` / `modelTriggerMode`                                                     | `Model: {model}` / `Model: {model}, {mode}`                                                                                                                                     | —                             |
-| `promptInput.accessTrigger`                                                                         | `{title}: {mode}` (`Permissions: Full access`)                                                                                                                                  | —                             |
-| `promptInput.noFavorites`                                                                           | `No favorites yet. Star a model to keep it here.`                                                                                                                               | —                             |
-| `promptInput.access`                                                                                | `Permissions`                                                                                                                                                                   | `title` (AccessPicker)        |
-| `promptInput.context`                                                                               | `Choose context`                                                                                                                                                                | `placeholder` (ContextPicker) |
-| `promptInput.contextRemove`                                                                         | `Remove context`                                                                                                                                                                | —                             |
-| `promptInput.tools`                                                                                 | `Tools`                                                                                                                                                                         | `label` (Tools)               |
-| `promptInput.toolsEnabled`                                                                          | `Enabled tools`                                                                                                                                                                 | —                             |
-| `promptInput.addMenu`                                                                               | `Add`                                                                                                                                                                           | —                             |
-| `promptInput.camera` / `photos` / `files`                                                           | `Camera` / `Photos` / `Files`                                                                                                                                                   | —                             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `promptInput.label` | `Prompt` | `ariaLabel` |
+| `promptInput.placeholder` | `Ask a question` | `placeholder` |
+| `promptInput.submit` / `stop` / `count` / `overLimit` | `Submit` / `Stop generating` / `{count}/{max}` / `{count} characters over the limit` | — |
+| `promptInput.menuResults` / `noMatch` / `menuReferences` | `{count} suggestion(s)` (plural) / `No matches` / `References` | — |
+| `promptInput.voice` / `voiceEnd` | `Start voice conversation` / `End voice conversation` | — |
+| `promptInput.attach` | `Attach files` | `ariaLabel` (AttachButton) |
+| `promptInput.drop` | `Drop files to attach` | — |
+| `promptInput.rejectedAccept` / `rejectedSize` / `rejectedCount` | `{count} file(s) not added: not an accepted type` (plural) / `{count} file(s) not added: larger than {size}` (plural) / `{count} file(s) not added: up to {max} files` (plural) | — |
+| `promptInput.dictate` | `Dictate` | `ariaLabel` (DictateButton) |
+| `promptInput.dictateStop` / `listening` / `dictationEnded` / `dictationBlocked` / `dictationFailed` | `Stop dictation` / `Listening` / `Dictation stopped` / `Microphone access is blocked` / `Dictation stopped. Try again` | — |
+| `promptInput.model` | `Model` | — |
+| `promptInput.mode` | `Mode` | `modeLabel` (ModelPicker) |
+| `promptInput.searchModels` / `providers` / `favorites` / `addFavorite` / `removeFavorite` | `Search models` / `Providers` / `Favorites` / `Add to favorites` / `Remove from favorites` | — |
+| `promptInput.addFavoriteFor` / `removeFavoriteFor` / `favoriteAdded` / `favoriteRemoved` | `Add to favorites: {model}` / `Remove from favorites: {model}` / `{model} added to favorites` / `{model} removed from favorites` | — |
+| `promptInput.modelTrigger` / `modelTriggerMode` | `Model: {model}` / `Model: {model}, {mode}` | — |
+| `promptInput.accessTrigger` | `{title}: {mode}` (`Permissions: Full access`) | — |
+| `promptInput.noFavorites` | `No favorites yet. Star a model to keep it here.` | — |
+| `promptInput.access` | `Permissions` | `title` (AccessPicker) |
+| `promptInput.context` | `Choose context` | `placeholder` (ContextPicker) |
+| `promptInput.contextRemove` | `Remove context` | — |
+| `promptInput.tools` | `Tools` | `label` (Tools) |
+| `promptInput.toolsEnabled` | `Enabled tools` | — |
+| `promptInput.addMenu` | `Add` | — |
+| `promptInput.camera` / `photos` / `files` | `Camera` / `Photos` / `Files` | — |
 
 - Borrowed from `FileTokenGroup`: `fileTokenGroup.label` (`Files`), `fileTokenGroup.remove` (`Remove {name}`), `fileTokenGroup.cancelUpload` (`Cancel upload of {name}`) and `fileTokenGroup.uploadProgress` (`{percent}%`).
 - Joined names (the model and access triggers, the stars, the favorites announcement) are templates with placeholders, never concatenations, so a language can reorder them.

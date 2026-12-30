@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3899-29362
   node_id: 3899:29362
-checksum: a99d071ee4168bc7847236fde2938b93e261983c4411b1d3f156849fb1e87912
+checksum: 8f50af7379d94bda5876f65c32dafc6e5dd5e06325e2a6aac1418112287ec51a
 created: 2026-06-25
 last_updated: 2026-12-30
 ---
@@ -140,75 +140,51 @@ Chips, typed filter and a create row:
 
 ## Sub-components
 
-- `multi-select-trigger/multi-select-trigger.vue`: With the default `variant="summary"` and no `searchable`, a bordered trigger button; otherwise a bordered field (`min-h` of the size) whose start column holds the chips (`variant="chips"`: one removable `Chip` of size `small` per selected value). With `chipLimit` `0` the column wraps and is capped at three chip lines (`max-h-22`, its own `p-1` inset by `-m-1` so focus rings are not clipped); past that it scrolls inside the field (`overflow-y-auto`, `overscroll-contain`, thin scrollbar) and scrolls to its end when a value is added, so the control stays in view. With `chipLimit` > 0 the column carries `data-chip-limit`, stays on one line, and shows as many of the first `chipLimit` chips as fit beside the control's minimum width and a non-removable `+N more` chip that counts the rest; the fit is measured with a resize observer on the column, so a wider field shows more chips and a narrower one folds them into the count (at least one chip shows, truncating its label). Chips that do not fit stay mounted for measuring as `invisible absolute`, `inert` and `aria-hidden`, marked `data-overflow`. Each chip's content is the `#chip` slot (scope `{ value, label }`), typed with `defineSlots`, with the label as fallback, so an app can lead each chip with an `Avatar`, then the combobox control: an `input` when `searchable` (its placeholder is the selection summary when `variant="summary"`; it shrinks to `min-w-8` once the field holds a selection, so it shares the last chip line instead of wrapping), else a button: and the chevron sits in its own end column, outside the wrapping flow, in a box as tall as one chip line: centred on a one-line field, and on the first chip line once the field wraps (`group-data-[wrapped]:self-start`). When the chips wrap onto a second line the field carries `data-wrapped` and pads its block edges to `--spacing-2xs`, so no chip sits on the outline; a single-line field keeps the size's height. A click anywhere on the field but a chip's remove button opens the panel and focuses the control. The `id`, `aria-label`, `aria-labelledby` and `aria-describedby` passed to the trigger land on that control only; the field around it is a plain container that carries none of them. The default trigger: bordered trigger field with an optional `#leading` slot (typed with `defineSlots`), selected-value label (comma-joined option labels, or `displayValue`). Each option records its label text with the root when it mounts; on mount `MultiSelectContent` mounts only the selected options once inside a `hidden` container so their labels are known before the panel first opens, then drops it, and chevron-down. Mirrors `Input` size/state visuals.
-- `multi-select-content/multi-select-content.vue`: Popover panel teleported to `body` and anchored with `useAnchoredPopover`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its option list when content exceeds `max-h-[320px]`. With no `default` slot it renders the root's `options` as `MultiSelect.Item` rows, entries that share a `group` inside one `MultiSelect.Group` headed by that text, in the order each group first appears. With `allowCustom` and typed text that equals no option label, it appends an `Add "…"` option row after the options. It owns the list state contract, rendered by the shared `ListState` part (`size="small"`) placed in the panel after the list element, outside `role="listbox"`: `loading` (row text `Loading options`) and a non-empty `error` replace the options; no visible option rows show `emptyTitle` (and `emptyDescription`), or `noMatch` (default `No matches`) while typed text or the `#search` slot narrows the list; `moreRows` adds a Load more button that emits `load-more`, `loadingMore` its loading row; the failed state's Try again button emits `retry`. `ListState` announces each state and the result count after typing through the page's one announcer (`useAnnouncer`); the content writes no live region of its own. Content props (the list state contract lives on this part because the root is at its prop limit; the same props sit on `Select.Content`):
-
-  | Prop                   | Type      | Default               | JSDoc                                                                                                  |
-  | ---------------------- | --------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
-  | `loading`              | `boolean` | `false`               | The options are loading: a loading row stands in for them.                                             |
-  | `error`                | `string`  | `''`                  | Message of a failed load; non-empty replaces the options with it and a Try again button.               |
-  | `moreRows`             | `boolean` | `false`               | More options exist after the last one: a Load more button emits `load-more`.                           |
-  | `loadingMore`          | `boolean` | `false`               | The next options are loading: a loading row replaces the Load more button.                             |
-  | `moreCount`            | `number`  | `0`                   | Options the next load brings. Above zero Load more reads Load N more.                                  |
-  | `emptyTitle`           | `string`  | `''`                  | Text shown when there are no options. Empty uses the locale catalog.                                   |
-  | `emptyDescription`     | `string`  | `''`                  | Supporting line under the empty title.                                                                 |
-  | `noMatch`              | `string`  | `''`                  | Text shown when typed text leaves no options. Empty uses the locale catalog.                           |
-  | `actionLabel`          | `string`  | `''`                  | Text of the footer action row, such as Create domain; non-empty renders the row, which emits `action`. |
-  | `actionIcon`           | `string`  | `'az az-circle-plus'` | Azion icon class drawn in the action row's leading column.                                             |
-  | `actionDisabledReason` | `string`  | `''`                  | Why the footer action is unavailable; non-empty disables the row and shows the reason as its title.    |
-
-  Content events: `retry` `(event: MouseEvent)`: the Try again button of the failed state; `load-more` `(event: MouseEvent)`: the Load more button. `action` `(event: MouseEvent | KeyboardEvent)`: the footer action row (`actionLabel`), on click, `Enter` or `Space`; the panel closes and focus returns to the field before it fires, so a handler can open a drawer.
-
-  **Footer action.** One contract for both pickers (`Select.Content` and `MultiSelect.Content`): an Add or Create action is the `actionLabel` row and the `action` event, never a button or a sentinel option in `#footer`. The row has the option geometry: the same `h-8` row, `--spacing-xs` inset and `--spacing-xs` gap, its icon in a `size-4` box at the row's start edge with the label after it, as in a MultiSelect, where the box is the checkbox column (`size-[1.125rem]`) and so the label sits on the options' label edge. In a Select whose options have no glyph the options keep their label at the start edge and the row does not indent them. It is a `button` after the list, outside `role="listbox"` (an option may only live inside its listbox), kept out of the Tab order (`tabindex="-1"`) like the options; `ArrowDown` from the last option moves focus to it, `ArrowDown` from it wraps to the first option, `ArrowUp` returns to the last one, and `Enter` or `Space` activates it. A screen reader reads it as a button, apart from the options. It is not counted as an option by the list state, typeahead skips it, and opening with `ArrowUp` lands on the last option, not on it. With `actionDisabledReason` it carries `aria-disabled` and `data-disabled`, the reason in `title`, `cursor-not-allowed`, and arrow keys skip it. The `#footer` slot stays for other content and renders above the action row. An item a consumer places in `#footer` (`Select.Item`, `MultiSelect.Item`) renders as a `button` with the same geometry, never as `role="option"`, since an option may only live inside its listbox: it carries `data-listbox-action`, so the arrow keys reach it like the action row, `Enter` or `Space` picks its value, a `MultiSelect.Item` exposes its checked state with `aria-pressed`, and it is not counted as a row by the list state.
-
-  `loading`, `error` and `emptyTitle` are props of `MultiSelect.Content`, not of the root. `emptyTitle` is the no-data title; the text shown when no option matches is `noMatch`.
-
-- `multi-select-group/multi-select-group.vue`: Section wrapper for a labelled group of options; hidden while the typed filter hides every one of its options; renders a `text-label-sm` heading in `--text-muted` when `label` is set. Groups never sit flush: `--spacing-sm` above every group but the first, the same rhythm DropdownMenu puts around its group divider and Command puts between two bare groups. No hairline: unlike DropdownMenu, this panel separates groups by space alone.
-- `multi-select-item/multi-select-item.vue`: Selectable option row; hidden (`v-show`) while `searchable` + `filter` and its label text does not contain the typed text (case and accent insensitive, in the active locale); with a checkbox indicator (the `Checkbox` Azion UI component), an optional `icon` (an Azion icon class), an optional leading `#leading` slot, the option label, and an optional trailing `#tag` slot. **One leading column for the whole list**: as soon as any option in the panel has an `icon` or a `#leading` slot, _every_ option reserves the leading box (a fixed `size-4`), so a list mixing iconed and icon-less options keeps a single label edge instead of a ragged one. A panel where no option has either reserves nothing and pays no indent. The reservation is pure CSS (the list carries `group/options`, each option with a glyph carries `data-leading`, and `group-has-[[data-leading]]/options` turns the column on for all of them) so no option registry is needed for the column. Each mounted option registers `{ value, label }` with the root through the shared item registry (`useItemRegistry`); the root counts the visible options from it. Labels of `options` entries are known from the data at once; a selected value with no known label is collected while the panel is closed by mounting only the selected options once in a `hidden` container (`<testId>__labels`): the shared `findSlotItems` helper (`src/utils/slot-items.ts`) picks the selected `MultiSelect.Item` children out of the slot, through fragments, `v-for`, `v-if` and `MultiSelect.Group`, and the content reads no vnode itself. A part the helper cannot resolve (a consumer component wrapping an option, a plain element) renders in the container as it is, so the options inside it mount and record their text too.
+Part: [MultiSelect: parts](multi-select/parts.md), the trigger, content, group and item with their props, events, slots and geometry. Open it when you change one of them.
 
 The compound `./multi-select` also exports `useMultiSelectContext` and the `MultiSelectContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<MultiSelect>`.
 
 ## Props
 
-| Prop           | Type                              | Default     | Required | JSDoc                                                                                                                                                                                                                                                                                                                                                |
-| -------------- | --------------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defaultOpen`  | `boolean`                         | `false`     | false    | Initial open state when uncontrolled.                                                                                                                                                                                                                                                                                                                |
-| `placeholder`  | `string`                          | `''`        | false    | Trigger placeholder shown when no option is selected.                                                                                                                                                                                                                                                                                                |
-| `size`         | `'small' \| 'medium' \| 'large'`  | `'medium'`  | false    | Size token; affects trigger height (small=28px, medium=32px, large=40px) matching `Input`.                                                                                                                                                                                                                                                           |
-| `disabled`     | `boolean`                         | `false`     | false    | Disables the trigger and prevents opening; applies disabled tokens.                                                                                                                                                                                                                                                                                  |
-| `readonly`     | `boolean`                         | `false`     | false    | Marks the field read-only; the current selection is visible but the dropdown cannot open.                                                                                                                                                                                                                                                            |
-| `required`     | `boolean`                         | `false`     | false    | Marks the field as required; sets `aria-required` on the trigger. Visual indicator (asterisk) is owned by the wrapping form-field, not by this component.                                                                                                                                                                                            |
-| `invalid`      | `boolean`                         | `false`     | false    | Applies the invalid border + ring tokens and sets `aria-invalid` on the trigger.                                                                                                                                                                                                                                                                     |
-| `displayValue` | `(value: TValue[]) => string`     | `undefined` | false    | Custom formatter used by the trigger to render the selected labels; receives the current `modelValue` array.                                                                                                                                                                                                                                         |
-| `name`         | `string`                          | `''`        | false    | Form field name. Set, the root renders one hidden input per selected value so a native `form` and `FormData` submit every selection under that name; `required` then adds a hidden required proxy that blocks an empty submit, and `disabled` leaves the values out.                                                                                 |
-| `variant`      | `'summary' \| 'chips'`            | `'summary'` | false    | How the trigger shows the selection: `summary` joins the labels (or `displayValue`), `chips` renders one removable chip per value.                                                                                                                                                                                                                   |
-| `chipLimit`    | `number`                          | `0`         | false    | With `variant="chips"`, the most chips shown on one line before a `+N more` chip; fewer show when the width does not fit them; `0` shows every chip and wraps. A ceiling with a width fit below it joins Ant Design's `maxTagCount` number and `'responsive'` modes (shadcn-style `maxCount`, MUI `limitTags`), so a dense row never wraps or clips. |
-| `searchable`   | `boolean`                         | `false`     | false    | Types in the trigger: the text filters the options, `Backspace` in an empty field removes the last value.                                                                                                                                                                                                                                            |
-| `filter`       | `boolean`                         | `true`      | false    | With `searchable`, hides the options whose label does not contain the typed text. Turn off when the server filters on `search`.                                                                                                                                                                                                                      |
-| `allowCustom`  | `boolean`                         | `false`     | false    | With `searchable`, offers typed text that matches no option as an `Add "…"` row that emits `create`.                                                                                                                                                                                                                                                 |
-| `options`      | `MultiSelectOptionItem<TValue>[]` | `[]`        | false    | Options as data, rendered by `MultiSelect.Content` through `MultiSelect.Item` (and `MultiSelect.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens.                                                                                                                         |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled. |
+| `placeholder` | `string` | `''` | false | Trigger placeholder shown when no option is selected. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Size token; affects trigger height (small=28px, medium=32px, large=40px) matching `Input`. |
+| `disabled` | `boolean` | `false` | false | Disables the trigger and prevents opening; applies disabled tokens. |
+| `readonly` | `boolean` | `false` | false | Marks the field read-only; the current selection is visible but the dropdown cannot open. |
+| `required` | `boolean` | `false` | false | Marks the field as required; sets `aria-required` on the trigger. Visual indicator (asterisk) is owned by the wrapping form-field, not by this component. |
+| `invalid` | `boolean` | `false` | false | Applies the invalid border + ring tokens and sets `aria-invalid` on the trigger. |
+| `displayValue` | `(value: TValue[]) => string` | `undefined` | false | Custom formatter used by the trigger to render the selected labels; receives the current `modelValue` array. |
+| `name` | `string` | `''` | false | Form field name. Set, the root renders one hidden input per selected value so a native `form` and `FormData` submit every selection under that name; `required` then adds a hidden required proxy that blocks an empty submit, and `disabled` leaves the values out. |
+| `variant` | `'summary' \| 'chips'` | `'summary'` | false | How the trigger shows the selection: `summary` joins the labels (or `displayValue`), `chips` renders one removable chip per value. |
+| `chipLimit` | `number` | `0` | false | With `variant="chips"`, the most chips shown on one line before a `+N more` chip; fewer show when the width does not fit them; `0` shows every chip and wraps. A ceiling with a width fit below it joins Ant Design's `maxTagCount` number and `'responsive'` modes (shadcn-style `maxCount`, MUI `limitTags`), so a dense row never wraps or clips. |
+| `searchable` | `boolean` | `false` | false | Types in the trigger: the text filters the options, `Backspace` in an empty field removes the last value. |
+| `filter` | `boolean` | `true` | false | With `searchable`, hides the options whose label does not contain the typed text. Turn off when the server filters on `search`. |
+| `allowCustom` | `boolean` | `false` | false | With `searchable`, offers typed text that matches no option as an `Add "…"` row that emits `create`. |
+| `options` | `MultiSelectOptionItem<TValue>[]` | `[]` | false | Options as data, rendered by `MultiSelect.Content` through `MultiSelect.Item` (and `MultiSelect.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens. |
 
 **Generic.** The root is generic over `TValue` (default `unknown`), the item type of the bound `modelValue`: with a `string[]` model, `displayValue` takes `(value: string[]) => string` and `update:modelValue` sends a `string[]`, so a handler needs no cast. `@aziontech/ui/multi-select` exports the types `MultiSelectSize`, `MultiSelectVariant` and `MultiSelectOptionItem<TValue = string>` (`{ value: TValue; label: string; icon?: string; disabled?: boolean; group?: string }`, the element type of `options`); `@aziontech/ui/multi-select-content` exports `MultiSelectContentProps`.
 
 ## v-model
 
-| Model          | Type       | Default     | Emits               | Notes                                                                                                                                                                                                   |
-| -------------- | ---------- | ----------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model`      | `TValue[]` | `[]`        | `update:modelValue` | The selection via `defineModel`. Always an array; each item is the `value` of a selected `<MultiSelectItem>`. Fires when an option is toggled with the next selection array. Uncontrolled when unbound. |
-| `v-model:open` | `boolean`  | `undefined` | `update:open`       | Open state of the dropdown via `defineModel`. Fires when the dropdown opens or closes. Unbound, the dropdown keeps its own state, seeded by `defaultOpen`.                                              |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `TValue[]` | `[]` | `update:modelValue` | The selection via `defineModel`. Always an array; each item is the `value` of a selected `<MultiSelectItem>`. Fires when an option is toggled with the next selection array. Uncontrolled when unbound. |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | Open state of the dropdown via `defineModel`. Fires when the dropdown opens or closes. Unbound, the dropdown keeps its own state, seeded by `defaultOpen`. |
 
 ## Events
 
-| Event    | Payload                                               | Notes                                                                                                                                                                                                         |
-| -------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search` | `string`                                              | The typed text, on each keystroke (`searchable`), and `''` when the panel closes and the text is cleared. Value event: no DOM event.                                                                          |
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `search` | `string` | The typed text, on each keystroke (`searchable`), and `''` when the panel closes and the text is cleared. Value event: no DOM event. |
 | `create` | `(event: MouseEvent \| KeyboardEvent, value: string)` | The `Add "…"` row was activated (`allowCustom`), by click or by `Enter` in the field or on the row; `value` is the trimmed typed text. The typed text is cleared; the consumer adds the option and the value. |
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                                         |
-| --------- | ----- | ------------------------------------------------------------------------------------------------------------- |
-| `default` | —     | Composition slot; receives `<MultiSelectTrigger>` and `<MultiSelectContent>` (and the option tree inside it). |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | Composition slot; receives `<MultiSelectTrigger>` and `<MultiSelectContent>` (and the option tree inside it). |
 
 ## States
 
@@ -230,54 +206,54 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 ## Motion & Animations
 
-| Trigger                                       | Animation / Transition                                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| --------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| dropdown open (on `MultiSelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)                             | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
-| dropdown close (on `MultiSelectContent` only) | `animate-popup-scale-out`                                                           | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
-| trigger state change (border/ring/bg)         | `transition-colors duration-moderate-01 ease-productive-entrance`                   | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| chevron turns on open                         | `transition-transform duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| checkbox indicator check/uncheck              | inherits from `Checkbox` Azion UI component                                         | inherits from `Checkbox`                               | inherits from `Checkbox`               |
-| loading row spinner                           | inherits from `ListState` (`Spinner`)                                               | inherits from `ListState`                              | inherits from `ListState`              |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| dropdown open (on `MultiSelectContent` only) | `animate-popup-scale-in` (origin from `--popup-origin`) | semantic (`moderate-01` · `productive-entrance`) | `motion-reduce:animate-none` (instant) |
+| dropdown close (on `MultiSelectContent` only) | `animate-popup-scale-out` | semantic (`fast-02` · `productive-exit`) | `motion-reduce:animate-none` (instant) |
+| trigger state change (border/ring/bg) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
+| chevron turns on open | `transition-transform duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog) | `motion-reduce:transition-none` |
+| checkbox indicator check/uncheck | inherits from `Checkbox` Azion UI component | inherits from `Checkbox` | inherits from `Checkbox` |
+| loading row spinner | inherits from `ListState` (`Spinner`) | inherits from `ListState` | inherits from `ListState` |
 
 ## Tokens
 
-| Region                               | Token (TOKENS.md)                                                                                                               |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| typography (trigger, option label)   | `.text-field`                                                                                                                   |
-| typography (group heading)           | `.text-label-sm` + `text-(--text-muted)`                                                                                        |
-| surface (trigger)                    | `var(--bg-surface)`                                                                                                             |
-| surface (trigger disabled)           | `var(--bg-disabled)`                                                                                                            |
-| surface (panel)                      | `var(--bg-surface)`                                                                                                             |
-| surface (option hover)               | `var(--bg-hover)`                                                                                                               |
-| surface (option selected)            | `var(--bg-selected)`                                                                                                            |
-| text                                 | `var(--text-default)`                                                                                                           |
-| text (placeholder, group heading)    | `var(--text-muted)`                                                                                                             |
-| text (disabled)                      | `var(--text-disabled)`                                                                                                          |
-| border (default)                     | `var(--border-input)`                                                                                                           |
-| border (hover)                       | `var(--border-strong)`                                                                                                          |
-| border (invalid)                     | `var(--danger-border)`                                                                                                          |
-| ring (focus)                         | `var(--ring-color)`                                                                                                             |
-| ring (invalid focus)                 | `var(--danger)`                                                                                                                 |
-| spacing (trigger horizontal padding) | `var(--spacing-sm)`; `var(--spacing-2xs)` at the start when the field opens with chips                                          |
-| spacing (panel list padding.x)       | `var(--spacing-2xs)`                                                                                                            |
-| spacing (panel list padding.y)       | `var(--spacing-xs)` — the vertical seam is one step up from the row inset so the first/last row does not crowd the panel border |
-| spacing (between groups)             | `var(--spacing-sm)`                                                                                                             |
-| option leading column                | `size-4` (16px), reserved for every option when any option has a glyph                                                          |
-| spacing (option padding)             | `var(--spacing-xs)`                                                                                                             |
-| spacing (option gap)                 | `var(--spacing-xs)`                                                                                                             |
-| shape                                | `var(--shape-control)`                                                                                                          |
-| shadow (panel)                       | `var(--shadow-xs)`                                                                                                              |
-| chips (`variant="chips"`)            | `Chip` `variant="filled"` `size="small"` (24px); the `+N more` chip `variant="outline"`                                         |
-| spacing (between chips, wrap rows)   | `var(--spacing-2xs)`; on a coarse pointer `var(--spacing-sm)` between chips, on 44px lines                                      |
-| typed text / placeholder             | `.text-field`   , `var(--text-default)` / `var(--text-muted)`                                                                   |
-| list state rows                      | inherited from `ListState` `size="small"`                                                                                       |
-| row fill inset (2px gap)             | `border-y border-transparent bg-clip-padding`                                                                                   |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| typography (trigger, option label) | `.text-field` |
+| typography (group heading) | `.text-label-sm` + `text-(--text-muted)` |
+| surface (trigger) | `var(--bg-surface)` |
+| surface (trigger disabled) | `var(--bg-disabled)` |
+| surface (panel) | `var(--bg-surface)` |
+| surface (option hover) | `var(--bg-hover)` |
+| surface (option selected) | `var(--bg-selected)` |
+| text | `var(--text-default)` |
+| text (placeholder, group heading) | `var(--text-muted)` |
+| text (disabled) | `var(--text-disabled)` |
+| border (default) | `var(--border-input)` |
+| border (hover) | `var(--border-strong)` |
+| border (invalid) | `var(--danger-border)` |
+| ring (focus) | `var(--ring-color)` |
+| ring (invalid focus) | `var(--danger)` |
+| spacing (trigger horizontal padding) | `var(--spacing-sm)`; `var(--spacing-2xs)` at the start when the field opens with chips |
+| spacing (panel list padding.x) | `var(--spacing-2xs)` |
+| spacing (panel list padding.y) | `var(--spacing-xs)` — the vertical seam is one step up from the row inset so the first/last row does not crowd the panel border |
+| spacing (between groups) | `var(--spacing-sm)` |
+| option leading column | `size-4` (16px), reserved for every option when any option has a glyph |
+| spacing (option padding) | `var(--spacing-xs)` |
+| spacing (option gap) | `var(--spacing-xs)` |
+| shape | `var(--shape-control)` |
+| shadow (panel) | `var(--shadow-xs)` |
+| chips (`variant="chips"`) | `Chip` `variant="filled"` `size="small"` (24px); the `+N more` chip `variant="outline"` |
+| spacing (between chips, wrap rows) | `var(--spacing-2xs)`; on a coarse pointer `var(--spacing-sm)` between chips, on 44px lines |
+| typed text / placeholder | `.text-field`   , `var(--text-default)` / `var(--text-muted)` |
+| list state rows | inherited from `ListState` `size="small"` |
+| row fill inset (2px gap) | `border-y border-transparent bg-clip-padding` |
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| _none_         | —                   | —         |
+| --- | --- | --- |
+| _none_ | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -300,12 +276,12 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 ## Internationalization
 
-| Key                   | English source    | Override prop |
-| --------------------- | ----------------- | ------------- |
-| `multiSelect.noMatch` | `No matches`      | `noMatch`     |
-| `multiSelect.loading` | `Loading options` | —             |
-| `multiSelect.add`     | `Add "{value}"`   | —             |
-| `multiSelect.more`    | `+{count} more`   | —             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `multiSelect.noMatch` | `No matches` | `noMatch` |
+| `multiSelect.loading` | `Loading options` | — |
+| `multiSelect.add` | `Add "{value}"` | — |
+| `multiSelect.more` | `+{count} more` | — |
 
 - The no-data title, Try again, Load more and the spoken result count (`{count} result` / `{count} results`) come from the `listState` catalog through `ListState`; `emptyTitle` overrides the no-data title.
 

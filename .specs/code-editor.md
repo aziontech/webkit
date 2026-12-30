@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 20
 template: 2
-checksum: 69f58a9c1ecacac840386fbee0ca89c7a4eb6590b1cfdc7121d5c45ddbb08746
+checksum: e0444e341880e51da961662f765f2754a097a35f3b7c1f1ad9a2f0aa3a316bd6
 created: 2026-11-11
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # CodeEditor — Component Spec
@@ -110,47 +110,47 @@ _none_: monolithic. The gutter, the fallback textarea, the Monaco host, the tool
 
 ## Props
 
-| Prop              | Type                              | Default       | Required | JSDoc                                                                                                         |
-| ----------------- | --------------------------------- | ------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `language`        | `string`                          | `'plaintext'` | false    | Monaco language id (`javascript`, `typescript`, `json`, `sql`, `lua`, `yaml`…). The fallback ignores it.      |
-| `loader`          | `() => Promise<CodeEditorMonaco>` | `undefined`   | false    | Loads Monaco lazily; without it the plain editor is the editor. Read once, at mount.                          |
-| `readonly`        | `boolean`                         | `false`       | false    | The code can be read, selected and copied but not changed.                                                    |
-| `disabled`        | `boolean`                         | `false`       | false    | Locks the editor; the text box leaves the tab order and the scroll area keeps one stop.                       |
-| `invalid`         | `boolean`                         | `false`       | false    | Paints the danger border; also set by a surrounding `Field`.                                                  |
-| `diff`            | `boolean`                         | `false`       | false    | Shows `original` beside the value as a side-by-side diff. A change remounts Monaco.                           |
-| `original`        | `string`                          | `''`          | false    | The left side of the diff.                                                                                    |
-| `markers`         | `CodeEditorMarker[]`              | `[]`          | false    | Diagnostics shown on their lines and in the problems list.                                                    |
-| `height`          | `string`                          | `'16rem'`     | false    | CSS height of the editing area.                                                                               |
-| `fill`            | `boolean`                         | `false`       | false    | Fills a flex column instead of using `height`.                                                                |
-| `bordered`        | `boolean`                         | `true`        | false    | Draws the frame: border, corner radius and an offset focus ring. Off, the editor sits flush in its pane.      |
-| `showLineNumbers` | `boolean`                         | `true`        | false    | Shows the line-number gutter.                                                                                 |
-| `padLineNumbers`  | `boolean`                         | `false`       | false    | Zero-pads line numbers to two digits (01, 02…), as the console's full-page function and arguments editors do. |
-| `path`            | `string`                          | `''`          | false    | Model path for Monaco language services (`index.ts`, `args.json`). A change remounts Monaco.                  |
-| `schema`          | `Record<string, unknown>`         | `undefined`   | false    | JSON Schema the value is checked against when `language` is `json` and Monaco is loaded.                      |
-| `ariaLabel`       | `string`                          | `''`          | false    | Accessible name when no `Field` label names it. Empty uses the locale catalog.                                |
+| Prop | Type | Default | Required | JSDoc |
+| --- | --- | --- | --- | --- |
+| `language` | `string` | `'plaintext'` | false | Monaco language id (`javascript`, `typescript`, `json`, `sql`, `lua`, `yaml`…). The fallback ignores it. |
+| `loader` | `() => Promise<CodeEditorMonaco>` | `undefined` | false | Loads Monaco lazily; without it the plain editor is the editor. Read once, at mount. |
+| `readonly` | `boolean` | `false` | false | The code can be read, selected and copied but not changed. |
+| `disabled` | `boolean` | `false` | false | Locks the editor; the text box leaves the tab order and the scroll area keeps one stop. |
+| `invalid` | `boolean` | `false` | false | Paints the danger border; also set by a surrounding `Field`. |
+| `diff` | `boolean` | `false` | false | Shows `original` beside the value as a side-by-side diff. A change remounts Monaco. |
+| `original` | `string` | `''` | false | The left side of the diff. |
+| `markers` | `CodeEditorMarker[]` | `[]` | false | Diagnostics shown on their lines and in the problems list. |
+| `height` | `string` | `'16rem'` | false | CSS height of the editing area. |
+| `fill` | `boolean` | `false` | false | Fills a flex column instead of using `height`. |
+| `bordered` | `boolean` | `true` | false | Draws the frame: border, corner radius and an offset focus ring. Off, the editor sits flush in its pane. |
+| `showLineNumbers` | `boolean` | `true` | false | Shows the line-number gutter. |
+| `padLineNumbers` | `boolean` | `false` | false | Zero-pads line numbers to two digits (01, 02…), as the console's full-page function and arguments editors do. |
+| `path` | `string` | `''` | false | Model path for Monaco language services (`index.ts`, `args.json`). A change remounts Monaco. |
+| `schema` | `Record<string, unknown>` | `undefined` | false | JSON Schema the value is checked against when `language` is `json` and Monaco is loaded. |
+| `ariaLabel` | `string` | `''` | false | Accessible name when no `Field` label names it. Empty uses the locale catalog. |
 
 Types: `CodeEditorMarker = { line: number; column?: number; endLine?: number; endColumn?: number; severity: 'danger' | 'warning' | 'info'; message: string }`. `CodeEditorMonaco` is a structural subset of the `monaco-editor` module (`editor.create`, `editor.createDiffEditor`, `editor.createModel`, `editor.defineTheme`, `editor.setTheme`, `editor.setModelMarkers`, `MarkerSeverity`, and the optional `editor.getModelMarkers`, `editor.onDidChangeMarkers`, `json.jsonDefaults`, `languages.getLanguages` / `languages.setMonarchTokensProvider`), so `import('monaco-editor')` satisfies it without Azion UI depending on Monaco's types.
 
 ## v-model
 
-| Model     | Type     | Default | Emits               | Notes                                                                                    |
-| --------- | -------- | ------- | ------------------- | ---------------------------------------------------------------------------------------- |
-| `v-model` | `string` | `''`    | `update:modelValue` | The code via `defineModel`. Updated on every edit, from the plain editor or from Monaco. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `string` | `''` | `update:modelValue` | The code via `defineModel`. Updated on every edit, from the plain editor or from Monaco. |
 
 ## Events
 
-| Event            | Payload                  | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ready`          | `unknown`                | Monaco mounted; the payload is the editor instance (for actions).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `load-error`     | `unknown`                | The loader rejected; the plain editor stays.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `markers-change` | `CodeEditorMarker[]`     | The diagnostics Monaco's language services (JSON syntax and `schema`, TypeScript) put on the value, as markers sorted by line, each time they change. The `markers` prop is not echoed back; the plain editor never fires it.                                                                                                                                                                                                                                                                                                                                 |
-| `submit`         | `(event: KeyboardEvent)` | `⌘ Enter` (`Ctrl Enter` off Apple) in either editor, while the keyboard-shortcuts switch is on (`useShortcutsEnabled`) and the editor is not disabled: run the action the editor's form or page submits (Run, Save, Create). In Monaco the press no longer inserts a line below; the editor stops Monaco's binding and dispatches a copy of the press from its root, so a page shortcut bound with `useShortcuts('meta+enter')` (a form dialog, a drawer, a query editor) runs as it does from any other field. Bind `submit` or the page shortcut, not both. |
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `ready` | `unknown` | Monaco mounted; the payload is the editor instance (for actions). |
+| `load-error` | `unknown` | The loader rejected; the plain editor stays. |
+| `markers-change` | `CodeEditorMarker[]` | The diagnostics Monaco's language services (JSON syntax and `schema`, TypeScript) put on the value, as markers sorted by line, each time they change. The `markers` prop is not echoed back; the plain editor never fires it. |
+| `submit` | `(event: KeyboardEvent)` | `⌘ Enter` (`Ctrl Enter` off Apple) in either editor, while the keyboard-shortcuts switch is on (`useShortcutsEnabled`) and the editor is not disabled: run the action the editor's form or page submits (Run, Save, Create). In Monaco the press no longer inserts a line below; the editor stops Monaco's binding and dispatches a copy of the press from its root, so a page shortcut bound with `useShortcuts('meta+enter')` (a form dialog, a drawer, a query editor) runs as it does from any other field. Bind `submit` or the page shortcut, not both. |
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                   |
-| --------- | ----- | --------------------------------------------------------------------------------------- |
-| `toolbar` | —     | A bar above the editing area: a document switch, the file name, a Format or Run action. |
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `toolbar` | — | A bar above the editing area: a document switch, the file name, a Format or Run action. |
 
 ## States
 
@@ -164,33 +164,33 @@ Types: `CodeEditorMarker = { line: number; column?: number; endLine?: number; en
 
 ## Motion & Animations
 
-| Trigger          | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ---------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| frame focus ring | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback |
+| --- | --- | --- | --- |
+| frame focus ring | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                   | Token (TOKENS.md)                                                                                                                                                                                                                                                                                                                                                         |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| frame surface / border   | `var(--bg-surface)` / `var(--border-default)`                                                                                                                                                                                                                                                                                                                             |
-| invalid border           | `var(--danger-border)`                                                                                                                                                                                                                                                                                                                                                    |
-| gutter                   | `var(--bg-canvas)`, `var(--code-syntax-line-number)`                                                                                                                                                                                                                                                                                                                      |
-| code typography          | `.text-body-code-sm`                                                                                                                                                                                                                                                                                                                                                      |
-| Monaco line height       | `var(--code-editor-line-height)` (20 px, `1.25rem`); font family, size and letter spacing from `.text-label-code-sm`; `var(--spacing-sm)` above the first line and below the last                                                                                                                                                                                         |
-| code text                | `var(--code-syntax-identifier)`                                                                                                                                                                                                                                                                                                                                           |
-| Monaco syntax            | `--code-syntax-keyword`, `-string`, `-type`, `-function` (function and method calls), `-punctuation` (also every bracket-pair colour, Monaco's own palette missing 4.5:1 on the light surface), `-identifier`, `--code-syntax-comment`                                                                                                                                    |
-| Monaco chrome            | `--bg-surface`, `--bg-surface-raised`, `--bg-hover`, `--bg-selected`, `--border-default`, `--text-default`, `--ring-color`                                                                                                                                                                                                                                                |
-| marker colours           | marks on the page (Monaco squiggles and overview ruler, problem icons): `var(--danger-mark)`, `var(--warning-mark)`, `var(--info-mark)`; text: a gutter number with a diagnostic `var(--text-danger)` (error) or `var(--text-default)` (warning, info), an `invalid` token `var(--text-danger)`; `-foreground` only on the diff fills (`var(--success)`, `var(--danger)`) |
-| toolbar / problems bands | `var(--bg-surface-raised)`, `var(--border-default)`, `.text-body-xs`, `.text-label-sm`                                                                                                                                                                                                                                                                                    |
-| shape / ring             | `var(--shape-control)`, `var(--ring-color)`                                                                                                                                                                                                                                                                                                                               |
+| Region | Token (TOKENS.md) |
+| --- | --- |
+| frame surface / border | `var(--bg-surface)` / `var(--border-default)` |
+| invalid border | `var(--danger-border)` |
+| gutter | `var(--bg-canvas)`, `var(--code-syntax-line-number)` |
+| code typography | `.text-body-code-sm` |
+| Monaco line height | `var(--code-editor-line-height)` (20 px, `1.25rem`); font family, size and letter spacing from `.text-label-code-sm`; `var(--spacing-sm)` above the first line and below the last |
+| code text | `var(--code-syntax-identifier)` |
+| Monaco syntax | `--code-syntax-keyword`, `-string`, `-type`, `-function` (function and method calls), `-punctuation` (also every bracket-pair colour, Monaco's own palette missing 4.5:1 on the light surface), `-identifier`, `--code-syntax-comment` |
+| Monaco chrome | `--bg-surface`, `--bg-surface-raised`, `--bg-hover`, `--bg-selected`, `--border-default`, `--text-default`, `--ring-color` |
+| marker colours | marks on the page (Monaco squiggles and overview ruler, problem icons): `var(--danger-mark)`, `var(--warning-mark)`, `var(--info-mark)`; text: a gutter number with a diagnostic `var(--text-danger)` (error) or `var(--text-default)` (warning, info), an `invalid` token `var(--text-danger)`; `-foreground` only on the diff fills (`var(--success)`, `var(--danger)`) |
+| toolbar / problems bands | `var(--bg-surface-raised)`, `var(--border-default)`, `.text-body-xs`, `.text-label-sm` |
+| shape / ring | `var(--shape-control)`, `var(--ring-color)` |
 
 One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trace and the docs source viewer): code text and line numbers are 12 px Roboto Mono (`--text-body-code-sm-font-size`, set by `.text-body-code-sm` or `.text-label-code-sm`), never a raw size and never a second code size. A file name in a header or tab is code too (`.text-label-code-sm`, `var(--text-muted)` or `var(--text-default)`); a tab that names a choice (npm, pnpm) is a label (`.text-label-sm`).
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| —              | —                   | —         |
+| --- | --- | --- |
+| — | — | — |
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -204,19 +204,19 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 
 ## Internationalization
 
-| Key                                     | English source                                             | Override prop |
-| --------------------------------------- | ---------------------------------------------------------- | ------------- |
-| `codeEditor.label`                      | Code editor                                                | `ariaLabel`   |
-| `codeEditor.original`                   | Original                                                   | —             |
-| `codeEditor.modified`                   | Modified                                                   | —             |
-| `codeEditor.sideLabel`                  | {name}, {side}                                             | —             |
-| `codeEditor.problems`                   | Problems                                                   | —             |
-| `codeEditor.problemCount`               | No problems / {count} problem / {count} problems (plural)  | —             |
-| `codeEditor.line`                       | Line {line}                                                | —             |
-| `codeEditor.error` / `warning` / `info` | Error / Warning / Info                                     | —             |
-| `codeEditor.loading`                    | Loading the full editor…                                   | —             |
-| `codeEditor.loadFailed`                 | The full editor could not load. You can keep editing here. | —             |
-| `codeEditor.tabHint`                    | Press Escape, then Tab, to leave the editor.               | —             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `codeEditor.label` | Code editor | `ariaLabel` |
+| `codeEditor.original` | Original | — |
+| `codeEditor.modified` | Modified | — |
+| `codeEditor.sideLabel` | {name}, {side} | — |
+| `codeEditor.problems` | Problems | — |
+| `codeEditor.problemCount` | No problems / {count} problem / {count} problems (plural) | — |
+| `codeEditor.line` | Line {line} | — |
+| `codeEditor.error` / `warning` / `info` | Error / Warning / Info | — |
+| `codeEditor.loading` | Loading the full editor… | — |
+| `codeEditor.loadFailed` | The full editor could not load. You can keep editing here. | — |
+| `codeEditor.tabHint` | Press Escape, then Tab, to leave the editor. | — |
 
 - Formatting: the problem count goes through the plural rules of the active locale.
 
