@@ -315,6 +315,41 @@ describe('DockedPanel', () => {
     expect(view.getByRole('textbox', { name: 'Chat draft' })).toHaveValue('Draft')
   })
 
+  it('tells its content the largest length the layout leaves at each side', async () => {
+    await page.viewport(1280, 800)
+    const events = panelState({ open: true, side: 'bottom' })
+    let panel: InstanceType<typeof DockedPanel> | null = null
+    const Shell = defineComponent({
+      render: () =>
+        h(
+          ConsoleLayout,
+          { navigation },
+          {
+            'docked-panels': () =>
+              h(DockedPanel, {
+                ref: (el) => {
+                  panel = el as InstanceType<typeof DockedPanel> | null
+                },
+                title: 'Events',
+                ...events
+              })
+          }
+        )
+    })
+    const view = render(Shell)
+    await settle()
+    const layoutHeight = () =>
+      view.container.querySelector('[data-testid="docked-panel"]')!.parentElement!.clientHeight
+    expect(panel!.maxSize()).toBe(layoutHeight() - 200)
+    await page.viewport(1280, 900)
+    await waitFor(() => expect(panel!.maxSize()).toBe(layoutHeight() - 200))
+    events.side = 'end'
+    await settle()
+    expect(panel!.maxSize()).toBe(720)
+    await page.viewport(700, 900)
+    await waitFor(() => expect(panel!.maxSize()).toBeNull())
+  })
+
   it('collapses the navigation to its icon bar while a pinned panel leaves no room for it', async () => {
     await page.viewport(1280, 800)
     const chat = panelState({ open: true })

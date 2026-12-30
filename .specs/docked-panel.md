@@ -4,11 +4,11 @@ category: layout
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 61442a6c6691d6c611866fff78d09f51ee8ce925f8c9b4edd8bd40552e2e2334
+checksum: 5cbf6f4aedc2d2c94bf1294ff1f539f0a3c4d50cdce1a788b51a1147889c3871
 created: 2026-12-29
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 ---
 
 # DockedPanel — Component Spec
@@ -95,8 +95,16 @@ Each two-way value is a named `defineModel`, so its `update:*` event is generate
 | `v-model:open`        | `boolean`           | `false` | `update:open`       | Whether the panel is open. Closing hides the content and keeps it mounted.                                                       |
 | `v-model:pinned`      | `boolean`           | `false` | `update:pinned`     | Whether the page reflows beside the panel. False floats it over the page, and a page change closes it.                           |
 | `v-model:side`        | `'end' \| 'bottom'` | `'end'` | `update:side`       | Edge of the layout the panel sits at.                                                                                            |
-| `v-model:sizes`       | `DockedPanelSizes`  | `{}`    | `update:sizes`      | Length in pixels at each side, `{ end?, bottom? }`: the width at the end (400; 360 to 760, leaving the layout at least 560) and the height at the bottom (360; at least 240, leaving the layout at least 280). |
+| `v-model:sizes`       | `DockedPanelSizes`  | `{}`    | `update:sizes`      | Length in pixels at each side, `{ end?, bottom? }`: the width at the end (400; 360 to 760, leaving the layout at least 560) and the height at the bottom (360; at least 240, leaving the layout at least 200). |
 | `v-model:full-screen` | `boolean`           | `false` | `update:fullScreen` | Whether the panel covers the whole layout. A page change ends it.                                                                |
+
+## Exposed
+
+| Method      | Type                   | Notes                                                                                                                                              |
+| ----------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maxSize()` | `() => number \| null` | Largest length the layout leaves at the current side, in pixels; `null` while the panel is a drawer. It follows the window inside a `computed`. |
+
+For content that asks for more room than it has: compare it with the length the content needs before setting `sizes`.
 
 ## Events
 

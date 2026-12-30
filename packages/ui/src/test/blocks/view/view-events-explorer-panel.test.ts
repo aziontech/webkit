@@ -13,6 +13,17 @@ const panel = () => screen.getByRole('region', { name: 'Events' })
 const explorer = () => panel().querySelector<HTMLElement>('[data-contained]')!
 const total = () => explorer().querySelector('dl dd')!.textContent.trim()
 const firstRow = () => screen.getAllByRole('button', { name: /^Open event:/ })[0]!
+const chart = () => explorer().querySelector('[data-testid="chart"]')
+const toggle = () => within(panel()).getByRole('button', { name: 'Volume chart' })
+const separator = () => within(panel()).getByRole('separator', { name: 'Resize Events' })
+const height = () => Math.round(panel().getBoundingClientRect().height)
+const rowsInView = () => {
+  const { bottom } = explorer().getBoundingClientRect()
+  return screen
+    .getAllByRole('button', { name: /^Open event:/ })
+    .filter((row) => row.getBoundingClientRect().bottom <= bottom).length
+}
+const settledAt = (value: number) => waitFor(() => expect(height()).toBe(value))
 const resize = async (width: number, height = 800) => {
   await page.viewport(width, height)
   await waitFor(() => expect(window.innerWidth).toBe(width))
@@ -42,12 +53,11 @@ describe('view/view-events-explorer panel', () => {
     )
   })
 
-  it('fills the panel and leaves one scroll area, giving the height of the chart to the rows', async () => {
+  it('fills the panel and leaves one scroll area under the chart', async () => {
     mount(Panel)
     await waitFor(() => expect(explorer().getBoundingClientRect().height).toBeGreaterThan(200))
     expect(Math.round(explorer().getBoundingClientRect().bottom)).toBeLessThanOrEqual(800)
-    await waitFor(() => expect(explorer().querySelector('[data-short]')).not.toBeNull())
-    expect(explorer().querySelector('[data-testid="chart"]')).toBeNull()
+    await waitFor(() => expect(chart()).not.toBeNull())
     const scrolling = [...panel().querySelectorAll('*')].filter(
       (node) =>
         !node.closest('[inert]') &&
@@ -55,6 +65,75 @@ describe('view/view-events-explorer panel', () => {
         ['auto', 'scroll'].includes(getComputedStyle(node).overflowY)
     )
     expect(scrolling).toHaveLength(1)
+  })
+
+  it('shows the chart with rows in view, and gives its height back when it hides', async () => {
+    await resize(1280, 900)
+    mount(Panel)
+    await settledAt(564)
+    expect(chart()).not.toBeNull()
+    await waitFor(() => expect(rowsInView()).toBeGreaterThanOrEqual(5))
+    await userEvent.click(toggle())
+    await settledAt(440)
+    expect(chart()).toBeNull()
+    expect(rowsInView()).toBeGreaterThanOrEqual(5)
+    await userEvent.click(toggle())
+    await settledAt(564)
+    expect(chart()).not.toBeNull()
+  })
+
+  it('starts without the chart in a low window, and grows as far as it can when asked', async () => {
+    await resize(1280, 700)
+    mount(Panel)
+    await settledAt(440)
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(toggle())
+    await settledAt(500)
+    expect(chart()).not.toBeNull()
+    await waitFor(() => expect(rowsInView()).toBeGreaterThanOrEqual(4))
+    await userEvent.click(toggle())
+    await settledAt(440)
+  })
+
+  it('keeps one height of the reader with the chart and one without it', async () => {
+    await resize(1280, 1000)
+    mount(Panel)
+    await settledAt(564)
+    separator().focus()
+    await userEvent.keyboard('{ArrowUp}')
+    await waitFor(() => expect(height()).toBeGreaterThan(564))
+    const withChart = height()
+    await userEvent.click(toggle())
+    await settledAt(withChart - 124)
+    separator().focus()
+    await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}')
+    await waitFor(() => expect(height()).toBeLessThan(withChart - 124))
+    const without = height()
+    await userEvent.click(toggle())
+    await settledAt(withChart)
+    await userEvent.click(toggle())
+    await settledAt(without)
+    await resize(1280, 640)
+    await settledAt(Math.min(without, 440))
+    await resize(1280, 1000)
+    await settledAt(without)
+  })
+
+  it('leaves the height alone at the side', async () => {
+    mount(PanelSide)
+    await waitFor(() => expect(chart()).not.toBeNull())
+    const width = panel().getBoundingClientRect().width
+    const before = height()
+    await userEvent.click(toggle())
+    await waitFor(() => expect(chart()).toBeNull())
+    expect(panel().getBoundingClientRect().width).toBe(width)
+    expect(height()).toBe(before)
+    separator().focus()
+    await userEvent.keyboard('{ArrowLeft}')
+    await userEvent.click(
+      within(panel()).getByRole('button', { name: 'Move Events to the bottom' })
+    )
+    await settledAt(440)
   })
 
   it('opens an event beside the log at the bottom, and over it at the side', async () => {

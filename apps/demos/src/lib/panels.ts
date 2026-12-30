@@ -1,10 +1,10 @@
-import type { DockedPanelDock } from '@aziontech/ui/docked-panel'
 import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
 import { leavingLink } from '@aziontech/ui/utils/leave-link'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { LocationQueryRaw, Router } from 'vue-router'
 
 import type { EventsExplorerFilters } from '../blocks/view-events-explorer.vue'
+import type { EventsPanelDock } from '../blocks/view-events-explorer-events-panel.vue'
 import { eventFilters, eventsAddress, eventsQuery, filteredEventsQuery } from './observe'
 import { readSetting, writeSetting } from './settings'
 
@@ -12,7 +12,7 @@ export type ConsolePanel = 'assistant' | 'events'
 
 interface PanelState {
   open: boolean
-  dock: DockedPanelDock
+  dock: EventsPanelDock
 }
 
 export const EVENTS_PATH = '/console/real-time-events'
@@ -35,12 +35,13 @@ function stored(name: string): Record<string, unknown> {
 
 function restored(name: ConsolePanel): PanelState {
   const { open, dock: held } = stored(`panel-${name}`)
-  const { pinned, side, sizes } = objectOf(held)
+  const { pinned, side, sizes, chartHeight } = objectOf(held)
   const { end, bottom } = objectOf(sizes)
-  const dock: DockedPanelDock = {
+  const dock: EventsPanelDock = {
     pinned: pinned === true,
     ...(side === 'end' || side === 'bottom' ? { side } : {}),
-    sizes: { end: lengthOf(end), bottom: lengthOf(bottom) }
+    sizes: { end: lengthOf(end), bottom: lengthOf(bottom) },
+    ...(name === 'events' ? { chartHeight: lengthOf(chartHeight) } : {})
   }
   return { open: open === true && dock.pinned === true, dock }
 }

@@ -8,7 +8,7 @@ const MIN_WIDTH = 360
 const MAX_WIDTH = 760
 const MIN_HEIGHT = 240
 const PAGE_MIN_WIDTH = 560
-const PAGE_MIN_HEIGHT = 280
+const PAGE_MIN_HEIGHT = 200
 
 export function createDockedPanels(): DockedPanelsContext {
   return {

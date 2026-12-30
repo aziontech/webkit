@@ -14,6 +14,8 @@
   <EventsPanel
     v-model:open="open"
     v-model:dock="panels.events.dock"
+    v-model:chart-open="eventsChart.panel"
+    v-slot="{ chartOpen }"
     :events-href="eventsHref"
   >
     <ViewEventsExplorer
@@ -21,7 +23,7 @@
       v-model:exclusions="eventsView.exclusions"
       v-model:search="eventsView.search"
       v-model:selected-key="eventsView.selectedKey"
-      v-model:chart-open="eventsChart.panel"
+      :chart-open="chartOpen"
       contained
       paging="more"
       :events="logEvents"
@@ -29,6 +31,7 @@
       :categories="sampleCategories"
       :now="sampleNow"
       :loading="loading"
+      @update:chart-open="eventsChart.panel = $event"
       @refresh="refresh()"
       @retry="refresh()"
     />

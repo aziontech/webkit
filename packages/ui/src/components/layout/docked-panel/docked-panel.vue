@@ -15,6 +15,7 @@
   import { useDockedPanelFocus } from './composables/use-docked-panel-focus'
   import { useDockedPanelSize } from './composables/use-docked-panel-size'
   import type { DockedPanelDock, DockedPanelSide, DockedPanelSizes } from './injection-key'
+  import { maxSize } from './lib/docked-panels'
   import DockedPanelHeader from './parts/docked-panel-header.vue'
 
   defineOptions({
@@ -78,6 +79,10 @@
     columnEl,
     columnId: `${uid}-column`,
     testId
+  })
+
+  defineExpose({
+    maxSize: () => (mode.value === 'docked' ? maxSize(side.value, docked) : null)
   })
 
   const { covered, endInset } = useDockedPanelEntry(layout, {

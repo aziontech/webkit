@@ -86,7 +86,8 @@ The explorer in a panel of the console, for a reader who came from a resource an
 - Every resource screen and every resource list row offers View in Events in its … menu (the rule is in `rules/azion-ui-navigation-levels.md`); Metrics keeps it as a button beside its Period. It is a link to the full Events page with the filter and `period=15m` in its query. On a desktop the app stops that link (a click listener on `document`, in the capture phase, that calls `preventDefault()`, so the console's router leaves it alone), sets `v-model:filters` to the same filter and opens the panel; below 1024 px, where there is no room for a panel, the link goes to the page.
 - The filter arrives as a token of the filter, such as `Workload = storefront`, which the reader can read and remove. A new View in Events replaces the filter; the panel keeps its place.
 - Open page, in the header, goes to the full Events page (`eventsHref`, with the filter applied now). On the Events page itself the app hides the panel.
-- Pass `contained` to the block inside it. The fields panel starts closed, an open event stays in the panel (beside the log when there are 828 px, else over it, with Close and Escape back to its row), and under 480 px the log shows the event alone, with its facts folded. With little height the numbers take one line and the chart starts hidden; the chart button brings it back. The panel keeps its own inner scroll.
+- Pass `contained` to the block inside it. The fields panel starts closed, an open event stays in the panel (beside the log when there are 828 px, else over it, with Close and Escape back to its row), and under 480 px the log shows the event alone, with its facts folded. The chart shows from the start when the console leaves the panel 520 px, room for about five rows under it; in a lower window it starts hidden. With little height the numbers take one line. The panel keeps its own inner scroll.
+- Bind `v-model:chart-open` on the panel and pass the slot's `chartOpen` to the block: at the bottom, showing the chart makes the panel grow by its height, and hiding it gives that height back. The reader's own height wins, one for each state (`dock.sizes.bottom` without the chart, `dock.chartHeight` with it); store `dock` and the choice together.
 - The explorer keeps its own controls row; the panel's title is the only heading above the log. Use `paging="more"`, so the footer does not take rows from a low panel.
 
 ### M. Phone layout — `DataTable`, `PropertyFilter`, `Select` (required)
@@ -208,7 +209,7 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 - Let the document act on the log (Filter by, Exclude), so a pivot is one click from the value.
 - Open the events of a resource in the panel on a desktop and on the Events page on a phone, from the same link.
 - Mark the page root with `data-layout-fill`, so the panes scroll on their own instead of the page.
-- Store `v-model:chart-open` for the page and for the panel apart; a low panel and a page are different places.
+- Store `v-model:chart-open` for the page and for the panel apart; they are different places.
 
 ## Don't
 

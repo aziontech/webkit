@@ -163,7 +163,7 @@ describe('view/view-events-explorer layout', () => {
   })
 
   it('brings the chart back in a low panel when the reader asks for it', async () => {
-    await resize(1280, 800)
+    await resize(1280, 700)
     render(Panel)
     await waitFor(() => expect(root().querySelector('[data-short]')).not.toBeNull())
     expect(chartToggle()).toHaveAttribute('aria-expanded', 'false')

@@ -15,6 +15,29 @@ const viewEvents = async (page: Page) => {
 }
 const agent = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Agent' })
 const chip = (page: Page) => panel(page, EVENTS).getByText('Workload = resource-01')
+const chart = (page: Page) => panel(page, EVENTS).getByRole('button', { name: 'Volume chart' })
+const separator = (page: Page) => panel(page, EVENTS).getByRole('separator', { name: /^Resize/ })
+const pin = (page: Page, id: string) =>
+  panel(page, id).getByRole('button', { name: /^Pin/ }).click()
+const height = (page: Page) =>
+  panel(page, EVENTS).evaluate((el) => Math.round(el.getBoundingClientRect().height))
+const settlesAt = (page: Page, value: number) => expect.poll(() => height(page)).toBe(value)
+const rowsInView = (page: Page) =>
+  panel(page, EVENTS)
+    .getByRole('button', { name: /^Open event:/ })
+    .evaluateAll(
+      (rows) =>
+        rows.filter((row) => row.getBoundingClientRect().bottom <= window.innerHeight).length
+    )
+const dragTo = async (page: Page, by: number) => {
+  const box = (await separator(page).boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + by / 2)
+  await page.mouse.move(x, y + by)
+  await page.mouse.up()
+}
 
 test.describe('docked panels of the console', () => {
   test.beforeEach(async ({ page }) => {
@@ -89,6 +112,121 @@ test.describe('docked panels of the console', () => {
     await expect(events).toHaveAttribute('data-pinned', 'true')
     await expect(chip(page)).toBeVisible()
     expect(await events.evaluate((el) => el.contains(document.activeElement))).toBe(false)
+  })
+
+  test('after a reload a floating panel stays closed and a pinned one is back', async ({
+    page
+  }) => {
+    await page.goto(`${DEMOS}${WORKLOAD}`)
+    await viewEvents(page)
+    await agent(page).click()
+    await expect(panel(page, EVENTS)).toBeVisible()
+    await expect(panel(page, CHAT)).toBeVisible()
+    await page.reload()
+    await expect(actions(page)).toBeVisible()
+    await expect(panel(page, EVENTS)).toHaveCount(0)
+    await expect(panel(page, CHAT)).toHaveCount(0)
+
+    await agent(page).click()
+    await pin(page, CHAT)
+    await viewEvents(page)
+    await page.reload()
+    await expect(panel(page, CHAT)).toBeVisible()
+    await expect(panel(page, EVENTS)).toHaveCount(0)
+
+    await viewEvents(page)
+    await pin(page, EVENTS)
+    await page.reload()
+    await expect(panel(page, EVENTS)).toBeVisible()
+    await panel(page, EVENTS)
+      .getByRole('button', { name: /^Unpin/ })
+      .click()
+    await page.reload()
+    await expect(panel(page, CHAT)).toBeVisible()
+    await expect(panel(page, EVENTS)).toHaveCount(0)
+  })
+
+  test('the chart makes the panel taller with rows in view, and gives the height back', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(`${DEMOS}${WORKLOAD}`)
+    await viewEvents(page)
+    await expect(chart(page)).toHaveAttribute('aria-expanded', 'true')
+    await settlesAt(page, 564)
+    await expect.poll(() => rowsInView(page)).toBeGreaterThanOrEqual(5)
+    await chart(page).click()
+    await settlesAt(page, 440)
+    await chart(page).click()
+    await settlesAt(page, 564)
+  })
+
+  test('a reload keeps the height with the chart, the height without it and the choice', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 })
+    await page.goto(`${DEMOS}${WORKLOAD}`)
+    await viewEvents(page)
+    await pin(page, EVENTS)
+    await settlesAt(page, 564)
+    await dragTo(page, -80)
+    await settlesAt(page, 644)
+    await chart(page).click()
+    await settlesAt(page, 520)
+    await separator(page).focus()
+    await page.keyboard.press('ArrowDown')
+    await expect.poll(() => height(page)).toBeLessThan(520)
+    const without = await height(page)
+
+    await page.reload()
+    await expect(chart(page)).toHaveAttribute('aria-expanded', 'false')
+    await settlesAt(page, without)
+    await chart(page).click()
+    await settlesAt(page, 644)
+    await page.reload()
+    await expect(chart(page)).toHaveAttribute('aria-expanded', 'true')
+    await settlesAt(page, 644)
+
+    await page.setViewportSize({ width: 1280, height: 760 })
+    await expect.poll(() => height(page)).toBeLessThan(560)
+    await expect(panel(page, EVENTS).getByRole('button', { name: /^Unpin/ })).toBeInViewport()
+    await page.reload()
+    await expect.poll(() => height(page)).toBeLessThan(560)
+    await page.setViewportSize({ width: 1280, height: 1000 })
+    await settlesAt(page, 644)
+  })
+
+  test('the width at the side comes back after a reload, apart from the height', async ({
+    page
+  }) => {
+    await page.goto(`${DEMOS}${WORKLOAD}`)
+    await viewEvents(page)
+    const events = panel(page, EVENTS)
+    await pin(page, EVENTS)
+    const bottom = await height(page)
+    await events.getByRole('button', { name: /^Move/ }).click()
+    await separator(page).focus()
+    await page.keyboard.press('ArrowLeft')
+    await expect.poll(async () => (await events.boundingBox())!.width).toBe(424)
+    await page.reload()
+    await expect.poll(async () => (await events.boundingBox())!.width).toBe(424)
+    await events.getByRole('button', { name: /^Move/ }).click()
+    await settlesAt(page, bottom)
+  })
+
+  test('a low window starts without the chart, and asking for it grows the panel', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto(`${DEMOS}${WORKLOAD}`)
+    await viewEvents(page)
+    await expect(chart(page)).toHaveAttribute('aria-expanded', 'false')
+    const before = await height(page)
+    await chart(page).click()
+    await expect(chart(page)).toHaveAttribute('aria-expanded', 'true')
+    await expect.poll(() => height(page)).toBeGreaterThan(before)
+    await chart(page).click()
+    await settlesAt(page, before)
   })
 
   test('the assistant keeps its draft while the page changes, next to Events', async ({ page }) => {
