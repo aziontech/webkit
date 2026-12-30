@@ -7,7 +7,8 @@ import { page, userEvent } from 'vitest/browser'
 import Panel from '../../../../blocks/view/view-events-explorer/variants/panel.vue'
 import PanelSide from '../../../../blocks/view/view-events-explorer/variants/panel-side.vue'
 
-const mount = (block: typeof Panel | typeof PanelSide) => render(block)
+const mount = (block: typeof Panel | typeof PanelSide) =>
+  render(block, { global: { stubs: { transition: false } } })
 const panel = () => screen.getByRole('region', { name: 'Events' })
 const explorer = () => panel().querySelector<HTMLElement>('[data-contained]')!
 const total = () => explorer().querySelector('dl dd')!.textContent.trim()
