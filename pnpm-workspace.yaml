@@ -22,7 +22,7 @@ permissions:
 overrides:
   brace-expansion: ">=5.0.12"
   minimatch: ">=11.0.25 <12"
-  "glob@>=9": ">=14.0.6 <15"
+  "glob@>=9": ">=15.0.14 <16"
   cross-spawn: ">=7.1.0 <8"
   uuid: ">=14.0.0"
   fast-uri: ">=3.1.9 <4"
