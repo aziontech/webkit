@@ -173,6 +173,6 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Optional
 
 - [What is new in each version](releases.md): what changed, who it affects and what to do. Read it before and after you update the package; MCP: `list_releases`.
-- [llms-full.txt](llms-full.txt): 2895 KB. Every foundation, block, product (`app`) component and demo flow page in one file, cut short: block guidelines without their code, one example per component.
+- [llms-full.txt](llms-full.txt): 2894 KB. Every foundation, block, product (`app`) component and demo flow page in one file, cut short: block guidelines without their code, one example per component.
 - [llms-full-site.txt](llms-full-site.txt): 667 KB. The same cut for the site and docs components (surface `site` and `docs`).
 - [catalog.json](../catalog.json): the machine catalog the pages are generated from (exports, props, tokens, blocks).

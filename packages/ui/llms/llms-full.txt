@@ -13763,13 +13763,12 @@ The main icon-only action of a view, such as Add: `variant="primary"` at `size="
 
 - A page with tabs: pass the actions to the `menu` of `page-tabs`, which draws this menu at the end of the tabs line.
 - A menu with checkable items, sub-menus, a search or a label on every group: compose `dropdown-menu`.
-- A row whose menu holds content the item data cannot carry (a checkable item, a sub-menu): use `Table.CellActions` of `table`.
 - One default action with alternatives: use `split-button`.
 - A chart's options or a conversation's actions: compose `dropdown-menu`; they are not resources.
 
 ## Related
 
-`dropdown-menu`, `page-tabs`, `table`, `confirm-dialog`.
+`dropdown-menu`, `page-tabs`, `data-table`, `confirm-dialog`.
 
 ## Props
 
@@ -26214,7 +26213,6 @@ Use it when a person picks rows in a table and needs actions for the picked set.
 - `@aziontech/ui/table-cell-id`
 - `@aziontech/ui/table-cell-time`
 - `@aziontech/ui/table-cell-tags`
-- `@aziontech/ui/table-cell-actions`
 - `@aziontech/ui/table-sort-button`
 - `@aziontech/ui/table-toolbar`
 - `@aziontech/ui/table-search`
@@ -26317,7 +26315,7 @@ Use it when a person picks rows in a table and needs actions for the picked set.
 - `table-cell-time/table-cell-time.vue`: last-modified preset: the author's `Avatar` (name on its tooltip; an email reads as a name) and a `<time datetime>` with the relative time (`just now` under 45 s), the absolute t…
   - One shared minute clock re-renders every mounted cell; under a `ConfigProvider` with `now` set, every cell reads that reference time instead, so an example, a test or a server render prints the same text wherever and whenever it renders.
   - Props `value?: string | number | Date` (an epoch with 15 digits or more reads as microseconds, like `Timestamp`, with which it shares parsing and relative phrasing; empty or unparseable renders a muted dash), `author?: string`, `avatarSrc?: string`.
-- `table-cell-actions/table-cell-actions.vue`: row actions preset: a `DropdownMenu` (`side="bottom"` + `align="end"`) triggered by an outlined ellipsis `IconButton` named `Actions for <name>`.
+- The row menu is not a cell preset: an `action` column renders `resource-actions`.
 
 `./table` also exports `useTableContext` and the `TableContext` type, so an app can write its own context-aware toolbar part; the composable throws outside a `Table` or `DataTable`. Every part carries `data-slot` with its own name (`table-row`, `table-cell`, `table-export-button`, …) placed before the attribute spread, so a name the app passes wins.
 

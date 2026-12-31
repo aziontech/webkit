@@ -9459,3 +9459,4 @@ Budget-raise: locales-es 17.2 KB → 17.25 KB (measured 17.2 KB): the texts of R
 Budget-raise: flow-diagram-root 22.7 KB → 22.75 KB (measured 22.71 KB): a copyable field keeps one line that scrolls, drawn by CopyText (A12-TOUCH-1).
 Budget-raise: css-console 31.85 KB → 31.9 KB (measured 31.86 KB): the classes of the touch areas and the bar that follows its own width (A12-TOUCH-1, A12-HEADER-1).
 Budget-raise: confirm-dialog 36.65 KB → 39.2 KB (measured 39.2 KB): the alert that shows the warning and the refusal (A12-SAFE-3).
+Budget-raise: css-icons 17 KB → 17.05 KB (measured 17.00 KB, a few bytes over): glob 15 lists the icon files in alphabetical order, so the font codepoints are handed out in another order and compress slightly differently; the icons are the same (A12-DEP-1).

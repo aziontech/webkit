@@ -971,6 +971,7 @@
   "svg/error-404": "the error illustrations are retired with illustrations; draw the page with EmptyState from @aziontech/ui/empty-state and icon=\"az az-search\"",
   "svg/illustration-layers": "remove it; no replacement: illustrations are retired; show the product with ConsoleMockup from @aziontech/ui/console-mockup",
   "table-applied-filters": "FilterMenu.ChipGroup with no fields in the DataTable filters slot (menu type); the property kind shows its own tokens",
+  "table-cell-actions": "use <ResourceActions> from @aziontech/ui/resource-actions: pass the row's name and its actions as items; for checkable items or a sub-menu compose DropdownMenu",
   "table-column-selector": "CollectionPreferences with no columns in the DataTable toolbar (:sections=\"['columns']\" for columns only)",
   "use-case-links": "CapabilityGridSection from @aziontech/ui/capability-grid-section with title-align=\"start\"; items keep icon, title, description and href",
   "vite": "delete the azionUiViteConfig import and its mergeConfig call; an app that uses vee-validate sets optimizeDeps: { include: ['vee-validate'] } in its own Vite config"
@@ -2631,7 +2632,7 @@
    "kind": "component",
    "compoundRoot": true,
    "treeShakeableImport": "@aziontech/ui/table-root",
-   "subcomponents": ["@aziontech/ui/table-header","@aziontech/ui/table-body","@aziontech/ui/table-footer","@aziontech/ui/table-caption","@aziontech/ui/table-row","@aziontech/ui/table-head-cell","@aziontech/ui/table-cell","@aziontech/ui/table-cell-status","@aziontech/ui/table-cell-category","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-id","@aziontech/ui/table-cell-time","@aziontech/ui/table-cell-tags","@aziontech/ui/table-cell-actions","@aziontech/ui/table-sort-button","@aziontech/ui/table-toolbar","@aziontech/ui/table-search","@aziontech/ui/table-filter","@aziontech/ui/table-export-button","@aziontech/ui/table-refresh-button","@aziontech/ui/table-live-button"],
+   "subcomponents": ["@aziontech/ui/table-header","@aziontech/ui/table-body","@aziontech/ui/table-footer","@aziontech/ui/table-caption","@aziontech/ui/table-row","@aziontech/ui/table-head-cell","@aziontech/ui/table-cell","@aziontech/ui/table-cell-status","@aziontech/ui/table-cell-category","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-id","@aziontech/ui/table-cell-time","@aziontech/ui/table-cell-tags","@aziontech/ui/table-sort-button","@aziontech/ui/table-toolbar","@aziontech/ui/table-search","@aziontech/ui/table-filter","@aziontech/ui/table-export-button","@aziontech/ui/table-refresh-button","@aziontech/ui/table-live-button"],
    "category": "data",
    "structure": "composition",
    "surface": "app",
@@ -2832,16 +2833,6 @@
    "attached": false,
    "surface": "app",
    "docsFile": "catalog/components/table-cell-tags.json"
-  },
-  "table-cell-actions": {
-   "import": "@aziontech/ui/table-cell-actions",
-   "target": "./src/components/data/table/table-cell-actions/table-cell-actions.vue",
-   "kind": "subcomponent",
-   "parent": "table",
-   "treeShakeableImport": "@aziontech/ui/table-cell-actions",
-   "attached": false,
-   "surface": "app",
-   "docsFile": "catalog/components/table-cell-actions.json"
   },
   "table-sort-button": {
    "import": "@aziontech/ui/table-sort-button",

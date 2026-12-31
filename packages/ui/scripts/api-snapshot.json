@@ -844,7 +844,6 @@
     "table-body",
     "table-caption",
     "table-cell",
-    "table-cell-actions",
     "table-cell-category",
     "table-cell-id",
     "table-cell-link",
@@ -2841,10 +2840,6 @@
       "icon": null,
       "items": null,
       "noun": null
-    },
-    "table-cell-actions": {
-      "disabled": null,
-      "name": null
     },
     "table-sort-button": {
       "sortDirection": null

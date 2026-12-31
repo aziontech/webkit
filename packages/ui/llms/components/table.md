@@ -144,7 +144,6 @@ Props, events and slots, with their types and defaults: [table/api.md](table/api
 - `TableCellId`: `@aziontech/ui/table-cell-id`
 - `TableCellTime`: `@aziontech/ui/table-cell-time`
 - `TableCellTags`: `@aziontech/ui/table-cell-tags`
-- `TableCellActions`: `@aziontech/ui/table-cell-actions`
 - `Table.SortButton`: `@aziontech/ui/table-sort-button`
 - `Table.Toolbar`: `@aziontech/ui/table-toolbar`
 - `TableSearch`: `@aziontech/ui/table-search`
@@ -208,7 +207,6 @@ Props, events and slots, with their types and defaults: [table/api.md](table/api
 | `tableCellTags.noun` | `tag` / `tags` (plural) | `noun` |
 | `tableCellTime.justNow` | `just now` | — |
 | `common.newTab` | `(opens in a new tab)`, after an external `TableCellLink` | — |
-| `tableCellActions.label` / `labelFor` | `Row actions` · `Actions for {name}` | `name` |
 
 - The list states of a hand-composed `Table` render through `ListState`, so they read the `listState` keys; the `table.*` keys (`Select all rows`, `No data yet`, `Could not load the data`, …) are read by `DataTable` and listed in [`data-table`](data-table.md).
 - The strings come from the locale catalog with the locale of the nearest `ConfigProvider`: `TableCellTime` reads them and its `Intl` formatters through `useLocale`, every other part through `useTranslate`. `TableCellStatus` and `TableCellCategory` render only the label the app passes and have no built-in strings.

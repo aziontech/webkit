@@ -53,7 +53,6 @@ json_url: https://design.azion.run/components/resource-actions.json
 
 - A page with tabs: pass the actions to the `menu` of `page-tabs`, which draws this menu at the end of the tabs line.
 - A menu with checkable items, sub-menus, a search or a label on every group: compose `dropdown-menu`.
-- A row whose menu holds content the item data cannot carry (a checkable item, a sub-menu): use `Table.CellActions` of `table`.
 - One default action with alternatives: use `split-button`.
 - A chart's options or a conversation's actions: compose `dropdown-menu`; they are not resources.
 
@@ -71,7 +70,7 @@ json_url: https://design.azion.run/components/resource-actions.json
 
 - [dropdown-menu](dropdown-menu.md): the menu it draws, with the same item data.
 - [page-tabs](page-tabs.md): draws this menu for a resource with tabs.
-- [table](table.md): `Table.CellActions` is the row menu composed by hand, for content the item data cannot carry.
+- [data-table](data-table.md): draws this menu in its `action` column, through the `#cell-actions` slot.
 - [confirm-dialog](confirm-dialog.md): what a destructive action opens before anything is removed.
 
 ## API
