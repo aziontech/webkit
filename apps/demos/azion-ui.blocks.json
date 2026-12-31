@@ -42,7 +42,7 @@
             "../activity-history-copy": "./account-activity-history.activity-history-copy",
             "../lib/category-icons": "./account-activity-history.category-icons"
           },
-          "checksum": "sha256:9eb16c963db4633eeeebcbaf4cfb4e16e30c89babceaaf51c5f95f816e547fc7"
+          "checksum": "sha256:662d39ca6114aaf93d8ff6ca7289052d9092f25b47442597b1ae955cbf4cf68d"
         },
         {
           "path": "src/blocks/account-activity-history.activity-history-copy.ts",
@@ -328,7 +328,7 @@
             "../account-change-plan-drawer.vue": "./account-change-plan-drawer.vue",
             "../change-plan-drawer-copy": "./account-change-plan-drawer.change-plan-drawer-copy"
           },
-          "checksum": "sha256:917362ef82c0d2180e93526e65a034fa8c714e0de77525cac9dcdacac910215f"
+          "checksum": "sha256:0fa1666be42bff69252b8ca159ed2f37ea3f846a7e848e4d267e51aca1abe40b"
         },
         {
           "path": "src/blocks/account-change-plan-drawer-upgrade-leave-dialog.vue",
@@ -354,7 +354,7 @@
             "../change-plan-card": "./account-change-plan-drawer.change-plan-card",
             "../change-plan-drawer-copy": "./account-change-plan-drawer.change-plan-drawer-copy"
           },
-          "checksum": "sha256:ebe17b3e5dac4ab4d9793e89080003d027030c3d6291d2483c62630e5038af3f"
+          "checksum": "sha256:55c41c4f5b5babbd65ae5f90b50496d4eb7f07ee240e513952466df2178b793b"
         },
         {
           "path": "src/blocks/account-change-plan-drawer.change-plan-card.ts",
@@ -2241,7 +2241,7 @@
             "./password-field.vue": "./auth-sign-in-password-field.vue",
             "./step-back.vue": "./auth-sign-in-step-back.vue"
           },
-          "checksum": "sha256:a6007b9d1da9cc4050a372d6d8afed8aa57e7093e276fd1ae2e790cda118c92a"
+          "checksum": "sha256:9bf39c28b93fb44ad29ba2401e1bc04165874170f16216361e85fb00537023ca"
         },
         {
           "path": "src/blocks/auth-sign-in-request-missing-card.vue",
@@ -5417,7 +5417,7 @@
           "imports": {
             "../resource-copy": "./detail-resource.resource-copy"
           },
-          "checksum": "sha256:3690b8628502c3ac197dd9c542795c871b9917157423202dc9775a588adc4c41"
+          "checksum": "sha256:7fb0ac9db6b27ed5aa7fecbac211533997b5b9f79aa61840f7e6c45b4c778e81"
         },
         {
           "path": "src/blocks/detail-resource-tab-route-empty.vue",

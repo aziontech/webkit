@@ -77,8 +77,8 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Errors on signed-out screens](../skills/azion-ui-errors/references/signed-out.md): Where each sign-in and sign-up outcome goes, with its severity, its words and its action.
 - [In-product help](../skills/azion-ui-in-product-help/SKILL.md): A description first, a Hint note on click, an Info trigger for the page; a Tooltip only names.
 - [Navigation](../skills/azion-ui-navigation/SKILL.md): The two shells, navigation levels, tabs, drawers, breadcrumbs and router wiring.
-- [The console shell](../skills/azion-ui-navigation/references/console-shell.md): Compose ConsoleLayout once in App.vue: the navigation data, search, the account, a language switch, collapse and compact.
-- [The focused creation shell](../skills/azion-ui-navigation/references/creation-shell.md): The bar of a create, import or deploy-a-template flow: its route outside the console layout, how to share it and the way out.
+- [The console shell](../skills/azion-ui-navigation/references/console-shell.md): Compose ConsoleLayout once in App.vue: navigation, search, the account, language and collapse.
+- [The focused creation shell](../skills/azion-ui-navigation/references/creation-shell.md): The bar of a create, import or deploy flow: its own route, how to share it and the way out.
 - [Page bodies and module lists](../skills/azion-ui-navigation/references/page-body.md): How a page body sits inside the console layout, and the shape of a first-level list page.
 - [Tabs and the primary button](../skills/azion-ui-navigation/references/tabs.md): A resource page with tabs: each tab as a child route, the tab bar and the primary button on its row.
 - [Navigation levels and breadcrumbs](../skills/azion-ui-navigation/references/navigation-levels.md): What goes in the rail, what a page may navigate with, what the breadcrumb says and how links reach the router.
@@ -92,7 +92,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Reviewing a page layout](../skills/azion-ui-layout/references/review.md): The review output, with a worked entry and fix for each common gap.
 - [Interface text](../skills/azion-ui-microcopy/SKILL.md): Punctuation and case, which surface owns which words, and one word per concept.
 - [Action labels](../skills/azion-ui-microcopy/references/action-labels.md): The label of every create, add, save, build and deploy button, and of what it opens.
-- [Object names, built-in strings and the edge prefix](../skills/azion-ui-microcopy/references/object-names.md): How a label built from data keeps its case, who owns the built-in strings, and where edge stays.
+- [Object names and built-in strings](../skills/azion-ui-microcopy/references/object-names.md): How a label built from data keeps its case, who owns the built-in strings, and where edge stays.
 - [Permission labels](../skills/azion-ui-microcopy/references/permission-labels.md): The verb and the name in each permission of a role, a team or a token, and how both are written.
 - [Navigation names and narrow copy](../skills/azion-ui-microcopy/references/navigation-copy.md): One name per destination, and copy that still reads at a phone width.
 - [AI chat and actions](../skills/azion-ui-ai-surfaces/SKILL.md): The conversation, a streamed answer and the step where a person authorizes an action.
