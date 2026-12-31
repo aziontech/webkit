@@ -7,7 +7,7 @@ module.exports = {
   storage: [
     {
       name: 'design-docs',
-      prefix: 'v5-20261230215120',
+      prefix: 'v5-20261231110940',
       dir: './dist',
       workloadsAccess: 'read_only'
     }
@@ -18,7 +18,7 @@ module.exports = {
       type: 'storage',
       attributes: {
         bucket: 'design-docs',
-        prefix: 'v5-20261230215120'
+        prefix: 'v5-20261231110940'
       }
     }
   ],
