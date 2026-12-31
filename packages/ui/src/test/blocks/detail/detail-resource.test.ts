@@ -435,7 +435,7 @@ describe('detail-resource#ServiceOverview', () => {
     expect(view.container.textContent).toContain('Inactive')
     expect(view.container.textContent).not.toContain('1020655')
     await fireEvent.click(view.getByRole('button', { name: 'Add a custom domain' }))
-    await fireEvent.click(view.getByRole('button', { name: 'Add domain' }))
+    await fireEvent.click(await view.findByRole('button', { name: 'Add domain' }))
     expect(view.emitted('add-domain')).toHaveLength(2)
     await fireEvent.click(view.getByRole('button', { name: 'Expand the production checklist' }))
     const drawer = await screen.findByRole('dialog')
