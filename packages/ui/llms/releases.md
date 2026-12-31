@@ -20,6 +20,7 @@ Version 6.0 gives the library a new name, one word for each idea and the parts a
 - **DataTable**: a table that takes `data` and `columns` is now `DataTable`. `Table` holds only the markup parts. **Who:** Apps with data tables. **What to do:** Import `DataTable` from `@aziontech/ui/data-table` and follow "Data-driven tables are `DataTable`" in the guide.
 - **Field**: one `Field` replaces the `field-*` components. **Who:** Apps with forms. **What to do:** Wrap each control in `Field`, as the guide shows.
 - **Dialog**, **Drawer**: the content part now draws the overlay and the close button. **Who:** Apps that place an overlay, a portal or a close button by hand. **What to do:** Delete those parts, or two close buttons show.
+- **TableCellActions**, **ResourceActions**: TableCellActions is gone. A row menu is now written one way, with ResourceActions, which also adds View in Events and keeps the destructive action last. **Who:** Apps that tried the preview of 6.0 and draw a row menu with TableCellActions. **What to do:** Import ResourceActions from `@aziontech/ui/resource-actions` and pass the row's `name` and its actions as `items`. For checkable items or a sub-menu, compose DropdownMenu.
 
 ### New
 
