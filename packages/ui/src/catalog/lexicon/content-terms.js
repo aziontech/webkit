@@ -8,9 +8,8 @@ export const CONTENT_TERMS = {
     'right click menu',
     'long press menu'
   ],
-  'dropdown-menu': [
-    'menu suspenso',
-    'menú desplegable',
+  'dropdown-menu': ['menu suspenso', 'menú desplegable'],
+  'resource-actions': [
     'actions menu',
     'kebab',
     'kebab menu',

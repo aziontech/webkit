@@ -449,22 +449,22 @@
     {
       "tool": "components",
       "query": "row actions menu",
-      "top1": "dropdown-menu"
+      "top1": "resource-actions"
     },
     {
       "tool": "components",
       "query": "kebab menu",
-      "top1": "dropdown-menu"
+      "top1": "resource-actions"
     },
     {
       "tool": "components",
       "query": "row actions",
-      "top1": "dropdown-menu"
+      "top1": "resource-actions"
     },
     {
       "tool": "components",
       "query": "more actions",
-      "top1": "dropdown-menu"
+      "top1": "resource-actions"
     },
     {
       "tool": "components",
@@ -1099,7 +1099,7 @@
     {
       "tool": "suggest",
       "query": "actions menu",
-      "top1": "dropdown-menu"
+      "top1": "resource-actions"
     },
     {
       "tool": "suggest",

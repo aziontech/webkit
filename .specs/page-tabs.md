@@ -3,11 +3,11 @@ name: page-tabs
 category: navigation
 structure: monolithic
 status: implemented
-checksum: 049c64a8a275d781d365a5577beeef18bdc40e50547376722d8b930fc8cc34b0
-spec_version: 14
+checksum: 5c3f6ecba9d10591c810331cc6ce2dd31eb16144a16fa89b5477b4a4b4d5d660
+spec_version: 15
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 ---
 
 # PageTabs — Component Spec
@@ -33,7 +33,7 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 - `tabs`: the tablist it renders; pass one `Tabs.Trigger` per section in the default slot.
 - `page-header`: the page heading under the strip.
 - `tag` and `button`: the usual content of the `actions` slot.
-- `dropdown-menu`: the … menu it draws from `menu`.
+- `resource-actions`: the … menu it draws from `menu`, and the same menu for a page with no tabs.
 
 ## Best practices
 
@@ -120,7 +120,7 @@ _none_: the active-tab indicator motion is owned by `tabs`.
 | bottom rule   | `var(--border-default)` |
 | strip padding | `var(--spacing-sm)`     |
 | actions gap   | `var(--spacing-xs)`     |
-| … trigger     | `IconButton` outline medium, `var(--height-control-md)` |
+| … trigger     | `ResourceActions` `medium`, `var(--height-control-md)` |
 
 ## Theme gaps
 
@@ -141,7 +141,7 @@ The tab labels and the actions come from the consumer's slots, and the words of 
 
 | Key             | English source   | Override prop |
 | --------------- | ---------------- | ------------- |
-| `pageTabs.menu` | Resource actions | `menuLabel`   |
+| `resourceActions.label` | Resource actions | `menuLabel` |
 
 - Formatting: none.
 

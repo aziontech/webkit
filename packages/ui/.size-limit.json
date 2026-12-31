@@ -1715,6 +1715,12 @@
     "limit": "2.9 KB"
   },
   {
+    "name": "resource-actions",
+    "path": "src/components/action/resource-actions/resource-actions.vue",
+    "limit": "26.2 KB",
+    "entryOnly": true
+  },
+  {
     "name": "split-button",
     "path": "src/components/action/split-button/split-button.vue",
     "limit": "26.6 KB",

@@ -2,8 +2,6 @@
   import { computed, defineAsyncComponent, ref, useAttrs } from 'vue'
 
   import { useScrollClearance } from '../../../composables/use-scroll-clearance'
-  import { useTranslate } from '../../../composables/use-translate'
-  import * as en from '../../../locales/en'
   import type { DropdownMenuItemData, DropdownMenuItemValue } from '../dropdown-menu/injection-key'
   import type { TabsValue } from '../tabs/injection-key'
   import TabsRoot from '../tabs/tabs.vue'
@@ -49,10 +47,11 @@
     actions(): unknown
   }>()
 
-  const PageTabsMenu = defineAsyncComponent(() => import('./parts/page-tabs-menu.vue'))
+  const ResourceActions = defineAsyncComponent(
+    () => import('../../action/resource-actions/resource-actions.vue')
+  )
 
   const attrs = useAttrs()
-  const { t } = useTranslate({ pageTabs: en.pageTabs })
   const rootEl = ref<HTMLElement | null>(null)
   useScrollClearance(rootEl)
 
@@ -99,10 +98,11 @@
         :data-testid="`${testId}__menu`"
         class="flex size-(--height-control-md) shrink-0 items-center justify-center"
       >
-        <PageTabsMenu
+        <ResourceActions
           :items="menu"
-          :label="menuLabel || t('pageTabs.menu')"
-          :test-id="`${testId}__dropdown`"
+          :label="menuLabel"
+          size="medium"
+          :data-testid="`${testId}__dropdown`"
           @select="(event, value) => emit('menu-select', event, value)"
         />
       </div>

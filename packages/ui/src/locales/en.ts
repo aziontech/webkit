@@ -104,7 +104,6 @@ import { numberInput } from './en/number-input'
 import { otpInput } from './en/otp-input'
 import { outcomeIcon } from './en/outcome-icon'
 import { overflowCount } from './en/overflow-count'
-import { pageTabs } from './en/page-tabs'
 import { pagination } from './en/pagination'
 import { passwordInput } from './en/password-input'
 import { passwordRequirements } from './en/password-requirements'
@@ -124,6 +123,7 @@ import { rating } from './en/rating'
 import { reasoning } from './en/reasoning'
 import { referenceLabels } from './en/reference-labels'
 import { resizable } from './en/resizable'
+import { resourceActions } from './en/resource-actions'
 import { responseBranches } from './en/response-branches'
 import { responseLoading } from './en/response-loading'
 import { runtimeApiCloud } from './en/runtime-api-cloud'
@@ -289,7 +289,6 @@ export {
   otpInput,
   outcomeIcon,
   overflowCount,
-  pageTabs,
   pagination,
   passwordInput,
   passwordRequirements,
@@ -309,6 +308,7 @@ export {
   reasoning,
   referenceLabels,
   resizable,
+  resourceActions,
   responseBranches,
   responseLoading,
   runtimeApiCloud,
@@ -475,7 +475,6 @@ export const en = {
   otpInput,
   outcomeIcon,
   overflowCount,
-  pageTabs,
   pagination,
   passwordInput,
   passwordRequirements,
@@ -495,6 +494,7 @@ export const en = {
   referenceLabels,
   reasoning,
   resizable,
+  resourceActions,
   responseBranches,
   responseLoading,
   runtimeApiCloud,

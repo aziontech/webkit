@@ -402,6 +402,10 @@
       "types": "./types/components/action/icon-button/icon-button.vue.d.ts",
       "default": "./src/components/action/icon-button/icon-button.vue"
     },
+    "./resource-actions": {
+      "types": "./types/components/action/resource-actions/resource-actions.vue.d.ts",
+      "default": "./src/components/action/resource-actions/resource-actions.vue"
+    },
     "./split-button": {
       "types": "./types/components/action/split-button/split-button.vue.d.ts",
       "default": "./src/components/action/split-button/split-button.vue"
@@ -3107,6 +3111,9 @@
       ],
       "icon-button": [
         "./types/components/action/icon-button/icon-button.vue.d.ts"
+      ],
+      "resource-actions": [
+        "./types/components/action/resource-actions/resource-actions.vue.d.ts"
       ],
       "split-button": [
         "./types/components/action/split-button/split-button.vue.d.ts"

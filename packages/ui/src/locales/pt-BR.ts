@@ -1222,9 +1222,6 @@ export const ptBR: Messages = {
     noMatch: 'Nada corresponde a “{query}”',
     loadMore: 'Carregar mais {count}'
   },
-  pageTabs: {
-    menu: 'Ações do recurso'
-  },
   pagination: {
     label: 'Paginação',
     info: {
@@ -1348,6 +1345,11 @@ export const ptBR: Messages = {
   referenceLabels: {
     unknown: 'Não encontrado: {noun} (ID {id})',
     unavailable: 'Nome indisponível (ID {id})'
+  },
+  resourceActions: {
+    label: 'Ações do recurso',
+    labelFor: 'Ações de {name}',
+    viewInEvents: 'Ver no Events'
   },
   resizable: {
     handle: 'Redimensionar painel',

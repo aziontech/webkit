@@ -1223,9 +1223,6 @@ export const es: Messages = {
     noMatch: 'Nada coincide con “{query}”',
     loadMore: 'Cargar {count} más'
   },
-  pageTabs: {
-    menu: 'Acciones del recurso'
-  },
   pagination: {
     label: 'Paginación',
     info: {
@@ -1349,6 +1346,11 @@ export const es: Messages = {
   referenceLabels: {
     unknown: 'No encontrado: {noun} (ID {id})',
     unavailable: 'Nombre no disponible (ID {id})'
+  },
+  resourceActions: {
+    label: 'Acciones del recurso',
+    labelFor: 'Acciones de {name}',
+    viewInEvents: 'Ver en Events'
   },
   resizable: {
     handle: 'Redimensionar panel',
