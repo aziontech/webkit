@@ -7,6 +7,7 @@ import Default from '../../../../examples/confirm-dialog/default.vue'
 import RunAgain from '../../../../examples/confirm-dialog/run-again.vue'
 import SaveOrDiscard from '../../../../examples/confirm-dialog/save-or-discard.vue'
 import TypedConfirmation from '../../../../examples/confirm-dialog/typed-confirmation.vue'
+import WaitForServer from '../../../../examples/confirm-dialog/wait-for-server.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeDialogPattern } from '../../../test/patterns'
 import ConfirmDialog from './confirm-dialog.vue'
@@ -348,6 +349,172 @@ describe('ConfirmDialog', () => {
       await settle()
       expect((byTestId('confirm-dialog__phrase') as HTMLInputElement).value).toBe('')
       expect(byTestId('confirm-dialog__confirm')).toBeDisabled()
+    })
+  })
+
+  describe('a request the server answers', () => {
+    const REFUSED = 'The server refused this one.'
+    const host = (extra: Record<string, unknown> = {}, slots = {}) => {
+      const onOpen = vi.fn()
+      const props = {
+        open: true,
+        title: 'Delete connector',
+        warning: "This can't be undone.",
+        loading: false,
+        error: '',
+        'onUpdate:open': onOpen,
+        ...extra
+      }
+      const view = render(ConfirmDialog, { props, slots })
+      const set = async (next: Record<string, unknown>) => {
+        await view.rerender(next)
+        await settle()
+      }
+      return { onOpen, set }
+    }
+    const error = () => byTestId('confirm-dialog__error')
+    const warning = () => byTestId('confirm-dialog__warning')
+    const press = () => fireEvent.click(byTestId('confirm-dialog__confirm')!)
+
+    it('shows the warning over the body, spaced only when something follows it', async () => {
+      host({}, { default: '<p>Applications lose it.</p>' })
+      await settle()
+      expect(warning()?.getAttribute('role')).toBe('alert')
+      expect(byTestId('confirm-dialog__panel')?.textContent).toMatch(
+        /This can't be undone\.\s*Applications lose it\./
+      )
+      expect(warning()).toHaveClass('mb-(--spacing-md)')
+    })
+
+    it('draws the warning alone with no space under it', async () => {
+      host()
+      await settle()
+      expect(warning()).not.toHaveClass('mb-(--spacing-md)')
+    })
+
+    it('stays open while the request runs and closes when it ends with no error', async () => {
+      const { onOpen, set } = host()
+      await settle()
+      await press()
+      await set({ loading: true })
+      expect(onOpen).not.toHaveBeenCalled()
+      await set({ loading: false })
+      expect(onOpen).toHaveBeenCalledExactlyOnceWith(false)
+    })
+
+    it('keeps the dialog open with the reason in place of the warning, then clears it on retry', async () => {
+      const { onOpen, set } = host()
+      await settle()
+      await press()
+      await set({ loading: true })
+      await set({ loading: false, error: REFUSED })
+      expect(onOpen).not.toHaveBeenCalled()
+      expect(error()?.textContent).toContain(REFUSED)
+      expect(error()?.getAttribute('role')).toBe('alert')
+      expect(warning()).toBeNull()
+
+      await press()
+      await set({ loading: true })
+      expect(error()).toBeNull()
+      expect(warning()).not.toBeNull()
+      await set({ loading: false, error: '' })
+      expect(onOpen).toHaveBeenCalledExactlyOnceWith(false)
+    })
+
+    it('shows the same reason again when the next try fails with an error never cleared', async () => {
+      const { set } = host()
+      await settle()
+      await press()
+      await set({ loading: true })
+      await set({ loading: false, error: REFUSED })
+      await press()
+      await set({ loading: true })
+      await set({ loading: false })
+      expect(error()?.textContent).toContain(REFUSED)
+    })
+
+    it('opens clean after a refusal the page never cleared', async () => {
+      const { set } = host()
+      await settle()
+      await press()
+      await set({ loading: true })
+      await set({ loading: false, error: REFUSED })
+      await set({ open: false })
+      await set({ open: true })
+      expect(error()).toBeNull()
+      expect(warning()).not.toBeNull()
+    })
+
+    it('shows a standing reason with its action every time it opens', async () => {
+      const { set } = host(
+        { error: 'In use by 2 applications.' },
+        { 'error-actions': '<a href="/applications">View applications</a>' }
+      )
+      await settle()
+      expect(error()?.querySelector('a')?.textContent).toBe('View applications')
+      await set({ open: false })
+      await set({ open: true })
+      expect(error()?.textContent).toContain('In use by 2 applications.')
+    })
+
+    it('never closes for a request it did not confirm', async () => {
+      const { onOpen, set } = host()
+      await settle()
+      await set({ loading: true })
+      await set({ loading: false })
+      expect(onOpen).not.toHaveBeenCalled()
+    })
+
+    it('never closes for a request the actions slot started', async () => {
+      const { onOpen, set } = host({}, { actions: '<button type="button">Save changes</button>' })
+      await settle()
+      await fireEvent.click(
+        document.querySelector('[data-testid="confirm-dialog__actions"] button')!
+      )
+      await set({ loading: true })
+      await set({ loading: false })
+      expect(onOpen).not.toHaveBeenCalled()
+    })
+
+    it('forgets a confirm once the page closes the dialog', async () => {
+      const { onOpen, set } = host()
+      await settle()
+      await press()
+      await set({ open: false })
+      await set({ open: true, loading: true })
+      await set({ loading: false })
+      expect(onOpen).not.toHaveBeenCalled()
+    })
+
+    it('keeps the typed phrase after a refusal', async () => {
+      const { set } = host({ confirmationPhrase: 'acme' })
+      await settle()
+      await userEvent.type(byTestId('confirm-dialog__phrase') as HTMLInputElement, 'acme')
+      await press()
+      await set({ loading: true })
+      await set({ loading: false, error: REFUSED })
+      expect((byTestId('confirm-dialog__phrase') as HTMLInputElement).value).toBe('acme')
+      expect(byTestId('confirm-dialog__confirm')).toBeEnabled()
+    })
+
+    it('has no accessibility violations with the warning and with the reason', async () => {
+      const { set } = host({}, { default: '<p>Applications lose it.</p>' })
+      await settle()
+      await expectNoA11yViolations(document.body)
+      await set({ error: REFUSED })
+      await expectNoA11yViolations(document.body)
+    })
+
+    it('runs the example: refused once, then deleted', async () => {
+      const { getByTestId } = within(render(WaitForServer).container as HTMLElement)
+      await fireEvent.click(getByTestId('confirm-dialog__trigger'))
+      await settle()
+      await press()
+      await vi.waitFor(() => expect(error()).not.toBeNull(), { timeout: 3000 })
+      await press()
+      await vi.waitFor(() => expect(byTestId('confirm-dialog__panel')).toBeNull(), {
+        timeout: 3000
+      })
     })
   })
 })

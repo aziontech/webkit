@@ -1230,7 +1230,7 @@
   {
     "name": "confirm-dialog",
     "path": "src/components/overlay/confirm-dialog/confirm-dialog.vue",
-    "limit": "36.65 KB",
+    "limit": "39.2 KB",
     "entryOnly": true
   },
   {

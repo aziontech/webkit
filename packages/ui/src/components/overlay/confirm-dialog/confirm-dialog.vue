@@ -1,10 +1,12 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, ref, useAttrs, useId, useSlots, watch } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import { hasRenderedContent } from '../../../utils/rendered-content'
   import Button from '../../action/button/button.vue'
   import CopyText from '../../content/copy-text/copy-text.vue'
+  import Alert from '../../feedback/alert/alert.vue'
   import Input from '../../input/input/input.vue'
   import Dialog from '../dialog/dialog.vue'
   import DialogContent from '../dialog/dialog-content.vue'
@@ -14,6 +16,7 @@
   import PanelBody from '../panel/panel-body.vue'
   import PanelFooter from '../panel/panel-footer.vue'
   import PanelHeader from '../panel/panel-header.vue'
+  import { useRequestOutcome } from './composables/use-request-outcome'
 
   defineOptions({
     name: 'ConfirmDialog',
@@ -44,6 +47,10 @@
     disabled?: boolean
     /** A phrase the reader must type, exactly and with the same case, before confirm enables; usually the resource name. Empty asks for no typing. */
     confirmationPhrase?: string
+    /** The consequence that cannot be undone, in a warning alert over the body; a failure takes its place. */
+    warning?: string
+    /** Why the last request was refused, in a danger alert over the body; the dialog stays open for another try. */
+    error?: string
     /** Initial open state when uncontrolled. */
     defaultOpen?: boolean
   }
@@ -57,6 +64,8 @@
     loading: false,
     disabled: false,
     confirmationPhrase: '',
+    warning: '',
+    error: '',
     defaultOpen: false
   })
 
@@ -68,19 +77,30 @@
   /** Controlled open state. Use with v-model:open; while unbound the dialog starts at defaultOpen. */
   const open = defineModel<boolean>('open', { default: undefined as never })
 
-  const slots = defineSlots<{
+  defineSlots<{
     /** The control that opens the dialog. */
     trigger(): unknown
-    /** Body content under the header: a field, an alert, a list of what the action affects. */
+    /** Body content under the header and the warning or error alert: a field, a list of what the action affects. */
     default(): unknown
     /** Replaces the Cancel and confirm buttons; receives a close function. */
     actions(props: { close: () => void }): unknown
+    /** Controls at the end of the error alert, such as a link to what still uses the resource. */
+    'error-actions'(): unknown
   }>()
 
   const attrs = useAttrs()
+  const slots = useSlots()
   const { t } = useTranslate({ confirmDialog: en.confirmDialog })
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'confirm-dialog')
+
+  const { failure, ask } = useRequestOutcome({
+    open,
+    startsOpen: props.defaultOpen,
+    loading: () => props.loading,
+    error: () => props.error,
+    standing: () => Boolean(slots['error-actions'])
+  })
 
   const contentAttrs = computed(() =>
     Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'data-testid'))
@@ -103,7 +123,11 @@
   const phraseMatches = computed(
     () => !props.confirmationPhrase || typed.value.trim() === props.confirmationPhrase
   )
-  const hasBody = () => Boolean(slots.default) || props.confirmationPhrase !== ''
+  const notice = computed(() => failure.value || props.warning)
+  const hasBody = () =>
+    Boolean(slots['default']) || props.confirmationPhrase !== '' || notice.value !== ''
+  const noticeEndsBody = () =>
+    !props.confirmationPhrase && !hasRenderedContent(slots['default']?.() ?? [])
   const confirmDisabled = computed(() => props.disabled || !phraseMatches.value)
 
   watch(
@@ -142,6 +166,7 @@
 
   const confirm = (event: MouseEvent) => {
     if (confirmDisabled.value || props.loading) return
+    ask()
     emit('confirm', event)
   }
 </script>
@@ -181,6 +206,21 @@
         </div>
       </PanelHeader>
       <PanelBody v-if="hasBody()">
+        <Alert
+          v-if="notice"
+          :key="failure ? 'error' : 'warning'"
+          :data-testid="`${testId}__${failure ? 'error' : 'warning'}`"
+          :severity="failure ? 'danger' : 'warning'"
+          :label="notice"
+          :class="noticeEndsBody() ? undefined : 'mb-(--spacing-md)'"
+        >
+          <template
+            v-if="failure && $slots['error-actions']"
+            #actions
+          >
+            <slot name="error-actions" />
+          </template>
+        </Alert>
         <slot />
         <div
           v-if="confirmationPhrase"
