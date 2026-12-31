@@ -78,9 +78,9 @@
     {
      "type": "breaking",
      "names": ["TableCellActions","ResourceActions"],
-     "text": "TableCellActions is gone. A row menu is now written one way, with ResourceActions, which also adds View in Events and keeps the destructive action last.",
-     "who": "Apps that tried the preview of 6.0 and draw a row menu with TableCellActions.",
-     "todo": "Import ResourceActions from `@aziontech/ui/resource-actions` and pass the row's `name` and its actions as `items`. For checkable items or a sub-menu, compose DropdownMenu."
+     "text": "TableCellActions is gone: ResourceActions is the one row menu.",
+     "who": "Apps on a 6.0 preview.",
+     "todo": "Use ResourceActions with `name` and `items`; for checkable items or a sub-menu, compose DropdownMenu."
     },
     {
      "type": "new",
@@ -183,7 +183,7 @@
     {
      "type": "new",
      "names": ["view-events-explorer"],
-     "text": "The events explorer can open in a panel at the bottom or at the side of the console, filtered to the resource on screen, and keeps its filter when the page changes. A button hides the chart, and the panel at the bottom grows and shrinks with it. On a phone the log scrolls as one page with one column per event. The log opens on the last 15 minutes.",
+     "text": "The events explorer can open in a panel at the bottom or at the side of the console, filtered to the resource on screen, and keeps its filter when the page changes. A button hides the chart, and the bottom panel resizes with it. On a phone the log scrolls with the page, one column per event. The log opens on the last 15 minutes.",
      "who": "Apps that show the events of a workload, an application or another resource.",
      "todo": "Copy the block again. For the panel, render `parts/events-panel.vue` in the `docked-panels` slot of `ConsoleLayout`, set `contained` on the explorer inside it and pass it the `chartOpen` of the slot. Store `chart-open` to remember the chart."
     },
@@ -225,8 +225,8 @@
     {
      "type": "new",
      "names": ["detail-resource","edit-resource","edit-function","detail-dns-zone","detail-deployment-logs","detail-invocations","detail-domains-card","view-table","view-card","view-connectors","view-custom-pages","view-network-lists","view-revocation-lists","view-file-browser","view-query-editor","view-rule-list","view-waf-tuning","dashboard-analytics"],
-     "text": "View in Events is in the … menu of every resource page and of every row of a resource list: same place, same icon, same words. It opens the last 15 minutes of what is on screen.",
-     "who": "Apps with a page or a list of workloads, applications, functions, firewalls, zones, buckets or other resources.",
+     "text": "View in Events is in the … menu of every resource page and list row, always in the same place. It opens the last 15 minutes of what is on screen.",
+     "who": "Apps with a page or a list of resources.",
      "todo": "Copy the block again and pass `events-href`, with the filter and `period=15m` in its query; a list takes a function of the row. On the deployment menu, `events` replaces the values `logs` and `requests`."
     },
     {
@@ -281,7 +281,7 @@
     {
      "type": "improved",
      "names": ["ai-chat-drawer","Drawer"],
-     "text": "The AI assistant is now a panel the person can pin beside the page, move to the bottom, resize and take to full screen. The conversation, the text being written and a running answer stay as they were, also when the page changes. The block starts closed and no longer draws a page or an Agent button of its own.",
+     "text": "The AI assistant is now a panel the person can pin beside the page, move to the bottom, resize and take to full screen. The conversation, the draft and a running answer survive all of it, and a page change. The block starts closed and no longer draws a page or an Agent button of its own.",
      "who": "Apps with the AI assistant in a drawer.",
      "todo": "Copy the block again, render it once in the `docked-panels` slot of `ConsoleLayout`, and bind `v-model:open` to your Agent button. Remove `workload`; your own page is the page behind it. On your own Drawer, set `full-screen` where the person may enlarge it."
     },
@@ -316,7 +316,7 @@
     {
      "type": "improved",
      "names": ["DataTable","DataGrid","Resizable","AppLayout","Sidebar","ChartCard","DashboardGrid","BrowserFrame","FlowDiagram","Trace"],
-     "text": "A click on any drag handle now opens a small menu with the same steps, such as Wider and Narrower or Move up and Move down. A size step keeps the menu open for the next click. Dragging and the arrow keys work as before. On touch, a resizable table column shows a button for it in its header. With a keyboard, Tab reaches the width button of one column and the arrow keys go to the others.",
+     "text": "A click on any drag handle now opens a menu with the same steps, such as Wider or Move up. Size steps keep it open. Dragging and the arrow keys work as before. On touch, a resizable table column shows a button for it in its header. With a keyboard, Tab reaches the width button of one column and the arrow keys go to the others.",
      "who": "People who cannot drag, or would rather click.",
      "todo": "Nothing for most apps. A handler of `reorder`, `column-move`, `column-resize`, `move`, `item-move`, `item-resize` or `resize-end` now also gets a click event, so widen the type if you wrote one."
     },
