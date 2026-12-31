@@ -151,7 +151,6 @@ import { subagentCard } from './en/subagent-card'
 import { subheader } from './en/subheader'
 import { suggestionGroup } from './en/suggestion-group'
 import { table } from './en/table'
-import { tableCellActions } from './en/table-cell-actions'
 import { tableCellId } from './en/table-cell-id'
 import { tableCellLink } from './en/table-cell-link'
 import { tableCellTags } from './en/table-cell-tags'
@@ -336,7 +335,6 @@ export {
   subheader,
   suggestionGroup,
   table,
-  tableCellActions,
   tableCellId,
   tableCellLink,
   tableCellTags,
@@ -522,7 +520,6 @@ export const en = {
   subheader,
   suggestionGroup,
   table,
-  tableCellActions,
   tableCellId,
   tableCellLink,
   tableCellTags,

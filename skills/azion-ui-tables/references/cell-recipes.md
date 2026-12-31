@@ -224,7 +224,7 @@ everyday actions. Give the column a visually hidden header (`#header-actions` â†
 </template>
 ```
 
-`TableCellActions` stays for a menu the item data cannot carry, such as a checkable item.
+For a menu the item data cannot carry, such as a checkable item, compose `DropdownMenu`.
 
 `@select` follows the Azion UI event contract `(event, value)`. Any interactive control in a
 **non-action** cell of a row-clickable table needs `@click.stop`; the presets already stop theirs.

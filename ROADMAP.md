@@ -1469,7 +1469,7 @@ component pages): twelve sources were tightened to fit, each checked against the
 | 5 | Take the docked chat and Events to the real console, and offer the dock to other products. It is built and in the demo (A12-DOCK-1 to 5) | An agent, then the console team |
 | 6 | Ask for the group `accessibility@azion.com`, tied to the engineering group or to the team that already gets reports from outside. Its description says what it is for: reports of accessibility barriers in Azion UI, answered within 10 business days. Tell its members what to do with one: thank the person and confirm it arrived, reproduce the barrier on the page they name, open an issue with the page, browser and assistive technology, and answer with the fix or a way around it. The statement already shows this address, so mail bounces until the group exists (A12-MAIL-1) | Rafael Garbinatto |
 | 7 | A legal reading of the accessibility statement, which is live with `accessibility@azion.com` and 10 business days (A11-WCAG-2) | Rafael Umann |
-| 8 | `PageTabs` takes an `eventsHref`, so five pages stop writing View in Events by hand; and decide whether `Table.CellActions` retires, since no block uses it after `ResourceActions` (A12-EVENTS-1) | An agent, then Rafael Umann for the second |
+| 8 | `PageTabs` takes an `eventsHref`, so five pages stop writing View in Events by hand (A12-EVENTS-1) | An agent |
 | 9 | Make the Governance Gate required on the `ai` branch once pillow has a fixed version; until then it is red for every pull request | Rafael Umann |
 
 ## How to keep it current

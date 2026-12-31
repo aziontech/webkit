@@ -1649,12 +1649,6 @@
     "limit": "21.9 KB"
   },
   {
-    "name": "table-cell-actions",
-    "path": "src/components/data/table/table-cell-actions/table-cell-actions.vue",
-    "limit": "24.1 KB",
-    "entryOnly": true
-  },
-  {
     "name": "file-token-group",
     "path": "src/components/input/file-token-group/file-token-group.vue",
     "limit": "8.65 KB"

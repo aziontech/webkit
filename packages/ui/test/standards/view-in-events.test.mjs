@@ -95,7 +95,7 @@ const TABS_WITHOUT_EVENTS = {
 }
 
 const TABS = /<(PageTabs|ResourceTabBar|SettingsTabPage)\b([^>]*(?:=>[^>]*)*)>/g
-const MENU = /az-ellipsis|<ResourceActions|<TableCellActions|<SummarySubjectBand/
+const MENU = /az-ellipsis|<ResourceActions|<SummarySubjectBand/
 const ACTIONS = /<ResourceActions\b((?:=>|[^>])*)>/g
 const EVENTS_HREF = /:events-href="[^"]*eventsHref[^"]*"/
 const ICON = 'az az-real-time-events'

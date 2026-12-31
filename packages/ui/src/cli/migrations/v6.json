@@ -755,6 +755,7 @@
   },
   "removed": {
     "docs/STYLEGUIDE.md": "read rules/azion-ui-construction-standards.md and docs/GUIDELINES.md in the package: the styleguide repeated them",
+    "table-cell-actions": "use <ResourceActions> from @aziontech/ui/resource-actions: pass the row's name and its actions as items; for checkable items or a sub-menu compose DropdownMenu",
     "dialog-portal": "delete the <DialogPortal> wrapper (keep its children): DialogContent renders the portal and the overlay itself",
     "dialog-overlay": "delete the <DialogOverlay /> element: DialogContent renders the portal and the overlay itself",
     "drawer-portal": "delete the <DrawerPortal> wrapper (keep its children): DrawerContent renders the portal and the overlay itself",
@@ -1596,7 +1597,7 @@
         "standalone": "table-cell-tags"
       },
       "CellActions": {
-        "standalone": "table-cell-actions"
+        "removed": "use <ResourceActions> from @aziontech/ui/resource-actions: pass the row's name and its actions as items, and mark a destructive one with severity danger; for checkable items or a sub-menu compose DropdownMenu"
       },
       "Search": {
         "standalone": "table-search"

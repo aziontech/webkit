@@ -132,7 +132,7 @@
   "data-table__body": "table-body",
   "data-table__caption": "table-caption",
   "data-table__cell": "table-cell",
-  "data-table__cell-actions": "table-cell-actions",
+  "data-table__cell-actions": "resource-actions",
   "data-table__cell-id": "table-cell-id",
   "data-table__cell-link": "table-cell-link",
   "data-table__cell-status": "table-cell-status",

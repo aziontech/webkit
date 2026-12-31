@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { type DropdownMenuItemValue as TableActionValue } from '@aziontech/ui/table'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import { ref } from 'vue'
 
   const chosen = ref<DropdownMenuItemValue>('')
@@ -21,14 +21,11 @@
       <DropdownMenu.Item value="edit">Edit</DropdownMenu.Item>
     </DropdownMenu.Group>
   </DropdownMenu>
-  <TableCellActions
+  <ResourceActions
     name="storefront"
+    :items="[{ value: 1, label: 'Delete' }]"
     @select="onAction"
-  >
-    <DropdownMenu.Group>
-      <DropdownMenu.Item :value="1">Delete</DropdownMenu.Item>
-    </DropdownMenu.Group>
-  </TableCellActions>
+  />
   <!-- @vue-expect-error the select payload is a string or a number, never a boolean -->
   <DropdownMenu @select="(_event, value: boolean) => value" />
 </template>

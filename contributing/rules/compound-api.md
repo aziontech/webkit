@@ -113,7 +113,7 @@ The compound cannot be tree-shaken: `Object.assign` keeps every attached part in
 | Kind | Attached | Example |
 | --- | --- | --- |
 | Structural part (where things go) | yes, `<Table.Row>` | `Header`, `Body`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar` |
-| Companion part (a feature built on other components) | no, `import TableCellActions from '@aziontech/ui/table-cell-actions'` | Table's cell presets and toolbar controls |
+| Companion part (a feature built on other components) | no, `import TableCellLink from '@aziontech/ui/table-cell-link'` | Table's cell presets and toolbar controls |
 
 A companion part is still documented in its root's spec, under Sub-components, marked as a companion. The catalog records it (`attached: false`) so the MCP offers the standalone import, never a dot-notation it does not have.
 

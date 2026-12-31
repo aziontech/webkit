@@ -45,7 +45,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Components, types and parts
 
-`v6.json`, 955 entries.
+`v6.json`, 956 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -212,6 +212,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | components | `flow-parallel` | `flow-diagram-group` |
 | components | `assets/spinning-globe` | `network-map` |
 | removed | `docs/STYLEGUIDE.md` | read rules/azion-ui-construction-standards.md and docs/GUIDELINES.md in the package: the styleguide repeated them |
+| removed | `table-cell-actions` | use <ResourceActions> from @aziontech/ui/resource-actions: pass the row's name and its actions as items; for checkable items or a sub-menu compose DropdownMenu |
 | removed | `dialog-portal` | delete the <DialogPortal> wrapper (keep its children): DialogContent renders the portal and the overlay itself |
 | removed | `dialog-overlay` | delete the <DialogOverlay /> element: DialogContent renders the portal and the overlay itself |
 | removed | `drawer-portal` | delete the <DrawerPortal> wrapper (keep its children): DrawerContent renders the portal and the overlay itself |
@@ -995,7 +996,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | members › table › CellId | `standalone` | `table-cell-id` |
 | members › table › CellTime | `standalone` | `table-cell-time` |
 | members › table › CellTags | `standalone` | `table-cell-tags` |
-| members › table › CellActions | `standalone` | `table-cell-actions` |
+| members › table | `CellActions` | (removed) |
 | members › table › Search | `standalone` | `table-search` |
 | members › table › Filter | `standalone` | `table-filter` |
 | members › table › Export | `standalone` | `table-export-button` |
@@ -2164,7 +2165,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 |  | `data-table__body` | `table-body` |
 |  | `data-table__caption` | `table-caption` |
 |  | `data-table__cell` | `table-cell` |
-|  | `data-table__cell-actions` | `table-cell-actions` |
+|  | `data-table__cell-actions` | `resource-actions` |
 |  | `data-table__cell-id` | `table-cell-id` |
 |  | `data-table__cell-link` | `table-cell-link` |
 |  | `data-table__cell-status` | `table-cell-status` |

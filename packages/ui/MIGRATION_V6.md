@@ -1423,10 +1423,11 @@ takes `data` + `columns` moved to `DataTable`:
   codemod rewrites the tags and `h()` calls, adds the imports and drops a `Table` import nothing
   uses any more:
 
-  | v5                                                                                                            | v6                                                                                                                                          |
-  | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `Table.CellStatus`, `Table.CellLink`, `Table.CellId`, `Table.CellTime`, `Table.CellTags`, `Table.CellActions` | `TableCellStatus` (`@aziontech/ui/table-cell-status`), `TableCellLink`, `TableCellId`, `TableCellTime`, `TableCellTags`, `TableCellActions` |
-  | `Table.Search`, `Table.Filter`, `Table.Export`, `Table.RefreshButton`, `Table.LiveButton`                     | `TableSearch` (`@aziontech/ui/table-search`), `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`                   |
+  | v5                                                                                        | v6                                                                                                                                                                        |
+  | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `Table.CellStatus`, `Table.CellLink`, `Table.CellId`, `Table.CellTime`, `Table.CellTags`  | `TableCellStatus` (`@aziontech/ui/table-cell-status`), `TableCellLink`, `TableCellId`, `TableCellTime`, `TableCellTags`                                                   |
+  | `Table.CellActions`                                                                       | `ResourceActions` (`@aziontech/ui/resource-actions`), by hand: pass the row's `name` and its actions as `items`; compose `DropdownMenu` for checkable items or a sub-menu |
+  | `Table.Search`, `Table.Filter`, `Table.Export`, `Table.RefreshButton`, `Table.LiveButton` | `TableSearch` (`@aziontech/ui/table-search`), `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`                                                 |
 
 ### The table engine is TanStack Table 9
 

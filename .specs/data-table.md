@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 9cdf48161cbe13dfad2b233bed6d596b4286e3b5c683aa1faeeb9c2c98f40487
+checksum: ddf9c2de026ef2160f0cb5794a1733cba0488dc1c73d2bb50944819b8772863a
 created: 2026-11-15
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 ---
 
 # DataTable — Component Spec

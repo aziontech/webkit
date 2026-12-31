@@ -1537,10 +1537,6 @@ export const ptBR: Messages = {
   tableRefreshButton: {
     label: 'Atualizar'
   },
-  tableCellActions: {
-    label: 'Ações da linha',
-    labelFor: 'Ações de {name}'
-  },
   tableCellId: {
     copy: 'Copiar ID',
     copyResource: 'Copiar ID de {resource}'

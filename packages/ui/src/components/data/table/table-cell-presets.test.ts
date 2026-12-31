@@ -8,7 +8,6 @@ import CellPresets from '../../../../examples/table/cell-presets.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
-import TableCellActions from './table-cell-actions/table-cell-actions.vue'
 import TableCellCategory from './table-cell-category/table-cell-category.vue'
 import TableCellId from './table-cell-id/table-cell-id.vue'
 import TableCellLink from './table-cell-link/table-cell-link.vue'
@@ -492,25 +491,7 @@ describe('Table', () => {
       }
     })
 
-    it('CellActions names the trigger after the row and emits select', async () => {
-      const selected: unknown[] = []
-      const Host = defineComponent({
-        render: () =>
-          h(
-            TableCellActions,
-            {
-              name: 'storefront',
-              onSelect: (_event: Event, value: unknown) => selected.push(value)
-            },
-            { default: () => [] }
-          )
-      })
-      const view = render(Host)
-      expect(view.getByRole('button', { name: 'Actions for storefront' })).toBeTruthy()
-      expect(selected).toEqual([])
-    })
-
-    it('CellActions selects an option from the example', async () => {
+    it('the example row menu is named after its row and lists the actions', async () => {
       const view = render(CellPresets)
       await fireEvent.click(view.getByRole('button', { name: 'Actions for storefront' }))
       await waitFor(() => expect(document.body.querySelector('[role="menu"]')).not.toBeNull())

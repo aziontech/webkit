@@ -1535,10 +1535,6 @@ export const es: Messages = {
   tableRefreshButton: {
     label: 'Actualizar'
   },
-  tableCellActions: {
-    label: 'Acciones de la fila',
-    labelFor: 'Acciones de {name}'
-  },
   tableCellId: {
     copy: 'Copiar ID',
     copyResource: 'Copiar ID de {resource}'

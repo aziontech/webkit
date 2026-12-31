@@ -910,10 +910,6 @@
       "types": "./types/components/data/table/table-cell-tags/table-cell-tags.vue.d.ts",
       "default": "./src/components/data/table/table-cell-tags/table-cell-tags.vue"
     },
-    "./table-cell-actions": {
-      "types": "./types/components/data/table/table-cell-actions/table-cell-actions.vue.d.ts",
-      "default": "./src/components/data/table/table-cell-actions/table-cell-actions.vue"
-    },
     "./table-sort-button": {
       "types": "./types/components/data/table/table-sort-button/table-sort-button.vue.d.ts",
       "default": "./src/components/data/table/table-sort-button/table-sort-button.vue"
@@ -3492,9 +3488,6 @@
       ],
       "table-cell-tags": [
         "./types/components/data/table/table-cell-tags/table-cell-tags.vue.d.ts"
-      ],
-      "table-cell-actions": [
-        "./types/components/data/table/table-cell-actions/table-cell-actions.vue.d.ts"
       ],
       "table-sort-button": [
         "./types/components/data/table/table-sort-button/table-sort-button.vue.d.ts"

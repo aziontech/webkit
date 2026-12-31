@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 72a74d151d72a0b39dc5dcb89f7f3b21d616d12cbbf2aa26db736dcc4660d036
+checksum: 9b38c010d3ccb35861b52d2ffd85d6e3d7ac37e5fa00933f20f8869b10ad0a11
 created: 2026-12-31
 last_updated: 2026-12-31
 ---
@@ -27,7 +27,6 @@ The … menu of one resource (a zone, a connector, a deployment, a list), the sa
 
 - A page with tabs: pass the actions to the `menu` of `page-tabs`, which draws this menu at the end of the tabs line.
 - A menu with checkable items, sub-menus, a search or a label on every group: compose `dropdown-menu`.
-- A row whose menu holds content the item data cannot carry (a checkable item, a sub-menu): use `Table.CellActions` of `table`.
 - One default action with alternatives: use `split-button`.
 - A chart's options or a conversation's actions: compose `dropdown-menu`; they are not resources.
 
@@ -35,7 +34,7 @@ The … menu of one resource (a zone, a connector, a deployment, a list), the sa
 
 - `dropdown-menu`: the menu it draws, with the same item data.
 - `page-tabs`: draws this menu for a resource with tabs.
-- `table`: `Table.CellActions` is the row menu composed by hand, for content the item data cannot carry.
+- `data-table`: draws this menu in its `action` column, through the `#cell-actions` slot.
 - `confirm-dialog`: what a destructive action opens before anything is removed.
 
 ## Best practices

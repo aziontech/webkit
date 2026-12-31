@@ -1,8 +1,7 @@
 <script setup>
   import ConfigProvider from '@aziontech/ui/config-provider'
   import DataTable from '@aziontech/ui/data-table'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
@@ -62,6 +61,12 @@
     { accessorKey: 'tags', header: 'Tags', grow: 2 },
     { accessorKey: 'updatedAt', header: 'Last modified', minWidth: 160 },
     { id: 'actions', type: 'action', hideable: false }
+  ]
+
+  const actions = [
+    { value: 'edit', label: 'Edit' },
+    { value: 'clone', label: 'Clone' },
+    { value: 'delete', label: 'Delete', severity: 'danger' }
   ]
 
   const onAction = (_event, _value, _row) => {}
@@ -135,28 +140,11 @@
         <span class="sr-only">Actions</span>
       </template>
       <template #cell-actions="{ row }">
-        <TableCellActions
+        <ResourceActions
           :name="row.name"
+          :items="actions"
           @select="(event, value) => onAction(event, value, row)"
-        >
-          <DropdownMenu.Group>
-            <DropdownMenu.Item
-              value="edit"
-              label="Edit"
-            />
-            <DropdownMenu.Item
-              value="clone"
-              label="Clone"
-            />
-          </DropdownMenu.Group>
-          <DropdownMenu.Group>
-            <DropdownMenu.Item
-              value="delete"
-              label="Delete"
-              severity="danger"
-            />
-          </DropdownMenu.Group>
-        </TableCellActions>
+        />
       </template>
     </DataTable>
   </ConfigProvider>
