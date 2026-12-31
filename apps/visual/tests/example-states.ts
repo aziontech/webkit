@@ -31,6 +31,7 @@ export const STATE_SHOTS: StateShot[] = [
   { dir: 'copy-button', target: id('icon-button'), states: BOTH },
   { dir: 'copy-prompt-button', target: id('copy-prompt-button'), states: BOTH },
   { dir: 'highlight-button', target: id('highlight-button'), states: BOTH },
+  { dir: 'resource-actions', target: id('resource-actions__trigger'), states: ALL },
   { dir: 'search-trigger', target: id('search-trigger'), states: BOTH },
   { dir: 'split-button', target: id('split-button__more'), states: ALL },
   { dir: 'toggle-group', target: id('toggle-group__option'), nth: 1, states: BOTH },

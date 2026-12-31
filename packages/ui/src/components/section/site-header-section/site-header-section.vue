@@ -257,7 +257,7 @@
           :aria-label="t('siteHeaderSection.open')"
           aria-haspopup="dialog"
           :aria-expanded="navOpen ? 'true' : 'false'"
-          class="shrink-0 @min-[78rem]/site-header:hidden"
+          class="shrink-0 @min-[74rem]/site-header:hidden"
           @click="navOpen = true"
         />
         <AppHeaderBrand>
@@ -285,13 +285,13 @@
         </AppHeaderBrand>
       </AppHeaderStart>
 
-      <AppHeaderCenter class="justify-start! @max-[78rem]/site-header:hidden">
+      <AppHeaderCenter class="justify-start! @max-[74rem]/site-header:hidden">
         <NavigationMenu
           :aria-label="t('siteHeaderSection.navigation')"
           class="min-w-0"
         >
           <NavigationMenuList
-            class="hidden items-center gap-(--spacing-2xs) @min-[78rem]/site-header:flex"
+            class="hidden items-center gap-(--spacing-2xs) @min-[74rem]/site-header:flex"
           >
             <NavigationMenuItem
               v-for="menu in menus"
@@ -370,7 +370,7 @@
         />
         <div
           v-if="contact"
-          class="hidden @min-[78rem]/site-header:flex"
+          class="hidden @min-[74rem]/site-header:flex"
         >
           <Button
             :label="contact.label"

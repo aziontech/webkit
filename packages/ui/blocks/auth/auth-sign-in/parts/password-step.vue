@@ -45,13 +45,11 @@
         @update:model-value="error = ''"
       />
 
-      <span class="relative text-body-sm pointer-coarse:pt-(--spacing-2xs)">
+      <span class="text-body-sm pointer-coarse:pt-(--spacing-2xs)">
         <Button
           type="button"
           :label="copy.forgotPassword"
           variant="link"
-          inline
-          class="after:absolute after:inset-x-0 after:-inset-y-0.5 pointer-coarse:after:-top-(--spacing-2xs) pointer-coarse:after:-bottom-(--spacing-md)"
           @click="(event: MouseEvent) => emit('forgot-password', event)"
         />
       </span>
