@@ -266,7 +266,8 @@ export function probeAudit(rules: string[]): AuditHit[] | null {
     while (
       block &&
       block !== document.body &&
-      (getComputedStyle(block).display === 'inline' || block.matches('[data-slot^="hover-card"]'))
+      (getComputedStyle(block).display === 'inline' ||
+        block.matches('[data-slot^="hover-card"], [data-slot="citation"]'))
     )
       block = block.parentElement
     return (

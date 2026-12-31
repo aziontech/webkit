@@ -925,7 +925,11 @@
       "tap-target-touch|button[data-testid=\"property-filter__add-group\"] \"Add group\"",
       "tap-target-touch|button[data-testid=\"property-filter__group-operation__option\"][role=radio] \"Match any\"",
       "tap-target-touch|button[data-testid=\"property-filter__token__remove\"] \"Remove Region = us-east\"",
-      "tap-target-touch|button[data-testid=\"property-filter__token__remove\"] \"Remove Status = Active\""
+      "tap-target-touch|button[data-testid=\"property-filter__token__remove\"] \"Remove Status = Active\"",
+      "tap-target-touch|button[data-testid=\"table-sort-button\"] \"\""
+    ],
+    "/frame/example/property-filter/with-collection @phone": [
+      "tap-target-touch|button[data-testid=\"table-sort-button\"] \"\""
     ],
     "/frame/example/response-branches/default @phone": [
       "tap-target-touch|button[data-testid=\"response-branches__previous\"] \"Previous version\""
@@ -970,6 +974,9 @@
     ],
     "/frame/example/trace/zoom @desktop": [
       "tap-target|span[data-testid=\"trace__thumb\"][role=slider] \"Zoom start\""
+    ],
+    "/frame/example/trace/zoom @phone": [
+      "tap-target-touch|span[data-testid=\"trace__thumb\"][role=slider] \"Zoom start\""
     ],
     "/frame/example/tutorial-panel/completed @phone": [
       "tap-target-touch|a[data-testid=\"link\"] \"Tell us how this tutorial went (opens in\""
