@@ -9,6 +9,9 @@ Per block, the endpoint behind each prop and event and the field each value come
 review found them. The public guidelines hold none of this: they document the block's own data
 contract and what the page shows when a value is missing. Nothing here is confirmed: check each row
 against the pinned contract before wiring it, and move the confirmed ones to the console's adapters.
+The public v6 specification, read on 2026-12-31, has paths for environments, CRLs, connectors, custom
+pages and the rename of an object, which the rows below call not pinned:
+[`API_REQUESTS_PAGES.md`](./API_REQUESTS_PAGES.md) says what each page gets from it.
 
 ### `create/create-page`
 
@@ -135,7 +138,7 @@ Not pinned yet: the console review names no environment path in the v6 contract,
 | `domains` | not pinned yet | Query the domains filtered by environment, or by the workload's routes to it. |
 | `save`, `delete` | not pinned yet | Send `values` as one update; send the delete by ID. |
 
-The API has no environment path and no environment filter on deployments and domains yet; the page keeps every band.
+The API has no environment filter on deployments and no list of domains; the page keeps every band.
 
 ### `edit/edit-resource`
 
@@ -355,4 +358,4 @@ Not pinned yet: the console review names no CRL path in the v6 contract, so no r
 | `issuer`, `lastUpdate`, `nextUpdate`, `revokedCount`, `number`, `revoked` | not pinned yet | Read them from the stored PEM with `parsePemRevocationList`; never drop the columns. |
 | `usedBy` | not pinned yet | Compute it from the workloads whose mutual TLS names the list; keep the column and the consequence sentence. |
 
-The drawer checks the name only against the rows it has loaded, and the issuer by its common name: the API must still refuse a duplicate name and verify the full issuer and signature. In server mode the Status filter is left out and the Status cell is computed from `nextUpdate` on each render. The API has no CRL path, no entries list and no reverse reference to workloads yet; the screen keeps every column and check.
+The drawer checks the name only against the rows it has loaded, and the issuer by its common name: the API must still refuse a duplicate name and verify the full issuer and signature. In server mode the Status filter is left out and the Status cell is computed from `nextUpdate` on each render. The API has no entries list and no reverse reference to workloads yet; the screen keeps every column and check.
