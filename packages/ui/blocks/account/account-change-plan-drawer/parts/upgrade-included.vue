@@ -41,7 +41,7 @@
         <PlanFeatureList :items="includedFeatures" />
       </div>
     </div>
-    <div class="flex flex-col gap-(--spacing-xs)">
+    <div class="flex flex-col gap-(--spacing-xs) pointer-coarse:gap-(--spacing-md)">
       <Separator />
       <div
         v-for="link in pricingLinks"

@@ -113,7 +113,7 @@
               :icon="categoryIconOf(event.category)"
             >
               <div
-                class="flex min-w-0 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
+                class="flex min-w-0 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs) pointer-coarse:pt-(--spacing-md)"
               >
                 <span class="text-body-xs text-(--text-muted)">{{ event.category }}</span>
                 <span class="flex min-w-0 items-center gap-(--spacing-2xs)">

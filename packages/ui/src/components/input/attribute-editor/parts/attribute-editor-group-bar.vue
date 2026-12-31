@@ -19,7 +19,7 @@
 
 <template>
   <div
-    class="flex items-center gap-(--spacing-2xs)"
+    class="flex items-center gap-(--spacing-2xs) pointer-coarse:my-(--spacing-2xs) pointer-coarse:gap-(--spacing-md)"
     :data-testid="`${testId}__group-reorder`"
   >
     <IconButton

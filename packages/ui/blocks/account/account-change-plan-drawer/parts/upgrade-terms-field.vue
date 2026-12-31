@@ -43,20 +43,22 @@
     />
     <Field.Content>
       <Field.Label :for="ids.terms">
-        {{ copy.termsAccept }}
-        <Link
-          href="https://example.com/terms"
-          target="_blank"
-          inline
-          >{{ copy.termsOfService }}</Link
-        >
-        {{ copy.termsAnd }}
-        <Link
-          href="https://example.com/privacy"
-          target="_blank"
-          inline
-          >{{ copy.privacyPolicy }}</Link
-        >
+        <span>
+          {{ copy.termsAccept }}
+          <Link
+            href="https://example.com/terms"
+            target="_blank"
+            inline
+            >{{ copy.termsOfService }}</Link
+          >
+          {{ copy.termsAnd }}
+          <Link
+            href="https://example.com/privacy"
+            target="_blank"
+            inline
+            >{{ copy.privacyPolicy }}</Link
+          >
+        </span>
       </Field.Label>
       <Field.Description v-if="termsError">{{ termsError }}</Field.Description>
     </Field.Content>

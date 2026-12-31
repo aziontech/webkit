@@ -76,7 +76,8 @@
     'data-[resizing]:before:bg-(--ring-color) data-[state=open]:before:bg-(--ring-color)'
 
   const BUTTON_CLASS =
-    'absolute inset-y-0 end-[calc(-0.75rem*var(--table-resize-reach))] z-20 flex w-[calc(0.75rem*(1+var(--table-resize-reach)))] shrink-0 ' +
+    'absolute inset-y-0 end-[calc(-0.75rem*var(--table-resize-reach))] z-20 flex w-6 shrink-0 ' +
+    'group-data-[row-end]/head:group-data-[align=end]/head:w-3 @max-sm/table:group-data-[narrow-row-end]/head:group-data-[align=end]/head:w-3 ' +
     'items-center justify-center bg-transparent text-(--text-muted) focus-ring-inset ' +
     'pointer-coarse:static pointer-coarse:size-(--height-control-sm) pointer-coarse:rounded-(--shape-button) ' +
     '[--table-resize-reach:1] group-data-[row-end]/head:[--table-resize-reach:0] @max-sm/table:group-data-[narrow-row-end]/head:[--table-resize-reach:0] ' +

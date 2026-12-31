@@ -74,7 +74,7 @@
       <p>{{ t('tutorialPanel.stepElsewhere') }}</p>
       <div
         v-if="openable"
-        class="flex"
+        class="flex pointer-coarse:mb-(--spacing-xs)"
       >
         <Button
           :label="t('tutorialPanel.stepOpen')"
