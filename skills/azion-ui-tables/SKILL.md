@@ -2,7 +2,7 @@
 name: azion-ui-tables
 description: Data tables on @aziontech/ui. Use when you build or review a table, a resource index or any DataTable with cell slots, or when someone asks how to lay out a cell, which toolbar controls to use, why the table overflows the page or why a copy button is misaligned. Covers which table to use, page scroll or internal scroll, the column model and widths, the toolbar, refresh, virtual, stacked and reorderable rows, and one recipe per cell (name, link, domain, ID, status, category, tags, time, actions).
 status: active
-last_updated: 2026-12-27
+last_updated: 2026-12-31
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-tokens, ui-verify]
 ---
@@ -18,7 +18,7 @@ enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-t
 - On a list page the page scrolls and the controls sit above the card; in a full-height workspace or a
   panel the body scrolls inside the table and the toolbar sits in it.
 - Every recurring cell has one recipe: `TableCellLink`, `TableCellId`, `TableCellTime`,
-  `TableCellStatus`, `TableCellActions`.
+  `TableCellStatus`, `ResourceActions`.
 
 ## Purpose
 
@@ -101,7 +101,7 @@ Find `DataTable`, `Table` and their parts through the `azion-ui` MCP (`suggest_c
 | When it changed, and who | `TableCellTime`, `author` only without a `Last Editor` column |
 | More values of the same kind | `OverflowCount` |
 | No value yet, and an action fixes it | `Button variant="link"` that emits an event |
-| The actions of the row | `TableCellActions` with `name` |
+| The actions of the row | `ResourceActions` with `name` and `items` |
 
 ## Read next
 

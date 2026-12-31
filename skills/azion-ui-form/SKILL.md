@@ -2,7 +2,7 @@
 name: azion-ui-form
 description: Accessible forms on @aziontech/ui, and which control each kind of value takes (a date or date and time is DatePicker, a range DateRangePicker, a number NumberInput, a phone PhoneInput, a secret PasswordInput, another resource a searchable picker; never a text Input that asks for a format or an ID). Use for any field, even one, and for any create, edit or settings form. Covers the control table, an API schema turned into controls, the Field wrapper and labels, fieldset and legend, settings rows, the form types (drawer, create-in-place drawer, dialog, settings, cards with their own save) with one spacing scale, validation on submit only with the error on the field, the save bar, server rejections and unsaved changes. Long detail is in references/, one file per task. The companion to /azion-ui-ux-heuristics (states) and /azion-ui-states (locking and toasts).
 status: active
-last_updated: 2026-12-27
+last_updated: 2026-12-31
 scope: general
 enforced_by: [azion-ui-accessibility, azion-ui-component-states, ui-verify]
 ---

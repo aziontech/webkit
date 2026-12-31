@@ -2,7 +2,7 @@
 
 Render each column with `#cell-<accessorKey>` (`#cell-actions` for the action column). The recurring
 cells are **presets** (`TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTags`,
-`TableCellTime`, `TableCellActions`), each imported from its own entry
+`TableCellTime`, `ResourceActions`), each imported from its own entry
 (`@aziontech/ui/table-cell-<name>`, not attached to the `Table` compound): use them instead of re-typing the markup, so a cell type looks
 identical across every table. `examples/table/cell-presets.vue` shows all of them in one table.
 
@@ -201,38 +201,30 @@ the end edge, named after what it copies (`resource="workload"` → `Copy worklo
 </template>
 ```
 
-## Actions — `TableCellActions`
+## Actions — `ResourceActions`
 
-The trailing `type: 'action'` column renders `TableCellActions`: an outlined ellipsis trigger named
-`Actions for <row name>` (so a screen reader's button list tells the rows apart) opening a
-`DropdownMenu`. Destructive options go in their own last `DropdownMenu.Group`. Give the column a
-visually hidden header (`#header-actions` → `<span class="sr-only">Actions</span>`).
+The trailing `type: 'action'` column renders `ResourceActions` (`@aziontech/ui/resource-actions`): an
+outlined ellipsis trigger named `Actions for <row name>` (so a screen reader's button list tells the
+rows apart) opening the menu of `items`. An item with `severity: 'danger'` moves to its own last group.
+A row whose requests appear in Real-Time Events passes `events-href`, and View in Events ends the
+everyday actions. Give the column a visually hidden header (`#header-actions` →
+`<span class="sr-only">Actions</span>`).
 
 ```vue list-page.vue
 <template #cell-actions="{ row }">
-  <TableCellActions
+  <ResourceActions
     :name="row.name"
+    :items="[
+      { value: 'edit', label: 'Edit' },
+      { value: 'clone', label: 'Clone' },
+      { value: 'delete', label: 'Delete', severity: 'danger' }
+    ]"
     @select="(event, value) => onRowAction(event, value, row)"
-  >
-    <DropdownMenu.Group>
-      <DropdownMenu.Item
-        value="edit"
-        label="Edit"
-      />
-      <DropdownMenu.Item
-        value="clone"
-        label="Clone"
-      />
-    </DropdownMenu.Group>
-    <DropdownMenu.Group>
-      <DropdownMenu.Item
-        value="delete"
-        label="Delete"
-      />
-    </DropdownMenu.Group>
-  </TableCellActions>
+  />
 </template>
 ```
+
+`TableCellActions` stays for a menu the item data cannot carry, such as a checkable item.
 
 `@select` follows the Azion UI event contract `(event, value)`. Any interactive control in a
 **non-action** cell of a row-clickable table needs `@click.stop`; the presets already stop theirs.

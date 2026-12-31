@@ -2,7 +2,7 @@
 name: azion-ui-lists
 description: The list page on @aziontech/ui, the one shape every resource index takes. Use when you build or review an index, a list, a card view or an "all X" page, add filtering to a table, or when filters differ between pages, the table jumps to an empty page after filtering, or search and filters fight. Covers the page skeleton, useCollection in client and server mode, which columns become filter properties, empty against no-match, the state in the URL, saved preferences, and selection with bulk actions.
 status: active
-last_updated: 2026-12-27
+last_updated: 2026-12-31
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-styling, ui-verify, review]
 ---
@@ -115,9 +115,9 @@ rows, the card is as tall as its rows.
 - **A refresh or a failed fetch keeps the rows** already on screen.
 - A list whose state matters after a reload or a shared link sets **`url: true`**; a list with
   preferences sets a **`storageKey`** unique to that list.
-- **The actions menu of a row, a card or an item opens from an outlined ellipsis**: `IconButton`
-  `icon="az az-ellipsis"` `variant="outline"` `size="small"`, named after its subject (`Actions for
-  edge-app`, `OpenAI key options`), the way `TableCellActions` draws it in a table. A ghost ellipsis
+- **The actions menu of a row, a card or an item opens from an outlined ellipsis**:
+  `ResourceActions`, with the actions in `items` and named after its subject (`name="edge-app"` reads
+  `Actions for edge-app`), the same in a table, a list and a page header. A ghost ellipsis
   only sits inside a group of ghost icon buttons (a chat header, a message toolbar), where the group
   keeps one look.
 

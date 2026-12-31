@@ -46,9 +46,9 @@ every list.
 
 | Part | Always |
 | --- | --- |
-| Where | the … menu. On a page with tabs, the `menu` of `PageTabs` with every action of the resource: it ends the tabs line, the same on every tab and on a phone, so no tab draws a second one and no item repeats a tab. On a page without tabs, the actions menu of the summary card, or an outlined medium … `IconButton` as the last heading action, at the end of the row on a phone too. In a list, the row menu |
+| Where | the … menu. On a page with tabs, the `menu` of `PageTabs` with every action of the resource: it ends the tabs line, the same on every tab and on a phone, so no tab draws a second one and no item repeats a tab. On a page without tabs, `ResourceActions` at `size="medium"` in the summary card, or as the last heading action, at the end of the row on a phone too. In a list, `ResourceActions` with the row's `name` |
 | Place in the menu | the last everyday item, right before the destructive group |
-| Item | `value: 'events'`, icon `az az-real-time-events`, label `View in Events`, a link (`href`), not an event |
+| Item | `ResourceActions` adds it from `events-href`, in its place; in the `menu` of `PageTabs` it is written: `value: 'events'`, icon `az az-real-time-events`, label `View in Events`, a link (`href`), not an event |
 | Opens | Events filtered to that resource, over the last 15 minutes (`?workload=storefront&period=15m`) |
 
 Metrics is a view of many resources and has no … menu: it keeps `View in Events` as a button beside

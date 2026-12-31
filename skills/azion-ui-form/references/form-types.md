@@ -217,13 +217,12 @@ resource name as `confirmation-phrase`: the dialog shows the name in a `CopyText
 one click, renders the field, and keeps the destructive action disabled until the text matches:
 error prevention, not a toast.
 
-The dialog stays open while the request runs and closes only when it succeeds. A failure replaces the
-warning with a danger `Alert` that says why, inside the open dialog (`edit/edit-delete-dialog`, variant
-`Error`).
+Bind the request: `loading` while it runs and `error` with why it was refused. The dialog stays open
+while `loading`, closes itself when it ends with no `error`, and shows the `error` in place of the
+`warning` so the person can try again (`edit/edit-delete-dialog`, variant `Error`).
 
 ```vue delete-application-dialog.vue
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { ref } from 'vue'
@@ -239,7 +238,6 @@ warning with a danger `Alert` that says why, inside the open dialog (`edit/edit-
     error.value = ''
     try {
       await props.deleteApplication()
-      open.value = false
     } catch {
       error.value = 'Could not delete acme-store. Try again.'
     } finally {
@@ -255,7 +253,9 @@ warning with a danger `Alert` that says why, inside the open dialog (`edit/edit-
     size="medium"
     confirm-label="Delete application"
     confirmation-phrase="acme-store"
+    warning="Once confirmed, this action can't be reversed."
     :loading="deleting"
+    :error="error"
     @confirm="remove"
   >
     <template #trigger>
@@ -265,15 +265,9 @@ warning with a danger `Alert` that says why, inside the open dialog (`edit/edit-
         size="medium"
       />
     </template>
-    <div class="flex flex-col gap-(--spacing-md)">
-      <Alert
-        :severity="error ? 'danger' : 'warning'"
-        :label="error || `Once confirmed, this action can't be reversed.`"
-      />
-      <p class="m-0 text-body-sm text-(--text-muted)">
-        The application will be deleted, along with all associated settings or instances.
-      </p>
-    </div>
+    <p class="m-0 text-body-sm text-(--text-muted)">
+      The application will be deleted, along with all associated settings or instances.
+    </p>
   </ConfirmDialog>
 </template>
 ```
