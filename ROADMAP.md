@@ -501,7 +501,7 @@ the `azion-ai-toolkit` pull request.
 | L.1 | Repository security and launch settings | Owner (repo admin), runbook step 1: private vulnerability reporting, Dependabot, SARIF upload, required checks (the pull request stage of TST-1), the `npm` environment, `v*` tags |
 | L.2 | Secrets, npm scope rights and Security Office sign-off | Owner, runbook steps 2 and 3: `AZION_PERSONAL_TOKEN`, trusted publishing and the new `@aziontech/ui-mcp` name; the Security Office part is resolved (2.10) |
 | L.3 | Bring the branch up to date with `main`, CI green | Engineering, runbook step 7: `main` is at 5.14.0, so `last-release-sha` moves too; then baselines and a green Governance Gate and OSSF Scorecard |
-| L.8 | Preview components and blocks: review each of the 40 components and 40 blocks and take it out of preview. 6.0 does not launch with a preview part (A10-GA-1) | Gabriel Lisboa, before L.4 (extends F12-OC-1 and M2.11 item 0.7), runbook step 6 |
+| L.8 | Preview components and blocks: review each of the 42 components and 41 blocks and take it out of preview. 6.0 does not launch with a preview part (A10-GA-1) | Gabriel Lisboa, before L.4 (extends F12-OC-1 and M2.11 item 0.7), runbook step 6 |
 | L.4 | Approve and squash-merge #1170 as `feat(ui)!: Azion UI 6.0` | Owner, runbook steps 8 and 9: the last step before the merge is the full cross-browser and visual run on the final head; the body carries the `Budget-raise:` lines |
 | L.5 | Release PR and first publish of UI, Theme, Icons and ui-mcp, all 6.0.0 | Owner, runbook step 10; cannot be undone |
 | L.6 | Docs site, demos and fonts online; verify as a new user | Runbook steps 11 and 12: `init`, the MCP server, `doctor`, the AI build test on the published packages; `design.azion.com` by the owner later (2.5) |
@@ -1399,7 +1399,6 @@ The batch is on `feat/webkit-ai-ready` and live as `v5-20261217023133`. These wa
 | 2 | Size raises of the batch: about 70 overlay entries at about +3 KB gzip each (the top layer), about 40 others (largest `steps-list-section` 4.6 → 9.55 KB); each named in `size-budgets-v6.md` | Owner question |
 | 3 | `scrollbar-gutter: stable` sits on the docs pages only (`html:not([data-frame])`), not in the theme as OD-1216-6 said: in the theme it left a blank strip in example frames and console shells. `usePageScrollLock` still keeps modals from shifting the page | Owner question |
 | 4 | Events explorer default columns drop Remote address, so every shown column fits at 1280 px; it stays one click away in the fields panel | Owner question |
-| 5 | `performance-menus` Command 1k passes alone with about 7% margin and fails under load: keep it in `KNOWN_FAILURES.md` as load-only | Owner question |
 
 ## Role prompts follow-ups (2026-12-17)
 
@@ -1471,6 +1470,7 @@ component pages): twelve sources were tightened to fit, each checked against the
 | 7 | A legal reading of the accessibility statement, which is live with `accessibility@azion.com` and 10 business days (A11-WCAG-2) | Rafael Umann |
 | 8 | `PageTabs` takes an `eventsHref`, so five pages stop writing View in Events by hand (A12-EVENTS-1) | An agent |
 | 9 | Make the Governance Gate required on the `ai` branch once pillow has a fixed version; until then it is red for every pull request | Rafael Umann |
+| 10 | Split the agent page of the releases (`llms/releases.md`) per version: it is at 19,828 of its 20,000 characters, so the next notes do not fit | An agent |
 
 ## How to keep it current
 
