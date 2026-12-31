@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, defineAsyncComponent, ref, watch } from 'vue'
 
+  import { useHasListener } from '../../../../composables/use-has-listener'
   import Checkbox from '../../../input/checkbox/checkbox.vue'
   import ScrollArea from '../../../layout/scroll-area/scroll-area.vue'
   import { useFrozenEndCue } from '../../table/composables/use-frozen-end-cue'
@@ -19,6 +20,7 @@
     () => import('../../table/parts/table-truncated-hint.vue')
   )
 
+  const rootListens = useHasListener({ parent: true })
   const { view, loadMore } = useDataTableContext()
   const {
     testId,
@@ -183,6 +185,7 @@
     <TableTruncatedHint
       :test-id="testId"
       :table="getTableEl"
+      :row-tap="rootListens('rowClick') || props.selectOnRowClick"
     />
   </div>
 </template>

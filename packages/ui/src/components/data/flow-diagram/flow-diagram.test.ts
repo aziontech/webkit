@@ -132,6 +132,50 @@ describe('FlowDiagram', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('never cuts the value of a field: a copyable one scrolls on one line, any other wraps', async () => {
+    const long = 'service-01-with-a-very-long-generated-name.preview.eu-west.example.com'
+    const { container } = render(FlowDiagramRoot, {
+      props: {
+        nodes: [
+          {
+            id: 'a',
+            title: 'Service',
+            eyebrow: 'Project',
+            fields: [
+              { label: 'Domain', value: long, copyable: true },
+              { label: 'Site', value: long, copyable: true, href: `https://${long}` },
+              { label: 'Host', value: long }
+            ]
+          }
+        ],
+        openKeys: ['a'],
+        ariaLabel: 'Project'
+      },
+      attrs: { style: 'width: 300px' }
+    })
+    await waitFor(() => expect(cards(container).length).toBe(1))
+    const details = within(
+      container.querySelector('[data-testid="flow-diagram__node-details"]') as HTMLElement
+    )
+    const [domain, site, host] = details.getAllByText(long) as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement
+    ]
+    const scroller = (el: HTMLElement | null): boolean =>
+      Boolean(el) && (el!.scrollWidth > el!.clientWidth + 1 || scroller(el!.parentElement))
+    const lines = (el: HTMLElement) => Math.round(el.getBoundingClientRect().height / 16)
+    for (const line of [domain, site]) {
+      expect(scroller(line)).toBe(true)
+      expect(lines(line)).toBe(1)
+    }
+    expect(lines(host)).toBeGreaterThan(1)
+    expect(host.scrollWidth).toBeLessThanOrEqual(host.clientWidth + 1)
+    expect(getComputedStyle(host).textOverflow).toBe('clip')
+    expect(details.getAllByRole('button', { name: /^Copy Project (Domain|Site)$/ })).toHaveLength(2)
+    await expectNoA11yViolations(container)
+  })
+
   it('opens details through openKeys', async () => {
     const user = userEvent.setup()
     const { container } = render(Default)

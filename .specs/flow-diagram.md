@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 24
 template: 2
-checksum: d1ee5812a2fc24b9354dc7e87a90bfaf380a8e7cbaf784ad3ac030bef85a39f1
+checksum: b3aa8c8bc3138b671869558e22d013e7b5c308acdc194df85a46606a1ae1adb8
 created: 2026-06-25
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 ---
 
 # FlowDiagram — Component Spec
@@ -133,6 +133,7 @@ The bind events live on the `flow-diagram-bind` companion.
 ## States
 
 - Untitled node (data mode): a node with no `title` shows its `eyebrow`, or else its `id`, as the title, so its select button or link always has a name; an unbound bindable node keeps the dash.
+- Details fields: a field's value is never cut. A `copyable` one keeps one line that scrolls sideways beside its copy button ([CopyText](./copy-text.md) without its box); any other wraps inside the card.
 - List: `data-orientation`, `data-direction` (`row` or `column`, the layout in use), `data-align`, `data-uniform`, `data-labelled` (wider gap for edge labels), `data-stacked` (rail drawn, ports hidden), `data-show-ports` (while `showPorts` is on; without it no port is drawn).
 - Node: `data-disabled`, `data-dashed`, `data-terminal`, `data-node-key`, `data-entry` / `data-exit` (ports show only where a connector attaches).
 - Data mode (`flow-diagram-map` part): the list's `data-orientation`, `data-labelled` and `data-align`, with `data-row` (graph drawn) or `data-stacked` (list). A data node (`data-map-id`, `data-slot="flow-diagram-node"`) carries `data-severity` (danger and warning tint the border), `data-selected` (accent outline), `data-faded`, `data-disabled`, `data-dashed` and `data-state="open|closed"` for its details; an unbound bindable node (`Not bound`) and a pending bind are dashed. An Azion node draws its icon on an orange tile (`flow-diagram-azion-tile`); `badge` is a primary `Tag`. A group (`flow-diagram-frame`, `data-state="open|closed"`, `data-type`, `data-dashed`) closes to its resource count and worst status. Edges carry `data-severity` (connector in `--<severity>-mark`, default `--accent`), `data-active`, `data-faded`, and a dash array when `dashed`; a `step` draws an orange numbered badge on the edge label.

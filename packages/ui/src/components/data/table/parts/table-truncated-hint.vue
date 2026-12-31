@@ -8,6 +8,8 @@
   const props = defineProps<{
     testId: string
     table: () => HTMLElement | null
+    /** A tap on a row already acts on it, so only a press and hold shows the text. */
+    rowTap?: boolean
   }>()
 
   const TooltipContent = defineAsyncComponent(
@@ -15,8 +17,11 @@
   )
 
   const OPEN_DELAY_MS = 200
+  const HOLD_MS = 500
   const CUT_OFF_SELECTOR = '.truncate, .line-clamp-2'
   const OWN_TOOLTIP_SELECTOR = '[data-slot="tooltip"]:not([data-disabled])'
+  const TAP_OWNER_SELECTOR =
+    'a, button, input, select, label, summary, [role="button"], [role="link"]'
 
   const anchorEl = ref<HTMLElement | null>(null)
   const text = ref<string>('')
@@ -39,9 +44,8 @@
     return el
   }
 
-  const onPointerover = (event: PointerEvent) => {
-    if (event.pointerType === 'touch') return
-    const el = cutOffTarget(event.target)
+  const openOn = (target: EventTarget | null, wait: number) => {
+    const el = cutOffTarget(target)
     if (!el || (el === anchorEl.value && open.value)) return
     const full = el.textContent?.trim() ?? ''
     if (!full || !isCutOff(el)) return
@@ -51,10 +55,31 @@
     text.value = full
     openTimer = setTimeout(() => {
       open.value = true
-    }, OPEN_DELAY_MS)
+    }, wait)
+  }
+
+  let touched = false
+
+  const onPointerover = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') openOn(event.target, OPEN_DELAY_MS)
+  }
+
+  const onPointerdown = (event: PointerEvent) => {
+    touched = event.pointerType === 'touch'
+    if (touched) openOn(event.target, HOLD_MS)
+  }
+
+  const onPointerend = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') clearOpenTimer()
+  }
+
+  const onClick = (event: MouseEvent) => {
+    if (!touched || props.rowTap || !(event.target instanceof Element)) return
+    if (!event.target.closest(TAP_OWNER_SELECTOR)) openOn(event.target, 0)
   }
 
   const onPointerout = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') return
     const el = anchorEl.value
     if (!el || (event.relatedTarget instanceof Node && el.contains(event.relatedTarget))) return
     clearOpenTimer()
@@ -63,6 +88,10 @@
 
   useElementListener(props.table, 'pointerover', onPointerover)
   useElementListener(props.table, 'pointerout', onPointerout)
+  useElementListener(props.table, 'pointerdown', onPointerdown)
+  useElementListener(props.table, 'pointerup', onPointerend)
+  useElementListener(props.table, 'pointercancel', onPointerend)
+  useElementListener(props.table, 'click', onClick)
   onScopeDispose(clearOpenTimer)
 </script>
 

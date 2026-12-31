@@ -550,6 +550,57 @@ describe('Table', () => {
       expect(document.body.querySelector('[data-testid="table__truncated__panel"]')).not.toBeNull()
     })
 
+    const touch = (el: HTMLElement, type: string) =>
+      el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch' }))
+    const panelText = () => document.body.querySelector('[role="tooltip"]')?.textContent?.trim()
+    const ready = async (el: HTMLElement) => {
+      await expect
+        .poll(
+          () => {
+            const text = panelText()
+            if (!text) hover(el)
+            return text
+          },
+          { interval: 350, timeout: 5000 }
+        )
+        .toBeTruthy()
+      touch(el, 'pointerdown')
+      touch(el, 'pointerup')
+      el.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' }))
+      await expect.poll(panelText).toBeUndefined()
+    }
+
+    it('shows the full text on a tap', async () => {
+      const long = render(CutOff).getByTestId('long')
+      await ready(long)
+      touch(long, 'pointerdown')
+      touch(long, 'pointerup')
+      long.click()
+      await expect.poll(panelText).toBe('Points www at the origin server')
+    })
+
+    it('leaves the tap to a row that acts on it and shows the text on a press and hold', async () => {
+      const view = render(hostable(DataTableRoot), {
+        props: {
+          data: [{ id: '1', name: 'Points www at the origin server' }],
+          columns: [{ accessorKey: 'name', header: 'Name' }],
+          onRowClick: () => {}
+        },
+        attrs: { style: 'width: 60px' }
+      })
+      const cell = (await view.findByText('Points www at the origin server')) as HTMLElement
+      cell.style.cssText = 'display:block;width:40px;overflow:hidden;white-space:nowrap'
+      cell.classList.add('truncate')
+      await ready(cell)
+      touch(cell, 'pointerdown')
+      touch(cell, 'pointerup')
+      cell.click()
+      await new Promise((resolve) => setTimeout(resolve, 700))
+      expect(panelText()).toBeUndefined()
+      touch(cell, 'pointerdown')
+      await expect.poll(panelText, { timeout: 2000 }).toBe('Points www at the origin server')
+    })
+
     it('shows nothing for text that fits', async () => {
       const view = render(CutOff)
       hover(view.getByTestId('short'))

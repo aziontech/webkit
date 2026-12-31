@@ -5,6 +5,7 @@
   import * as en from '../../../../locales/en'
   import { safeHref } from '../../../../utils/safe-href'
   import CopyButton from '../../../action/copy-button/copy-button.vue'
+  import CopyText from '../../../content/copy-text/copy-text.vue'
   import Tag from '../../../content/tag/tag.vue'
   import StatusIndicator from '../../../feedback/status-indicator/status-indicator.vue'
   import { useFlowDiagramMapContext } from '../composables/use-flow-diagram-map-context'
@@ -46,6 +47,8 @@
     () => Boolean(props.node.message) || Boolean(props.node.fields?.length)
   )
   const kind = computed(() => props.node.eyebrow ?? '')
+  const copyLabelOf = (label: string): string =>
+    t('flowDiagram.copy', { field: `${kind.value} ${label}` })
   const targets = computed(() => map.targetsOf(props.node.id))
   const actionable = computed(() => Boolean(map.renderActions()))
   const label = computed(() => (props.node.title || unbound.value ? kind.value : ''))
@@ -145,8 +148,12 @@
     'group-data-[state=open]/toggle:rotate-180 ' +
     'motion-reduce:transition-none'
 
+  const FIELD_LINE_CLASS =
+    '-m-(--spacing-2xs) min-w-0 p-(--spacing-2xs) data-[copyable]:overflow-x-auto data-[copyable]:overflow-y-hidden data-[copyable]:whitespace-nowrap ' +
+    'overscroll-x-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+
   const FIELD_LINK_CLASS =
-    'group/field-link inline-flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) text-body-xs text-(--text-default) ' +
+    'group/field-link inline-flex items-center gap-(--spacing-2xs) rounded-(--shape-control) text-body-xs text-(--text-default) ' +
     'outline-none focus-ring'
 </script>
 
@@ -335,35 +342,49 @@
               >
                 <span class="text-label-sm text-(--text-muted)">{{ field.label }}</span>
                 <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-                  <a
-                    v-if="field.href"
-                    :href="safeHref(field.href) ?? undefined"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    :class="FIELD_LINK_CLASS"
+                  <CopyText
+                    v-if="field.copyable && !field.href"
+                    :value="field.value"
+                    :aria-label="copyLabelOf(field.label)"
+                    :bordered="false"
+                    size="small"
+                    class="text-body-xs text-(--text-default)"
+                  />
+                  <span
+                    v-else-if="field.href"
+                    :data-copyable="field.copyable || null"
+                    :class="FIELD_LINE_CLASS"
                   >
-                    <span
-                      dir="auto"
-                      class="min-w-0 truncate underline-offset-2 group-hover/field-link:underline [text-align:-webkit-match-parent] [text-align:match-parent]"
-                      >{{ field.value }}</span
+                    <a
+                      :href="safeHref(field.href) ?? undefined"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      :class="FIELD_LINK_CLASS"
                     >
-                    <span class="sr-only">{{ ` ${t('common.newTab')}` }}</span>
-                    <i
-                      class="az az-external-link shrink-0 text-body-xs leading-none"
-                      aria-hidden="true"
-                    />
-                  </a>
+                      <span
+                        dir="auto"
+                        :data-copyable="field.copyable || null"
+                        class="min-w-0 not-data-[copyable]:wrap-anywhere underline-offset-2 group-hover/field-link:underline [text-align:-webkit-match-parent] [text-align:match-parent]"
+                        >{{ field.value }}</span
+                      >
+                      <span class="sr-only">{{ ` ${t('common.newTab')}` }}</span>
+                      <i
+                        class="az az-external-link shrink-0 text-body-xs leading-none"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </span>
                   <span
                     v-else
                     dir="auto"
-                    class="min-w-0 truncate text-body-xs text-(--text-default) [text-align:-webkit-match-parent] [text-align:match-parent]"
+                    class="min-w-0 wrap-anywhere text-body-xs text-(--text-default) [text-align:-webkit-match-parent] [text-align:match-parent]"
                     >{{ field.value }}</span
                   >
                   <CopyButton
-                    v-if="field.copyable"
+                    v-if="field.copyable && field.href"
                     variant="outline"
                     :value="field.value"
-                    :aria-label="t('flowDiagram.copy', { field: `${kind} ${field.label}` })"
+                    :aria-label="copyLabelOf(field.label)"
                     size="small"
                   />
                 </div>
