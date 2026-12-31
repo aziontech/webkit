@@ -25439,7 +25439,7 @@ Use it above a list to filter it by known fields. The Filter button opens a dril
 ## States
 
 - Untitled node (data mode): a node with no `title` shows its `eyebrow`, or else its `id`, as the title, so its select button or link always has a name; an unbound bindable node keeps the dash.
-- Details fields are never cut: a `copyable` value scrolls on one line, any other wraps.
+- A Details field is never cut: `copyable` scrolls on one line, any other wraps.
 - List: `data-orientation`, `data-direction` (`row` or `column`, the layout in use), `data-align`, `data-uniform`, `data-labelled` (wider gap for edge labels), `data-stacked` (rail drawn, ports hidden), `data-show-ports…
 - Node: `data-disabled`, `data-dashed`, `data-terminal`, `data-node-key`, `data-entry` / `data-exit` (ports show only where a connector attaches).
 - Data mode (`flow-diagram-map` part): the list's `data-orientation`, `data-labelled` and `data-align`, with `data-row` (graph drawn) or `data-stacked` (list).
