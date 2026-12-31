@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Link from '@aziontech/ui/link'
@@ -71,7 +70,6 @@
   const name = computed(() => props.name)
   const blocked = computed(() => inUse.value || !name.value)
   const deleting = computed(() => props.loading)
-  const deleteError = computed(() => props.error)
   const inUse = computed(() => Boolean(props.error && props.usedBy))
   const noun = computed(() => props.noun || copy.value.noun)
   const action = computed(() => copy.value.action(noun.value))
@@ -85,7 +83,6 @@
     () => props.loading,
     (now, before) => {
       if (!before || now || props.error || !open.value) return
-      open.value = false
       if (!props.notify) return
       toast.success(copy.value.deletedToast(name.value), { id: 'delete-resource-result' })
     }
@@ -104,7 +101,9 @@
     :title="action"
     :confirm-label="action"
     :cancel-label="copy.cancelLabel"
+    :warning="copy.warning"
     :loading="deleting"
+    :error="error"
     :disabled="blocked"
     :confirmation-phrase="inUse ? '' : name"
     @confirm="confirm"
@@ -118,42 +117,27 @@
         />
       </slot>
     </template>
-    <div class="flex flex-col gap-(--spacing-md)">
-      <Alert
-        v-if="deleteError"
-        key="delete-error"
-        severity="danger"
-        :label="deleteError"
-      >
-        <template
-          v-if="usedBy"
-          #actions
-        >
-          <Button
-            :label="usedBy.label"
-            :href="usedBy.href"
-            variant="outline"
-            size="small"
-          />
-        </template>
-      </Alert>
-      <Alert
-        v-else
-        key="delete-warning"
-        severity="warning"
-        :label="copy.warning"
+    <template
+      v-if="usedBy"
+      #error-actions
+    >
+      <Button
+        :label="usedBy.label"
+        :href="usedBy.href"
+        variant="outline"
+        size="small"
       />
-      <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ lost }}
-        <template v-if="docsHref">
-          {{ docs.before
-          }}<Link
-            :href="docsHref"
-            inline
-            >{{ copy.helpCenter }}</Link
-          >{{ docs.after }}
-        </template>
-      </p>
-    </div>
+    </template>
+    <p class="m-0 text-body-sm text-(--text-muted)">
+      {{ lost }}
+      <template v-if="docsHref">
+        {{ docs.before
+        }}<Link
+          :href="docsHref"
+          inline
+          >{{ copy.helpCenter }}</Link
+        >{{ docs.after }}
+      </template>
+    </p>
   </ConfirmDialog>
 </template>

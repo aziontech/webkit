@@ -3,13 +3,11 @@
   import Card from '@aziontech/ui/card'
   import type { TableColumn } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tag from '@aziontech/ui/tag'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
   import type { SchemaEditorTable } from '../edit-schema.vue'
@@ -54,6 +52,15 @@
       constraints: columnConstraints(column).join(', ')
     }))
   )
+
+  const columnActions = computed<DropdownMenuItemData[]>(() => [
+    { value: 'alter', label: copy.value.changeType, icon: 'az az-pencil' }
+  ])
+
+  const tableActions = computed<DropdownMenuItemData[][]>(() => [
+    [{ value: 'create', label: copy.value.createTable, icon: 'az az-plus' }],
+    [{ value: 'truncate', label: copy.value.truncateTable, icon: 'az az-eraser' }]
+  ])
 </script>
 
 <template>
@@ -118,46 +125,12 @@
                 icon="az az-plus"
                 @click="emit('insert-row')"
               />
-              <DropdownMenu
-                side="bottom"
-                align="end"
+              <ResourceActions
+                :label="copy.tableActions"
+                size="medium"
+                :items="tableActions"
                 @select="(event, value) => emit('table-action', event, value)"
-              >
-                <DropdownMenu.Trigger>
-                  <Tooltip :content="copy.tableActions">
-                    <IconButton
-                      icon="az az-ellipsis"
-                      variant="outline"
-                      size="medium"
-                      :aria-label="copy.tableActions"
-                    />
-                  </Tooltip>
-                </DropdownMenu.Trigger>
-                <DropdownMenu.Group>
-                  <DropdownMenu.Item
-                    value="create"
-                    :label="copy.createTable"
-                  >
-                    <template #leading
-                      ><i
-                        class="az az-plus"
-                        aria-hidden="true"
-                    /></template>
-                  </DropdownMenu.Item>
-                </DropdownMenu.Group>
-                <DropdownMenu.Group>
-                  <DropdownMenu.Item
-                    value="truncate"
-                    :label="copy.truncateTable"
-                  >
-                    <template #leading
-                      ><i
-                        class="az az-eraser"
-                        aria-hidden="true"
-                    /></template>
-                  </DropdownMenu.Item>
-                </DropdownMenu.Group>
-              </DropdownMenu>
+              />
             </div>
           </div>
         </template>
@@ -171,23 +144,11 @@
           <span class="text-body-sm text-(--text-muted)">{{ value || copy.noConstraints }}</span>
         </template>
         <template #cell-actions="{ row }">
-          <TableCellActions
+          <ResourceActions
             :name="row.name"
+            :items="columnActions"
             @select="(event, value) => emit('column-action', event, value, row.name)"
-          >
-            <DropdownMenu.Group>
-              <DropdownMenu.Item
-                value="alter"
-                :label="copy.changeType"
-              >
-                <template #leading
-                  ><i
-                    class="az az-pencil"
-                    aria-hidden="true"
-                /></template>
-              </DropdownMenu.Item>
-            </DropdownMenu.Group>
-          </TableCellActions>
+          />
         </template>
       </DataTable>
     </template>

@@ -4,10 +4,10 @@
   import CollectionControls from '@aziontech/ui/collection-controls'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import ListState from '@aziontech/ui/list-state'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
@@ -134,6 +134,12 @@
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: SettingsRowData) =>
     emit('action', event, value, row)
+
+  const rowActions = computed<DropdownMenuItemData[]>(() => [
+    { value: 'edit', label: copy.value.edit },
+    { value: 'clone', label: copy.value.clone },
+    { value: 'delete', label: copy.value.delete, severity: 'danger' }
+  ])
 </script>
 
 <template>
@@ -223,29 +229,12 @@
             <span class="sr-only">{{ copy.actions }}</span>
           </template>
           <template #cell-actions="{ row }">
-            <TableCellActions
+            <ResourceActions
               v-if="!row.system"
               :name="row.name"
+              :items="rowActions"
               @select="(event, value) => onAction(event, value, row)"
-            >
-              <DropdownMenu.Group>
-                <DropdownMenu.Item
-                  value="edit"
-                  :label="copy.edit"
-                />
-                <DropdownMenu.Item
-                  value="clone"
-                  :label="copy.clone"
-                />
-              </DropdownMenu.Group>
-              <DropdownMenu.Group>
-                <DropdownMenu.Item
-                  value="delete"
-                  :label="copy.delete"
-                  severity="danger"
-                />
-              </DropdownMenu.Group>
-            </TableCellActions>
+            />
           </template>
           <template #empty>
             <ListState

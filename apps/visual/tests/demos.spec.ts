@@ -117,7 +117,7 @@ test.describe('demo flows', () => {
 
   test('the row menu opens the same delete dialog over the list and deletes', async ({ page }) => {
     await page.goto(`${DEMOS}/console/resources`)
-    await page.locator('[data-testid="table-cell-actions"]').first().getByRole('button').click()
+    await page.locator('[data-testid="resource-actions"]').first().getByRole('button').click()
     await page.getByRole('menuitem', { name: 'Delete' }).click()
     await expect(page).toHaveURL(/\/console\/resources$/)
     const dialog = page.getByRole('alertdialog', { name: 'Delete resource' })
@@ -149,7 +149,7 @@ test.describe('demo flows', () => {
 
   test('Clone adds a copy of the row', async ({ page }) => {
     await page.goto(`${DEMOS}/console/resources`)
-    await page.locator('[data-testid="table-cell-actions"]').first().getByRole('button').click()
+    await page.locator('[data-testid="resource-actions"]').first().getByRole('button').click()
     await page.getByRole('menuitem', { name: 'Clone' }).click()
     await expect(page.getByRole('link', { name: 'resource-01-copy', exact: true })).toBeVisible()
   })

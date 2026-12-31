@@ -1,9 +1,8 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import IconButton from '@aziontech/ui/icon-button'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
@@ -108,42 +107,12 @@
         />
       </div>
       <slot name="actions" />
-      <DropdownMenu
-        v-if="menu.length"
-        side="bottom"
-        align="end"
+      <ResourceActions
+        :label="actionsLabel"
+        size="medium"
+        :items="menu"
         @select="(event, value) => emit('select', event, value)"
-      >
-        <DropdownMenu.Trigger>
-          <Tooltip :content="actionsLabel">
-            <IconButton
-              icon="az az-ellipsis"
-              variant="outline"
-              size="medium"
-              :aria-label="actionsLabel"
-            />
-          </Tooltip>
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Group
-          v-for="(group, index) in menu"
-          :key="index"
-        >
-          <DropdownMenu.Item
-            v-for="item in group"
-            :key="item.value"
-            :value="item.value"
-            :label="item.label"
-            :href="item.href"
-          >
-            <template #leading>
-              <i
-                :class="item.icon"
-                aria-hidden="true"
-              />
-            </template>
-          </DropdownMenu.Item>
-        </DropdownMenu.Group>
-      </DropdownMenu>
+      />
     </div>
   </div>
 </template>

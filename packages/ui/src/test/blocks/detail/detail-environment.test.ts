@@ -205,20 +205,25 @@ describe('detail/detail-environment block', () => {
     )
   })
 
-  it('names the domains in the delete dialog and emits delete after the phrase', async () => {
-    const view = render(DetailEnvironment, {
-      props: { ...sampleEnvironmentPage, tab: 'settings', deleteOpen: true }
-    })
+  const confirmDelete = async () => {
     const dialog = await waitFor(() => {
       const el = document.body.querySelector<HTMLElement>('[role=alertdialog]')
       expect(el).not.toBeNull()
       return el!
     })
-    expect(dialog.textContent).toContain('staging.example.com')
     await fireEvent.update(dialog.querySelector('input')!, 'staging')
     const confirm = buttonNamed(dialog, 'Delete environment')!
     await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
     await fireEvent.click(confirm)
+    return dialog
+  }
+
+  it('names the domains in the delete dialog and emits delete after the phrase', async () => {
+    const view = render(DetailEnvironment, {
+      props: { ...sampleEnvironmentPage, tab: 'settings', deleteOpen: true }
+    })
+    const dialog = await confirmDelete()
+    expect(dialog.textContent).toContain('staging.example.com')
     expect(view.emitted<[Event, { id: string }]>('delete')[0]![1].id).toBe('4417203')
   })
 
@@ -229,6 +234,7 @@ describe('detail/detail-environment block', () => {
     const view = render(DetailEnvironment, {
       props: { ...sampleEnvironmentPage, tab: 'settings', deleteOpen: true }
     })
+    await confirmDelete()
     await view.rerender({ deleting: true })
     await view.rerender({ deleting: false })
     expect(view.emitted('update:deleteOpen')?.at(-1)).toEqual([false])
@@ -238,13 +244,17 @@ describe('detail/detail-environment block', () => {
     const quiet = render(DetailEnvironment, {
       props: { ...sampleEnvironmentPage, tab: 'settings', deleteOpen: true, notify: false }
     })
+    await confirmDelete()
     await quiet.rerender({ deleting: true })
     await quiet.rerender({ deleting: false })
     expect(quiet.emitted('update:deleteOpen')?.at(-1)).toEqual([false])
     expect(deleted()).toBeUndefined()
+    quiet.unmount()
     const refused = render(DetailEnvironment, {
-      props: { ...sampleEnvironmentPage, tab: 'settings', deleteOpen: true, deleting: true }
+      props: { ...sampleEnvironmentPage, tab: 'settings', deleteOpen: true }
     })
+    await confirmDelete()
+    await refused.rerender({ deleting: true })
     await refused.rerender({ deleting: false, deleteError: 'Domains still route here.' })
     expect(refused.emitted('update:deleteOpen')).toBeUndefined()
     expect(deleted()).toBeUndefined()

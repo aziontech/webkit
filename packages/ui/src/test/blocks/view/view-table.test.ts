@@ -368,7 +368,7 @@ describe('view/view-table block', () => {
       render(ViewTable, { props: { resources: sampleResources } })
       await waitFor(() => expect(bodyRows().length).toBeGreaterThan(2))
       const row = bodyRows()[1]!
-      const trigger = row.querySelector<HTMLElement>('[data-testid="table-cell-actions__trigger"]')!
+      const trigger = row.querySelector<HTMLElement>('[data-testid="resource-actions__trigger"]')!
       row.focus()
       for (let step = 0; step < 8 && document.activeElement !== trigger; step++)
         await user.keyboard('{ArrowRight}')

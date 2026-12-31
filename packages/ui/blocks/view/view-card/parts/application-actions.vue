@@ -1,7 +1,6 @@
 <script setup lang="ts">
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { computed } from 'vue'
 
   import { CARD_COPY, type CardCopy } from '../card-copy'
@@ -24,36 +23,18 @@
   })
 
   const copy = computed<CardCopy>(() => ({ ...CARD_COPY, ...props.labels }))
+
+  const items = computed<DropdownMenuItemData[]>(() =>
+    props.href
+      ? [{ value: 'view', label: copy.value.viewDetails, icon: 'az az-eye', href: props.href }]
+      : []
+  )
 </script>
 
 <template>
-  <TableCellActions :name="name">
-    <DropdownMenuGroup>
-      <DropdownMenuItem
-        v-if="href"
-        value="view"
-        :label="copy.viewDetails"
-        :href="href"
-      >
-        <template #leading
-          ><i
-            class="az az-eye"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        key="dropdown-menu-item-2"
-        v-if="eventsHref"
-        value="events"
-        :label="copy.viewInEvents"
-        :href="eventsHref"
-      >
-        <template #leading
-          ><i
-            class="az az-real-time-events"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-  </TableCellActions>
+  <ResourceActions
+    :name="name"
+    :items="items"
+    :events-href="eventsHref"
+  />
 </template>

@@ -5,10 +5,10 @@
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import ListState from '@aziontech/ui/list-state'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
@@ -118,6 +118,12 @@
   const onRowOpen = (event: MouseEvent | KeyboardEvent, row: VariablesRow) => {
     if (event instanceof KeyboardEvent) emit('row-action', event, 'edit', row)
   }
+
+  const rowActions = computed<DropdownMenuItemData[]>(() => [
+    { value: 'edit', label: copy.value.edit, icon: 'az az-pencil' },
+    { value: 'duplicate', label: copy.value.clone, icon: 'az az-copy' },
+    { value: 'delete', label: copy.value.delete, icon: 'az az-trash', severity: 'danger' }
+  ])
 </script>
 
 <template>
@@ -229,50 +235,11 @@
               </template>
 
               <template #cell-actions="{ row }">
-                <TableCellActions
+                <ResourceActions
                   :name="row.key"
+                  :items="rowActions"
                   @select="(event, value) => emit('row-action', event, value, row)"
-                >
-                  <DropdownMenu.Group>
-                    <DropdownMenu.Item
-                      value="edit"
-                      :label="copy.edit"
-                    >
-                      <template #leading>
-                        <i
-                          class="az az-pencil"
-                          aria-hidden="true"
-                        />
-                      </template>
-                    </DropdownMenu.Item>
-                    <DropdownMenu.Item
-                      value="duplicate"
-                      :label="copy.clone"
-                    >
-                      <template #leading>
-                        <i
-                          class="az az-copy"
-                          aria-hidden="true"
-                        />
-                      </template>
-                    </DropdownMenu.Item>
-                  </DropdownMenu.Group>
-
-                  <DropdownMenu.Group>
-                    <DropdownMenu.Item
-                      value="delete"
-                      :label="copy.delete"
-                      severity="danger"
-                    >
-                      <template #leading>
-                        <i
-                          class="az az-trash"
-                          aria-hidden="true"
-                        />
-                      </template>
-                    </DropdownMenu.Item>
-                  </DropdownMenu.Group>
-                </TableCellActions>
+                />
               </template>
 
               <template #empty>

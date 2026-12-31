@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
@@ -15,7 +14,7 @@
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import { computed, ref, useId, watch } from 'vue'
+  import { computed, ref, useId } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy, resourceMenu } from '../lib/resource-copy'
   import { deployableTabs } from '../lib/resource-options'
@@ -166,13 +165,6 @@
   const confirmDelete = (event: MouseEvent) => {
     if (!props.deleting) emit('delete', event)
   }
-
-  watch(
-    () => props.deleting,
-    (now, before) => {
-      if (before && !now) deleteOpen.value = false
-    }
-  )
 
   const pendingDomain = ref<DeployableDomainRow | null>(null)
   const domainDeleteOpen = ref(false)
@@ -349,6 +341,7 @@
                           :title="copy.deleteAction(copy.resourceNoun)"
                           :confirm-label="copy.deleteAction(savedName)"
                           :confirmation-phrase="savedName"
+                          :warning="copy.deleteWarning"
                           :loading="deleting"
                           @confirm="confirmDelete"
                         >
@@ -362,15 +355,9 @@
                               :disabled="saving"
                             />
                           </template>
-                          <div class="flex flex-col gap-(--spacing-md)">
-                            <Alert
-                              severity="warning"
-                              :label="copy.deleteWarning"
-                            />
-                            <p class="m-0 text-body-sm text-(--text-muted)">
-                              {{ copy.deleteConsequence(copy.resourceNoun) }}
-                            </p>
-                          </div>
+                          <p class="m-0 text-body-sm text-(--text-muted)">
+                            {{ copy.deleteConsequence(copy.resourceNoun) }}
+                          </p>
                         </ConfirmDialog>
                       </SettingsRow>
                     </Item.List>

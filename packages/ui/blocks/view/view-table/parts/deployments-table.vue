@@ -6,11 +6,10 @@
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
   import ListState from '@aziontech/ui/list-state'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
@@ -58,6 +57,21 @@
   defineExpose({
     exportCsv: (filename: string) => tableEl.value?.exportCsv({ filename })
   })
+
+  const actionsOf = (row: Deployment): DropdownMenuItemData[] => {
+    const blocked = promoteBlockedReason(copy.value, row)
+    return [
+      { value: 'view', label: copy.value.viewDetails, icon: 'az az-eye' },
+      { value: 'redeploy', label: copy.value.redeploy, icon: 'az az-refresh' },
+      {
+        value: 'promote',
+        label: copy.value.promoteToProduction,
+        icon: 'az az-circle-arrow-up',
+        disabled: blocked !== '',
+        disabledReason: blocked
+      }
+    ]
+  }
 </script>
 
 <template>
@@ -126,57 +140,12 @@
       />
     </template>
     <template #cell-actions="{ row }">
-      <TableCellActions
+      <ResourceActions
         :name="row.version"
+        :items="actionsOf(row)"
+        :events-href="eventsHref?.(row)"
         @select="(event, value) => emit('action', event, { value, row })"
-      >
-        <DropdownMenuGroup>
-          <DropdownMenuItem
-            value="view"
-            :label="copy.viewDetails"
-          >
-            <template #leading
-              ><i
-                class="az az-eye"
-                aria-hidden="true"
-            /></template>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            value="redeploy"
-            :label="copy.redeploy"
-          >
-            <template #leading
-              ><i
-                class="az az-refresh"
-                aria-hidden="true"
-            /></template>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            value="promote"
-            :label="copy.promoteToProduction"
-            :disabled="promoteBlockedReason(copy, row) !== ''"
-            :disabled-reason="promoteBlockedReason(copy, row)"
-          >
-            <template #leading
-              ><i
-                class="az az-circle-arrow-up"
-                aria-hidden="true"
-            /></template>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            v-if="eventsHref"
-            value="events"
-            :label="copy.viewInEvents"
-            :href="eventsHref(row)"
-          >
-            <template #leading
-              ><i
-                class="az az-real-time-events"
-                aria-hidden="true"
-            /></template>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-      </TableCellActions>
+      />
     </template>
     <template #empty>
       <ListState

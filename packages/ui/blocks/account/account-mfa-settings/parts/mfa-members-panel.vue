@@ -6,11 +6,11 @@
   import CollectionControls from '@aziontech/ui/collection-controls'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import ListState from '@aziontech/ui/list-state'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
@@ -126,6 +126,15 @@
     if (value === 'reset') emit('reset', event, row.id)
     else if (value === 'remind') emit('remind', event, row.id)
   }
+
+  const actionsOf = (row: MemberRow): DropdownMenuItemData[] => [
+    {
+      ...(row.enabled
+        ? { value: 'reset', label: copy.value.resetMfa }
+        : { value: 'remind', label: copy.value.sendReminder }),
+      group: row.name
+    }
+  ]
 </script>
 
 <template>
@@ -237,25 +246,11 @@
             <span class="sr-only">{{ copy.actions }}</span>
           </template>
           <template #cell-actions="{ row }">
-            <TableCellActions
+            <ResourceActions
               :name="row.name"
+              :items="actionsOf(row)"
               @select="(event, value) => onAction(event, value, row)"
-            >
-              <DropdownMenu.Group :label="row.name">
-                <DropdownMenu.Item
-                  key="dropdown-menu.option-1"
-                  v-if="row.enabled"
-                  value="reset"
-                  :label="copy.resetMfa"
-                />
-                <DropdownMenu.Item
-                  key="dropdown-menu.option-2"
-                  v-else
-                  value="remind"
-                  :label="copy.sendReminder"
-                />
-              </DropdownMenu.Group>
-            </TableCellActions>
+            />
           </template>
           <template #empty>
             <ListState

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
@@ -50,24 +49,12 @@
     :title="copy.deleteRevocationList"
     size="medium"
     :confirm-label="copy.deleteRevocationList"
+    :warning="copy.deleteWarning"
     :loading="deleting"
+    :error="error"
     :confirmation-phrase="list?.name ?? ''"
     @confirm="(event: Event) => emit('confirm', event)"
   >
-    <div class="flex flex-col gap-(--spacing-md)">
-      <Alert
-        v-if="error"
-        key="delete-error"
-        severity="danger"
-        :label="error"
-      />
-      <Alert
-        v-else
-        key="delete-warning"
-        severity="warning"
-        :label="copy.deleteWarning"
-      />
-      <p class="m-0 text-body-sm text-(--text-muted)">{{ consequence }}</p>
-    </div>
+    <p class="m-0 text-body-sm text-(--text-muted)">{{ consequence }}</p>
   </ConfirmDialog>
 </template>

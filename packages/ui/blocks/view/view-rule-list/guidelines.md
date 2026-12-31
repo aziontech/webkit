@@ -18,9 +18,9 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-### A. Header — `PageHeader`, `Button`, `DropdownMenu`, `IconButton`, `Tooltip` (required)
+### A. Header — `PageHeader`, `Button`, `ResourceActions` (required)
 
-`PageHeader` at `size="small"` titled Rules, with a one-sentence description that says order is behavior and that an inactive rule keeps its place. Actions: outlined Documentation, then outlined Add rule, then, with `eventsHref`, the outlined … `IconButton` (its name in a `Tooltip`) that opens a `DropdownMenu` with View in Events.
+`PageHeader` at `size="small"` titled Rules, with a one-sentence description that says order is behavior and that an inactive rule keeps its place. Actions: outlined Documentation, then outlined Add rule, then, with `eventsHref`, the outlined … `ResourceActions` with View in Events.
 
 ### B. Filter — `PropertyFilter`, `Alert` (required)
 

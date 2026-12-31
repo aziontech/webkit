@@ -1,6 +1,5 @@
 export const NETWORK_LISTS_COPY = {
   pageActions: 'Network list actions',
-  viewInEvents: 'View in Events',
   title: 'Network Lists',
   description: 'Lists of IP addresses, ASNs or countries that firewall rules allow or block.',
   documentation: 'Documentation',

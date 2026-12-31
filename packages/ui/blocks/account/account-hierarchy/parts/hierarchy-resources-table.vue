@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import DataTable from '@aziontech/ui/data-table'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Hint from '@aziontech/ui/hint'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { type TableColumn } from '@aziontech/ui/table'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
@@ -80,6 +80,13 @@
   const resourceCount = computed(() => countNodes(props.visibleTree))
 
   const money = (value: number) => formatNumber(value, { style: 'currency', currency: 'USD' })
+
+  const rowActions = computed<DropdownMenuItemData[]>(() => [
+    { value: 'details', label: copy.value.viewDetails },
+    { value: 'move', label: copy.value.move },
+    { value: 'labels', label: copy.value.editLabels },
+    { value: 'delete', label: copy.value.delete, severity: 'danger' }
+  ])
 </script>
 
 <template>
@@ -180,32 +187,11 @@
           <span class="sr-only">{{ copy.actions }}</span>
         </template>
         <template #cell-actions="{ row }">
-          <TableCellActions
+          <ResourceActions
             :name="row.name"
+            :items="rowActions"
             @select="(_event, value) => onRowAction(value, row)"
-          >
-            <DropdownMenu.Group>
-              <DropdownMenu.Item
-                value="details"
-                :label="copy.viewDetails"
-              />
-              <DropdownMenu.Item
-                value="move"
-                :label="copy.move"
-              />
-              <DropdownMenu.Item
-                value="labels"
-                :label="copy.editLabels"
-              />
-            </DropdownMenu.Group>
-            <DropdownMenu.Group>
-              <DropdownMenu.Item
-                value="delete"
-                :label="copy.delete"
-                severity="danger"
-              />
-            </DropdownMenu.Group>
-          </TableCellActions>
+          />
         </template>
         <template #footer>
           <TableFooter v-if="!loading">

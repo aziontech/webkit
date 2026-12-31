@@ -1,7 +1,6 @@
 export const WAF_TUNING_COPY = {
   title: 'Tuning',
   pageActions: 'WAF actions',
-  viewInEvents: 'View in Events',
   description:
     'Requests this rule set matched, grouped by rule. Review them, then allow the ones that are legitimate.',
   downloadCsv: 'Download CSV',

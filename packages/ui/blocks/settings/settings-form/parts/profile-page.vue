@@ -11,7 +11,7 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref } from 'vue'
 
   import { useCardSave } from '../composables/use-card-save'
   import type { CountryOption } from '../countries'
@@ -116,7 +116,6 @@
   })
 
   const deleteOpen = ref(false)
-  const deleteFailure = ref('')
   const savedName = computed(() => baseline.value.accountName)
   const openDelete = () => {
     deleteOpen.value = true
@@ -125,13 +124,6 @@
     if (props.deleting) return
     emit('delete', event)
   }
-  watch(deleteOpen, (isOpen) => {
-    if (isOpen) deleteFailure.value = ''
-  })
-  watch([() => props.deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
-    deleteFailure.value = busy || !deleteOpen.value ? '' : message
-    if (wasBusy && !busy && !message) deleteOpen.value = false
-  })
 
   const discard = () => {
     restore()
@@ -346,24 +338,12 @@
       :title="copy.deleteAccount"
       :confirm-label="copy.deleteAccount"
       :confirmation-phrase="savedName"
+      :warning="copy.deleteWarning"
       :loading="deleting"
+      :error="deleteError"
       @confirm="confirmDelete"
     >
-      <div class="flex flex-col gap-(--spacing-md)">
-        <Alert
-          v-if="deleteFailure"
-          key="delete-error"
-          severity="danger"
-          :label="deleteFailure"
-        />
-        <Alert
-          v-else
-          key="delete-warning"
-          severity="warning"
-          :label="copy.deleteWarning"
-        />
-        <p class="m-0 text-body-sm text-(--text-muted)">{{ copy.deleteConsequence }}</p>
-      </div>
+      <p class="m-0 text-body-sm text-(--text-muted)">{{ copy.deleteConsequence }}</p>
     </ConfirmDialog>
 
     <ConfirmDialog v-bind="leaveDialog">

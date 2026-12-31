@@ -128,7 +128,6 @@
   const removeOpen = ref(false)
   const removeProvider = ref('')
   const removing = ref('')
-  const removeFailure = ref('')
 
   const loadFailed = computed(() => Boolean(props.loadError))
   const errorKind = computed(() => resourceErrorKind(props.loadError))
@@ -198,14 +197,6 @@
       removing.value = ''
     }
   )
-
-  watch(removeOpen, (isOpen) => {
-    if (isOpen) removeFailure.value = ''
-  })
-  watch([() => props.deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
-    removeFailure.value = busy || !removeOpen.value ? '' : message
-    if (wasBusy && !busy && !message) removeOpen.value = false
-  })
 
   const onAction = (
     event: MouseEvent | KeyboardEvent,
@@ -349,17 +340,8 @@
       :description="copy.removeDialogDescription(removeLabel)"
       :confirm-label="copy.removeKey"
       :loading="deleting"
+      :error="deleteError"
       @confirm="onConfirmRemove"
-    >
-      <template
-        v-if="removeFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="removeFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
   </section>
 </template>

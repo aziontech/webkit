@@ -19,7 +19,7 @@ The detail page of a resource that owns a long list of records, here a DNS zone.
 
 ### A. Tab bar — `PageTabs`, `Tabs` (required)
 
-A full-bleed `PageTabs` with one `Tabs.Trigger` per tab, Main settings first and Records second, in a `sticky top-0` wrapper on the canvas fill: each tab panel scrolls in the layout's content region under the bar, and only the open tab is mounted. With `eventsHref` the bar ends with the zone's … menu, an outlined `IconButton` named by a `Tooltip` that opens a `DropdownMenu` with View in Events, on every tab. See `skills/azion-ui-navigation`.
+A full-bleed `PageTabs` with one `Tabs.Trigger` per tab, Main settings first and Records second, in a `sticky top-0` wrapper on the canvas fill: each tab panel scrolls in the layout's content region under the bar, and only the open tab is mounted. With `eventsHref` the bar ends with the zone's … menu, a `ResourceActions` with View in Events, on every tab. See `skills/azion-ui-navigation`.
 
 ### B. Settings sections — `SettingsGroup`, `Card`, `ItemList`, `SettingsRow`, `Input`, `FieldDescription`, `FieldError` (required)
 
@@ -47,17 +47,17 @@ The Records tab opens with a small `PageHeader` titled Records with a one-senten
 
 One `CollectionControls` above the table, bound with `:property-filter-props` and `:preferences-props`: its `PropertyFilter` ("Filter records") takes free text or a property token (Name, Type, Policy, Value), then Refresh, Download CSV (the table's `exportCsv`, `records.csv`) and the Preferences cog for page size and visible columns. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters. `useCollection` owns the filter, sort, page and column state: the filter rewinds to the first page, ID is hidden by default and Name cannot be hidden. It is the same recipe as `view/view-table`.
 
-### H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellActions` (required)
+### H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `ResourceActions` (required)
 
-`Card :padded="false"` around `DataTable :bordered="false"` bound to `useCollection`'s `tableProps` (row key, sorting, pages of 10 and the column visibility) and `:loading`. Name is `principal`. Type is plain text (A, AAAA, CNAME, MX, TXT), as DNS consoles show it, never a `TableCellCategory`. ID is `TableCellId` ("Copy record ID") and Value is `TableCellLink` with `copyable`, so their copy buttons stay pinned at the cell end while the text truncates; row actions are `TableCellActions` named after the record. Weight and Description stay blank when they do not apply; no dash, no "None".
+`Card :padded="false"` around `DataTable :bordered="false"` bound to `useCollection`'s `tableProps` (row key, sorting, pages of 10 and the column visibility) and `:loading`. Name is `principal`. Type is plain text (A, AAAA, CNAME, MX, TXT), as DNS consoles show it, never a `TableCellCategory`. ID is `TableCellId` ("Copy record ID") and Value is `TableCellLink` with `copyable`, so their copy buttons stay pinned at the cell end while the text truncates; row actions are `ResourceActions` named after the record. Weight and Description stay blank when they do not apply; no dash, no "None".
 
 ### I. Empty and no-match — `EmptyState`, `ListState`, `Button` (required)
 
 The table's `#empty` slot tells the two cases apart through `useCollection`'s `status`. A filter that matches nothing shows a medium `ListState` ("No matching records") with Clear filters in its `no-match-actions` slot; a zone with no records shows "No records yet" with Add record and Import zone file.
 
-### J. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+### J. Row actions — `ResourceActions` (required)
 
-`TableCellActions`, named after the record ("Actions for www"), opens a menu placed `bottom-end` with Edit in the first group and Delete alone in the last.
+`ResourceActions`, named after the record ("Actions for www"), opens a menu placed `bottom-end` with Edit in the first group and Delete alone in the last.
 
 ### K. Load states — `Skeleton`, `Alert` (optional)
 

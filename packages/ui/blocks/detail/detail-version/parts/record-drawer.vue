@@ -97,19 +97,11 @@
   }
 
   const removeOpen = ref(false)
-  const removeFailure = ref('')
   const remove = (event: MouseEvent) => {
     if (!props.deleting) emit('remove', event)
   }
   watch(drawerOpen, (isOpen) => {
     if (!isOpen) removeOpen.value = false
-  })
-  watch(removeOpen, (isOpen) => {
-    if (isOpen) removeFailure.value = ''
-  })
-  watch([() => props.deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
-    removeFailure.value = busy || !removeOpen.value ? '' : message
-    if (wasBusy && !busy && !message) removeOpen.value = false
   })
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -218,17 +210,8 @@
     :description="copy.removeRecordDescription(recordName)"
     :confirm-label="removeLabel"
     :loading="deleting"
+    :error="deleteError"
     @confirm="remove"
-  >
-    <template
-      v-if="removeFailure"
-      #default
-    >
-      <Alert
-        severity="danger"
-        :label="removeFailure"
-      />
-    </template>
-  </ConfirmDialog>
+  />
   <VersionLeaveDialog :guard="leaveGuard" />
 </template>

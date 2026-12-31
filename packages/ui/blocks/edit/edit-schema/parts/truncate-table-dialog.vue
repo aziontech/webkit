@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import CodeEditor from '@aziontech/ui/code-editor'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { computed } from 'vue'
@@ -11,6 +10,8 @@
     defineProps<{
       table: SchemaEditorTable | undefined
       submitting: boolean
+      /** Why the change failed. */
+      error: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<SchemaCopy>
     }>(),
@@ -32,14 +33,12 @@
     :title="copy.truncateTitle(table?.name ?? '')"
     :confirm-label="copy.truncateTable"
     :confirmation-phrase="table?.name ?? ''"
+    :warning="copy.truncateWarning"
     :loading="submitting"
+    :error="error"
     @confirm="emit('confirm', $event)"
   >
     <div class="flex flex-col gap-(--spacing-md)">
-      <Alert
-        severity="warning"
-        :label="copy.truncateWarning"
-      />
       <p class="m-0 text-body-sm text-(--text-muted)">
         {{ copy.truncateDescription(table?.name ?? '', table?.rowCount ?? 0) }}
       </p>

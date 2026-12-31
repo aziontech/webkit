@@ -30,7 +30,6 @@
   },
   "files": [
     "parts/mfa-members-panel.vue",
-    "parts/mfa-request-dialog.vue",
     "sample.ts",
     "sample-requests.ts",
     "mfa-settings-copy.ts"

@@ -318,27 +318,15 @@
         :title="copy.deleteAction(copy.noun)"
         size="medium"
         :confirm-label="copy.deleteAction(copy.noun)"
+        :warning="copy.deleteWarning"
         :loading="deleting"
+        :error="deleteRequest.message.value"
         :confirmation-phrase="pending?.key ?? ''"
         @confirm="confirmDelete"
       >
-        <div class="flex flex-col gap-(--spacing-md)">
-          <Alert
-            v-if="deleteRequest.message.value"
-            key="delete-error"
-            severity="danger"
-            :label="deleteRequest.message.value"
-          />
-          <Alert
-            v-else
-            key="delete-warning"
-            severity="warning"
-            :label="copy.deleteWarning"
-          />
-          <p class="m-0 text-body-sm text-(--text-muted)">
-            {{ copy.deleteConsequence(copy.noun) }}
-          </p>
-        </div>
+        <p class="m-0 text-body-sm text-(--text-muted)">
+          {{ copy.deleteConsequence(copy.noun) }}
+        </p>
       </ConfirmDialog>
     </div>
   </ConfigProvider>

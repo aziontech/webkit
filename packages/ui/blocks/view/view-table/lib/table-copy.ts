@@ -2,7 +2,6 @@ import type { TableViewNoun } from '../view-table.vue'
 
 export const TABLE_COPY = {
   title: 'Resources',
-  viewInEvents: 'View in Events',
   description: 'View and manage your resources.',
   noun: { singular: 'resource', plural: 'resources' } as TableViewNoun,
   documentation: 'Documentation',

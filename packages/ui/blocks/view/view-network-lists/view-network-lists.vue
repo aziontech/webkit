@@ -16,7 +16,7 @@
   import TableCellTags from '@aziontech/ui/table-cell-tags'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { useCollection } from '@aziontech/ui/use-collection'
-  import { computed, ref, watch } from 'vue'
+  import { computed, ref } from 'vue'
 
   import {
     entryNounOf,
@@ -144,12 +144,6 @@
 
   const pending = ref<NetworkList | null>(null)
   const deleteOpen = ref(false)
-  watch(
-    () => props.deleting,
-    (now, before) => {
-      if (before && !now && !props.deleteError) deleteOpen.value = false
-    }
-  )
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, row: NetworkList) => {
     if (value !== 'delete') {

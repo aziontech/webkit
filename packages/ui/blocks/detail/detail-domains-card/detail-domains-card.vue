@@ -3,11 +3,10 @@
   import Card from '@aziontech/ui/card'
   import type { DropdownMenuItemValue, TableColumn } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import OutcomeIcon from '@aziontech/ui/outcome-icon'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import { computed } from 'vue'
@@ -76,6 +75,11 @@
   ])
 
   const countLabel = computed(() => copy.value.domainsCount(props.domains.length))
+
+  const rowActions = computed<DropdownMenuItemData[]>(() => [
+    { value: 'edit', label: copy.value.edit, icon: 'az az-pencil' },
+    { value: 'delete', label: copy.value.delete, icon: 'az az-trash', severity: 'danger' }
+  ])
 </script>
 
 <template>
@@ -130,51 +134,12 @@
             </span>
           </template>
           <template #cell-actions="{ row }">
-            <TableCellActions
-              v-if="!row.generated || eventsHref"
+            <ResourceActions
               :name="row.domain"
+              :items="row.generated ? [] : rowActions"
+              :events-href="eventsHref?.(row)"
               @select="(event, value) => emit('row-action', event, { value, domain: row })"
-            >
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  v-if="!row.generated"
-                  value="edit"
-                  :label="copy.edit"
-                >
-                  <template #leading
-                    ><i
-                      class="az az-pencil"
-                      aria-hidden="true"
-                  /></template>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  key="dropdown-menu-item-2"
-                  v-if="eventsHref"
-                  value="events"
-                  :label="copy.viewInEvents"
-                  :href="eventsHref(row)"
-                >
-                  <template #leading
-                    ><i
-                      class="az az-real-time-events"
-                      aria-hidden="true"
-                  /></template>
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuGroup v-if="!row.generated">
-                <DropdownMenuItem
-                  value="delete"
-                  :label="copy.delete"
-                  severity="danger"
-                >
-                  <template #leading
-                    ><i
-                      class="az az-trash"
-                      aria-hidden="true"
-                  /></template>
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </TableCellActions>
+            />
           </template>
           <template #empty>
             <EmptyState

@@ -30,8 +30,6 @@ export interface UseQueryEditorDeletesReturn {
   deletion: Readonly<Ref<QueryEditorDeletion | null>>
   /** Whether the delete dialog is open. */
   deleteOpen: WritableComputedRef<boolean>
-  /** Why the delete the open dialog sent was refused. */
-  deleteFailure: Readonly<Ref<string>>
   /** Routes a table menu choice. */
   onTableAction: (event: Event, value: unknown, table: QueryEditorTable) => void
   /** Asks about one row. */
@@ -49,7 +47,6 @@ export function useQueryEditorDeletes(
 ): UseQueryEditorDeletesReturn {
   const deletion = ref<QueryEditorDeletion | null>(null)
   const open = ref(false)
-  const failure = ref('')
 
   const listed = computed(() => {
     const target = deletion.value
@@ -64,7 +61,6 @@ export function useQueryEditorDeletes(
 
   const ask = (target: QueryEditorDeletion) => {
     deletion.value = target
-    failure.value = ''
     open.value = true
   }
   const close = () => {
@@ -74,9 +70,8 @@ export function useQueryEditorDeletes(
     const keys = new Set(deletion.value.rows.map((row) => row.__k))
     options.selectedKeys.value = options.selectedKeys.value.filter((key) => !keys.has(key))
   }
-  watch([options.deleting, options.deleteError], ([busy, error], [wasBusy]) => {
-    failure.value = busy || !open.value ? '' : error
-    if (wasBusy && !busy && !error) close()
+  watch(options.deleting, (busy, wasBusy) => {
+    if (wasBusy && !busy && !options.deleteError()) close()
   })
   watch(listed, (still) => {
     if (!still) close()
@@ -96,7 +91,6 @@ export function useQueryEditorDeletes(
         open.value = value
       }
     }),
-    deleteFailure: computed(() => failure.value),
     onTableAction: (_event, value, table) => {
       if (value === 'delete') ask({ type: 'table', table })
     },

@@ -1,9 +1,7 @@
 <script setup lang="ts">
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
-  import IconButton from '@aziontech/ui/icon-button'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
   import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
@@ -36,15 +34,6 @@
   }>()
 
   const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
-
-  const headingMenu = computed(() => [
-    {
-      value: 'events',
-      label: copy.value.viewInEvents,
-      icon: 'az az-real-time-events',
-      href: props.eventsHref
-    }
-  ])
   const addHostEl = ref<HTMLElement | null>(null)
 
   defineExpose({
@@ -80,23 +69,11 @@
         @click="(event) => emit('add', event)"
         @item-click="(event, item) => emit('add-item', event, item)"
       />
-      <DropdownMenu
-        v-if="eventsHref"
-        :items="headingMenu"
-        side="bottom"
-        align="end"
-      >
-        <DropdownMenu.Trigger>
-          <Tooltip :content="copy.pageActions">
-            <IconButton
-              icon="az az-ellipsis"
-              variant="outline"
-              size="medium"
-              :aria-label="copy.pageActions"
-            />
-          </Tooltip>
-        </DropdownMenu.Trigger>
-      </DropdownMenu>
+      <ResourceActions
+        :label="copy.pageActions"
+        size="medium"
+        :events-href="eventsHref"
+      />
     </div>
   </header>
 </template>

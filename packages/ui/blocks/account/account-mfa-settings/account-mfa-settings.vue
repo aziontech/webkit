@@ -2,16 +2,16 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { MFA_SETTINGS_COPY, type MfaSettingsCopy } from './mfa-settings-copy'
   import MfaMembersPanel from './parts/mfa-members-panel.vue'
-  import MfaRequestDialog from './parts/mfa-request-dialog.vue'
 
   /** One person of the account and their second factor. */
   export interface MfaSettingsMember {
@@ -122,6 +122,16 @@
       pending.value !== null &&
       !items.value.some((item) => item.id === pending.value?.id && item.enabled)
   )
+  watch(pendingSettled, (settled) => {
+    if (settled) resetOpen.value = false
+  })
+  watch(
+    () => props.required,
+    (isRequired) => {
+      if (isRequired) requireOpen.value = false
+      else relaxOpen.value = false
+    }
+  )
 
   const onReset = (_event: Event, id: string) => {
     const member = items.value.find((item) => item.id === id)
@@ -202,7 +212,7 @@
       </section>
     </div>
 
-    <MfaRequestDialog
+    <ConfirmDialog
       v-model:open="requireOpen"
       variant="primary"
       :title="copy.requireDialogTitle"
@@ -210,29 +220,26 @@
       :confirm-label="copy.requireConfirm"
       :loading="requiring"
       :error="requireError"
-      :settled="required"
       @confirm="(event: MouseEvent) => emit('require', event)"
     />
 
-    <MfaRequestDialog
+    <ConfirmDialog
       v-model:open="relaxOpen"
       :title="copy.relaxDialogTitle"
       :description="relaxDescription"
       :confirm-label="copy.relaxConfirm"
       :loading="relaxing"
       :error="relaxError"
-      :settled="!required"
       @confirm="(event: MouseEvent) => emit('relax', event)"
     />
 
-    <MfaRequestDialog
+    <ConfirmDialog
       v-model:open="resetOpen"
       :title="copy.resetDialogTitle"
       :description="copy.resetDescription(pending?.name ?? '')"
       :confirm-label="copy.resetConfirm"
       :loading="resetting"
       :error="resetError"
-      :settled="pendingSettled"
       @confirm="reset"
     />
   </div>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import PageHeader from '@aziontech/ui/page-header'
@@ -302,18 +301,17 @@
     else emit('delete', event, action.setting)
   }
 
-  const { deleteOpen, deleteDescription, deleteFailure, commitDraft, remove, onAction } =
-    useSettingActions({
-      settings: settingList,
-      author: () => props.currentUser,
-      copy,
-      pending: () => props.pending,
-      error: () => props.actionError,
-      deleting: () => props.deleting,
-      deleteError: () => props.deleteError,
-      send: sendAction,
-      edit: (setting) => drawerEl.value?.openEdit(setting)
-    })
+  const { deleteOpen, deleteDescription, commitDraft, remove, onAction } = useSettingActions({
+    settings: settingList,
+    author: () => props.currentUser,
+    copy,
+    pending: () => props.pending,
+    error: () => props.actionError,
+    deleting: () => props.deleting,
+    deleteError: () => props.deleteError,
+    send: sendAction,
+    edit: (setting) => drawerEl.value?.openEdit(setting)
+  })
 </script>
 
 <template>
@@ -435,17 +433,8 @@
       :confirm-label="copy.delete"
       size="small"
       :loading="deleting"
+      :error="deleteError"
       @confirm="remove"
-    >
-      <template
-        v-if="deleteFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="deleteFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
   </div>
 </template>

@@ -95,7 +95,9 @@ const TABS_WITHOUT_EVENTS = {
 }
 
 const TABS = /<(PageTabs|ResourceTabBar|SettingsTabPage)\b([^>]*(?:=>[^>]*)*)>/g
-const MENU = /az-ellipsis|<TableCellActions|<SummarySubjectBand/
+const MENU = /az-ellipsis|<ResourceActions|<TableCellActions|<SummarySubjectBand/
+const ACTIONS = /<ResourceActions\b((?:=>|[^>])*)>/g
+const EVENTS_HREF = /:events-href="[^"]*eventsHref[^"]*"/
 const ICON = 'az az-real-time-events'
 const TEMPLATE_ITEM =
   /<(DropdownMenu(?:\.|)Item)\b([^>]*\bvalue="events"[^>]*)>([\s\S]*?)<\/\1>\s*(<[^\s>]+)/g
@@ -133,7 +135,11 @@ function faultsOf(source) {
       last: next === ']'
     }))
   ]
-  if (!items.length) return ['has no View in Events item']
+  const linked = [...source.matchAll(ACTIONS)].some(([, attributes]) =>
+    EVENTS_HREF.test(attributes)
+  )
+  if (!items.length && !linked) return ['has no View in Events item']
+  if (items.length && linked) return ['writes the item ResourceActions already adds']
   return items.flatMap((item) => [
     ...(item.icon ? [] : [`does not wear the ${ICON} icon`]),
     ...(item.label ? [] : ['does not read copy.viewInEvents']),
@@ -150,7 +156,7 @@ test('every block menu is listed as one that offers View in Events or one that d
   assert.deepEqual(
     menus.filter((name) => !listed.includes(name)).sort(),
     [],
-    'a new … menu: when its page or row is a resource with events, add the View in Events item and list the file in WITH_EVENTS; otherwise list it in WITHOUT_EVENTS with the reason (rules/azion-ui-navigation-levels.md)'
+    'a new … menu: when its page or row is a resource with events, pass events-href to ResourceActions and list the file in WITH_EVENTS; otherwise list it in WITHOUT_EVENTS with the reason (rules/azion-ui-navigation-levels.md)'
   )
   assert.deepEqual(
     listed.filter((name) => !menus.includes(name) && !WITH_EVENTS.includes(name)).sort(),
@@ -199,9 +205,13 @@ test('no tab bar draws a … menu by hand, and no card under the tabs repeats th
 })
 
 test('a menu left out of View in Events does not offer it', () => {
-  const offering = Object.keys(WITHOUT_EVENTS).filter((name) =>
-    /viewInEvents|eventsMenuItem/.test(read(name).replace(/eventsHref/g, ''))
-  )
+  const offering = Object.keys(WITHOUT_EVENTS).filter((name) => {
+    const source = read(name)
+    return (
+      /viewInEvents|eventsMenuItem/.test(source.replace(/eventsHref/g, '')) ||
+      [...source.matchAll(ACTIONS)].some(([, attributes]) => attributes.includes('events-href'))
+    )
+  })
   assert.deepEqual(offering, [])
 })
 
@@ -245,6 +255,12 @@ test('the check itself fails on a missing, reworded or misplaced item', () => {
   const good = ':label="copy.viewInEvents" :href="eventsHref"'
   assert.deepEqual(faultsOf(item(good, '')), [])
   assert.deepEqual(faultsOf('<DropdownMenuGroup />'), ['has no View in Events item'])
+  const shared = '<ResourceActions :name="row.name" :events-href="eventsHref?.(row)" />'
+  assert.deepEqual(faultsOf(shared), [])
+  assert.deepEqual(faultsOf('<ResourceActions :name="row.name" />'), ['has no View in Events item'])
+  assert.deepEqual(faultsOf(shared + item(good, '')), [
+    'writes the item ResourceActions already adds'
+  ])
   assert.deepEqual(faultsOf(item('label="Events" :href="eventsHref"', '')), [
     'does not read copy.viewInEvents'
   ])

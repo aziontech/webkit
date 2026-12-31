@@ -33,8 +33,6 @@ export interface UseBillingMethodActionsReturn {
   remove: (event: Event) => void
   /** The remove dialog is open. */
   removeOpen: WritableComputedRef<boolean>
-  /** Why the last removal was refused, for the dialog; empty again when the dialog opens. */
-  removeFailure: Readonly<Ref<string>>
   /** The card the dialog asks about, by name. */
   removeLabel: Readonly<Ref<string>>
 }
@@ -78,7 +76,6 @@ export function useBillingMethodActions(
       dialogOpen.value = open
     }
   })
-  const failure = ref('')
   const removeLabel = computed(() => (target.value ? methodLabel(target.value) : ''))
   const gone = computed(
     () =>
@@ -88,16 +85,13 @@ export function useBillingMethodActions(
   watch(gone, (isGone) => {
     if (isGone) dialogOpen.value = false
   })
-  watch([options.deleting, options.deleteError], ([busy, message], [wasBusy]) => {
-    failure.value = busy || !dialogOpen.value ? '' : message
-    if (!wasBusy || busy || message) return
-    dialogOpen.value = false
+  watch(options.deleting, (busy, wasBusy) => {
+    if (!wasBusy || busy || options.deleteError()) return
     if (target.value) toast.success(options.copy().methodRemoved(removeLabel.value))
   })
 
   const askRemoval = (method: BillingPaymentMethod) => {
     target.value = method
-    failure.value = ''
     dialogOpen.value = true
   }
 
@@ -110,7 +104,6 @@ export function useBillingMethodActions(
     askRemoval,
     remove,
     removeOpen,
-    removeFailure: computed(() => failure.value),
     removeLabel
   }
 }

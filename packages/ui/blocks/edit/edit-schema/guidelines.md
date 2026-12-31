@@ -17,9 +17,9 @@ The table schema of a SQL database: the definition of one table and the drawers 
 
 ## Building blocks
 
-### A. Definition surface — `Card`, `DataTable`, `TableCellActions`, `Tag`, `Button`, `DropdownMenu`, `Tooltip`, `IconButton` (required)
+### A. Definition surface — `Card`, `DataTable`, `ResourceActions`, `Tag`, `Button` (required)
 
-One `Card :padded="false"` around a `DataTable :bordered="false"` named `Columns of <table>`. The toolbar slot holds the table glyph and name, a small secondary `Tag` with the row count, an outlined Add column `Button`, the primary Insert row `Button` and a Table actions `IconButton` (with its `Tooltip`) that opens a `DropdownMenu`: Create table in the first group, Truncate table alone in the last. The rows are the columns: the name in the code font, the type as a `TableCellCategory`, the constraints in muted text (`PRIMARY KEY, NOT NULL, DEFAULT now()`, or `None`), and a per-column `TableCellActions` ("Actions for <column>") with Change type.
+One `Card :padded="false"` around a `DataTable :bordered="false"` named `Columns of <table>`. The toolbar slot holds the table glyph and name, a small secondary `Tag` with the row count, an outlined Add column `Button`, the primary Insert row `Button` and the Table actions `ResourceActions`: Create table in the first group, Truncate table alone in the last. The rows are the columns: the name in the code font, the type as a `TableCellCategory`, the constraints in muted text (`PRIMARY KEY, NOT NULL, DEFAULT now()`, or `None`), and a per-column `ResourceActions` ("Actions for <column>") with Change type.
 
 ### B. Create table drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `SettingsGroup`, `Alert`, `Field`, `Input` (required)
 
@@ -47,11 +47,11 @@ A large drawer with the same header and footer recipe, titled `Change the type o
 
 ### H. Truncate table dialog — `ConfirmDialog`, `CodeEditor`, `Input` (required)
 
-A `ConfirmDialog` at its own small width titled `Truncate <table>`, following `edit/edit-delete-dialog`: a warning `Alert`, one sentence with what goes (every row, with the count) and what stays (columns, types, constraints), the `TRUNCATE TABLE <table>;` statement in a read-only `CodeEditor` without line numbers, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` with the table name. The danger Truncate table button enables only when it matches exactly.
+A `ConfirmDialog` at its own small width titled `Truncate <table>`, following `edit/edit-delete-dialog`: its `warning`, one sentence with what goes (every row, with the count) and what stays (columns, types, constraints), the `TRUNCATE TABLE <table>;` statement in a read-only `CodeEditor` without line numbers, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` with the table name. The danger Truncate table button enables only when it matches exactly.
 
 ### Outcomes — through `toast`
 
-Raised through `toast` with one id, so each change replaces the last toast. Schema changes are not deploys: each success names what changed and offers the next thing to do with the table, never Edit and Redeploy or View deployments. Create table: `Table events created.` with Insert row and Add column. Add column: `Column phone added to customers.` with Change type. Insert row: `Row inserted into customers.` with Insert another. Change type: `email is now text.` with Change again. Truncate: `customers truncated. 3 rows removed.` with Insert row. The toasts show when `loading` turns off with no `error`. A failed Add column, Insert row, Change type or Truncate is a danger toast with the `error` text and Try again that keeps the form; a refused Create table is the General `Alert` and the Name field error. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+Raised through `toast` with one id, so each change replaces the last toast. Schema changes are not deploys: each success names what changed and offers the next thing to do with the table, never Edit and Redeploy or View deployments. Create table: `Table events created.` with Insert row and Add column. Add column: `Column phone added to customers.` with Change type. Insert row: `Row inserted into customers.` with Insert another. Change type: `email is now text.` with Change again. Truncate: `customers truncated. 3 rows removed.` with Insert row. The toasts show when `loading` turns off with no `error`. A failed Add column, Insert row or Change type is a danger toast with the `error` text and Try again that keeps the form; a refused Create table is the General `Alert` and the Name field error, and a refused Truncate stays in its dialog, which shows the `error` in place of the warning. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -62,7 +62,7 @@ The block takes its tables through props and emits every change; it runs no SQL 
 | `tables` | `SchemaEditorTable[]` | The database's tables; the selected one fills the definition table, every one feeds the foreign key selects. Empty or left out, the empty state. |
 | `database` | `string` | The database name the drawers and messages name. |
 | `loading` | `boolean` | A change is in flight: the open drawer or the dialog locks and its submit spins. When it turns off with no `error`, the change is applied and its toast shows. |
-| `error` | `string` | Why the change failed: on the Name field and in an `Alert` for Create table, in a danger toast with Try again for the others. |
+| `error` | `string` | Why the change failed: on the Name field and in an `Alert` for Create table, in the dialog for Truncate, in a danger toast with Try again for the others. |
 | `v-model:dialog` | `SchemaEditorDialog` | The open drawer or the dialog (`create`, `column`, `row`, `alter`, `truncate` or `none`); defaults to `create`. |
 | `v-model:table` | `string` | The selected table's name; empty picks the first table. |
 | `defaultDraft` | `{ name?, relations? }` | The Create table name and foreign keys the drawer opens with. |

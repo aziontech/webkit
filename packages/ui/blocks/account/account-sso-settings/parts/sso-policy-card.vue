@@ -1,16 +1,16 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Item from '@aziontech/ui/item'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref, useId } from 'vue'
+  import { computed, ref, useId, watch } from 'vue'
 
   import type { SsoSettingsOwner } from '../account-sso-settings.vue'
   import { SSO_SETTINGS_COPY, type SsoSettingsCopy } from '../sso-settings-copy'
-  import SsoRequestDialog from './sso-request-dialog.vue'
 
   export interface SsoPolicyCardProps {
     /** The identity provider name. */
@@ -69,6 +69,13 @@
 
   const requireOpen = ref(false)
   const relaxOpen = ref(false)
+  watch(
+    () => props.required,
+    (isRequired) => {
+      if (isRequired) requireOpen.value = false
+      else relaxOpen.value = false
+    }
+  )
   const onSwitch = (next: boolean) => {
     if (next) requireOpen.value = true
     else relaxOpen.value = true
@@ -112,7 +119,7 @@
       </template>
     </Card>
 
-    <SsoRequestDialog
+    <ConfirmDialog
       v-model:open="requireOpen"
       variant="primary"
       :title="copy.requireDialogTitle"
@@ -120,22 +127,20 @@
       :confirm-label="copy.requireConfirm"
       :loading="requiring"
       :error="requireError"
-      :settled="required"
       @confirm="confirmRequire"
     >
       <Alert :severity="recoverers.length > 1 ? 'info' : 'warning'">
         {{ copy.requireRecovery(recovererNames, recoverers.length) }}
         <template v-if="recoverers.length === 1">{{ copy.requireOneOwner }}</template>
       </Alert>
-    </SsoRequestDialog>
-    <SsoRequestDialog
+    </ConfirmDialog>
+    <ConfirmDialog
       v-model:open="relaxOpen"
       :title="copy.relaxDialogTitle"
       :description="copy.relaxDialogDescription"
       :confirm-label="copy.relaxConfirm"
       :loading="relaxing"
       :error="relaxError"
-      :settled="!required"
       @confirm="(event: MouseEvent) => emit('relax', event)"
     />
   </SettingsGroup>

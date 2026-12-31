@@ -3,15 +3,13 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfigProvider from '@aziontech/ui/config-provider'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import Item from '@aziontech/ui/item'
   import PageHeader from '@aziontech/ui/page-header'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Subheader from '@aziontech/ui/subheader'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
@@ -81,24 +79,10 @@
   const { formatDate } = useLocale()
   const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
 
-  const headingMenu = computed(() => [
-    {
-      value: 'events',
-      label: copy.value.viewInEvents,
-      icon: 'az az-real-time-events',
-      href: props.eventsHref
-    }
-  ])
-
   useCloseOnSuccess(
     replaceOpen,
     () => props.saving,
     () => props.saveError
-  )
-  useCloseOnSuccess(
-    deleteOpen,
-    () => props.deleting,
-    () => props.deleteError
   )
 
   const record = computed<RevocationListDetail | null>(() => props.list ?? null)
@@ -151,23 +135,12 @@
               :disabled="!record"
               @click="replaceOpen = true"
             />
-            <DropdownMenu
-              v-if="eventsHref && record"
-              :items="headingMenu"
-              side="bottom"
-              align="end"
-            >
-              <DropdownMenu.Trigger>
-                <Tooltip :content="copy.pageActions">
-                  <IconButton
-                    icon="az az-ellipsis"
-                    variant="outline"
-                    size="medium"
-                    :aria-label="copy.pageActions"
-                  />
-                </Tooltip>
-              </DropdownMenu.Trigger>
-            </DropdownMenu>
+            <ResourceActions
+              v-if="record"
+              :label="copy.pageActions"
+              size="medium"
+              :events-href="eventsHref"
+            />
           </div>
         </template>
       </PageHeader>

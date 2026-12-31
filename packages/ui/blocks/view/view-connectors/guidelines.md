@@ -31,7 +31,7 @@ A flush `Card` around a borderless `DataTable` bound to `useCollection` (`url: t
 
 Name is a `TableCellLink` to `/connectors/:id`. Type prints the definition's label, never the API code (`live_ingest` reads Live Ingest). Status is a `TableCellStatus` whose label and severity come from the definition. Target is a `TableCellLink` with the type's glyph: a bucket links to Object Storage; HTTP addresses show the first, copy it, and list the rest behind `+N`. Last modified is `TableCellTime` with the last editor. Type, Status and Last modified take a measured `minWidth` and Target grows (`connectorColumnSizes` in `lib/connector-resource.ts`), so at tablet width the host a person scans for keeps room beside its `+N` and copy button.
 
-### E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
+### E. Row menu and delete — `ResourceActions`, `ConfirmDialog` (required)
 
 `parts/connector-row-actions.vue` draws the definition's `rowActions` (Edit, Clone and, with `eventsHref`, View in Events, then Delete alone in the last group, in danger). Delete opens a `ConfirmDialog` with the warning `Alert`, the definition's sentence of consequence and the connector name as the confirmation phrase; while `deleting` the dialog stays open, and a `deleteError` replaces the warning.
 

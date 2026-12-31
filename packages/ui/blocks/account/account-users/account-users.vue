@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import CollectionControls from '@aziontech/ui/collection-controls'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
@@ -22,7 +23,6 @@
   import UserProfileDialog from './parts/user-profile-dialog.vue'
   import UserRoleDrawer from './parts/user-role-drawer.vue'
   import UsersLoadError from './parts/users-load-error.vue'
-  import UsersRequestDialog from './parts/users-request-dialog.vue'
   import UsersTable from './parts/users-table.vue'
   import { USERS_COPY, type UsersCopy } from './users-copy'
 
@@ -200,6 +200,10 @@
       pending.value !== null &&
       !items.value.some((item) => item.id === pending.value?.id && item.status !== 'Inactive')
   )
+  watch([removed, deactivated], ([isRemoved, isDeactivated]) => {
+    if (isRemoved) removeOpen.value = false
+    if (isDeactivated) deactivateOpen.value = false
+  })
   const profileOpen = ref(false)
   const roleOpen = ref(false)
   const nextRole = ref<UsersRole>('Developer')
@@ -393,7 +397,7 @@
       @save="saveRole"
     />
 
-    <UsersRequestDialog
+    <ConfirmDialog
       v-model:open="removeOpen"
       :title="pending?.status === 'Invited' ? copy.cancelInvitation : copy.removeUser"
       :description="
@@ -404,18 +408,16 @@
       :confirm-label="pending?.status === 'Invited' ? copy.cancelInvitation : copy.removeUser"
       :loading="deleting"
       :error="deleteError"
-      :settled="removed"
       @confirm="remove"
     />
 
-    <UsersRequestDialog
+    <ConfirmDialog
       v-model:open="deactivateOpen"
       :title="copy.deactivateUser"
       :description="copy.deactivateUserDescription(pending ? displayName(pending) : '')"
       :confirm-label="copy.deactivateUser"
       :loading="deactivating"
       :error="deactivateError"
-      :settled="deactivated"
       @confirm="deactivate"
     />
   </div>

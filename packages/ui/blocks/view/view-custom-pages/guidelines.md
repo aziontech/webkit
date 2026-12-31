@@ -31,7 +31,7 @@ A flush `Card` around a borderless `DataTable` bound to `useCollection` (`url: t
 
 Name links to `/custom-pages/:id`. Status reads its label and severity from the definition. Status codes is a `TableCellTags` of the codes the page answers (Any other error for `default`). Connector is a `TableCellLink` to `/connectors/:id`. Last modified is `TableCellTime` with the last editor.
 
-### E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
+### E. Row menu and delete — `ResourceActions`, `ConfirmDialog` (required)
 
 `parts/custom-page-row-actions.vue` draws Edit, Clone and, with `eventsHref`, View in Events, then Delete alone in the last group, in danger. Delete opens a `ConfirmDialog` with the definition's sentence of consequence and the page name as the confirmation phrase; `deleting` keeps it open, `deleteError` replaces the warning.
 

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { computed } from 'vue'
 
@@ -62,17 +61,8 @@
     :description="text.description"
     :confirm-label="text.confirm"
     :loading="deleting"
+    :error="error"
     :confirmation-phrase="deletion?.type === 'table' ? deletion.table.name : ''"
     @confirm="(event: MouseEvent) => emit('confirm', event)"
-  >
-    <template
-      v-if="error"
-      #default
-    >
-      <Alert
-        severity="danger"
-        :label="error"
-      />
-    </template>
-  </ConfirmDialog>
+  />
 </template>

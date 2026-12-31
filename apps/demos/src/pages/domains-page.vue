@@ -72,7 +72,6 @@
     deleting.run(() => {
       if (!pending.value) return
       removeDomain(pending.value.id)
-      deleteOpen.value = false
       toast.success(`${pending.value.domain} removed.`, { closable: true })
     })
 </script>

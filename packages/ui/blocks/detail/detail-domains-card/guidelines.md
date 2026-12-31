@@ -34,9 +34,9 @@ One chip per row, following `skills/azion-ui-tables`: Environment is a `TableCel
 
 The Certificate cell is a small `OutcomeIcon` beside the certificate's name, never a `Tag`: a domain with a certificate shows the `success` check and the certificate it is served with (`*.example.com`, `Platform (free)`); a domain with none shows the `neutral` dash and "No certificate" in `--text-muted`. The words name the certificate, so the check is named "Verified"; "No certificate" already says the state, so the dash is hidden from screen readers. The same rule holds wherever a certificate is listed: the Domains list of the console and the domains of a workload (`edit/edit-resource`).
 
-### E. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+### E. Row actions — `ResourceActions` (required)
 
-`TableCellActions`, named after the record ("Actions for shop.example.com"), opens a menu placed `bottom-end`: Edit and, with `eventsHref`, View in Events in the first group, Delete alone in the last. A record the platform generated (the default domain) cannot be edited or deleted: its menu holds View in Events alone, and without `eventsHref` it has no menu.
+`ResourceActions`, named after the record ("Actions for shop.example.com"), opens a menu placed `bottom-end`: Edit and, with `eventsHref`, View in Events in the first group, Delete alone in the last. A record the platform generated (the default domain) cannot be edited or deleted: its menu holds View in Events alone, and without `eventsHref` it has no menu.
 
 ### F. Footer — `Button` (required)
 

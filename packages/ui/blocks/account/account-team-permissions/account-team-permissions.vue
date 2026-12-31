@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Avatar from '@aziontech/ui/avatar'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
@@ -7,12 +6,12 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTags from '@aziontech/ui/table-cell-tags'
@@ -155,15 +154,7 @@
 
   const pending = ref<TeamPermissionsTeam | null>(null)
   const deleteOpen = ref(false)
-  const deleteFailure = ref('')
   const pendingListed = computed(() => props.teams.some((item) => item.id === pending.value?.id))
-  watch(deleteOpen, (isOpen) => {
-    if (isOpen) deleteFailure.value = ''
-  })
-  watch([() => props.deleting, () => props.deleteError], ([busy, failure], [wasBusy]) => {
-    deleteFailure.value = busy || !deleteOpen.value ? '' : failure
-    if (wasBusy && !busy && !failure) deleteOpen.value = false
-  })
   watch(pendingListed, (listed) => {
     if (!listed) deleteOpen.value = false
   })
@@ -188,6 +179,12 @@
     if (!team || props.deleting) return
     emit('delete', event, team)
   }
+
+  const rowActions = computed<DropdownMenuItemData[]>(() => [
+    { value: 'edit', label: copy.value.edit },
+    { value: 'duplicate', label: copy.value.duplicate },
+    { value: 'delete', label: copy.value.delete, severity: 'danger' }
+  ])
 </script>
 
 <template>
@@ -336,28 +333,11 @@
                   <span class="sr-only">{{ copy.columnActions }}</span>
                 </template>
                 <template #cell-actions="{ row }">
-                  <TableCellActions
+                  <ResourceActions
                     :name="row.name"
+                    :items="rowActions"
                     @select="(event, value) => onAction(event, value, row)"
-                  >
-                    <DropdownMenu.Group>
-                      <DropdownMenu.Item
-                        value="edit"
-                        :label="copy.edit"
-                      />
-                      <DropdownMenu.Item
-                        value="duplicate"
-                        :label="copy.duplicate"
-                      />
-                    </DropdownMenu.Group>
-                    <DropdownMenu.Group>
-                      <DropdownMenu.Item
-                        value="delete"
-                        :label="copy.delete"
-                        severity="danger"
-                      />
-                    </DropdownMenu.Group>
-                  </TableCellActions>
+                  />
                 </template>
                 <template #empty>
                   <ListState
@@ -401,17 +381,8 @@
       :confirm-label="copy.deleteConfirm"
       size="small"
       :loading="deleting"
+      :error="deleteError"
       @confirm="remove"
-    >
-      <template
-        v-if="deleteFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="deleteFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
   </div>
 </template>

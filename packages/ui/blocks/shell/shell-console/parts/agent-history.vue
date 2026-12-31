@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConversationHistory, {
     type ConversationHistoryItem,
@@ -70,14 +69,9 @@
     title: ''
   })
   const removalOpen = ref(false)
-  const removalFailure = ref('')
   const removalListed = computed(() => {
     const list = removal.value.type === 'project' ? projects.value : items.value
     return list.some((entry) => entry.id === removal.value.id)
-  })
-  watch([() => props.deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
-    removalFailure.value = busy || !removalOpen.value ? '' : message
-    if (wasBusy && !busy && !message) removalOpen.value = false
   })
   watch(removalListed, (listed) => {
     if (!listed) removalOpen.value = false
@@ -85,7 +79,6 @@
 
   const askRemoval = (type: 'chat' | 'project', id: string, title: string) => {
     removal.value = { type, id, title }
-    removalFailure.value = ''
     removalOpen.value = true
   }
 
@@ -158,16 +151,7 @@
     :description="removalCopy.description"
     :confirm-label="removalCopy.confirm"
     :loading="deleting"
+    :error="deleteError"
     @confirm="confirmRemoval"
-  >
-    <template
-      v-if="removalFailure"
-      #default
-    >
-      <Alert
-        severity="danger"
-        :label="removalFailure"
-      />
-    </template>
-  </ConfirmDialog>
+  />
 </template>

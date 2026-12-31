@@ -31,13 +31,13 @@ While MFA is optional and someone has no factor, a warning `Alert` counts them (
 
 The `view/view-table` controls row, as on every account list: one `CollectionControls` bound with `:property-filter-props` and `:preferences-props`, its filter over Name, Email, MFA status and Method, then Refresh, Download CSV and the Preferences cog for page size and columns. Download CSV is disabled with its reason when no row matches. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters.
 
-### E. People table — `DataTable`, `DataTablePagination`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `ListState`, `useCollection` (required)
+### E. People table — `DataTable`, `DataTablePagination`, `ResourceActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `ListState`, `useCollection` (required)
 
 A `DataTable` with `v-bind="tableProps"` in a flush `Card`, paginated by `useCollection` through `DataTablePagination` (`v-bind="paginationProps" manual`) in the `pagination` slot: Name (square `Avatar`, name, email under it, and below `sm` the MFA `TableCellStatus` under the email, hidden from assistive tech, so a phone shows who has MFA without scrolling past the pinned actions), MFA as `TableCellStatus` (Enabled success, Not set up warning), Method, and Set up as `TableCellTime` or a dash. When no person matches the filters, the table's `#empty` slot renders a `ListState` (`size="medium"`, `No matching people`) with Clear filters; with no person at all it says `No people yet`.
 
-### F. Row actions — `DropdownMenu`, `ConfirmDialog` (required)
+### F. Row actions — `ResourceActions`, `ConfirmDialog` (required)
 
-`TableCellActions` named after the person: Reset MFA for an enabled factor, behind a `ConfirmDialog` that says what the person loses and when to use it; Send setup reminder for a person without one. A confirmed reset emits `reset` and waits for your page: the dialog stays open while `resetting` is set, closes when `resetting` ends with no `resetError` or the row reads Not set up in your data, and shows `resetError` in a danger `Alert` so the admin can try again. The reminder emits `remind`.
+`ResourceActions` named after the person: Reset MFA for an enabled factor, behind a `ConfirmDialog` that says what the person loses and when to use it; Send setup reminder for a person without one. A confirmed reset emits `reset` and waits for your page: the dialog stays open while `resetting` is set, closes when `resetting` ends with no `resetError` or the row reads Not set up in your data, and shows `resetError` in a danger `Alert` so the admin can try again. The reminder emits `remind`.
 
 ### G. Load failure and outcomes — `Alert` (required)
 

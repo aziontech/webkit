@@ -2,20 +2,18 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import Item from '@aziontech/ui/item'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import PageHeader from '@aziontech/ui/page-header'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
   import Table from '@aziontech/ui/table'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, watch } from 'vue'
+  import { computed } from 'vue'
 
   import { statusLabelOf, typeLabelOf } from '../lib/network-list-table'
   import { NETWORK_LISTS_COPY, type NetworkListsCopy } from '../lib/network-lists-copy'
@@ -59,22 +57,6 @@
   const { formatRelativeTime } = useLocale()
   const copy = computed<NetworkListsCopy>(() => ({ ...NETWORK_LISTS_COPY, ...props.labels }))
 
-  const headingMenu = computed(() => [
-    {
-      value: 'events',
-      label: copy.value.viewInEvents,
-      icon: 'az az-real-time-events',
-      href: props.eventsHref
-    }
-  ])
-
-  watch(
-    () => props.deleting,
-    (now, before) => {
-      if (before && !now && !props.deleteError) deleteOpen.value = false
-    }
-  )
-
   const record = computed<NetworkList | null>(() => props.list ?? null)
   const typeLabel = computed(() => (record.value ? typeLabelOf(copy.value, record.value.type) : ''))
   const description = computed(() =>
@@ -102,23 +84,12 @@
           :title="record?.name ?? copy.detailFallbackTitle"
           :description="description"
         />
-        <DropdownMenu
-          v-if="eventsHref && record"
-          :items="headingMenu"
-          side="bottom"
-          align="end"
-        >
-          <DropdownMenu.Trigger>
-            <Tooltip :content="copy.pageActions">
-              <IconButton
-                icon="az az-ellipsis"
-                variant="outline"
-                size="medium"
-                :aria-label="copy.pageActions"
-              />
-            </Tooltip>
-          </DropdownMenu.Trigger>
-        </DropdownMenu>
+        <ResourceActions
+          v-if="record"
+          :label="copy.pageActions"
+          size="medium"
+          :events-href="eventsHref"
+        />
       </div>
 
       <section

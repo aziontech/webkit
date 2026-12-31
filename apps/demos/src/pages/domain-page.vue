@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
@@ -88,19 +87,14 @@
       title="Delete domain"
       confirm-label="Delete domain"
       cancel-label="Cancel"
+      warning="Once confirmed, this action can't be reversed."
       :loading="deleting"
       :confirmation-phrase="domain.domain"
       @confirm="confirmDelete"
     >
-      <div class="flex flex-col gap-(--spacing-md)">
-        <Alert
-          severity="warning"
-          label="Once confirmed, this action can't be reversed."
-        />
-        <p class="m-0 text-body-sm text-(--text-muted)">
-          {{ domain.domain }} stops answering, and requests to it fail until you add it again.
-        </p>
-      </div>
+      <p class="m-0 text-body-sm text-(--text-muted)">
+        {{ domain.domain }} stops answering, and requests to it fail until you add it again.
+      </p>
     </ConfirmDialog>
   </div>
   <DomainNotFound

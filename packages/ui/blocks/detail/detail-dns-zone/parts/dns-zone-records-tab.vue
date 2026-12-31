@@ -6,12 +6,11 @@
   import type { DropdownMenuItemValue, TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import type { UseCollectionReturn } from '@aziontech/ui/use-collection'
@@ -80,6 +79,17 @@
   const empty = computed<boolean>(
     () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
   )
+
+  const rowActions = computed<DropdownMenuItemData[]>(() => [
+    {
+      value: 'edit',
+      label: copy.value.edit,
+      icon: 'az az-pencil',
+      disabled: props.editDisabledReason !== '',
+      disabledReason: props.editDisabledReason
+    },
+    { value: 'delete', label: copy.value.delete, icon: 'az az-trash', severity: 'danger' }
+  ])
 </script>
 
 <template>
@@ -185,38 +195,11 @@
                     <span class="min-w-0 truncate">{{ value }}</span>
                   </template>
                   <template #cell-actions="{ row }">
-                    <TableCellActions
+                    <ResourceActions
                       :name="row.name"
+                      :items="rowActions"
                       @select="(event, value) => onRowAction(event, value, row)"
-                    >
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          value="edit"
-                          :label="copy.edit"
-                          :disabled="Boolean(editDisabledReason)"
-                          :disabled-reason="editDisabledReason"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-pencil"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          value="delete"
-                          :label="copy.delete"
-                          severity="danger"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-trash"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                    </TableCellActions>
+                    />
                   </template>
                   <template #empty>
                     <ListState

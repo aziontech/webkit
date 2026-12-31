@@ -41,9 +41,9 @@ When `error` is set, a danger `Alert` with the message and Try again takes the t
 
 Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Active is success, Inactive is neutral. ID is `TableCellId` with a copy button named "Copy network list ID". Entries is `TableCellTags`, its overflow counted in addresses, ASNs or countries. Last modified is `TableCellTime` with the author.
 
-### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+### G. Row actions — `ResourceActions` (required)
 
-`parts/network-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details, Clone and, with `eventsHref`, View in Events in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
+`parts/network-list-row-actions.vue`: an ellipsis `ResourceActions` named after the row, with View details, Clone and, with `eventsHref`, View in Events in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
 
 ### H. Delete confirmation — `ConfirmDialog` (required)
 

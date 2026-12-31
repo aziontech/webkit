@@ -49,8 +49,6 @@ export interface UseSettingActionsReturn {
   deleteOpen: WritableComputedRef<boolean>
   /** The delete dialog's text. */
   deleteDescription: ComputedRef<string>
-  /** Why the last delete was refused, for the dialog; empty again when the dialog opens. */
-  deleteFailure: Readonly<Ref<string>>
   /** Sends the drawer's create or edit. */
   commitDraft: (event: Event, editingId: string, draft: DeploymentSettingDraftValues) => void
   /** Sends the confirmed delete. */
@@ -123,7 +121,6 @@ const useDeleteDialog = (options: UseSettingActionsOptions) => {
       dialogOpen.value = open
     }
   })
-  const failure = ref('')
   const gone = computed(
     () =>
       target.value !== null &&
@@ -134,22 +131,19 @@ const useDeleteDialog = (options: UseSettingActionsOptions) => {
     if (isGone) deleteOpen.value = false
   })
   watch(
-    [() => toValue(options.deleting), () => toValue(options.deleteError)],
-    ([busy, message], [wasBusy]) => {
-      failure.value = busy || !deleteOpen.value ? '' : message
-      if (!wasBusy || busy || message) return
-      deleteOpen.value = false
+    () => toValue(options.deleting),
+    (busy, wasBusy) => {
+      if (!wasBusy || busy || toValue(options.deleteError)) return
       if (target.value) toast.success(toValue(options.copy).settingDeleted(target.value.name))
     }
   )
 
   const ask = (row: SettingsRowData) => {
     target.value = row
-    failure.value = ''
     deleteOpen.value = true
   }
 
-  return { target, deleteOpen, deleteFailure: computed(() => failure.value), ask }
+  return { target, deleteOpen, ask }
 }
 
 export function useSettingActions(options: UseSettingActionsOptions): UseSettingActionsReturn {
@@ -171,7 +165,7 @@ export function useSettingActions(options: UseSettingActionsOptions): UseSetting
     else send(event, { type: 'create', setting: { ...values, id: '', system: false } })
   }
 
-  const { target, deleteOpen, deleteFailure, ask } = useDeleteDialog(options)
+  const { target, deleteOpen, ask } = useDeleteDialog(options)
   const deleteDescription = computed(() => describeDelete(copy(), target.value))
 
   const remove = (event: Event) => {
@@ -190,7 +184,6 @@ export function useSettingActions(options: UseSettingActionsOptions): UseSetting
   return {
     deleteOpen,
     deleteDescription,
-    deleteFailure,
     commitDraft,
     remove,
     onAction

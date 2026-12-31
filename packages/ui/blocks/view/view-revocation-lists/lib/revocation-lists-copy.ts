@@ -1,6 +1,5 @@
 export const REVOCATION_LISTS_COPY = {
   pageActions: 'Revocation list actions',
-  viewInEvents: 'View in Events',
   title: 'Certificate Revocation Lists',
   description: 'Lists of revoked client certificates that workloads reject during mutual TLS.',
   documentation: 'Documentation',

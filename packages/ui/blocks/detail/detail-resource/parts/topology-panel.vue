@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import FlowDiagramBind from '@aziontech/ui/flow-diagram-bind'
   import type {
@@ -65,7 +64,6 @@
   )
 
   const removeOpen = ref(false)
-  const removeFailure = ref('')
   const target = ref<FlowDiagramNodeData | null>(null)
   const targetGone = computed(
     () =>
@@ -78,16 +76,11 @@
   const askRemoval = (node: FlowDiagramNodeData) => {
     if (node.dashed) return emit('remove', node.id)
     target.value = node
-    removeFailure.value = ''
     removeOpen.value = true
   }
   const remove = () => {
     if (target.value && !props.removing) emit('remove', target.value.id)
   }
-  watch([() => props.removing, () => props.removeError], ([busy, message], [wasBusy]) => {
-    removeFailure.value = busy || !removeOpen.value ? '' : message
-    if (wasBusy && !busy && !message) removeOpen.value = false
-  })
   watch(targetGone, (gone) => {
     if (gone) removeOpen.value = false
   })
@@ -145,17 +138,8 @@
       :description="copy.removeBindingDescription(target?.title ?? '')"
       :confirm-label="copy.removeBinding"
       :loading="removing"
+      :error="removeError"
       @confirm="remove"
-    >
-      <template
-        v-if="removeFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="removeFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
   </component>
 </template>

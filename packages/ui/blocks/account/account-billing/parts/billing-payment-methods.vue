@@ -2,11 +2,11 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DataTable from '@aziontech/ui/data-table'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PaymentBrand from '@aziontech/ui/payment-brand'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import Subheader from '@aziontech/ui/subheader'
   import { type TableColumn } from '@aziontech/ui/table'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
@@ -48,6 +48,11 @@
     { accessorKey: 'expires', header: copy.value.expirationDate, minWidth: 140 },
     { id: 'actions', type: 'action', hideable: false }
   ])
+
+  const actionsOf = (row: BillingPaymentMethod): DropdownMenuItemData[] => [
+    { value: 'default', label: copy.value.setAsDefault, disabled: row.default },
+    { value: 'remove', label: copy.value.remove, severity: 'danger', disabled: row.default }
+  ]
 </script>
 
 <template>
@@ -115,26 +120,11 @@
             <span class="sr-only">{{ copy.actions }}</span>
           </template>
           <template #cell-actions="{ row }">
-            <TableCellActions
+            <ResourceActions
               :name="methodLabel(row)"
+              :items="actionsOf(row)"
               @select="(event, value) => emit('action', event, value, row)"
-            >
-              <DropdownMenu.Group>
-                <DropdownMenu.Item
-                  value="default"
-                  :label="copy.setAsDefault"
-                  :disabled="row.default"
-                />
-              </DropdownMenu.Group>
-              <DropdownMenu.Group>
-                <DropdownMenu.Item
-                  value="remove"
-                  :label="copy.remove"
-                  severity="danger"
-                  :disabled="row.default"
-                />
-              </DropdownMenu.Group>
-            </TableCellActions>
+            />
           </template>
         </DataTable>
       </template>

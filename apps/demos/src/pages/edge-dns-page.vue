@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { toast } from '@aziontech/ui/toast'
   import { ref } from 'vue'
@@ -63,7 +62,6 @@
   const confirmDelete = () =>
     runDelete(() => {
       const record = deletingRecord.value
-      deleteOpen.value = false
       if (!record) return
       deleteDnsRecord(record.id)
       toast.success(`${record.type} record ${record.name} deleted.`, { closable: true })
@@ -118,18 +116,13 @@
     title="Delete record"
     confirm-label="Delete record"
     cancel-label="Cancel"
+    warning="Once confirmed, this action can't be reversed."
     :loading="deleting"
     @confirm="confirmDelete"
   >
-    <div class="flex flex-col gap-(--spacing-md)">
-      <Alert
-        severity="warning"
-        label="Once confirmed, this action can't be reversed."
-      />
-      <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ dnsZone.name }} stops answering {{ deletingRecord?.type }} queries for
-        {{ deletingRecord?.name }}.
-      </p>
-    </div>
+    <p class="m-0 text-body-sm text-(--text-muted)">
+      {{ dnsZone.name }} stops answering {{ deletingRecord?.type }} queries for
+      {{ deletingRecord?.name }}.
+    </p>
   </ConfirmDialog>
 </template>

@@ -1,8 +1,7 @@
 <script setup lang="ts">
   import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { computed } from 'vue'
 
   import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
@@ -26,69 +25,20 @@
   }>()
 
   const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
+
+  const items = computed<DropdownMenuItemData[]>(() => [
+    { value: 'deploy', label: copy.value.deploy, icon: 'az az-cloud-upload' },
+    { value: 'view', label: copy.value.viewDetails, icon: 'az az-eye' },
+    { value: 'duplicate', label: copy.value.clone, icon: 'az az-copy' },
+    { value: 'delete', label: copy.value.delete, icon: 'az az-trash', severity: 'danger' }
+  ])
 </script>
 
 <template>
-  <TableCellActions
+  <ResourceActions
     :name="name"
+    :items="items"
+    :events-href="eventsHref"
     @select="(event, value) => emit('select', event, value)"
-  >
-    <DropdownMenuGroup>
-      <DropdownMenuItem
-        value="deploy"
-        :label="copy.deploy"
-      >
-        <template #leading
-          ><i
-            class="az az-cloud-upload"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        value="view"
-        :label="copy.viewDetails"
-      >
-        <template #leading
-          ><i
-            class="az az-eye"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        value="duplicate"
-        :label="copy.clone"
-      >
-        <template #leading
-          ><i
-            class="az az-copy"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        v-if="eventsHref"
-        value="events"
-        :label="copy.viewInEvents"
-        :href="eventsHref"
-      >
-        <template #leading
-          ><i
-            class="az az-real-time-events"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-    <DropdownMenuGroup>
-      <DropdownMenuItem
-        value="delete"
-        :label="copy.delete"
-        severity="danger"
-      >
-        <template #leading
-          ><i
-            class="az az-trash"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-  </TableCellActions>
+  />
 </template>

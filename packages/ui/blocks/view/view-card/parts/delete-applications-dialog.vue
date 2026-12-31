@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { computed } from 'vue'
@@ -49,7 +48,9 @@
     v-model:open="open"
     :title="copy.deleteTitle(pendingCount)"
     :confirm-label="copy.deleteConfirm(pendingCount)"
+    :warning="copy.deleteWarning"
     :loading="deleting"
+    :error="error"
     :confirmation-phrase="deletePhrase"
     @confirm="(event: MouseEvent) => emit('confirm', event)"
   >
@@ -62,23 +63,9 @@
         :disabled="disabled || !selectedCount"
       />
     </template>
-    <div class="flex flex-col gap-(--spacing-md)">
-      <Alert
-        v-if="error"
-        key="delete-error"
-        severity="danger"
-        :label="error"
-      />
-      <Alert
-        v-else
-        key="delete-warning"
-        severity="warning"
-        :label="copy.deleteWarning"
-      />
-      <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ copy.deleteConsequence(pendingCount) }}
-        <bdi class="text-(--text-default)">{{ pending.map((item) => item.name).join(', ') }}</bdi>.
-      </p>
-    </div>
+    <p class="m-0 text-body-sm text-(--text-muted)">
+      {{ copy.deleteConsequence(pendingCount) }}
+      <bdi class="text-(--text-default)">{{ pending.map((item) => item.name).join(', ') }}</bdi>.
+    </p>
   </ConfirmDialog>
 </template>

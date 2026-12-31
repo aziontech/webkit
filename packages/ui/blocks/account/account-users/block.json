@@ -56,7 +56,6 @@
     "parts/user-role-field.vue",
     "parts/users-table.vue",
     "parts/users-load-error.vue",
-    "parts/users-request-dialog.vue",
     "parts/users-leave-dialog.vue"
   ],
   "variants": [

@@ -4,11 +4,11 @@
   import Card from '@aziontech/ui/card'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import ListState from '@aziontech/ui/list-state'
   import MultiSelect from '@aziontech/ui/multi-select'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
@@ -69,6 +69,30 @@
   }
 
   defineExpose({ exportCsv: () => usersTableEl.value?.exportCsv({ filename: 'users.csv' }) })
+
+  const accessAction = (row: UsersUser): DropdownMenuItemData => {
+    if (row.status === 'Invited') return { value: 'resend', label: copy.value.resendInvitation }
+    return row.status === 'Inactive'
+      ? { value: 'reactivate', label: copy.value.reactivate }
+      : { value: 'deactivate', label: copy.value.deactivate }
+  }
+
+  const actionsOf = (row: UsersUser): DropdownMenuItemData[][] => {
+    const view = { value: 'view', label: copy.value.viewProfile }
+    if (row.owner) return row.status === 'Invited' ? [[view], [accessAction(row)]] : [[view]]
+    const { cancelInvitation, removeFromAccount } = copy.value
+    return [
+      [view, { value: 'role', label: copy.value.editRole }],
+      [accessAction(row)],
+      [
+        {
+          value: 'remove',
+          label: row.status === 'Invited' ? cancelInvitation : removeFromAccount,
+          severity: 'danger'
+        }
+      ]
+    ]
+  }
 </script>
 
 <template>
@@ -176,58 +200,11 @@
           <span class="sr-only">{{ copy.actions }}</span>
         </template>
         <template #cell-actions="{ row }">
-          <TableCellActions
+          <ResourceActions
             :name="displayName(row)"
+            :items="actionsOf(row)"
             @select="(event, value) => emit('action', event, value, row)"
-          >
-            <DropdownMenu.Group key="profile">
-              <DropdownMenu.Item
-                value="view"
-                :label="copy.viewProfile"
-              />
-              <DropdownMenu.Item
-                v-if="!row.owner"
-                value="role"
-                :label="copy.editRole"
-              />
-            </DropdownMenu.Group>
-            <DropdownMenu.Group
-              v-if="row.status === 'Invited'"
-              key="invitation"
-            >
-              <DropdownMenu.Item
-                value="resend"
-                :label="copy.resendInvitation"
-              />
-            </DropdownMenu.Group>
-            <DropdownMenu.Group
-              v-if="!row.owner && row.status !== 'Invited'"
-              key="access"
-            >
-              <DropdownMenu.Item
-                v-if="row.status === 'Inactive'"
-                key="reactivate"
-                value="reactivate"
-                :label="copy.reactivate"
-              />
-              <DropdownMenu.Item
-                v-else
-                key="deactivate"
-                value="deactivate"
-                :label="copy.deactivate"
-              />
-            </DropdownMenu.Group>
-            <DropdownMenu.Group
-              v-if="!row.owner"
-              key="remove"
-            >
-              <DropdownMenu.Item
-                value="remove"
-                :label="row.status === 'Invited' ? copy.cancelInvitation : copy.removeFromAccount"
-                severity="danger"
-              />
-            </DropdownMenu.Group>
-          </TableCellActions>
+          />
         </template>
         <template #empty>
           <ListState
