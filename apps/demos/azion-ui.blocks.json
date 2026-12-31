@@ -2219,7 +2219,7 @@
             "./password-field.vue": "./auth-sign-in-password-field.vue",
             "./step-back.vue": "./auth-sign-in-step-back.vue"
           },
-          "checksum": "sha256:9bf39c28b93fb44ad29ba2401e1bc04165874170f16216361e85fb00537023ca"
+          "checksum": "sha256:61d91b53d0cca2f424e7c56f3739cacb9a50f2c6f02520d2bc6f429918a2b600"
         },
         {
           "path": "src/blocks/auth-sign-in-request-missing-card.vue",

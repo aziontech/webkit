@@ -11572,7 +11572,7 @@ Use `site`, the default, for the footer of a marketing page: it spans the page l
 | `home` | `string` | `'/'` | Where the Azion mark links. |
 | `menus` | `SiteHeaderSectionMenu[]` |  | **Required.** The mega-menus, in bar order; each is `{ value, label, columns }` where `columns` is an array of columns, each holding groups of `{ label, href?, items }` and each item `{ label, description?, href?, icon? }`. |
 | `links` | `SiteHeaderSectionLink[]` | `[]` | Bar entries that open no panel, after the menus; each is `{ label, href }`. |
-| `contact` | `SiteHeaderSectionLink` | `undefined` | Contact link set in the bar from 78rem wide and last in the sheet's tree; `{ label, href }`. |
+| `contact` | `SiteHeaderSectionLink` | `undefined` | Contact link set in the bar from 74rem wide and last in the sheet's tree; `{ label, href }`. |
 | `primaryAction` | `SiteHeaderSectionLink` | `undefined` | The sign-up button, filled, in the bar and in the sheet footer; `{ label, href }`. |
 | `secondaryAction` | `SiteHeaderSectionLink` | `undefined` | The login button beside it, outlined so the sign-up button is the one filled action, in the bar from `sm` up and in the sheet footer; `{ label, href }`. |
 | `secondaryActionOnPhones` | `boolean` | `false` | Keeps the login button in the bar below `sm` too; off, it steps out on phones, as on azion.com, and stays in the sheet footer. |
