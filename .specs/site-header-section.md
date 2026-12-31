@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 11
 created: 2026-11-05
-last_updated: 2026-12-28
-checksum: 7949d158348a18de9b022d3c88c6ee30a2e7e33fe95115e2ff711737e93b1ace
+last_updated: 2026-12-31
+checksum: 0e091e3c3539c8ed953bef23f64fcfb7d5e2a61a7038f629d9ad2b0e1acbdae2
 template: 2
 ---
 
@@ -14,7 +14,7 @@ template: 2
 
 ## Purpose
 
-The marketing site's own navigation: a sticky bar with the Azion mark, the mega-menu triggers and plain links, and the contact, login and sign-up actions, plus the sheet that carries the same tree below `xl`. It is a page section: the site places it from a `{ _id: 'site-header-section', props }` entry and binds `props` straight onto it, and it composes `app-header`, `brand`, `navigation-menu`, `icon-button`, `search-trigger`, `button`, `drawer`, `panel-header`, `panel-footer`, `scroll-area` and `sidebar-menu`. Each mega-menu lists its panel as columns of groups, and the sheet's drill-down tree is projected from the same menus, so an entry added to a panel is in both. The open state of the sheet, its drill path and the bar's inline inset are local state. Search is the collapsible `search-trigger`, first in the bar's end group (before contact, login and sign-up, so the call to action closes the bar): the section owns no palette, it emits `search` (on a click and on ⌘K / Ctrl K) and the page opens its own `command`, as every header does under `rules/azion-ui-header-search.md`.
+The marketing site's own navigation: a sticky bar with the Azion mark, the mega-menu triggers and plain links, and the contact, login and sign-up actions, plus the sheet that carries the same tree when the bar is under 78rem wide. It is a page section: the site places it from a `{ _id: 'site-header-section', props }` entry and binds `props` straight onto it, and it composes `app-header`, `brand`, `navigation-menu`, `icon-button`, `search-trigger`, `button`, `drawer`, `panel-header`, `panel-footer`, `scroll-area` and `sidebar-menu`. Each mega-menu lists its panel as columns of groups, and the sheet's drill-down tree is projected from the same menus, so an entry added to a panel is in both. The open state of the sheet, its drill path and the bar's inline inset are local state. Search is the collapsible `search-trigger`, first in the bar's end group (before contact, login and sign-up, so the call to action closes the bar): the section owns no palette, it emits `search` (on a click and on ⌘K / Ctrl K) and the page opens its own `command`, as every header does under `rules/azion-ui-header-search.md`.
 
 ## When to use
 
@@ -29,8 +29,8 @@ The marketing site's own navigation: a sticky bar with the Azion mark, the mega-
 ## Related
 
 - `app-header`: the bar primitive the navigation is rendered in.
-- `navigation-menu`: the mega-menu the bar opens from `xl` up.
-- `sidebar-menu`: the drill-down tree the sheet carries below `xl`.
+- `navigation-menu`: the mega-menu the bar opens when the bar is at least 78rem wide.
+- `sidebar-menu`: the drill-down tree the sheet carries in a narrower bar.
 
 ## Best practices
 
@@ -95,7 +95,7 @@ The marketing site's own navigation: a sticky bar with the Azion mark, the mega-
 | `home`                    | `string`                  | `'/'`       | false    | Where the Azion mark links.                                                                                                                                                                                       |
 | `menus`                   | `SiteHeaderSectionMenu[]` | `—`         | true     | The mega-menus, in bar order; each is `{ value, label, columns }` where `columns` is an array of columns, each holding groups of `{ label, href?, items }` and each item `{ label, description?, href?, icon? }`. |
 | `links`                   | `SiteHeaderSectionLink[]` | `[]`        | false    | Bar entries that open no panel, after the menus; each is `{ label, href }`.                                                                                                                                       |
-| `contact`                 | `SiteHeaderSectionLink`   | `undefined` | false    | Contact link set in the bar from `xl` up and last in the sheet's tree; `{ label, href }`.                                                                                                                         |
+| `contact`                 | `SiteHeaderSectionLink`   | `undefined` | false    | Contact link set in the bar from 78rem wide and last in the sheet's tree; `{ label, href }`.                                                                                                                         |
 | `primaryAction`           | `SiteHeaderSectionLink`   | `undefined` | false    | The sign-up button, filled, in the bar and in the sheet footer; `{ label, href }`.                                                                                                                                |
 | `secondaryAction`         | `SiteHeaderSectionLink`   | `undefined` | false    | The login button beside it, outlined so the sign-up button is the one filled action, in the bar from `sm` up and in the sheet footer; `{ label, href }`.                                                          |
 | `secondaryActionOnPhones` | `boolean`                 | `false`     | false    | Keeps the login button in the bar below `sm` too; off, it steps out on phones, as on azion.com, and stays in the sheet footer.                                                                                    |
@@ -174,7 +174,7 @@ The marketing site's own navigation: a sticky bar with the Azion mark, the mega-
 ## Responsive
 
 - Container queries: none; the bar switches at viewport breakpoints.
-- Narrow (below `xl`, 80rem): the menus, links and contact leave the bar for the sheet behind the menu button; below `sm` the secondary action steps out unless `secondaryActionOnPhones`. When the bar's content box is under 20rem (a 320 px phone) the AZION wordmark gives way to the reduced "A" mark, so the sign-up button never covers it. Reaching `xl` while the sheet is open closes it.
+- Narrow (the bar under 78rem, which is every viewport below `xl` and a bar placed in a narrower box on a wide screen): the menus, links and contact leave the bar for the sheet behind the menu button; below `sm` the secondary action steps out unless `secondaryActionOnPhones`. When the bar's content box is under 20rem (a 320 px phone) the AZION wordmark gives way to the reduced "A" mark, so the sign-up button never covers it. Reaching `xl` while the sheet is open closes it.
 - Search: the `search-trigger` is first in the end group at every width. While the bar's content box is 47rem (752 px) or wider it is the field: magnifier, `Search` and the `⌘K` keycap (`Ctrl K` off Apple platforms, drawn by `kbd`); narrower (tablet and phone) it folds to a 32 × 32 px magnifier button named "Search", with the label as a tooltip and a 44 px touch area, beside the call to action. It never moves into the sheet. On a touch screen (`pointer: coarse`) the keycap is hidden at every width, since there is no keyboard to press it; the field keeps its label. Every form opens the same palette: the click and ⌘K / Ctrl K both emit `search`.
 - Touch: medium buttons and icon buttons extend to 44 × 44 px on a coarse pointer; the home mark carries an invisible `aria-hidden` touch target that extends its hit area to 44×44 px on a coarse pointer; the phone navigation rows are `SidebarMenu` rows (44 px on a coarse pointer); the mega-menu opens on click as well as hover. On a fine pointer the home mark's hit area is 24 × 24 px.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the sheet scrolls inside `scroll-area`.
