@@ -255,20 +255,12 @@ export function probeAudit(rules: string[]): AuditHit[] | null {
       !el.parentElement?.closest(CONTROLS)
   )
 
-  const inlineLink = (el: Element) => {
-    if (!(
-      el.tagName === 'A' ||
-      el.matches('button[data-inline], [data-slot="hover-card-trigger"] > button')
-    ))
-      return false
+  const inlineLink = (found: Element) => {
+    const el = found.closest('[data-slot="citation"]') ?? found
+    if (el === found && !(el.tagName === 'A' || el.matches('button[data-inline]'))) return false
     if (!getComputedStyle(el).display.startsWith('inline')) return false
     let block = el.parentElement
-    while (
-      block &&
-      block !== document.body &&
-      (getComputedStyle(block).display === 'inline' ||
-        block.matches('[data-slot^="hover-card"], [data-slot="citation"]'))
-    )
+    while (block && block !== document.body && getComputedStyle(block).display === 'inline')
       block = block.parentElement
     return (
       !!block && (block.textContent ?? '').trim().length > (el.textContent ?? '').trim().length + 8
