@@ -9458,3 +9458,4 @@ Budget-raise: locales-pt-BR 17.05 KB → 17.1 KB (measured 17.05 KB): the texts 
 Budget-raise: locales-es 17.2 KB → 17.25 KB (measured 17.2 KB): the texts of ResourceActions and the waiting ConfirmDialog (A12-EVENTS-3).
 Budget-raise: flow-diagram-root 22.7 KB → 22.75 KB (measured 22.71 KB): a copyable field keeps one line that scrolls, drawn by CopyText (A12-TOUCH-1).
 Budget-raise: css-console 31.85 KB → 31.9 KB (measured 31.86 KB): the classes of the touch areas and the bar that follows its own width (A12-TOUCH-1, A12-HEADER-1).
+Budget-raise: confirm-dialog 36.65 KB → 39.2 KB (measured 39.2 KB): the alert that shows the warning and the refusal (A12-SAFE-3).
