@@ -61,11 +61,9 @@ export const COMMAND_HINT_LIMIT = 3
 
 export function cappedHints(
   items: CommandRegisteredItem[],
-  ranked: boolean,
   home: CommandHomeOrder = new Map()
 ): Set<string> {
   const capped = new Set<string>()
-  if (!ranked) return capped
   const matched = items.filter((item) => item.matched.value)
   if (!matched.some((item) => !item.hint.value)) return capped
   const hintsByGroup = new Map<string | null, CommandRegisteredItem[]>()

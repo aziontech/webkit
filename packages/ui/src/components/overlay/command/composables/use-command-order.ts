@@ -31,7 +31,8 @@ export function useCommandOrder(
   const domSnapshot: CommandDomSnapshot = new Map()
 
   const ranking = computed(() => query.value.trim().length > 0)
-  const capped = computed(() => cappedHints(items.value, ranking.value, homeOrder))
+  const uncapped = new Set<string>()
+  const capped = computed(() => (ranking.value ? cappedHints(items.value, homeOrder) : uncapped))
   const groupStats = computed(() => groupStatsOf(items.value))
   const visibleItems = computed(() =>
     sortVisibleItems(
