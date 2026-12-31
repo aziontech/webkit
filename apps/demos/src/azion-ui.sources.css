@@ -204,6 +204,8 @@
 @source "../node_modules/@aziontech/ui/src/components/action/copy-prompt-button/copy-prompt-button.vue";
 @source "../node_modules/@aziontech/ui/src/components/action/highlight-button/highlight-button.vue";
 @source "../node_modules/@aziontech/ui/src/components/action/icon-button/icon-button.vue";
+@source "../node_modules/@aziontech/ui/src/components/action/resource-actions/lib/action-groups.ts";
+@source "../node_modules/@aziontech/ui/src/components/action/resource-actions/resource-actions.vue";
 @source "../node_modules/@aziontech/ui/src/components/action/search-trigger/search-trigger.vue";
 @source "../node_modules/@aziontech/ui/src/components/action/split-button/split-button.vue";
 @source "../node_modules/@aziontech/ui/src/components/action/toggle-group/toggle-group.vue";
@@ -1303,7 +1305,6 @@
 @source "../node_modules/@aziontech/ui/src/components/navigation/navigation-menu/parts/navigation-menu-viewport-frame.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/navigation-menu/presets/animations.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/page-tabs/page-tabs.vue";
-@source "../node_modules/@aziontech/ui/src/components/navigation/page-tabs/parts/page-tabs-menu.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/composables/use-sidebar-menu-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/composables/use-sidebar-menu-expanded.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/composables/use-sidebar-menu-filter-state.ts";
@@ -1371,6 +1372,7 @@
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/parts/command-data-items.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/parts/command-no-match.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/shortcut-registry.ts";
+@source "../node_modules/@aziontech/ui/src/components/overlay/confirm-dialog/composables/use-request-outcome.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/confirm-dialog/confirm-dialog.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/dialog/dialog-close.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/dialog/dialog-content.vue";

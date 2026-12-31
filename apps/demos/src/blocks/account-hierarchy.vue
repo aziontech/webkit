@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
@@ -205,7 +204,6 @@
 
   const deleteOpen = ref(false)
   const pendingDelete = ref<Resource[]>([])
-  const deleteFailure = ref('')
   const pendingListed = computed(() => {
     const ids = new Set(props.resources.map((item) => item.id))
     return pendingDelete.value.some((item) => ids.has(item.id))
@@ -215,13 +213,12 @@
     deleteOpen.value = false
     selectedKeys.value = []
   }
-  watch(deleteOpen, (isOpen) => {
-    if (isOpen) deleteFailure.value = ''
-  })
-  watch([() => props.deleting, () => props.deleteError], ([busy, failure], [wasBusy]) => {
-    deleteFailure.value = busy || !deleteOpen.value ? '' : failure
-    if (wasBusy && !busy && !failure) closeDelete()
-  })
+  watch(
+    () => props.deleting,
+    (busy, wasBusy) => {
+      if (wasBusy && !busy && !props.deleteError) closeDelete()
+    }
+  )
   watch(pendingListed, (listed) => {
     if (!listed) closeDelete()
   })
@@ -404,17 +401,8 @@
       :confirm-label="copy.delete"
       size="small"
       :loading="deleting"
+      :error="deleteError"
       @confirm="confirmDelete"
-    >
-      <template
-        v-if="deleteFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="deleteFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
   </div>
 </template>

@@ -9454,3 +9454,7 @@ Budget-raise: multi-select 46.1 KB → 46.15 KB (measured 46.11 KB): one text si
 Budget-raise: filter-menu 46.9 KB → 46.95 KB (measured 46.91 KB): the one-line strip of applied filters with its fades and arrows (A12-CHIPS-1).
 Budget-raise: filter-menu-chip-group 25.15 KB → 25.2 KB (measured 25.17 KB): the one-line strip of applied filters with its fades and arrows (A12-CHIPS-1).
 Budget-raise: table-root 7.3 KB → 7.55 KB (measured 7.49 KB): one helper reads the scroll position and holds the pull past the start (A12-SCROLL-1).
+Budget-raise: locales-pt-BR 17.05 KB → 17.1 KB (measured 17.05 KB): the texts of ResourceActions and the waiting ConfirmDialog (A12-EVENTS-3).
+Budget-raise: locales-es 17.2 KB → 17.25 KB (measured 17.2 KB): the texts of ResourceActions and the waiting ConfirmDialog (A12-EVENTS-3).
+Budget-raise: flow-diagram-root 22.7 KB → 22.75 KB (measured 22.71 KB): a copyable field keeps one line that scrolls, drawn by CopyText (A12-TOUCH-1).
+Budget-raise: css-console 31.85 KB → 31.9 KB (measured 31.86 KB): the classes of the touch areas and the bar that follows its own width (A12-TOUCH-1, A12-HEADER-1).

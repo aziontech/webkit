@@ -6,7 +6,7 @@
 - Source: `blocks/view/view-network-lists/view-network-lists.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-network-lists")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [ResourceActions](../../components/resource-actions.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Table](../../components/table.md), `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-locale`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -54,9 +54,9 @@ When `error` is set, a danger `Alert` with the message and Try again takes the t
 
 Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Active is success, Inactive is neutral. ID is `TableCellId` with a copy button named "Copy network list ID". Entries is `TableCellTags`, its overflow counted in addresses, ASNs or countries. Last modified is `TableCellTime` with the author.
 
-### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+### G. Row actions — `ResourceActions` (required)
 
-`parts/network-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details, Clone and, with `eventsHref`, View in Events in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
+`parts/network-list-row-actions.vue`: an ellipsis `ResourceActions` named after the row, with View details, Clone and, with `eventsHref`, View in Events in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
 
 ### H. Delete confirmation — `ConfirmDialog` (required)
 

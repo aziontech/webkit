@@ -64,7 +64,6 @@
 
   const submitted = ref(false)
   const confirmingMfaOff = ref(false)
-  const mfaOffFailure = ref('')
 
   const currentError = computed(() =>
     submitted.value && !form.value.currentPassword ? copy.value.currentPasswordRequired : ''
@@ -103,14 +102,6 @@
   function turnMfaOff() {
     if (!props.disablingMfa) emit('mfa-change', false)
   }
-
-  watch(confirmingMfaOff, (isOpen) => {
-    if (isOpen) mfaOffFailure.value = ''
-  })
-  watch([() => props.disablingMfa, () => props.disableMfaError], ([busy, message], [wasBusy]) => {
-    mfaOffFailure.value = busy || !confirmingMfaOff.value ? '' : message
-    if (wasBusy && !busy && !message) confirmingMfaOff.value = false
-  })
 
   function changePassword(event: MouseEvent) {
     submitted.value = true
@@ -274,17 +265,8 @@
       :description="copy.mfaOffDescription"
       :confirm-label="copy.mfaOffConfirm"
       :loading="disablingMfa"
+      :error="disableMfaError"
       @confirm="turnMfaOff"
-    >
-      <template
-        v-if="mfaOffFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="mfaOffFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
   </div>
 </template>

@@ -38,9 +38,7 @@ export function useRowDelete<Row extends { id: string }>(
   }
 
   watch(options.deleting, (now, before) => {
-    if (!before || now || options.deleteError()) return
-    open.value = false
-    options.onDeleted()
+    if (before && !now && !options.deleteError()) options.onDeleted()
   })
 
   return { pending: computed(() => pending.value), open, ask, confirm }

@@ -6,7 +6,7 @@
 
 What each one is for: [components-actions.md](components-actions.md).
 
-Button, ButtonGroup, CopyButton, CopyPromptButton, HighlightButton, IconButton, SearchTrigger, SplitButton, ToggleGroup
+Button, ButtonGroup, CopyButton, CopyPromptButton, HighlightButton, IconButton, ResourceActions, SearchTrigger, SplitButton, ToggleGroup
 
 ## AI
 

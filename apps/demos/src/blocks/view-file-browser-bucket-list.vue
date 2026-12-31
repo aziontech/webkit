@@ -106,14 +106,6 @@
     if (deleteOpen.value && bucket && !next.some((item) => item.name === bucket.name))
       deleteOpen.value = false
   })
-
-  watch(
-    () => props.deleting,
-    (now, before) => {
-      if (!before || now || props.deleteError) return
-      deleteOpen.value = false
-    }
-  )
 </script>
 
 <template>
@@ -225,27 +217,15 @@
       :title="copy.deleteTitle"
       size="medium"
       :confirm-label="copy.deleteTitle"
+      :warning="copy.deleteWarning"
       :loading="deleting"
+      :error="deleteError"
       :confirmation-phrase="pendingDelete?.name ?? ''"
       @confirm="confirmDelete"
     >
-      <div class="flex flex-col gap-(--spacing-md)">
-        <Alert
-          v-if="deleteError"
-          key="delete-error"
-          severity="danger"
-          :label="deleteError"
-        />
-        <Alert
-          v-else
-          key="delete-warning"
-          severity="warning"
-          :label="copy.deleteWarning"
-        />
-        <p class="m-0 text-body-sm text-(--text-muted)">
-          {{ copy.deleteConsequence }}
-        </p>
-      </div>
+      <p class="m-0 text-body-sm text-(--text-muted)">
+        {{ copy.deleteConsequence }}
+      </p>
     </ConfirmDialog>
   </div>
 </template>

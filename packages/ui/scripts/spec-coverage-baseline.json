@@ -125,7 +125,6 @@
   "compliance-logos-section::key:Tab",
   "compliance-logos-section::prop:description",
   "confirm-dialog::prop:cancelLabel",
-  "confirm-dialog::slot:default",
   "confirm-dialog::state:data-state",
   "console-layout::key:ArrowDown",
   "console-layout::key:ArrowUp",

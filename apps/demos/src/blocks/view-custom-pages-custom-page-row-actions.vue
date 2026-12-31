@@ -1,12 +1,9 @@
 <script setup lang="ts">
   import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import type { ResourceRowAction } from '@aziontech/ui/utils/resource-definition'
   import { computed } from 'vue'
-
-  import { CUSTOM_PAGES_COPY, type CustomPagesCopy } from './view-custom-pages.custom-pages-copy'
 
   export interface ViewCustomPagesRowActionsProps {
     /** The record the menu acts on, read in the menu's accessible name. */
@@ -15,13 +12,10 @@
     actions: ResourceRowAction[]
     /** Address of the Events page filtered to this custom page; left out, View in Events is hidden. */
     eventsHref?: string
-    /** Copy that replaces the English defaults, key by key. */
-    labels?: Partial<CustomPagesCopy>
   }
 
   const props = withDefaults(defineProps<ViewCustomPagesRowActionsProps>(), {
-    eventsHref: undefined,
-    labels: () => ({})
+    eventsHref: undefined
   })
 
   const emit = defineEmits<{
@@ -35,64 +29,21 @@
     delete: 'az az-trash'
   }
 
-  const copy = computed<CustomPagesCopy>(() => ({ ...CUSTOM_PAGES_COPY, ...props.labels }))
-
-  const everyday = computed(() => props.actions.filter((action) => !action.danger))
-  const destructive = computed(() => props.actions.filter((action) => action.danger))
+  const items = computed<DropdownMenuItemData[]>(() =>
+    props.actions.map(({ value, label, danger }) => ({
+      value,
+      label,
+      icon: ICONS[value],
+      severity: danger ? 'danger' : 'neutral'
+    }))
+  )
 </script>
 
 <template>
-  <TableCellActions
+  <ResourceActions
     :name="name"
+    :items="items"
+    :events-href="eventsHref"
     @select="(event, value) => emit('select', event, value)"
-  >
-    <DropdownMenuGroup v-if="everyday.length || eventsHref">
-      <DropdownMenuItem
-        v-for="action in everyday"
-        :key="action.value"
-        :value="action.value"
-        :label="action.label"
-      >
-        <template
-          v-if="ICONS[action.value]"
-          #leading
-          ><i
-            :class="ICONS[action.value]"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        v-if="eventsHref"
-        value="events"
-        :label="copy.viewInEvents"
-        :href="eventsHref"
-      >
-        <template #leading
-          ><i
-            class="az az-real-time-events"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-    <DropdownMenuGroup
-      key="dropdown-menu-group-2"
-      v-if="destructive.length"
-    >
-      <DropdownMenuItem
-        v-for="action in destructive"
-        :key="action.value"
-        :value="action.value"
-        :label="action.label"
-        severity="danger"
-      >
-        <template
-          v-if="ICONS[action.value]"
-          #leading
-          ><i
-            :class="ICONS[action.value]"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-  </TableCellActions>
+  />
 </template>

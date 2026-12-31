@@ -1,10 +1,11 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item-root'
   import ListState from '@aziontech/ui/list-state'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import Sidebar from '@aziontech/ui/sidebar-root'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -63,6 +64,10 @@
     if (!term) return props.tables
     return props.tables.filter((table) => table.name.toLowerCase().includes(term))
   })
+
+  const tableActions = computed<DropdownMenuItemData[]>(() => [
+    { value: 'delete', label: copy.value.deleteTable, icon: 'az az-trash', severity: 'danger' }
+  ])
 </script>
 
 <template>
@@ -191,35 +196,11 @@
                 <span class="min-w-0 truncate text-label-sm">{{ table.name }}</span>
               </span>
             </Item>
-            <DropdownMenu
-              side="bottom"
-              align="end"
+            <ResourceActions
+              :label="copy.actionsFor(table.name)"
+              :items="tableActions"
               @select="(event, value) => emit('table-action', event, value, table)"
-            >
-              <DropdownMenu.Trigger>
-                <Tooltip :content="copy.actionsFor(table.name)">
-                  <IconButton
-                    icon="az az-ellipsis"
-                    variant="outline"
-                    size="small"
-                    :aria-label="copy.actionsFor(table.name)"
-                  />
-                </Tooltip>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Group>
-                <DropdownMenu.Item
-                  value="delete"
-                  :label="copy.deleteTable"
-                  severity="danger"
-                >
-                  <template #leading
-                    ><i
-                      class="az az-trash"
-                      aria-hidden="true"
-                  /></template>
-                </DropdownMenu.Item>
-              </DropdownMenu.Group>
-            </DropdownMenu>
+            />
           </div>
         </div>
       </div>

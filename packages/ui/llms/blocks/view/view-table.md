@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-table")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DataTableSkeleton`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [StatusIndicator](../../components/status-indicator.md), `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-collection`, `utils/resource-error`
+- Components: [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DataTableSkeleton`, [EmptyState](../../components/empty-state.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [ResourceActions](../../components/resource-actions.md), [StatusIndicator](../../components/status-indicator.md), `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -42,8 +42,8 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - E. View settings — `CollectionControls` (required)
 - F. Resource table — `Card`, `DataTable`, `DataTableSkeleton`, `DataTablePagination` (required)
 - G. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
-- H. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
-- I. Delete confirmation — `ConfirmDialog`, `Alert` (required)
+- H. Row actions — `ResourceActions` (required)
+- I. Delete confirmation — `ConfirmDialog` (required)
 - J. No matching resources — `ListState`, `Button` (required)
 - K. Failed and empty listing — `ListState`, `Card`, `EmptyState`, `Button` (required)
 - L. Deployments list — `PageHeader`, `CollectionControls`, `ListState`, `ConfirmDialog` (optional)

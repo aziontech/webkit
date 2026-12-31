@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-users/account-users.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-users")`
-- Components: [Alert](../../components/alert.md), `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
+- Components: [Alert](../../components/alert.md), `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [ResourceActions](../../components/resource-actions.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -30,9 +30,9 @@ Who can sign in to the account, with which role and through which teams. An admi
 
 - A. Page heading — `PageHeader`, `Button` (required)
 - B. Controls row — `CollectionControls` (required)
-- C. Users table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `Tag`, `useCollection` (required)
+- C. Users table — `Card`, `DataTable`, `ResourceActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `Tag`, `useCollection` (required)
 - D. Teams per person — `MultiSelect`, `Tooltip` (required)
-- E. Row actions — `DataTable`, `DropdownMenu`, `ConfirmDialog` (required)
+- E. Row actions — `DataTable`, `ResourceActions`, `ConfirmDialog` (required)
 - F. Profile dialog and role drawer — `Dialog`, `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `KeyValueList`, `Select` (required)
 - G. Invite drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `MultiSelect`, `Button` (required)
 - H. Only the owner, no match and load failure — `EmptyState`, `ListState`, `Alert` (conditional)
@@ -217,5 +217,4 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/account/account-users/parts/user-role-field.vue`
 - `blocks/account/account-users/parts/users-table.vue`
 - `blocks/account/account-users/parts/users-load-error.vue`
-- `blocks/account/account-users/parts/users-request-dialog.vue`
 - `blocks/account/account-users/parts/users-leave-dialog.vue`

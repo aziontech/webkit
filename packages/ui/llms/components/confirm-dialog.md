@@ -11,11 +11,13 @@ json_url: https://design.azion.run/components/confirm-dialog.json
 
 # Confirm Dialog
 
-> A small confirmation dialog: a title, one sentence of description, and a Cancel plus a confirm button whose `variant` says how destructive the outcome is (`danger` for a removal or a discard, `primary` for a commit). The unsaved-changes guard uses the same shell; the `actions` slot replaces the two buttons when the guard can also save. Built from `Dialog`, `Panel` parts, `Button` and, for a typed confirmation, `CopyText` and `Input`.
+> A small confirmation dialog: a title, one sentence of description, and a Cancel plus a confirm button whose `variant` says how destructive the outcome is (`danger` for a removal or a discard, `primary` for a commit). The unsaved-changes guard uses the same shell; the `actions` slot replaces the two buttons when the guard can also save. When the action goes to a server it asks and waits: `loading` keeps it open and locked, `error` keeps it open with the reason, and it closes by itself when the request it confirmed ends with no error. Built from `Dialog`, `Panel` parts, `Button`, `Alert` for the warning and the failure and, for a typed confirmation, `CopyText` and `Input`.
 
 - Import: `import ConfirmDialog from '@aziontech/ui/confirm-dialog'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [confirm-dialog.json](confirm-dialog.json)
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Examples](#examples)
 
 ## Usage
 
@@ -52,6 +54,7 @@ json_url: https://design.azion.run/components/confirm-dialog.json
 - Use ConfirmDialog whenever the person must confirm an action they started (delete, discard, publish), including typed-name confirmation; an agent asking to run a tool uses ToolApproval, and a modal with your own body uses Dialog.
 - Before a removal (Remove domain, Delete resource) or a re-run (Clear again).
 - When someone leaves a form with unsaved changes.
+- An action that waits for the server and can be refused (delete a record, revoke a token, require SSO): bind `loading` and `error` to the request.
 - A deletion that needs typed confirmation: set `confirmation-phrase` to the resource name; the dialog shows the name in a `CopyText`, renders the field and keeps the confirm button disabled until the text matches.
 
 ## When not to use
@@ -64,7 +67,9 @@ json_url: https://design.azion.run/components/confirm-dialog.json
 
 - The confirm label repeats the verb of the title (Remove Domain, Discard changes), never OK or Yes.
 - `variant="danger"` only when the outcome removes or discards something; a commit is `primary`.
-- Close the dialog from `@confirm` once the action has run; keep it open with `loading` while it runs.
+- For an action that goes to a server, start the request from `@confirm` and bind `loading` and `error`; the dialog closes itself when `loading` ends with an empty `error`, so do not write that watcher in the page. Change the page only when the request succeeds. For an action with no request, close the dialog from `@confirm`.
+- Set `loading` to `false` and `error` in the same update, so a refusal is never read as a success. Leave `error` set after a refusal if that is simpler: the dialog shows it once and opens clean the next time.
+- Put the one consequence that cannot be undone in `warning` and the details in the default slot; do not hand-write the warning and error alerts.
 - Confirmations are `small` (the default, `--container-sm`), the unsaved-changes guard included: its three actions (Keep editing, Discard changes, Save changes) fit the small width, and `useUnsavedChanges` always sets `small` in `dialogProps`. Pass `size="medium"` for a delete whose body holds a warning alert, a paragraph and the typed name (the danger zone of a settings page), or a body that holds a form or code. Do not widen a confirmation to fit its text.
 - The name to type is a `CopyText`, so the reader copies it in one click instead of retyping it; the dialog draws it from `confirmation-phrase`. Do not write the name again in the body.
 - Typed confirmation has one rule everywhere: the reader types the resource name (`confirmation-phrase`), the match is case-sensitive after trimming the ends, the confirm button stays disabled until it matches, `Enter` in the field confirms once it matches, and the field empties every time the dialog opens. Do not hand-write the field.
@@ -81,6 +86,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - [dialog](dialog.md): the overlay it composes; use it directly for anything that is not a yes-or-no decision.
 - [button](button.md): the trigger and the actions.
 - [save-bar](save-bar.md): the unsaved-changes bar this dialog guards.
+- [resource-actions](resource-actions.md): the menu whose Delete opens this dialog.
 
 ## API
 
@@ -97,6 +103,8 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `loading` | `boolean` | `false` | Shows a spinner on the confirm button while the action runs; Cancel and `Esc` stop closing the dialog until it clears, and the phrase field turns read-only and keeps focus. |
 | `disabled` | `boolean` | `false` | Disables the confirm button, for a confirmation that needs input first. |
 | `confirmationPhrase` | `string` | `''` | A phrase the reader must type, exactly and with the same case, before confirm enables; usually the resource name. Empty asks for no typing. |
+| `warning` | `string` | `''` | The consequence that cannot be undone, in a warning alert over the body; a failure takes its place. |
+| `error` | `string` | `''` | Why the last request was refused, in a danger alert over the body; the dialog stays open for another try. |
 | `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled (`v-model:open` unbound). |
 
 Two-way values (`v-model:open`) are in [v-model](#v-model).
@@ -113,22 +121,26 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `trigger` | — | The control that opens the dialog. |
-| `default` | — | Body content under the header: a field, an alert, a list of what the action affects. |
+| `default` | — | Body content under the header and the `warning` or `error` alert: a field, a list of what the action affects. |
 | `actions` | { close: () => void } | Replaces the Cancel and confirm buttons; receives a close function. |
+| `error-actions` | — | Controls at the end of the error alert, such as a link to what still uses the resource. Pass it only while the reason stands (`v-if` on the template). |
 
 ## v-model
 
-- **`v-model:open`**: `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. Whether the dialog is open; the trigger, `Esc` and Cancel update it; a backdrop press never closes it. `update:open` with `false` is the one signal that fires on every close; `cancel` fires only for the Cancel button. While `loading`, only the consumer closes it (set `open` to `false` from `@confirm` once the action settles).
+- **`v-model:open`**: `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. Whether the dialog is open; the trigger, `Esc` and Cancel update it; a backdrop press never closes it. `update:open` with `false` is the one signal that fires on every close; `cancel` fires only for the Cancel button. While `loading`, only the consumer closes it. After a `confirm`, the dialog sets `open` to `false` itself when `loading` goes from `true` to `false` with an empty `error`; a `loading` the dialog did not start (the `actions` slot, a save in the leave guard) never closes it.
 
 ## States
 
 - Visual states: `closed`, `open`; with `confirmationPhrase`, the field is `invalid` after `Enter` on a phrase that does not match
+- `loading`: the confirm button spins, Cancel is disabled, `Esc` closes nothing and the phrase field is read-only; a failure already shown clears.
+- `error`: the danger alert shows over the body, in place of `warning`, when a request ends with an error or `error` changes while the dialog is open. It clears when the next request starts and when the dialog opens again; an error with `error-actions` is a standing reason (the resource is in use), so it still shows then. The typed phrase stays, so the reader tries again without retyping.
 - `data-state` on the root: `open` | `closed` (from `dialog`)
 
 ## Accessibility
 
 - Keyboard map: with `confirmationPhrase`, focus lands on the phrase field (the confirm button is disabled until it matches), and `Enter` in the field confirms once the text matches. Otherwise, on open, focus lands on Cancel, the least destructive action (WAI-ARIA alert dialog pattern; Cancel carries `data-autofocus`, which the shared focus trap honours); with the `actions` slot it lands on the first focusable control, or on the slot control marked `data-autofocus`. `Esc` closes; `Tab` is trapped in the dialog and focus returns to the trigger on close (from `dialog`). There is no close button, and a press on the backdrop never closes it (the alert dialog pattern; `DialogContent` with `role="alertdialog"` ignores backdrop presses): an alert dialog is answered with Cancel, the confirm button or `Esc`.
 - The phrase field is named by its sentence (`aria-label`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`); the visible sentence holds the name as a `CopyText`, whose copy button is named "Copy `name`". It turns off spellcheck, autocomplete, autocapitalize and autocorrect, so a phone keyboard never changes the case of a typed name the match then rejects. Pressing `Enter` with a non-empty phrase that does not match marks the field invalid and shows "This does not match `name`. Type it exactly to confirm." under it (`confirmDialog.phraseMismatch`, `role="alert"`, tied to the field by `aria-describedby`); the message clears on the next keystroke and when the dialog opens.
+- The warning and the failure are `Alert`s with `role="alert"`, so a refusal is read out when it arrives.
 - ARIA: the panel is `role="alertdialog"` (it interrupts with a decision), named by its title and described by its description (`DialogTitle`, `DialogDescription`; `aria-describedby` only when a description renders).
 - Nested: opened from a `Drawer` or a `Dialog`, it is the top overlay layer, so `Esc` closes the confirm only, and while `loading` it closes nothing.
 - WAI-ARIA patterns: `alertdialog`.
@@ -174,6 +186,12 @@ File: `examples/confirm-dialog/scroll-content.vue`
 Use it before an irreversible delete: `confirmation-phrase` adds the field, and the danger button enables only once the resource name is typed exactly.
 
 File: `examples/confirm-dialog/typed-confirmation.vue`
+
+#### Wait for server
+
+Use it when the action goes to a server: `loading` locks the dialog while the request runs, `error` keeps it open with the reason, and it closes by itself on success. `warning` holds the consequence that cannot be undone. Here the first try is refused.
+
+File: `examples/confirm-dialog/wait-for-server.vue`
 
 ### Compositions
 

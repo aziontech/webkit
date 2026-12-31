@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
@@ -81,17 +80,9 @@
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const disconnectOpen = ref(false)
-  const disconnectFailure = ref('')
   const disconnect = (event: MouseEvent) => {
     if (!props.disconnecting) emit('disconnect', event)
   }
-  watch(disconnectOpen, (isOpen) => {
-    if (isOpen) disconnectFailure.value = ''
-  })
-  watch([() => props.disconnecting, () => props.disconnectError], ([busy, message], [wasBusy]) => {
-    disconnectFailure.value = busy || !disconnectOpen.value ? '' : message
-    if (wasBusy && !busy && !message) disconnectOpen.value = false
-  })
   watch(
     () => props.connected,
     (connected) => {
@@ -218,17 +209,8 @@
       :description="copy.disconnectDescription"
       :confirm-label="copy.disconnect"
       :loading="disconnecting"
+      :error="disconnectError"
       @confirm="disconnect"
-    >
-      <template
-        v-if="disconnectFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="disconnectFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
   </SettingsGroup>
 </template>

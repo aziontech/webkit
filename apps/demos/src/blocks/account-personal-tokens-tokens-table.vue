@@ -3,10 +3,10 @@
   import Card from '@aziontech/ui/card'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import ListState from '@aziontech/ui/list-state'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { TagSeverity } from '@aziontech/ui/tag'
@@ -58,6 +58,12 @@
   defineExpose({
     exportCsv: () => tokensTableEl.value?.exportCsv({ filename: 'personal-tokens.csv' })
   })
+
+  const actionsOf = (row: PersonalTokensRow): DropdownMenuItemData[] => [
+    props.revocable && !ended(row)
+      ? { value: 'revoke', label: copy.value.revoke, severity: 'danger' }
+      : { value: 'delete', label: copy.value.delete, severity: 'danger' }
+  ]
 </script>
 
 <template>
@@ -133,31 +139,11 @@
           <span class="sr-only">{{ copy.actions }}</span>
         </template>
         <template #cell-actions="{ row }">
-          <TableCellActions
+          <ResourceActions
             :name="row.name"
+            :items="actionsOf(row)"
             @select="(_event, value) => emit('action', value, row)"
-          >
-            <DropdownMenu.Group
-              key="dropdown-menu.group-1"
-              v-if="revocable && !ended(row)"
-            >
-              <DropdownMenu.Item
-                value="revoke"
-                :label="copy.revoke"
-                severity="danger"
-              />
-            </DropdownMenu.Group>
-            <DropdownMenu.Group
-              key="dropdown-menu.group-2"
-              v-else
-            >
-              <DropdownMenu.Item
-                value="delete"
-                :label="copy.delete"
-                severity="danger"
-              />
-            </DropdownMenu.Group>
-          </TableCellActions>
+          />
         </template>
         <template #empty>
           <ListState

@@ -16,7 +16,6 @@
   import SsoPageState from './account-sso-settings-sso-page-state.vue'
   import SsoPolicyCard from './account-sso-settings-sso-policy-card.vue'
   import SsoRecoveryCard from './account-sso-settings-sso-recovery-card.vue'
-  import SsoRequestDialog from './account-sso-settings-sso-request-dialog.vue'
 
   /** How the identity provider talks to the account. */
   export type SsoSettingsProtocol = 'saml' | 'oidc'
@@ -211,6 +210,12 @@
   )
 
   const disconnectOpen = ref(false)
+  watch(
+    () => props.connection,
+    (connection) => {
+      if (!connection) disconnectOpen.value = false
+    }
+  )
   const disconnectName = ref('')
   const askDisconnect = () => {
     disconnectName.value = props.connection?.name ?? ''
@@ -337,7 +342,7 @@
       :confirm-label="copy.saveRequiredConfirm"
       @confirm="confirmSave"
     />
-    <SsoRequestDialog
+    <ConfirmDialog
       v-model:open="disconnectOpen"
       :title="copy.disconnectDialogTitle(disconnectName)"
       :description="copy.disconnectDialogDescription"
@@ -345,7 +350,6 @@
       :confirmation-phrase="disconnectName"
       :loading="deleting"
       :error="deleteError"
-      :settled="!connection"
       @confirm="(event: MouseEvent) => emit('disconnect', event)"
     />
   </div>

@@ -12,7 +12,7 @@ Title `Users` and one sentence that names both sources of access: the role decid
 
 The view-table controls row (`view/view-table`): one `CollectionControls` bound with `:property-filter-props` and `:preferences-props`, its filter over name, email, role and status, then Refresh, Download CSV (every match through the table's `exportCsv`, disabled with its reason when nothing matches) and the Preferences cog for page size and visible columns. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters. Hidden while the list failed to load.
 
-### C. Users table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `Tag`, `useCollection` (required)
+### C. Users table — `Card`, `DataTable`, `ResourceActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `Tag`, `useCollection` (required)
 
 `DataTable` with `v-bind="tableProps"` in a flush `Card`, sortable by name, role and status. Name: a square `Avatar` with the initials and the name (or the email while the invitation is pending). Email in its own column, left to right in every language. Role is a small `Tag`: Owner (`variant="primary"`, the one orange value), Admin (info), Developer and Viewer (neutral). Status is `TableCellStatus`: Active (success), Invited (warning), Inactive (neutral). Last active is `TableCellTime`, or `Not signed in yet` for an invitation.
 
@@ -20,9 +20,9 @@ The view-table controls row (`view/view-table`): one `CollectionControls` bound 
 
 The Teams cell is a small `MultiSelect` named `Teams of <person>` whose value reads the team names. Ticking teams edits a draft while the menu is open; the change applies once, when the menu closes, and raises one toast (one per person, a later change replaces it) that names the new teams with Undo, so a person's access never changes on every click; clearing every team keeps the seat but removes all access, and the toast says so. The owner's teams are locked, with a `Tooltip` saying why; an inactive person's teams are disabled.
 
-### E. Row actions — `DataTable`, `DropdownMenu`, `ConfirmDialog` (required)
+### E. Row actions — `DataTable`, `ResourceActions`, `ConfirmDialog` (required)
 
-`TableCellActions` named after the person. Everyone gets `View profile`; everyone but the owner gets `Edit role`. An invited person gets `Resend invitation` (toast: the earlier link stops working) and `Cancel invitation`; everyone else but the owner gets `Deactivate` (an active person) or `Reactivate` (an inactive one; it acts at once and emits `reactivate`), and `Remove from account`. Deactivate, Remove and Cancel invitation ask in a `ConfirmDialog` that says what the person loses and what stays, then wait for your page. The row does not change until your data does: the dialog stays open while `deleting` (`deactivating`) is set, closes when it ends with no `deleteError` (`deactivateError`) or when the row leaves the data (reads Inactive), and shows the error in a danger `Alert` so the admin can try again.
+`ResourceActions` named after the person. Everyone gets `View profile`; everyone but the owner gets `Edit role`. An invited person gets `Resend invitation` (toast: the earlier link stops working) and `Cancel invitation`; everyone else but the owner gets `Deactivate` (an active person) or `Reactivate` (an inactive one; it acts at once and emits `reactivate`), and `Remove from account`. Deactivate, Remove and Cancel invitation ask in a `ConfirmDialog` that says what the person loses and what stays, then wait for your page. The row does not change until your data does: the dialog stays open while `deleting` (`deactivating`) is set, closes when it ends with no `deleteError` (`deactivateError`) or when the row leaves the data (reads Inactive), and shows the error in a danger `Alert` so the admin can try again.
 
 ### F. Profile dialog and role drawer — `Dialog`, `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `KeyValueList`, `Select` (required)
 

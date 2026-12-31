@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-mfa-settings/account-mfa-settings.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-mfa-settings")`
-- Components: [Alert](../../components/alert.md), `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, `use-collection`, `utils/resource-error`
+- Components: [Alert](../../components/alert.md), `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [ResourceActions](../../components/resource-actions.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellStatus`, `TableCellTime`, `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -43,13 +43,13 @@ While MFA is optional and someone has no factor, a warning `Alert` counts them (
 
 The `view/view-table` controls row, as on every account list: one `CollectionControls` bound with `:property-filter-props` and `:preferences-props`, its filter over Name, Email, MFA status and Method, then Refresh, Download CSV and the Preferences cog for page size and columns. Download CSV is disabled with its reason when no row matches. It passes `:show-clear="false"`, since the table's no-match state carries Clear filters.
 
-### E. People table — `DataTable`, `DataTablePagination`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `ListState`, `useCollection` (required)
+### E. People table — `DataTable`, `DataTablePagination`, `ResourceActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `ListState`, `useCollection` (required)
 
 A `DataTable` with `v-bind="tableProps"` in a flush `Card`, paginated by `useCollection` through `DataTablePagination` (`v-bind="paginationProps" manual`) in the `pagination` slot: Name (square `Avatar`, name, email under it, and below `sm` the MFA `TableCellStatus` under the email, hidden from assistive tech, so a phone shows who has MFA without scrolling past the pinned actions), MFA as `TableCellStatus` (Enabled success, Not set up warning), Method, and Set up as `TableCellTime` or a dash. When no person matches the filters, the table's `#empty` slot renders a `ListState` (`size="medium"`, `No matching people`) with Clear filters; with no person at all it says `No people yet`.
 
-### F. Row actions — `DropdownMenu`, `ConfirmDialog` (required)
+### F. Row actions — `ResourceActions`, `ConfirmDialog` (required)
 
-`TableCellActions` named after the person: Reset MFA for an enabled factor, behind a `ConfirmDialog` that says what the person loses and when to use it; Send setup reminder for a person without one. A confirmed reset emits `reset` and waits for your page: the dialog stays open while `resetting` is set, closes when `resetting` ends with no `resetError` or the row reads Not set up in your data, and shows `resetError` in a danger `Alert` so the admin can try again. The reminder emits `remind`.
+`ResourceActions` named after the person: Reset MFA for an enabled factor, behind a `ConfirmDialog` that says what the person loses and when to use it; Send setup reminder for a person without one. A confirmed reset emits `reset` and waits for your page: the dialog stays open while `resetting` is set, closes when `resetting` ends with no `resetError` or the row reads Not set up in your data, and shows `resetError` in a danger `Alert` so the admin can try again. The reminder emits `remind`.
 
 ### G. Load failure and outcomes — `Alert` (required)
 
@@ -215,7 +215,6 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 
 - `blocks/account/account-mfa-settings/account-mfa-settings.vue` (`Default`)
 - `blocks/account/account-mfa-settings/parts/mfa-members-panel.vue`
-- `blocks/account/account-mfa-settings/parts/mfa-request-dialog.vue`
 - `blocks/account/account-mfa-settings/sample.ts`
 - `blocks/account/account-mfa-settings/sample-requests.ts`
 - `blocks/account/account-mfa-settings/mfa-settings-copy.ts`

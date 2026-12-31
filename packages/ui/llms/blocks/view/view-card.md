@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-card/view-card.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-card")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CardList](../../components/card-list.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [Pagination](../../components/pagination.md), [StatusIndicator](../../components/status-indicator.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `use-collection`, `use-locale`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CardList](../../components/card-list.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [EmptyState](../../components/empty-state.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [Pagination](../../components/pagination.md), [ResourceActions](../../components/resource-actions.md), [StatusIndicator](../../components/status-indicator.md), `TableCellLink`, `TableCellStatus`, `use-collection`, `use-locale`
 - Skills: `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -37,7 +37,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - A. Page heading — `PageHeader`, `Button` (required)
 - B. Controls row — `CollectionControls` (required)
 - C. Bulk action — `Button` (required)
-- D. Delete confirmation — `ConfirmDialog`, `Alert` (required)
+- D. Delete confirmation — `ConfirmDialog` (required)
 - E. Columns and View settings — `CollectionControls` `preferences-type="menus"` (required)
 - F. List — `DataTable`, `TableCellStatus` (default view)
 - G. Cards — `CardList`, `StatusIndicator` (the Cards view)

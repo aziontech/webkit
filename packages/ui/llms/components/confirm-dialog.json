@@ -8,12 +8,13 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "A small confirmation dialog: a title, one sentence of description, and a Cancel plus a confirm button whose `variant` says how destructive the outcome is (`danger` for a removal or a discard, `primary` for a commit). The unsaved-changes guard uses the same shell; the `actions` slot replaces the two buttons when the guard can also save. Built from `Dialog`, `Panel` parts, `Button` and, for a typed confirmation, `CopyText` and `Input`.",
+ "purpose": "A small confirmation dialog: a title, one sentence of description, and a Cancel plus a confirm button whose `variant` says how destructive the outcome is (`danger` for a removal or a discard, `primary` for a commit). The unsaved-changes guard uses the same shell; the `actions` slot replaces the two buttons when the guard can also save. When the action goes to a server it asks and waits: `loading` keeps it open and locked, `error` keeps it open with the reason, and it closes by itself when the request it confirmed ends with no error. Built from `Dialog`, `Panel` parts, `Button`, `Alert` for the warning and the failure and, for a typed confirmation, `CopyText` and `Input`.",
  "setup": null,
  "useWhen": [
   "Use ConfirmDialog whenever the person must confirm an action they started (delete, discard, publish), including typed-name confirmation; an agent asking to run a tool uses ToolApproval, and a modal with your own body uses Dialog.",
   "Before a removal (Remove domain, Delete resource) or a re-run (Clear again).",
   "When someone leaves a form with unsaved changes.",
+  "An action that waits for the server and can be refused (delete a record, revoke a token, require SSO): bind `loading` and `error` to the request.",
   "A deletion that needs typed confirmation: set `confirmation-phrase` to the resource name; the dialog shows the name in a `CopyText`, renders the field and keeps the confirm button disabled until the text matches."
  ],
  "avoidWhen": [
@@ -24,12 +25,15 @@
  "related": [
   "`dialog`: the overlay it composes; use it directly for anything that is not a yes-or-no decision.",
   "`button`: the trigger and the actions.",
-  "`save-bar`: the unsaved-changes bar this dialog guards."
+  "`save-bar`: the unsaved-changes bar this dialog guards.",
+  "`resource-actions`: the menu whose Delete opens this dialog."
  ],
  "bestPractices": [
   "The confirm label repeats the verb of the title (Remove Domain, Discard changes), never OK or Yes.",
   "`variant=\"danger\"` only when the outcome removes or discards something; a commit is `primary`.",
-  "Close the dialog from `@confirm` once the action has run; keep it open with `loading` while it runs.",
+  "For an action that goes to a server, start the request from `@confirm` and bind `loading` and `error`; the dialog closes itself when `loading` ends with an empty `error`, so do not write that watcher in the page. Change the page only when the request succeeds. For an action with no request, close the dialog from `@confirm`.",
+  "Set `loading` to `false` and `error` in the same update, so a refusal is never read as a success. Leave `error` set after a refusal if that is simpler: the dialog shows it once and opens clean the next time.",
+  "Put the one consequence that cannot be undone in `warning` and the details in the default slot; do not hand-write the warning and error alerts.",
   "Confirmations are `small` (the default, `--container-sm`), the unsaved-changes guard included: its three actions (Keep editing, Discard changes, Save changes) fit the small width, and `useUnsavedChanges` always sets `small` in `dialogProps`. Pass `size=\"medium\"` for a delete whose body holds a warning alert, a paragraph and the typed name (the danger zone of a settings page), or a body that holds a form or code. Do not widen a confirmation to fit its text.",
   "The name to type is a `CopyText`, so the reader copies it in one click instead of retyping it; the dialog draws it from `confirmation-phrase`. Do not write the name again in the body.",
   "Typed confirmation has one rule everywhere: the reader types the resource name (`confirmation-phrase`), the match is case-sensitive after trimming the ends, the confirm button stays disabled until it matches, `Enter` in the field confirms once it matches, and the field empties every time the dialog opens. Do not hand-write the field.",
@@ -100,6 +104,20 @@
    "doc": "A phrase the reader must type, exactly and with the same case, before confirm enables; usually the resource name. Empty asks for no typing."
   },
   {
+   "name": "warning",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The consequence that cannot be undone, in a warning alert over the body; a failure takes its place."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the last request was refused, in a danger alert over the body; the dialog stays open for another try."
+  },
+  {
    "name": "defaultOpen",
    "type": "boolean",
    "default": "false",
@@ -135,12 +153,17 @@
   {
    "name": "default",
    "scope": "—",
-   "notes": "Body content under the header: a field, an alert, a list of what the action affects."
+   "notes": "Body content under the header and the `warning` or `error` alert: a field, a list of what the action affects."
   },
   {
    "name": "actions",
    "scope": "{ close: () => void }",
    "notes": "Replaces the Cancel and confirm buttons; receives a close function."
+  },
+  {
+   "name": "error-actions",
+   "scope": "—",
+   "notes": "Controls at the end of the error alert, such as a link to what still uses the resource. Pass it only while the reason stands (`v-if` on the template)."
   }
  ],
  "styleSeam": false,
@@ -180,6 +203,13 @@
    "group": "Behavior",
    "summary": "Use it before an irreversible delete: `confirmation-phrase` adds the field, and the danger button enables only once the resource name is typed exactly.",
    "file": "examples/confirm-dialog/typed-confirmation.vue"
+  },
+  {
+   "name": "WaitForServer",
+   "title": "Wait for server",
+   "group": "Behavior",
+   "summary": "Use it when the action goes to a server: `loading` locks the dialog while the request runs, `error` keeps it open with the reason, and it closes by itself on success. `warning` holds the consequence that cannot be undone. Here the first try is refused.",
+   "file": "examples/confirm-dialog/wait-for-server.vue"
   },
   {
    "name": "DiscardChanges",

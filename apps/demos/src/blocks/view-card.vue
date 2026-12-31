@@ -99,7 +99,6 @@
 
   const deleteOpen = ref(false)
   const pendingDelete = ref<CardViewApplication[]>([])
-  const deleteFailure = ref('')
   const pendingListed = computed(() => {
     const ids = new Set(props.applications?.map((item) => item.id))
     return pendingDelete.value.some((item) => ids.has(item.id))
@@ -111,13 +110,14 @@
   }
   watch(deleteOpen, (isOpen) => {
     if (!isOpen) return
-    deleteFailure.value = ''
     pendingDelete.value = [...selectedItems.value]
   })
-  watch([() => props.deleting, () => props.deleteError], ([busy, failure], [wasBusy]) => {
-    deleteFailure.value = busy || !deleteOpen.value ? '' : failure
-    if (wasBusy && !busy && !failure) closeDelete()
-  })
+  watch(
+    () => props.deleting,
+    (busy, wasBusy) => {
+      if (wasBusy && !busy && !props.deleteError) closeDelete()
+    }
+  )
   watch(pendingListed, (listed) => {
     if (!listed) closeDelete()
   })
@@ -179,7 +179,7 @@
                 :selected-items="selectedItems"
                 :pending="pendingDelete"
                 :deleting="deleting"
-                :error="deleteFailure"
+                :error="deleteError"
                 :labels="labels"
                 :disabled="blocked"
                 @confirm="confirmDelete"

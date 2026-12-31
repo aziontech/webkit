@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
@@ -116,18 +115,10 @@
   const guard = useLeaveGuard(() => dirty.value, { enabled: () => !submitting.value })
 
   const deleteOpen = ref(false)
-  const deleteFailure = ref('')
   const deleting = computed(() => props.deleting)
   const deleteTeam = () => {
     if (!deleting.value) emit('delete')
   }
-  watch(deleteOpen, (isOpen) => {
-    if (isOpen) deleteFailure.value = ''
-  })
-  watch([deleting, () => props.deleteError], ([busy, message], [wasBusy]) => {
-    deleteFailure.value = busy || !deleteOpen.value ? '' : message
-    if (wasBusy && !busy && !message) deleteOpen.value = false
-  })
 
   const submit = () => {
     if (submitting.value) return
@@ -367,19 +358,10 @@
       :description="copy.deleteEditDescription(saved.name, saved.members.length)"
       :confirm-label="copy.deleteConfirm"
       :loading="deleting"
+      :error="deleteError"
       size="small"
       @confirm="deleteTeam"
-    >
-      <template
-        v-if="deleteFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="deleteFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
     <TeamLeaveDialog :guard="guard" />
   </div>
 </template>

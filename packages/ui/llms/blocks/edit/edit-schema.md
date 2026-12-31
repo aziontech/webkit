@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/edit/edit-schema/edit-schema.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-schema")`
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellCategory`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-file-picker`, `use-shortcuts`, `utils/csv`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [ResourceActions](../../components/resource-actions.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), `TableCellCategory`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-file-picker`, `use-shortcuts`, `utils/csv`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-tables`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
@@ -29,7 +29,7 @@ The table schema of a SQL database: the definition of one table and the drawers 
 
 ## Building blocks
 
-- A. Definition surface — `Card`, `DataTable`, `TableCellActions`, `Tag`, `Button`, `DropdownMenu`, `Tooltip`, `IconButton` (required)
+- A. Definition surface — `Card`, `DataTable`, `ResourceActions`, `Tag`, `Button` (required)
 - B. Create table drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `SettingsGroup`, `Alert`, `Field`, `Input` (required)
 - C. Column rows — `AttributeEditor`, `Select`, `Checkbox`, `FieldError` (required)
 - D. CSV import and foreign keys — `FileDropzone`, `FileTokenGroup` (optional)
@@ -50,7 +50,7 @@ The block takes its tables through props and emits every change; it runs no SQL 
 | `tables` | `SchemaEditorTable[]` | The database's tables; the selected one fills the definition table, every one feeds the foreign key selects. Empty or left out, the empty state. |
 | `database` | `string` | The database name the drawers and messages name. |
 | `loading` | `boolean` | A change is in flight: the open drawer or the dialog locks and its submit spins. When it turns off with no `error`, the change is applied and its toast shows. |
-| `error` | `string` | Why the change failed: on the Name field and in an `Alert` for Create table, in a danger toast with Try again for the others. |
+| `error` | `string` | Why the change failed: on the Name field and in an `Alert` for Create table, in the dialog for Truncate, in a danger toast with Try again for the others. |
 | `v-model:dialog` | `SchemaEditorDialog` | The open drawer or the dialog (`create`, `column`, `row`, `alter`, `truncate` or `none`); defaults to `create`. |
 | `v-model:table` | `string` | The selected table's name; empty picks the first table. |
 | `defaultDraft` | `{ name?, relations? }` | The Create table name and foreign keys the drawer opens with. |

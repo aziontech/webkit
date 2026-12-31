@@ -196,6 +196,13 @@
     },
     {
      "type": "new",
+     "names": ["ResourceActions","ConfirmDialog"],
+     "text": "One component draws every … menu of a record, with the destructive action last. ConfirmDialog waits for the server and shows why it refused.",
+     "who": "Consoles with row menus and deletes.",
+     "todo": "Use ResourceActions for the menus. Bind `loading`, `error` and `warning`, and drop your own alert and close code."
+    },
+    {
+     "type": "new",
      "names": ["PageTabs","detail-resource","edit-resource","edit-function","detail-dns-zone","detail-version","view-query-editor"],
      "text": "The … menu of a resource ends the tabs line and stays there on every tab, on a phone too, where the other actions move under it. Before, it was only on Overview.",
      "who": "Apps with a resource page that has tabs.",

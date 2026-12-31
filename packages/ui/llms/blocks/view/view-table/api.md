@@ -38,11 +38,11 @@ The last control of the row: an outlined medium View settings `IconButton` that 
 
 Every cell is a preset from `@aziontech/ui/table`, so the list reads like every other Azion UI list. Name is `TableCellLink` with `to` (`hrefFor(row)`, or `basePath/id`) and the page title as its `destination` (the tooltip says where it leads). ID is `TableCellId` (copy button named after the resource). The domain is `TableCellLink` with `href` (opens in a new tab, external mark, copy button) and the other domains as `more`: a `+N` `OverflowCount` whose popover counts them and searches once the list is long. Status is `TableCellStatus`. Last modified is `TableCellTime` on the `modifiedAt` timestamp: the author's avatar and a relative time that updates every minute, the absolute time in its tooltip.
 
-### H. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+### H. Row actions — `ResourceActions` (required)
 
-`TableCellActions` (an ellipsis button named after the row, e.g. "Actions for resource-01") opens a menu: the everyday actions (Deploy, View details, Clone and, with `eventsHref`, View in Events) in one group, Delete alone in the last group. The root's `select` event hands the option value and the row to the page; Delete opens the confirmation below.
+`ResourceActions` (an ellipsis button named after the row, e.g. "Actions for resource-01") opens a menu: the everyday actions (Deploy, View details, Clone and, with `eventsHref`, View in Events) in one group, Delete alone in the last group. The root's `select` event hands the option value and the row to the page; Delete opens the confirmation below.
 
-### I. Delete confirmation — `ConfirmDialog`, `Alert` (required)
+### I. Delete confirmation — `ConfirmDialog` (required)
 
 The `edit/edit-delete-dialog` contract, drawn by the part `parts/resource-delete-dialog.vue` (the delete flow lives in `composables/use-row-delete.ts`) and opened from the row menu without a trigger of its own: a `ConfirmDialog` titled `Delete <noun>` (`Delete resource`, `Delete WAF rule`), a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence that names the noun (and its domains when the rows carry them), and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive). The danger `Delete <noun>` enables only when the typed text matches the row's name; confirming emits `delete` and the dialog stays open while the app's request runs (`deleting` spins Delete and locks the dialog). It closes when `deleting` ends with no `deleteError`, and the row leaves when the app passes `resources` without it; never drop the row before the API answers. A refusal (in use, no permission, a server error) comes back as `deleteError`, a danger `Alert` in place of the warning, with the dialog still open and the row still listed. The typed text resets each time the dialog opens.
 

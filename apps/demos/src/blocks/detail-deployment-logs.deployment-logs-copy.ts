@@ -31,7 +31,6 @@ export const DEPLOYMENT_LOGS_COPY = {
   visitUnavailable: 'Available once the deployment is live',
   deploymentActions: 'Deployment actions',
   logs: 'Logs',
-  viewInEvents: 'View in Events',
   created: 'Created',
   status: 'Status',
   duration: 'Duration',

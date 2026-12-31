@@ -17,5 +17,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-users/parts/user-role-field.vue`
 - `blocks/account/account-users/parts/users-table.vue`
 - `blocks/account/account-users/parts/users-load-error.vue`
-- `blocks/account/account-users/parts/users-request-dialog.vue`
 - `blocks/account/account-users/parts/users-leave-dialog.vue`

@@ -77,7 +77,7 @@ json_url: https://design.azion.run/components/page-tabs.json
 - [tabs](tabs.md): the tablist it renders; pass one `Tabs.Trigger` per section in the default slot.
 - [page-header](page-header.md): the page heading under the strip.
 - [tag](tag.md) and `button`: the usual content of the `actions` slot.
-- [dropdown-menu](dropdown-menu.md): the … menu it draws from `menu`.
+- [resource-actions](resource-actions.md): the … menu it draws from `menu`, and the same menu for a page with no tabs.
 
 ## API
 
@@ -138,7 +138,7 @@ The tab labels and the actions come from the consumer's slots, and the words of 
 
 | Key | English source | Override prop |
 | --- | --- | --- |
-| `pageTabs.menu` | Resource actions | `menuLabel` |
+| `resourceActions.label` | Resource actions | `menuLabel` |
 
 ## Examples
 

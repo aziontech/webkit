@@ -1,11 +1,10 @@
 <script setup lang="ts">
   import AppLayout from '@aziontech/ui/app-layout'
   import Card from '@aziontech/ui/card'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import IconButton from '@aziontech/ui/icon-button'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import PageHeader from '@aziontech/ui/page-header'
-  import Tooltip from '@aziontech/ui/tooltip'
+  import ResourceActions from '@aziontech/ui/resource-actions'
 
   import { sampleConsole } from './view-events-explorer.sample'
 
@@ -37,23 +36,12 @@
             :description="sampleConsole.description"
           >
             <template #actions>
-              <DropdownMenu
-                side="bottom"
-                align="end"
+              <ResourceActions
+                :label="sampleConsole.actionsLabel"
+                size="medium"
                 :items="sampleConsole.actions"
                 @select="onSelect"
-              >
-                <DropdownMenu.Trigger>
-                  <Tooltip :content="sampleConsole.actionsLabel">
-                    <IconButton
-                      icon="az az-ellipsis"
-                      variant="outline"
-                      size="medium"
-                      :aria-label="sampleConsole.actionsLabel"
-                    />
-                  </Tooltip>
-                </DropdownMenu.Trigger>
-              </DropdownMenu>
+              />
             </template>
           </PageHeader>
           <Card>

@@ -32,7 +32,6 @@ export const SCHEMA_COPY = {
   columnFailed: "The column wasn't added.",
   rowFailed: "The row wasn't inserted.",
   typeFailed: "The type wasn't changed.",
-  truncateFailed: "The table wasn't truncated.",
   retry: 'Try again',
 
   cancel: 'Cancel',

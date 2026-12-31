@@ -193,7 +193,6 @@
     () => props.deleting,
     (now, before) => {
       if (!before || now || props.deleteError || !deleteOpen.value) return
-      deleteOpen.value = false
       if (props.notify && record.value)
         toast.success(copy.value.deleted(record.value.name), { id: 'delete-environment-result' })
     }

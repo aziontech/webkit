@@ -120,13 +120,11 @@ const entryDialogs = (
 ): EntryDialogs => {
   const pending = ref<FileRow | null>(null)
   const deleteOpen = ref(false)
-  const deleteFailure = ref('')
   const pendingListed = computed(() =>
     entries().some((entry) => entry.name === pending.value?.entry?.name)
   )
   const requestDelete = (item: FileRow) => {
     pending.value = item
-    deleteFailure.value = ''
     deleteOpen.value = true
   }
   const closeDelete = () => {
@@ -134,9 +132,8 @@ const entryDialogs = (
     options.selectedKeys.value = withoutKey(options.selectedKeys.value, pending.value?.id)
     deleteOpen.value = false
   }
-  watch([options.deleting, options.deleteError], ([busy, failure], [wasBusy]) => {
-    deleteFailure.value = busy || !deleteOpen.value ? '' : failure
-    if (wasBusy && !busy && !failure) closeDelete()
+  watch(options.deleting, (busy, wasBusy) => {
+    if (wasBusy && !busy && !options.deleteError()) closeDelete()
   })
   watch(pendingListed, (listed) => {
     if (!listed) closeDelete()
@@ -166,7 +163,7 @@ const entryDialogs = (
     deleteDialogProps: computed(() => ({
       pending: pending.value,
       deleting: options.deleting(),
-      error: deleteFailure.value
+      error: options.deleteError()
     })),
     requestDelete,
     confirmDelete,

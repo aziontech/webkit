@@ -8,7 +8,6 @@ export const DOMAINS_CARD_COPY = {
   domainsCount: (count: number) => (count === 1 ? '1 domain' : `${count} domains`),
   addDomain: 'Add domain',
 
-  viewInEvents: 'View in Events',
   edit: 'Edit',
   delete: 'Delete',
 

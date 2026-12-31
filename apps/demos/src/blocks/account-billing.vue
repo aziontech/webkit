@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageTabs from '@aziontech/ui/page-tabs'
@@ -201,17 +200,16 @@
 
   const defaultMethod = computed(() => props.paymentMethods.find((method) => method.default))
 
-  const { setDefault, askRemoval, remove, removeOpen, removeFailure, removeLabel } =
-    useBillingMethodActions({
-      methods: () => props.paymentMethods,
-      pending: () => props.pending,
-      actionError: () => props.actionError,
-      deleting: () => props.deleting,
-      deleteError: () => props.deleteError,
-      copy: () => copy.value,
-      sendDefault: (event, method) => emit('set-default', event, method),
-      sendRemove: (event, method) => emit('remove', event, method)
-    })
+  const { setDefault, askRemoval, remove, removeOpen, removeLabel } = useBillingMethodActions({
+    methods: () => props.paymentMethods,
+    pending: () => props.pending,
+    actionError: () => props.actionError,
+    deleting: () => props.deleting,
+    deleteError: () => props.deleteError,
+    copy: () => copy.value,
+    sendDefault: (event, method) => emit('set-default', event, method),
+    sendRemove: (event, method) => emit('remove', event, method)
+  })
 
   const onMethodAction = (
     event: Event,
@@ -385,17 +383,8 @@
       :confirm-label="copy.removeMethodConfirm"
       size="small"
       :loading="deleting"
+      :error="deleteError"
       @confirm="remove"
-    >
-      <template
-        v-if="removeFailure"
-        #default
-      >
-        <Alert
-          severity="danger"
-          :label="removeFailure"
-        />
-      </template>
-    </ConfirmDialog>
+    />
   </div>
 </template>

@@ -2337,7 +2337,7 @@ On the block page: [blocks/account/account-activity-history.md](blocks/account/a
 - Surface: app
 - Source: `blocks/account/account-billing/account-billing.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-billing")`
-- Components: Alert, Button, Card, Checkbox, CollectionControls, ConfirmDialog, CurrencyAmount, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, KeyValueList, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, SettingsGroup, Skeleton, StatusIndicator, Subheader, Table, `TableCellActions`, `TableCellStatus`, Tabs, Tag, Toast, Tooltip, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, Button, Card, Checkbox, CollectionControls, ConfirmDialog, CurrencyAmount, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, KeyValueList, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, ResourceActions, SettingsGroup, Skeleton, StatusIndicator, Subheader, Table, `TableCellStatus`, Tabs, Tag, Toast, Tooltip, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-navigation`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2367,10 +2367,10 @@ What the account pays, what it paid and which card it is charged to. An admin ch
 - D. Plan card and usage strip — `Card`, `Skeleton`, `Tag`, `KeyValueList`, `CurrencyAmount`, `PaymentBrand`, `Button` (required)
 - E. Upgrade section — `Subheader`, `Card`, `Link`, `Button` (required below the top tier)
 - F. Invoices controls — `Subheader`, `CollectionControls` (required)
-- G. Invoices table — `DataTable`, `TableCellActions`, `TableCellStatus`, `useCollection` (required)
+- G. Invoices table — `DataTable`, `ResourceActions`, `TableCellStatus`, `useCollection` (required)
 - H. No invoices and no match — `EmptyState`, `ListState` (conditional)
 - I. Payment information — `StatusIndicator` (required on the Payment methods tab)
-- J. Payment methods — `DropdownMenu`, `ConfirmDialog` (required on the Payment methods tab)
+- J. Payment methods — `ResourceActions`, `ConfirmDialog` (required on the Payment methods tab)
 - K. Payment drawers — `Drawer`, `SettingsGroup`, `Field`, `Input`, `PaymentCardForm`, `Checkbox`, `Alert` (required on the Payment methods tab)
 - Outcomes — through `toast`
 
@@ -2556,7 +2556,7 @@ On the block page: [blocks/account/account-change-plan-drawer.md](blocks/account
 - Surface: app
 - Source: `blocks/account/account-deployment-settings/account-deployment-settings.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-deployment-settings")`
-- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Input, Item, Kbd, ListState, PageHeader, Pagination, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, Table, `TableCellActions`, `TableCellCategory`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Input, Item, Kbd, ListState, PageHeader, Pagination, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, ResourceActions, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, Table, `TableCellCategory`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-form`, `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2584,7 +2584,7 @@ How every deploy in the account routes. A Deployment Setting holds a binding pol
 - D. Service defaults tab — `Card`, `Item`, `SettingsRow`, `Select`, `Switch`, `SaveBar` (required)
 - E. Services tab — `PropertyFilter`, `Tag`, `Select`, `Pagination`, `TableCellLink`, `Card` (required)
 - F. Deployment Settings controls — `CollectionControls` (required)
-- G. Deployment Settings table — `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Card`, `Tag`, `DropdownMenu`, `ConfirmDialog`, `ListState`, `useCollection` (required)
+- G. Deployment Settings table — `DataTable`, `ResourceActions`, `TableCellStatus`, `TableCellTime`, `Card`, `Tag`, `ConfirmDialog`, `ListState`, `useCollection` (required)
 - H. Create and edit drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Textarea`, `RadioGroup` (required)
 - I. Loading and no services — `Skeleton` (conditional)
 - Outcomes — through `toast`
@@ -2658,7 +2658,7 @@ On the block page: [blocks/account/account-deployment-settings.md](blocks/accoun
 - Surface: app
 - Source: `blocks/account/account-hierarchy/account-hierarchy.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-hierarchy")`
-- Components: Alert, Avatar, Button, Card, ConfirmDialog, CopyText, DataTable, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Hint, IconButton, Kbd, KeyValueList, Link, ListState, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Select, StatusIndicator, Table, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, Tag, Toast, Tooltip, `use-announcer`, `use-collection`, `use-locale`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, Avatar, Button, Card, ConfirmDialog, CopyText, DataTable, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Hint, IconButton, Kbd, KeyValueList, Link, ListState, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, ResourceActions, Select, StatusIndicator, Table, `TableCellCategory`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, Tag, Toast, Tooltip, `use-announcer`, `use-collection`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2683,7 +2683,7 @@ Where an account admin arranges the account's hierarchy. Workspaces sit under gr
 
 - A. Page heading — `PageHeader`, `Button` (required)
 - B. Toolbar — `Button`, `Tooltip`, `IconButton` (required)
-- C. Resource tree — `PropertyFilter`, `Card`, `DataTable`, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `Avatar`, `Tag`, `DropdownMenu`, `Link` (required)
+- C. Resource tree — `PropertyFilter`, `Card`, `DataTable`, `ResourceActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `Avatar`, `Tag`, `Link` (required)
 - D. Inspector — `Card`, `CopyText`, `KeyValueList`, `StatusIndicator`, `Tag`, `IconButton`, `Button`, `Avatar` (conditional)
 - E. Move — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Select` (required)
 - F. Labels — `Drawer`, `Field`, `MultiSelect` (required)
@@ -2758,7 +2758,7 @@ On the block page: [blocks/account/account-hierarchy.md](blocks/account/account-
 - Surface: app
 - Source: `blocks/account/account-mfa-settings/account-mfa-settings.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-mfa-settings")`
-- Components: Alert, `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, Avatar, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, Item, ListState, PageHeader, SettingsRow, Switch, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `use-collection`, `utils/resource-error`
+- Components: Alert, `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, Avatar, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, EmptyState, Item, ListState, PageHeader, ResourceActions, SettingsRow, Switch, Table, `TableCellStatus`, `TableCellTime`, `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2784,8 +2784,8 @@ Multi-factor authentication for a whole account. An admin sees who signs in with
 - B. Require MFA — `Card`, `Item`, `SettingsRow`, `Switch`, `ConfirmDialog` (required)
 - C. Password-only warning — `Alert` (conditional)
 - D. Controls row — `CollectionControls` (required)
-- E. People table — `DataTable`, `DataTablePagination`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `ListState`, `useCollection` (required)
-- F. Row actions — `DropdownMenu`, `ConfirmDialog` (required)
+- E. People table — `DataTable`, `DataTablePagination`, `ResourceActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `ListState`, `useCollection` (required)
+- F. Row actions — `ResourceActions`, `ConfirmDialog` (required)
 - G. Load failure and outcomes — `Alert` (required)
 
 What each part takes: [blocks/account/account-mfa-settings.md](blocks/account/account-mfa-settings.md).
@@ -3049,7 +3049,7 @@ On the block page: [blocks/account/account-payment-method-card.md](blocks/accoun
 - Surface: app
 - Source: `blocks/account/account-personal-tokens/account-personal-tokens.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-personal-tokens")`
-- Components: Alert, Button, Card, CollectionControls, ConfigProvider, ConfirmDialog, CopyButton, DataTable, `DataTablePagination`, `DatePickerRoot`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, Input, Kbd, ListState, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Select, SettingsGroup, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, Textarea, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, Button, Card, CollectionControls, ConfigProvider, ConfirmDialog, CopyButton, DataTable, `DataTablePagination`, `DatePickerRoot`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, Input, Kbd, ListState, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, ResourceActions, Select, SettingsGroup, Table, `TableCellStatus`, `TableCellTime`, Textarea, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3073,8 +3073,8 @@ The Personal Tokens page of the account settings. A person creates a token for a
 
 - A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 - B. Controls row — `CollectionControls` (required)
-- C. Token table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `useCollection` (required)
-- D. Row actions — `DropdownMenu` (required)
+- C. Token table — `Card`, `DataTable`, `ResourceActions`, `TableCellStatus`, `TableCellTime`, `useCollection` (required)
+- D. Row actions — `ResourceActions` (required)
 - E. No match and empty — `ListState`, `EmptyState` (required)
 - F. Load failure — `Alert` (conditional)
 - G. Create drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `SettingsGroup`, `PanelFooter` (required)
@@ -3257,7 +3257,7 @@ On the block page: [blocks/account/account-sso-settings.md](blocks/account/accou
 - Surface: app
 - Source: `blocks/account/account-team-permissions/account-team-permissions.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-team-permissions")`
-- Components: Alert, AppHeader, `ellaGrantAvatar`, `dylanRossAvatar`, `chloeParkAvatar`, `finnWalshAvatar`, `avaWilsonAvatar`, `brianHughesAvatar`, Avatar, Brand, Breadcrumb, Button, Card, Checkbox, CollectionControls, Combobox, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Kbd, ListState, PageHeader, SaveBar, SettingsGroup, SettingsRow, Switch, Table, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, Textarea, Toast, `use-collection`, `use-entry-focus`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, AppHeader, `ellaGrantAvatar`, `dylanRossAvatar`, `chloeParkAvatar`, `finnWalshAvatar`, `avaWilsonAvatar`, `brianHughesAvatar`, Avatar, Brand, Breadcrumb, Button, Card, Checkbox, CollectionControls, Combobox, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, EmptyState, Field, `FieldError`, IconButton, Input, Item, Kbd, ListState, PageHeader, ResourceActions, SaveBar, SettingsGroup, SettingsRow, Switch, Table, `TableCellLink`, `TableCellStatus`, `TableCellTags`, Textarea, Toast, `use-collection`, `use-entry-focus`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3281,8 +3281,8 @@ Who can do what in the account. An admin keeps one team per role (Administrators
 
 - A. Page heading — `PageHeader`, `Button` (required)
 - B. Controls row — `CollectionControls` (required)
-- C. Team table — `Card`, `DataTable`, `DataTablePagination`, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `Avatar`, `useCollection` (required)
-- D. Row actions — `DropdownMenu`, `ConfirmDialog` (required)
+- C. Team table — `Card`, `DataTable`, `DataTablePagination`, `ResourceActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `Avatar`, `useCollection` (required)
+- D. Row actions — `ResourceActions`, `ConfirmDialog` (required)
 - E. No match and empty — `ListState`, `EmptyState` (required)
 - F. Load failure — `Alert` (conditional)
 - G. Members — `Button`, `Avatar`, `IconButton` (EditTeam)
@@ -3561,7 +3561,7 @@ On the block page: [blocks/account/account-user-profile.md](blocks/account/accou
 - Surface: app
 - Source: `blocks/account/account-users/account-users.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-users")`
-- Components: Alert, `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, Avatar, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Input, Kbd, KeyValueList, ListState, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Select, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, Avatar, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, Input, Kbd, KeyValueList, ListState, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, ResourceActions, Select, Table, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3586,9 +3586,9 @@ Who can sign in to the account, with which role and through which teams. An admi
 
 - A. Page heading — `PageHeader`, `Button` (required)
 - B. Controls row — `CollectionControls` (required)
-- C. Users table — `Card`, `DataTable`, `TableCellActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `Tag`, `useCollection` (required)
+- C. Users table — `Card`, `DataTable`, `ResourceActions`, `TableCellStatus`, `TableCellTime`, `Avatar`, `Tag`, `useCollection` (required)
 - D. Teams per person — `MultiSelect`, `Tooltip` (required)
-- E. Row actions — `DataTable`, `DropdownMenu`, `ConfirmDialog` (required)
+- E. Row actions — `DataTable`, `ResourceActions`, `ConfirmDialog` (required)
 - F. Profile dialog and role drawer — `Dialog`, `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `KeyValueList`, `Select` (required)
 - G. Invite drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `MultiSelect`, `Button` (required)
 - H. Only the owner, no match and load failure — `EmptyState`, `ListState`, `Alert` (conditional)
@@ -6258,7 +6258,7 @@ On the block page: [blocks/dashboard/dashboard-health-score.md](blocks/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-home/dashboard-home.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-home")`
-- Components: Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, Hint, IconButton, Illustration, Input, Item, Link, ListState, Popover, SearchTrigger, Skeleton, Spinner, StatTile, StatTileGroup, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-console-layout`
+- Components: Alert, Button, Card, DataTable, Hint, IconButton, Illustration, Input, Item, Link, ListState, Popover, ResourceActions, SearchTrigger, Skeleton, Spinner, StatTile, StatTileGroup, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-console-layout`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -6941,7 +6941,7 @@ On the block page: [blocks/detail/detail-customer.md](blocks/detail/detail-custo
 - Surface: app
 - Source: `blocks/detail/detail-deployment-logs/detail-deployment-logs.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-deployment-logs")`
-- Components: Accordion, Alert, `johnSmithAvatar`, `taylorReedAvatar`, Avatar, Button, Card, DropdownMenu, IconButton, KeyValueList, LogViewer, OutcomeIcon, Skeleton, StatusIndicator, `TableCellLink`, Tag, Timestamp, ToggleGroup, Tooltip, `use-announcer`, `use-locale`
+- Components: Accordion, Alert, `johnSmithAvatar`, `taylorReedAvatar`, Avatar, Button, Card, KeyValueList, LogViewer, OutcomeIcon, ResourceActions, Skeleton, StatusIndicator, `TableCellLink`, Tag, Timestamp, ToggleGroup, Tooltip, `use-announcer`, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-errors`, `azion-ui-layout`
 
 ## Asked as
@@ -7080,7 +7080,7 @@ On the block page: [blocks/detail/detail-deployment-logs.md](blocks/detail/detai
 - Surface: app
 - Source: `blocks/detail/detail-dns-zone/detail-dns-zone.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-dns-zone")`
-- Components: Alert, Button, Card, CollectionControls, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, `FieldDescription`, `FieldError`, FileDropzone, Input, `InputGroupRoot`, `ItemList`, Kbd, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, Tabs, Textarea, Toast, `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Alert, Button, Card, CollectionControls, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, EmptyState, Field, `FieldDescription`, `FieldError`, FileDropzone, Input, `InputGroupRoot`, `ItemList`, Kbd, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, ResourceActions, SaveBar, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellId`, `TableCellLink`, Tabs, Textarea, Toast, `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-tables`, `azion-ui-form`, `azion-ui-navigation`
 
 ## Asked as
@@ -7111,9 +7111,9 @@ The detail page of a resource that owns a long list of records, here a DNS zone.
 - E. Save bar — `SaveBar`, `Button` (required)
 - F. Records heading — `PageHeader`, `Button` (required)
 - G. Controls row — `CollectionControls` (required)
-- H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellActions` (required)
+- H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `ResourceActions` (required)
 - I. Empty and no-match — `EmptyState`, `ListState`, `Button` (required)
-- J. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+- J. Row actions — `ResourceActions` (required)
 - K. Load states — `Skeleton`, `Alert` (optional)
 - L. Shortcut keycap — `Kbd` (optional)
 
@@ -7204,7 +7204,7 @@ On the block page: [blocks/detail/detail-dns-zone.md](blocks/detail/detail-dns-z
 - Surface: app
 - Source: `blocks/detail/detail-domains-card/detail-domains-card.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-domains-card")`
-- Components: Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, OutcomeIcon, `TableCellActions`, `TableCellCategory`, `TableCellLink`
+- Components: Button, Card, DataTable, EmptyState, OutcomeIcon, ResourceActions, `TableCellCategory`, `TableCellLink`
 - Skills: `azion-ui-tables`
 
 ## Asked as
@@ -7233,7 +7233,7 @@ A short list of the things one resource is attached to, shown in place inside it
 - B. Attached table — `DataTable`, `TableCellLink` (required)
 - C. Environment chip — `TableCellCategory` (optional)
 - D. Certificate — `OutcomeIcon` (required)
-- E. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+- E. Row actions — `ResourceActions` (required)
 - F. Footer — `Button` (required)
 - G. Load failure — `DataTable` failed state (optional)
 - H. No domains — `EmptyState` (optional)
@@ -7517,7 +7517,7 @@ On the block page: [blocks/detail/detail-get-started.md](blocks/detail/detail-ge
 - Surface: app
 - Source: `blocks/detail/detail-invocations/detail-invocations.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-invocations")`
-- Components: Alert, Button, Card, CopyText, DropdownMenu, EmptyState, FlowDiagram, IconButton, `LogViewerContent`, LogViewer, PageHeader, Skeleton, StatusIndicator, Subheader, `TableCellLink`, Tooltip, Trace, `use-locale`
+- Components: Alert, Button, Card, CopyText, DropdownMenu, EmptyState, FlowDiagram, IconButton, `LogViewerContent`, LogViewer, PageHeader, ResourceActions, Skeleton, StatusIndicator, Subheader, `TableCellLink`, Tooltip, Trace, `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`
 
 ## Asked as
@@ -7543,7 +7543,7 @@ The page a user opens to understand one run of a function: did it work, how long
 ## Building blocks
 
 - A. Page heading — `PageHeader` (required)
-- B. Invocation summary — `Card`, `TableCellLink`, `Tooltip`, `CopyText`, `StatusIndicator`, `Button`, `DropdownMenu`, `IconButton` (required)
+- B. Invocation summary — `Card`, `TableCellLink`, `Tooltip`, `CopyText`, `StatusIndicator`, `Button`, `DropdownMenu`, `ResourceActions` (required)
 - C. Request path — `Subheader`, `FlowDiagram`, `StatusIndicator` (required)
 - D. Trace — `Trace` (required)
 - E. Logs — `Subheader`, `StatusIndicator`, `LogViewer`, `LogViewerContent` (required)
@@ -7713,7 +7713,7 @@ On the block page: [blocks/detail/detail-production-checklist.md](blocks/detail/
 - Surface: app
 - Source: `blocks/detail/detail-resource/detail-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-resource")`
-- Components: Accordion, Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `womanAvatar`, `manAvatar`, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, CopyText, DataTable, `DataTableEmpty`, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, InputGroup, Item, Item, Kbd, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusCode, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Timestamp, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-collection`, `use-enter-from`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-shortcuts`, `utils/resource-error`
+- Components: Accordion, Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `womanAvatar`, `manAvatar`, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, CopyText, DataTable, `DataTableEmpty`, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, InputGroup, Item, Item, Kbd, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, PropertyFilter, ResourceActions, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusCode, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Timestamp, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-collection`, `use-enter-from`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -8263,7 +8263,7 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 - Surface: app
 - Source: `blocks/edit/edit-delete-dialog/edit-delete-dialog.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-delete-dialog")`
-- Components: Alert, Button, ConfirmDialog, Item, Link, PageHeader, Toast
+- Components: Button, ConfirmDialog, Item, Link, PageHeader, Toast
 - Skills: `azion-ui-ux-heuristics`, `azion-ui-microcopy`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -8289,7 +8289,7 @@ The last stop before a resource is gone for good. The user chose Delete from a r
 ## Building blocks
 
 - A. Dialog and trigger — `ConfirmDialog`, `Button` (required)
-- B. Consequence — `Alert`, `Link` (required)
+- B. Consequence — `ConfirmDialog`, `Link` (required)
 - C. Typed confirmation — `ConfirmDialog` `confirmation-phrase` (required)
 - D. Confirm and result — `ConfirmDialog` (required)
 
@@ -8481,7 +8481,7 @@ On the block page: [blocks/edit/edit-function.md](blocks/edit/edit-function.md).
 - Surface: app
 - Source: `blocks/edit/edit-resource/edit-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-resource")`
-- Components: Alert, AttributeEditor, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, ConsoleLayout, DataTable, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, Kbd, MultiSelect, NumberInput, OutcomeIcon, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Switch, `TableCellCategory`, Tabs, Tag, Textarea, Toast, Tooltip, `use-announcer`, `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Alert, AttributeEditor, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, ConsoleLayout, DataTable, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, Kbd, MultiSelect, NumberInput, OutcomeIcon, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, RadioGroup, ResourceActions, SaveBar, Select, SettingsGroup, SettingsRow, Switch, `TableCellCategory`, Tabs, Tag, Textarea, Toast, Tooltip, `use-announcer`, `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -8759,7 +8759,7 @@ On the block page: [blocks/edit/edit-rule-builder.md](blocks/edit/edit-rule-buil
 - Surface: app
 - Source: `blocks/edit/edit-schema/edit-schema.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-schema")`
-- Components: Alert, AttributeEditor, Button, Card, Checkbox, CodeEditor, ConfirmDialog, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, SettingsGroup, Switch, `TableCellActions`, `TableCellCategory`, Tag, Toast, Tooltip, `use-file-picker`, `use-shortcuts`, `utils/csv`, `utils/focus-invalid`
+- Components: Alert, AttributeEditor, Button, Card, Checkbox, CodeEditor, ConfirmDialog, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, Field, `FieldError`, FileDropzone, FileTokenGroup, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, ResourceActions, Select, SettingsGroup, Switch, `TableCellCategory`, Tag, Toast, `use-file-picker`, `use-shortcuts`, `utils/csv`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-tables`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
@@ -8783,7 +8783,7 @@ The table schema of a SQL database: the definition of one table and the drawers 
 
 ## Building blocks
 
-- A. Definition surface — `Card`, `DataTable`, `TableCellActions`, `Tag`, `Button`, `DropdownMenu`, `Tooltip`, `IconButton` (required)
+- A. Definition surface — `Card`, `DataTable`, `ResourceActions`, `Tag`, `Button` (required)
 - B. Create table drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `SettingsGroup`, `Alert`, `Field`, `Input` (required)
 - C. Column rows — `AttributeEditor`, `Select`, `Checkbox`, `FieldError` (required)
 - D. CSV import and foreign keys — `FileDropzone`, `FileTokenGroup` (optional)
@@ -8866,7 +8866,7 @@ On the block page: [blocks/edit/edit-schema.md](blocks/edit/edit-schema.md).
 - Surface: app
 - Source: `blocks/edit/edit-variables/edit-variables.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-variables")`
-- Components: Alert, AttributeEditor, Button, Card, Checkbox, CollectionControls, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, DropdownMenu, EmptyState, Field, `FieldDescription`, `FieldError`, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Kbd, ListState, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, SettingsGroup, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellTime`, Textarea, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Alert, AttributeEditor, Button, Card, Checkbox, CollectionControls, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, EmptyState, Field, `FieldDescription`, `FieldError`, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Kbd, ListState, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, ResourceActions, SettingsGroup, `TableCellId`, `TableCellLink`, `TableCellTime`, Textarea, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`
 
 ## Asked as
@@ -8893,7 +8893,7 @@ A list of key and value pairs and the drawer that edits them, here environment v
 - A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 - B. Controls row — `CollectionControls` (required)
 - C. Variables table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellTime`, `Tooltip` (required)
-- D. Row actions — `TableCellActions`, `DropdownMenu` (required)
+- D. Row actions — `ResourceActions` (required)
 - E. Create and edit drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `ConfirmDialog` (required)
 - F. Variables section — `SettingsGroup`, `Button`, `ToggleGroup` (required)
 - G. Key and value rows — `AttributeEditor`, `Field`, `InputGroupRoot`, `InputGroupAddon`, `InputGroupInput`, `Input`, `Tooltip`, `IconButton`, `Checkbox`, `FieldError` (required)
@@ -8901,7 +8901,7 @@ A list of key and value pairs and the drawer that edits them, here environment v
 - I. JSON view — `Textarea`, `FieldDescription` (optional)
 - J. Drawer footer — `PanelFooter`, `Button` (required)
 - K. List states — `EmptyState`, `ListState`, `Alert`, `Button` (required)
-- L. Delete confirmation — `ConfirmDialog`, `Alert`, `Input`, `Button` (required)
+- L. Delete confirmation — `ConfirmDialog`, `Input`, `Button` (required)
 - M. Network list drawer — `Drawer`, `SettingsGroup`, `ToggleGroup`, `Button`, `Textarea`, `FieldDescription`, `AttributeEditor`, `MultiSelect` (optional)
 - N. Shortcut keycap — `Kbd` (optional)
 
@@ -9505,7 +9505,7 @@ On the block page: [blocks/settings/settings-api-key.md](blocks/settings/setting
 - Source: `blocks/settings/settings-canned-responses/settings-canned-responses.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-canned-responses")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: Alert, Button, Card, Combobox, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, ListState, MarkdownEditor, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, Select, Table, `TableCellActions`, `TableCellTime`, Tag, Tooltip, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, Button, Card, Combobox, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, ListState, MarkdownEditor, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, ResourceActions, Select, Table, `TableCellTime`, Tag, Tooltip, `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -9533,7 +9533,7 @@ The admin page for the saved replies support agents insert into a ticket. Zendes
 - C. Load failure — `Alert` (conditional)
 - D. First use — `Card`, `EmptyState` (conditional)
 - E. Response table — `DataTable`, `DataTablePagination`, `Tag`, `TableCellTime`, `useCollection`, `useLocale` (required)
-- F. Row actions — `TableCellActions`, `DropdownMenu` (required)
+- F. Row actions — `ResourceActions` (required)
 - G. No match — `ListState`, `Button` (required)
 - H. Editor drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `PanelFooter` (required)
 - I. Fields — `Field`, `Input`, `Combobox`, `RadioGroup`, `Select` (required)
@@ -11311,7 +11311,7 @@ On the block page: [blocks/top-bar/top-bar-creation.md](blocks/top-bar/top-bar-c
 - Surface: app
 - Source: `blocks/view/view-card/view-card.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-card")`
-- Components: Alert, Button, Card, CardList, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, ListState, PageHeader, Pagination, StatusIndicator, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `use-collection`, `use-locale`
+- Components: Alert, Button, Card, CardList, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, EmptyState, ListState, PageHeader, Pagination, ResourceActions, StatusIndicator, `TableCellLink`, `TableCellStatus`, `use-collection`, `use-locale`
 - Skills: `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -11343,7 +11343,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - A. Page heading — `PageHeader`, `Button` (required)
 - B. Controls row — `CollectionControls` (required)
 - C. Bulk action — `Button` (required)
-- D. Delete confirmation — `ConfirmDialog`, `Alert` (required)
+- D. Delete confirmation — `ConfirmDialog` (required)
 - E. Columns and View settings — `CollectionControls` `preferences-type="menus"` (required)
 - F. List — `DataTable`, `TableCellStatus` (default view)
 - G. Cards — `CardList`, `StatusIndicator` (the Cards view)
@@ -11432,7 +11432,7 @@ On the block page: [blocks/view/view-card.md](blocks/view/view-card.md).
 - Source: `blocks/view/view-connectors/view-connectors.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-connectors")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, DropdownMenu, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, IconButton, Input, Item, Kbd, ListState, NumberInput, PageHeader, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tooltip, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, EmptyState, `FieldError`, Input, Item, Kbd, ListState, NumberInput, PageHeader, RadioGroup, ResourceActions, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -11458,7 +11458,7 @@ The Connectors screens of the console: the list of connectors and the page that 
 - B. Controls row — `CollectionControls` (required)
 - C. Connectors table — `Card`, `DataTable`, `DataTablePagination` (required)
 - D. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTime` (required)
-- E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
+- E. Row menu and delete — `ResourceActions`, `ConfirmDialog` (required)
 - F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 - G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `SaveBar` (required)
 - H. General band — `Input`, `RadioGroup`, `Switch` (required)
@@ -11550,7 +11550,7 @@ On the block page: [blocks/view/view-connectors.md](blocks/view/view-connectors.
 - Source: `blocks/view/view-custom-pages/view-custom-pages.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-custom-pages")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, DropdownMenu, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, IconButton, Input, Item, Kbd, ListState, NumberInput, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, Tooltip, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, EmptyState, `FieldError`, Input, Item, Kbd, ListState, NumberInput, PageHeader, ResourceActions, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -11576,7 +11576,7 @@ The Custom Pages screens of the console: the list of custom pages and the page t
 - B. Controls row — `CollectionControls` (required)
 - C. Custom pages table — `Card`, `DataTable`, `DataTablePagination` (required)
 - D. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellId`, `TableCellTime` (required)
-- E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
+- E. Row menu and delete — `ResourceActions`, `ConfirmDialog` (required)
 - F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 - G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar` (required)
 - H. General band — `Input`, `Switch` (required)
@@ -11665,7 +11665,7 @@ On the block page: [blocks/view/view-custom-pages.md](blocks/view/view-custom-pa
 - Surface: app
 - Source: `blocks/view/view-events-explorer/view-events-explorer.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-events-explorer")`
-- Components: Accordion, Alert, AppLayout, Button, Card, Chart, Checkbox, CodeBlock, CopyButton, DataTable, `DataTableLoadMore`, `DataTablePagination`, DateRangePicker, DockedPanel, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Item, KeyValueList, ListState, PageHeader, `PanelHeader`, Popover, PropertyFilter, Resizable, ScrollArea, Select, Skeleton, Tabs, Tag, Toast, Tooltip, Trace, `use-announcer`, `use-collection`, `use-locale`, `utils/csv`, `utils/resource-error`
+- Components: Accordion, Alert, AppLayout, Button, Card, Chart, Checkbox, CodeBlock, CopyButton, DataTable, `DataTableLoadMore`, `DataTablePagination`, DateRangePicker, DockedPanel, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Item, KeyValueList, ListState, PageHeader, `PanelHeader`, Popover, PropertyFilter, Resizable, ResourceActions, ScrollArea, Select, Skeleton, Tabs, Tag, Toast, Tooltip, Trace, `use-announcer`, `use-collection`, `use-locale`, `utils/csv`, `utils/resource-error`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -11809,7 +11809,7 @@ On the block page: [blocks/view/view-events-explorer.md](blocks/view/view-events
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: Alert, Breadcrumb, Button, Card, CollectionControls, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileSize, FileTokenGroup, IconButton, Input, Kbd, ListState, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, SelectionBar, SplitButton, `TableCellActions`, `TableCellLink`, `TableCellTime`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`
+- Components: Alert, Breadcrumb, Button, Card, CollectionControls, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, EmptyState, Field, FileDropzone, FileSize, FileTokenGroup, Input, Kbd, ListState, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, ResourceActions, SelectionBar, SplitButton, `TableCellLink`, `TableCellTime`, Toast, UploadProgress, `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -11840,18 +11840,18 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-- A. Surface — `Card`, `DataTable`, `DataTablePagination` (required)
+- A. Surface — `Card`, `DataTable`, `DataTablePagination`, `Alert` (required)
 - B. Filter — `CollectionControls` (required)
 - C. Toolbar actions — `CollectionControls` (optional)
 - D. Columns and view settings — `CollectionControls` `preferences-type="menus"` (optional)
 - E. Path header — `Breadcrumb`, `SplitButton` (required)
 - F. Cell recipes — `TableCellTime`, `FileSize` (optional)
-- G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
-- H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
+- G. Row actions — `ResourceActions` (required)
+- H. Delete confirmation — `ConfirmDialog` (required)
 - I. Empty folder — `EmptyState`, `SplitButton` (required)
 - J. Upload — `Drawer`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `FileDropzone`, `FileTokenGroup` (required)
 - K. Transfer card — `UploadProgress`, `Button` (optional)
-- L. Selection and Move — `DataTable`, `SelectionBar`, `DropdownMenuItem`, `Field`, `Combobox` (optional)
+- L. Selection and Move — `DataTable`, `SelectionBar`, `ResourceActions`, `Field`, `Combobox` (optional)
 - M. Bucket list — `PageHeader`, `CollectionControls`, `Card`, `DataTable`, `TableCellLink`, `FileSize`, `TableCellTime`, `ConfirmDialog` (optional)
 
 What each part takes: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md).
@@ -12081,7 +12081,7 @@ On the block page: [blocks/view/view-marketplace.md](blocks/view/view-marketplac
 - Source: `blocks/view/view-network-lists/view-network-lists.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-network-lists")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, DropdownMenu, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, IconButton, Item, KeyValueList, ListState, PageHeader, SettingsGroup, SettingsRow, StatusIndicator, Subheader, Table, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, Tooltip, `use-collection`, `use-locale`
+- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, EmptyState, Item, KeyValueList, ListState, PageHeader, ResourceActions, SettingsGroup, SettingsRow, StatusIndicator, Subheader, Table, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-locale`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -12111,7 +12111,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - D. Empty listing — `Card`, `EmptyState` (required)
 - E. Lists table — `DataTable`, `DataTablePagination`, `ListState` (required)
 - F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTags`, `TableCellTime` (required)
-- G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+- G. Row actions — `ResourceActions` (required)
 - H. Delete confirmation — `ConfirmDialog` (required)
 - I. Detail facts — `KeyValueList`, `StatusIndicator` (required)
 - J. Entries — `Subheader`, `Table` (required)
@@ -12184,7 +12184,7 @@ On the block page: [blocks/view/view-network-lists.md](blocks/view/view-network-
 - Surface: app
 - Source: `blocks/view/view-query-editor/view-query-editor.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-query-editor")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SelectionBar, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-enter-from`, `use-entry-focus`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/csv`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, ResourceActions, SaveBar, Select, SelectionBar, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-enter-from`, `use-entry-focus`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/csv`
 - Skills: `azion-ui-layout`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -12212,7 +12212,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## Building blocks
 
 - A. Page tabs — `PageTabs`, `Tabs` (required)
-- B. Tables panel — `Sidebar`, `Tooltip`, `IconButton`, `Input`, `DropdownMenu` (required)
+- B. Tables panel — `Sidebar`, `Tooltip`, `IconButton`, `Input`, `ResourceActions` (required)
 - C. Empty database — `EmptyState`, `Button` (required)
 - D. Table data — `ToggleGroup`, `Input`, `Button`, `Tooltip`, `IconButton`, `DataTable` (required)
 - E. Table definition — `Button`, `Card`, `DataTable`, `TableCellCategory` (optional)
@@ -12317,7 +12317,7 @@ On the block page: [blocks/view/view-query-editor.md](blocks/view/view-query-edi
 - Source: `blocks/view/view-revocation-lists/view-revocation-lists.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-revocation-lists")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
-- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, ConfirmDialog, CopyText, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, IconButton, Input, Item, Kbd, KeyValueList, ListState, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SettingsGroup, SettingsRow, StatusIndicator, Subheader, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`, `utils/pem`
+- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, ConfirmDialog, CopyText, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, Field, IconButton, Input, Item, Kbd, KeyValueList, ListState, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, ResourceActions, SettingsGroup, SettingsRow, StatusIndicator, Subheader, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`, `utils/pem`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -12349,7 +12349,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - D. Empty listing — `Card`, `EmptyState` (required)
 - E. Lists table — `DataTable`, `DataTablePagination`, `ListState` (required)
 - F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellTime`, `TableCellId`, `ConfigProvider` (required)
-- G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+- G. Row actions — `ResourceActions` (required)
 - H. Create and Replace drawer — `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `Textarea`, `Kbd` (required)
 - I. Delete confirmation — `ConfirmDialog` (required)
 - J. Detail facts — `KeyValueList`, `StatusIndicator`, `TableCellLink` (required)
@@ -12443,7 +12443,7 @@ On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revoc
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: Accordion, Alert, Button, Card, ConfirmDialog, DataTable, `DataTableSkeleton`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, ListState, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SaveBar, ScrollArea, Skeleton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-collection`, `use-leave-guard`, `use-media-query`, `use-shortcuts`
+- Components: Accordion, Alert, Button, Card, ConfirmDialog, DataTable, `DataTableSkeleton`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, ListState, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, ResourceActions, SaveBar, ScrollArea, Skeleton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-collection`, `use-leave-guard`, `use-media-query`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -12468,7 +12468,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-- A. Header — `PageHeader`, `Button`, `DropdownMenu`, `IconButton`, `Tooltip` (required)
+- A. Header — `PageHeader`, `Button`, `ResourceActions` (required)
 - B. Filter — `PropertyFilter`, `Alert` (required)
 - C. Phases — `Card`, `Accordion`, `Skeleton` (required)
 - D. Rules table — `DataTable`, `Tag`, `StatusIndicator`, `Field`, `Switch`, `TableCellTime` (required)
@@ -12587,7 +12587,7 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-table")`
-- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DataTableSkeleton`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, ListState, PageHeader, StatusIndicator, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, `use-collection`, `utils/resource-error`
+- Components: Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DataTableSkeleton`, EmptyState, ListState, PageHeader, ResourceActions, StatusIndicator, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -12624,8 +12624,8 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - E. View settings — `CollectionControls` (required)
 - F. Resource table — `Card`, `DataTable`, `DataTableSkeleton`, `DataTablePagination` (required)
 - G. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
-- H. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
-- I. Delete confirmation — `ConfirmDialog`, `Alert` (required)
+- H. Row actions — `ResourceActions` (required)
+- I. Delete confirmation — `ConfirmDialog` (required)
 - J. No matching resources — `ListState`, `Button` (required)
 - K. Failed and empty listing — `ListState`, `Card`, `EmptyState`, `Button` (required)
 - L. Deployments list — `PageHeader`, `CollectionControls`, `ListState`, `ConfirmDialog` (optional)
@@ -12952,7 +12952,7 @@ On the block page: [blocks/view/view-ticket-inbox.md](blocks/view/view-ticket-in
 - Surface: app
 - Source: `blocks/view/view-waf-tuning/view-waf-tuning.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-waf-tuning")`
-- Components: Alert, Button, Card, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, Field, IconButton, Kbd, ListState, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Select, `TableCellTags`, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Alert, Button, Card, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, Field, IconButton, Kbd, ListState, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, ResourceActions, Select, `TableCellTags`, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -12977,7 +12977,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-- A. Header — `PageHeader`, `Button` (required)
+- A. Header — `PageHeader`, `Button`, `ResourceActions` (required)
 - B. Threshold settings and filter — `Field`, `Select`, `NumberInput`, `PropertyFilter`, `IconButton`, `Tooltip` (required)
 - C. Matches table — `Card`, `DataTable`, `TableCellTags`, `ListState`, `Alert` (required)
 - D. Allow dialog — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert`, `Field`, `Textarea`, `Button` (required)
@@ -13730,6 +13730,105 @@ The main icon-only action of a view, such as Add: `variant="primary"` at `size="
 ```
 
 9 more example(s) in [components/icon-button.md](components/icon-button.md).
+
+---
+
+<!-- components/resource-actions.md -->
+
+# Resource Actions
+
+> The … menu of one resource (a zone, a connector, a deployment, a list), the same in its row and in its page header. It owns the parts every such menu repeats: the outlined ellipsis button and its accessible name, the View in Events link with its wording, icon and place, and the destructive actions in their own last group.
+
+- Import: `import ResourceActions from '@aziontech/ui/resource-actions'`
+- Category: action · Surface: app · Structure: monolithic
+- Stability: preview. The API may still change in a minor release, named in the changelog, until it is marked GA.
+
+## When to use
+
+- The actions of one record in a table row or a list row (a resource, a person, a token, a card): pass `name`, so the button reads "Actions for shop.example.com".
+- The actions of the resource a page is about, as the last heading action or in its summary card: pass `label` and `size="medium"`.
+- A resource whose requests appear in Real-Time Events: pass `events-href` and the menu ends its everyday actions with View in Events.
+
+## Do
+
+- Pass the actions in the order they read. Mark a destructive one with `severity: 'danger'`; the menu moves it to the last group, so the order of the array does not matter for it.
+- Never write View in Events as an item: pass `eventsHref`, already filtered to the resource and to the last 15 minutes. Leave it out when the resource has no events.
+- Give every action an icon or none of them.
+- Handle every action in `select` by its `value`. View in Events is a link and also emits `select` with `events`.
+- Open a `confirm-dialog` from a destructive action; focus returns to the button when the dialog closes.
+- Give an unavailable action `disabled` and a `disabledReason` instead of leaving it out.
+- Pass a list of lists only when the everyday actions fall in groups a divider should part.
+
+## When not to use
+
+- A page with tabs: pass the actions to the `menu` of `page-tabs`, which draws this menu at the end of the tabs line.
+- A menu with checkable items, sub-menus, a search or a label on every group: compose `dropdown-menu`.
+- A row whose menu holds content the item data cannot carry (a checkable item, a sub-menu): use `Table.CellActions` of `table`.
+- One default action with alternatives: use `split-button`.
+- A chart's options or a conversation's actions: compose `dropdown-menu`; they are not resources.
+
+## Related
+
+`dropdown-menu`, `page-tabs`, `table`, `confirm-dialog`.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `DropdownMenuItemData[] \| DropdownMenuItemData[][]` | `[]` | The actions, in order, or a list of groups a divider parts; an action with `severity: 'danger'` moves to its own last group. |
+| `eventsHref` | `string` | `''` | Address of the Events page filtered to the resource; adds View in Events as the last everyday action. Empty leaves it out. |
+| `name` | `string` | `''` | The resource's name, for the button's accessible name (`Actions for shop.example.com`). |
+| `label` | `string` | `''` | Accessible name and tooltip of the button, for a menu with no name beside it. Empty uses `name`, or the locale catalog (`Resource actions`). |
+| `size` | `'small' \| 'medium'` | `'small'` | Height of the button: small in a row, medium beside the actions of a page header. |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | An action was picked; `value` is the value of the item, `events` for View in Events. |
+
+## States
+
+- Visual states: hover, focus-visible and pressed on the button (from `icon-button`), open and closed on the menu (from `dropdown-menu`)
+- `data-state` on the root: `open` | `closed` (from `dropdown-menu`)
+- empty: with no `items` and no `eventsHref` it renders nothing
+- It has no loading or error state: the page draws the menu once the resource is known.
+
+## Accessibility
+
+- Keyboard map: owned by `dropdown-menu`: `Enter`, `Space` and `ArrowDown` open on the first action, `ArrowUp` on the last; the arrows move, `Escape` closes and returns focus to the button.
+- ARIA: the button has `aria-haspopup="menu"` and `aria-expanded` and is named by `label`, by "Actions for `name`" or by "Resource actions", so two rows never share a name.
+- The tooltip shows only when the name of the button is a `label` or the default; a row already shows its name beside the button.
+- Extension points: the root is the root of `dropdown-menu`, with the `data-testid` fallback `resource-actions`; attributes and `class` reach it.
+- WAI-ARIA patterns: `menu-button`.
+
+## Examples
+
+### Default
+
+The menu of a row: `name` names the button after the resource, `events-href` adds View in Events after the everyday actions, and the action with `severity: 'danger'` sits in its own last group.
+
+```vue
+<script setup>
+  import ResourceActions from '@aziontech/ui/resource-actions'
+
+  const items = [
+    { value: 'edit', label: 'Edit', icon: 'az az-pencil' },
+    { value: 'duplicate', label: 'Duplicate', icon: 'az az-copy' },
+    { value: 'delete', label: 'Delete', icon: 'az az-trash', severity: 'danger' }
+  ]
+</script>
+
+<template>
+  <ResourceActions
+    name="shop.example.com"
+    :items="items"
+    events-href="/real-time-events?domain=shop.example.com&period=15m"
+  />
+</template>
+```
+
+4 more example(s) in [components/resource-actions.md](components/resource-actions.md).
 
 ---
 
@@ -36096,7 +36195,7 @@ Use `active-key` on the root to mark the page you are on: "Pricing" carries `ari
 
 ## Related
 
-`tabs`, `page-header`, `tag` and `button`, `dropdown-menu`.
+`tabs`, `page-header`, `tag` and `button`, `resource-actions`.
 
 ## Props
 
@@ -37460,13 +37559,16 @@ Use it as the one place to search and run commands on a page: a large search fie
 - Use ConfirmDialog whenever the person must confirm an action they started (delete, discard, publish), including typed-name confirmation; an agent asking to run a tool uses ToolApproval, and a modal with your own body uses Dialog.
 - Before a removal (Remove domain, Delete resource) or a re-run (Clear again).
 - When someone leaves a form with unsaved changes.
+- An action that waits for the server and can be refused (delete a record, revoke a token, require SSO): bind `loading` and `error` to the request.
 - A deletion that needs typed confirmation: set `confirmation-phrase` to the resource name; the dialog shows the name in a `CopyText`, renders the field and keeps the confirm button disabled until the text matches.
 
 ## Do
 
 - The confirm label repeats the verb of the title (Remove Domain, Discard changes), never OK or Yes.
 - `variant="danger"` only when the outcome removes or discards something; a commit is `primary`.
-- Close the dialog from `@confirm` once the action has run; keep it open with `loading` while it runs.
+- For an action that goes to a server, start the request from `@confirm` and bind `loading` and `error`; the dialog closes itself when `loading` ends with an empty `error`, so do not write that watcher in the page. Change the page only when the request succeeds. For an action with no request, close the dialog from `@confirm`.
+- Set `loading` to `false` and `error` in the same update, so a refusal is never read as a success. Leave `error` set after a refusal if that is simpler: the dialog shows it once and opens clean the next time.
+- Put the one consequence that cannot be undone in `warning` and the details in the default slot; do not hand-write the warning and error alerts.
 - Confirmations are `small` (the default, `--container-sm`), the unsaved-changes guard included: its three actions (Keep editing, Discard changes, Save changes) fit the small width, and `useUnsavedChanges` always sets `small` in `dialogProps`. Pass `size="medium"` for a delete whose body holds a warning alert, a paragraph and the typed name (the danger zone of a settings page), or a body that holds a form or code. Do not widen a confirmation to fit its text.
 - The name to type is a `CopyText`, so the reader copies it in one click instead of retyping it; the dialog draws it from `confirmation-phrase`. Do not write the name again in the body.
 - Typed confirmation has one rule everywhere: the reader types the resource name (`confirmation-phrase`), the match is case-sensitive after trimming the ends, the confirm button stays disabled until it matches, `Enter` in the field confirms once it matches, and the field empties every time the dialog opens. Do not hand-write the field.
@@ -37480,7 +37582,7 @@ Use it as the one place to search and run commands on a page: a large search fie
 
 ## Related
 
-`dialog`, `button`, `save-bar`.
+`dialog`, `button`, `save-bar`, `resource-actions`.
 
 ## Props
 
@@ -37495,6 +37597,8 @@ Use it as the one place to search and run commands on a page: a large search fie
 | `loading` | `boolean` | `false` | Shows a spinner on the confirm button while the action runs; Cancel and `Esc` stop closing the dialog until it clears, and the phrase field turns read-only and keeps focus. |
 | `disabled` | `boolean` | `false` | Disables the confirm button, for a confirmation that needs input first. |
 | `confirmationPhrase` | `string` | `''` | A phrase the reader must type, exactly and with the same case, before confirm enables; usually the resource name. Empty asks for no typing. |
+| `warning` | `string` | `''` | The consequence that cannot be undone, in a warning alert over the body; a failure takes its place. |
+| `error` | `string` | `''` | Why the last request was refused, in a danger alert over the body; the dialog stays open for another try. |
 | `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled (`v-model:open` unbound). |
 | `open` | `boolean` | `undefined` | Two-way value (`v-model:open`). |
 
@@ -37510,22 +37614,26 @@ Use it as the one place to search and run commands on a page: a large search fie
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `trigger` | — | The control that opens the dialog. |
-| `default` | — | Body content under the header: a field, an alert, a list of what the action affects. |
+| `default` | — | Body content under the header and the `warning` or `error` alert: a field, a list of what the action affects. |
 | `actions` | { close: () => void } | Replaces the Cancel and confirm buttons; receives a close function. |
+| `error-actions` | — | Controls at the end of the error alert, such as a link to what still uses the resource. Pass it only while the reason stands (`v-if` on the template). |
 
 ## v-model
 
-- **`v-model:open`**: `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. Whether the dialog is open; the trigger, `Esc` and Cancel update it; a backdrop press never closes it. `update:open` with `false` is the one signal that fires on every close; `cancel` fires only for the Cancel button. While `loading`, only the consumer closes it (set `open` to `false` from `@confirm` once the action settles).
+- **`v-model:open`**: `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. Whether the dialog is open; the trigger, `Esc` and Cancel update it; a backdrop press never closes it. `update:open` with `false` is the one signal that fires on every close; `cancel` fires only for the Cancel button. While `loading`, only the consumer closes it. After a `confirm`, the dialog sets `open` to `false` itself when `loading` goes from `true` to `false` with an empty `error`; a `loading` the dialog did not start (the `actions` slot, a save in the leave guard) never closes it.
 
 ## States
 
 - Visual states: `closed`, `open`; with `confirmationPhrase`, the field is `invalid` after `Enter` on a phrase that does not match
+- `loading`: the confirm button spins, Cancel is disabled, `Esc` closes nothing and the phrase field is read-only; a failure already shown clears.
+- `error`: the danger alert shows over the body, in place of `warning`, when a request ends with an error or `error` changes while the dialog is open.
 - `data-state` on the root: `open` | `closed` (from `dialog`)
 
 ## Accessibility
 
 - Keyboard map: with `confirmationPhrase`, focus lands on the phrase field (the confirm button is disabled until it matches), and `Enter` in the field confirms once the text matches.
 - The phrase field is named by its sentence (`aria-label`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`); the visible sentence holds the name as a `CopyText`, whose copy button is nam…
+- The warning and the failure are `Alert`s with `role="alert"`, so a refusal is read out when it arrives.
 - ARIA: the panel is `role="alertdialog"` (it interrupts with a decision), named by its title and described by its description (`DialogTitle`, `DialogDescription`; `aria-describedby` only when a description renders).
 - Nested: opened from a `Drawer` or a `Dialog`, it is the top overlay layer, so `Esc` closes the confirm only, and while `loading` it closes nothing.
 - WAI-ARIA patterns: `alertdialog`.
@@ -37564,7 +37672,7 @@ Use it before an action that removes something: a title, one sentence of what ha
 </template>
 ```
 
-6 more example(s) in [components/confirm-dialog.md](components/confirm-dialog.md).
+7 more example(s) in [components/confirm-dialog.md](components/confirm-dialog.md).
 
 ---
 
@@ -40063,7 +40171,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 > The setup of a new account, in three steps: name the organization, select a plan, answer two questions about your work. One form keeps the answers while the address follows the step.
 
-- Install: `npx @aziontech/ui add flow/onboarding` (188 files)
+- Install: `npx @aziontech/ui add flow/onboarding` (186 files)
 - Open: https://design.azion.run/demos/console/onboarding
 - MCP: `search_demos("onboarding")`
 
@@ -40103,7 +40211,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 ## Files
 
-The command writes 188 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 186 files: the pages and shared files below, the copies of 16 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 
@@ -40384,7 +40492,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 > The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.
 
-- Install: `npx @aziontech/ui add flow/settings` (341 files)
+- Install: `npx @aziontech/ui add flow/settings` (338 files)
 - Open: https://design.azion.run/demos/console/settings
 - MCP: `search_demos("account settings")`
 
@@ -40465,7 +40573,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Files
 
-The command writes 341 files: the pages and shared files below, the copies of 28 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 338 files: the pages and shared files below, the copies of 28 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

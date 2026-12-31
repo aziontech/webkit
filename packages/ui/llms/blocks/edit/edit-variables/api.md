@@ -16,9 +16,9 @@ The same controls row as `view/view-table`, one `CollectionControls` bound to on
 
 `Card :padded="false"` around a borderless data-driven `DataTable` bound with `v-bind="tableProps"`, with Key as the `principal`, unhideable column, then ID (hidden by default), Value and Last modified. ID is `TableCellId` ("Copy variable ID") and Value is `TableCellLink` with `copyable`; a secret value shows its mask and loses its copy control (`:copyable="!row.secret"`). Last modified is `TableCellTime` with the row's instant (a `Date` or an ISO string, never typed text such as `2 days ago`) and its `author`, so the column sorts by time and the relative text follows the locale. See `skills/azion-ui-tables`.
 
-### D. Row actions — `TableCellActions`, `DropdownMenu` (required)
+### D. Row actions — `ResourceActions` (required)
 
-`TableCellActions`, named after the variable ("Actions for API_URL"), opens its menu of `DropdownMenu.Group`s placed `bottom-end`: Edit and Clone in the first group, Delete alone in the last. Edit opens the drawer on that variable; Clone emits `clone` and the app creates the copy; Delete opens the confirmation dialog.
+`ResourceActions`, named after the variable ("Actions for API_URL"), opens a menu placed `bottom-end`: Edit and Clone in the first group, Delete alone in the last. Edit opens the drawer on that variable; Clone emits `clone` and the app creates the copy; Delete opens the confirmation dialog.
 
 ### E. Create and edit drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `ConfirmDialog` (required)
 
@@ -48,7 +48,7 @@ The JSON view replaces the rows with one `Textarea` labeled Variables JSON over 
 
 With no variables at all, the card holds a state-first-use `EmptyState` (`No variables yet`) with Create variable and Documentation (when `docsHref` is set). When the filter matches nothing, the table's `#empty` slot holds a medium `ListState` (`filtered` from `filtersActive`, `No matching variables`) with a secondary Clear filters `Button` in its `no-match-actions` slot.
 
-### L. Delete confirmation — `ConfirmDialog`, `Alert`, `Input`, `Button` (required)
+### L. Delete confirmation — `ConfirmDialog`, `Input`, `Button` (required)
 
 The dialog of `edit/edit-delete-dialog`, titled Delete variable (`deleteAction(noun)` in the catalog): a warning `Alert`, one sentence on the consequence (`deleteConsequence(noun)`), and an `Input` where the user types the key. The danger Delete variable `Button` stays disabled until the trimmed value equals the key and spins while `deleting`; Cancel closes the dialog. A confirmation, never an edit form: every edit happens in the drawer.
 

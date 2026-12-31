@@ -6,9 +6,9 @@
   import DataTable from '@aziontech/ui/data-table'
   import DataTableEmpty from '@aziontech/ui/data-table-empty'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
-  import IconButton from '@aziontech/ui/icon-button'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
   import ListState from '@aziontech/ui/list-state'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
@@ -157,6 +157,25 @@
     if (value === 'deploy') emit('deploy', event, row)
     else if (!props.versionHref) emit('open', event, row)
   }
+
+  const actionsOf = (row: ResourceVersionRow): DropdownMenuItemData[] => [
+    ...(props.versionHref || props.openable
+      ? [
+          {
+            value: 'open',
+            label: copy.value.openConfiguration,
+            icon: 'az az-eye',
+            href: props.versionHref?.(row)
+          }
+        ]
+      : []),
+    {
+      value: 'deploy',
+      label: copy.value.deploy,
+      icon: 'az az-cloud-upload',
+      disabled: !props.deployableStates.includes(row.state)
+    }
+  ]
 </script>
 
 <template>
@@ -247,49 +266,11 @@
           </template>
 
           <template #cell-actions="{ row }">
-            <DropdownMenu
-              side="bottom"
-              align="end"
+            <ResourceActions
+              :label="copy.versionActions"
+              :items="actionsOf(row)"
               @select="(event, value) => rowAction(event, value, row)"
-            >
-              <DropdownMenu.Trigger>
-                <Tooltip :content="copy.versionActions">
-                  <IconButton
-                    icon="az az-ellipsis"
-                    variant="outline"
-                    size="small"
-                    :aria-label="copy.versionActions"
-                  />
-                </Tooltip>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Group>
-                <DropdownMenu.Item
-                  v-if="versionHref || openable"
-                  value="open"
-                  :label="copy.openConfiguration"
-                  :href="versionHref?.(row)"
-                >
-                  <template #leading>
-                    <i
-                      class="az az-eye"
-                      aria-hidden="true"
-                    />
-                  </template>
-                </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  value="deploy"
-                  :label="copy.deploy"
-                  :disabled="!deployableStates.includes(row.state)"
-                >
-                  <template #leading>
-                    <i
-                      class="az az-cloud-upload"
-                      aria-hidden="true"
-                    />
-                  </template>
-                </DropdownMenu.Item>
-              </DropdownMenu.Group>
-            </DropdownMenu>
+            />
           </template>
           <template #empty>
             <ListState

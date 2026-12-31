@@ -1,7 +1,6 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import { computed, ref, watch } from 'vue'
+  import { computed, watch } from 'vue'
 
   import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from './account-personal-tokens.personal-tokens-copy'
   import type { PersonalTokensToken } from './account-personal-tokens.vue'
@@ -17,7 +16,7 @@
     settled?: boolean
     /** The request is in flight: the confirm button spins and the dialog stays open. */
     loading?: boolean
-    /** Why the request was refused, shown in a danger alert. */
+    /** Why the request was refused; the dialog shows it and stays open. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PersonalTokensCopy>
@@ -56,14 +55,6 @@
     }
   })
 
-  const failure = ref('')
-  watch(open, (isOpen) => {
-    if (isOpen) failure.value = ''
-  })
-  watch([() => props.loading, () => props.error], ([busy, message], [wasBusy]) => {
-    failure.value = busy || !open.value ? '' : message
-    if (wasBusy && !busy && !message) open.value = false
-  })
   watch(
     () => props.settled,
     (settled) => {
@@ -80,16 +71,7 @@
     :confirm-label="text.confirm"
     size="small"
     :loading="loading"
+    :error="error"
     @confirm="(event: MouseEvent) => emit('confirm', event)"
-  >
-    <template
-      v-if="failure"
-      #default
-    >
-      <Alert
-        severity="danger"
-        :label="failure"
-      />
-    </template>
-  </ConfirmDialog>
+  />
 </template>

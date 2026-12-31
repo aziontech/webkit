@@ -1,8 +1,7 @@
 <script setup lang="ts">
   import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { computed } from 'vue'
 
   import { REVOCATION_LISTS_COPY, type RevocationListsCopy } from './view-revocation-lists.revocation-lists-copy'
@@ -27,56 +26,19 @@
 
   const copy = computed<RevocationListsCopy>(() => ({ ...REVOCATION_LISTS_COPY, ...props.labels }))
 
-  const everyday = computed(() => [
+  const items = computed<DropdownMenuItemData[]>(() => [
     { value: 'view', label: copy.value.viewDetails, icon: 'az az-eye' },
     { value: 'replace', label: copy.value.replace, icon: 'az az-refresh' },
-    { value: 'download', label: copy.value.download, icon: 'az az-download' }
+    { value: 'download', label: copy.value.download, icon: 'az az-download' },
+    { value: 'delete', label: copy.value.delete, icon: 'az az-trash', severity: 'danger' }
   ])
 </script>
 
 <template>
-  <TableCellActions
+  <ResourceActions
     :name="name"
+    :items="items"
+    :events-href="eventsHref"
     @select="(event, value) => emit('select', event, value)"
-  >
-    <DropdownMenuGroup>
-      <DropdownMenuItem
-        v-for="item in everyday"
-        :key="item.value"
-        :value="item.value"
-        :label="item.label"
-      >
-        <template #leading
-          ><i
-            :class="item.icon"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        v-if="eventsHref"
-        value="events"
-        :label="copy.viewInEvents"
-        :href="eventsHref"
-      >
-        <template #leading
-          ><i
-            class="az az-real-time-events"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-    <DropdownMenuGroup>
-      <DropdownMenuItem
-        value="delete"
-        :label="copy.delete"
-        severity="danger"
-      >
-        <template #leading
-          ><i
-            class="az az-trash"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-  </TableCellActions>
+  />
 </template>

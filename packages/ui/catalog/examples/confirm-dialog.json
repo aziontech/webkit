@@ -36,6 +36,13 @@
    "file": "examples/confirm-dialog/typed-confirmation.vue"
   },
   {
+   "name": "WaitForServer",
+   "title": "Wait for server",
+   "group": "Behavior",
+   "summary": "Use it when the action goes to a server: `loading` locks the dialog while the request runs, `error` keeps it open with the reason, and it closes by itself on success. `warning` holds the consequence that cannot be undone. Here the first try is refused.",
+   "file": "examples/confirm-dialog/wait-for-server.vue"
+  },
+  {
    "name": "DiscardChanges",
    "title": "Discard changes",
    "group": "Compositions",

@@ -222,9 +222,7 @@
   watch(
     () => props.deleting,
     (now, before) => {
-      if (!before || now || props.deleteError) return
-      deleteOpen.value = false
-      if (props.fetch) void refresh()
+      if (before && !now && !props.deleteError && props.fetch) void refresh()
     }
   )
 
@@ -378,7 +376,6 @@
                   :name="row.name"
                   :actions="definition.rowActions"
                   :events-href="eventsHref?.(row)"
-                  :labels="labels"
                   @select="(event, value) => onRowAction(event, value, row)"
                 />
               </template>
@@ -416,27 +413,15 @@
       :title="copy.deleteTitle"
       size="medium"
       :confirm-label="copy.deleteConfirm"
+      :warning="copy.deleteWarning"
       :loading="deleting"
+      :error="deleteError"
       :confirmation-phrase="pending?.name ?? ''"
       @confirm="confirmDelete"
     >
-      <div class="flex flex-col gap-(--spacing-md)">
-        <Alert
-          v-if="deleteError"
-          key="delete-error"
-          severity="danger"
-          :label="deleteError"
-        />
-        <Alert
-          v-else
-          key="delete-warning"
-          severity="warning"
-          :label="copy.deleteWarning"
-        />
-        <p class="m-0 text-body-sm text-(--text-muted)">
-          {{ copy.deleteConsequence }}
-        </p>
-      </div>
+      <p class="m-0 text-body-sm text-(--text-muted)">
+        {{ copy.deleteConsequence }}
+      </p>
     </ConfirmDialog>
   </div>
 </template>

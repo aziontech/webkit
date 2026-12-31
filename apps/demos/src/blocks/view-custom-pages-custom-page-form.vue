@@ -3,20 +3,18 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import FieldError from '@aziontech/ui/field-error'
-  import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Skeleton from '@aziontech/ui/skeleton'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Switch from '@aziontech/ui/switch'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
@@ -106,15 +104,6 @@
   }>()
 
   const copy = computed<CustomPagesCopy>(() => ({ ...CUSTOM_PAGES_COPY, ...props.labels }))
-
-  const headingMenu = computed(() => [
-    {
-      value: 'events',
-      label: copy.value.viewInEvents,
-      icon: 'az az-real-time-events',
-      href: props.eventsHref
-    }
-  ])
   const creating = computed(() => props.mode === 'create')
   const unread = computed(() => !creating.value && !props.customPage)
   const seed = () => copyCustomPage(props.customPage ?? blankCustomPage())
@@ -201,23 +190,12 @@
             >
           </template>
         </PageHeader>
-        <DropdownMenu
-          v-if="eventsHref && !creating && !unread && !loading && !error"
-          :items="headingMenu"
-          side="bottom"
-          align="end"
-        >
-          <DropdownMenu.Trigger>
-            <Tooltip :content="copy.pageActions">
-              <IconButton
-                icon="az az-ellipsis"
-                variant="outline"
-                size="medium"
-                :aria-label="copy.pageActions"
-              />
-            </Tooltip>
-          </DropdownMenu.Trigger>
-        </DropdownMenu>
+        <ResourceActions
+          v-if="!creating && !unread && !loading && !error"
+          :label="copy.pageActions"
+          size="medium"
+          :events-href="eventsHref"
+        />
       </div>
       <div
         v-if="loading"

@@ -247,17 +247,9 @@
 
   const pending = ref<CannedResponsesResponse | null>(null)
   const removeOpen = ref(false)
-  const deleteFailure = ref('')
   const pendingListed = computed(() =>
     props.responses.some((item) => item.id === pending.value?.id)
   )
-  watch(removeOpen, (isOpen) => {
-    if (isOpen) deleteFailure.value = ''
-  })
-  watch([() => props.deleting, () => props.deleteError], ([busy, failure], [wasBusy]) => {
-    deleteFailure.value = busy || !removeOpen.value ? '' : failure
-    if (wasBusy && !busy && !failure) removeOpen.value = false
-  })
   watch(pendingListed, (listed) => {
     if (!listed) removeOpen.value = false
   })
@@ -432,18 +424,9 @@
         :confirm-label="copy.deleteResponse"
         size="small"
         :loading="deleting"
+        :error="deleteError"
         @confirm="remove"
-      >
-        <template
-          v-if="deleteFailure"
-          #default
-        >
-          <Alert
-            severity="danger"
-            :label="deleteFailure"
-          />
-        </template>
-      </ConfirmDialog>
+      />
     </div>
   </ConfigProvider>
 </template>

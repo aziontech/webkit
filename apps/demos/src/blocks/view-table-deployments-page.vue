@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import CollectionControls from '@aziontech/ui/collection-controls'
@@ -9,7 +8,7 @@
   import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
   import { useCollection } from '@aziontech/ui/use-collection'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
   import { type Deployment, deploymentColumnsOf, deploymentPropertiesOf } from './view-table.deployments'
   import { columnGroupsOf } from './view-table.resource-table'
@@ -102,14 +101,6 @@
     await nextTick()
     if (!props.promoting && !props.promoteError) promoteOpen.value = false
   }
-
-  watch(
-    () => props.promoting,
-    (now, before) => {
-      if (!before || now || props.promoteError) return
-      promoteOpen.value = false
-    }
-  )
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, row: Deployment) => {
     if (value === 'view') emit('open', event, row)
@@ -225,23 +216,14 @@
       size="medium"
       :confirm-label="copy.promote"
       :loading="promoting"
+      :error="promoteError"
       @confirm="confirmPromote"
     >
-      <div class="flex flex-col gap-(--spacing-md)">
-        <Alert
-          v-if="promoteError"
-          severity="danger"
-          :label="promoteError"
-        />
-        <p class="m-0 text-body-sm text-(--text-muted)">
-          {{
-            copy.promoteDescription(
-              pendingPromotion?.version ?? '',
-              pendingPromotion?.project ?? ''
-            )
-          }}
-        </p>
-      </div>
+      <p class="m-0 text-body-sm text-(--text-muted)">
+        {{
+          copy.promoteDescription(pendingPromotion?.version ?? '', pendingPromotion?.project ?? '')
+        }}
+      </p>
     </ConfirmDialog>
   </div>
 </template>

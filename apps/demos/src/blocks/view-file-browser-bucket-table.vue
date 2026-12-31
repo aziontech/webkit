@@ -6,11 +6,10 @@
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
   import FileSize from '@aziontech/ui/file-size'
   import ListState from '@aziontech/ui/list-state'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type {
@@ -54,6 +53,11 @@
   defineExpose({
     exportCsv: (filename: string) => tableEl.value?.exportCsv({ filename })
   })
+
+  const rowActions = computed<DropdownMenuItemData[]>(() => [
+    { value: 'open', label: copy.value.open, icon: 'az az-folder-open' },
+    { value: 'delete', label: copy.value.delete, icon: 'az az-trash', severity: 'danger' }
+  ])
 </script>
 
 <template>
@@ -81,48 +85,12 @@
       <TableCellTime :value="value" />
     </template>
     <template #cell-actions="{ row }">
-      <TableCellActions
+      <ResourceActions
         :name="row.name"
+        :items="rowActions"
+        :events-href="eventsHref?.(row)"
         @select="(event, value) => emit('action', event, { value, row })"
-      >
-        <DropdownMenuGroup>
-          <DropdownMenuItem
-            value="open"
-            :label="copy.open"
-          >
-            <template #leading
-              ><i
-                class="az az-folder-open"
-                aria-hidden="true"
-            /></template>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            v-if="eventsHref"
-            value="events"
-            :label="copy.viewInEvents"
-            :href="eventsHref(row)"
-          >
-            <template #leading
-              ><i
-                class="az az-real-time-events"
-                aria-hidden="true"
-            /></template>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuGroup>
-          <DropdownMenuItem
-            value="delete"
-            :label="copy.delete"
-            severity="danger"
-          >
-            <template #leading
-              ><i
-                class="az az-trash"
-                aria-hidden="true"
-            /></template>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-      </TableCellActions>
+      />
     </template>
     <template #empty>
       <ListState

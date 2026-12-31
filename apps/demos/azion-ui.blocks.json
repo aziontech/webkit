@@ -175,7 +175,7 @@
             "../billing-copy": "./account-billing.billing-copy",
             "../billing-format": "./account-billing.billing-format"
           },
-          "checksum": "sha256:ce5e612072589adf95456aff6ecb5f22eb164245f3e7528d8df4c07ef071b646"
+          "checksum": "sha256:45ad9db8444137dbc952140c2975c01f1bbb34daa3edc9ac8876db0726965d84"
         },
         {
           "path": "src/blocks/account-billing-billing-plan-cards.vue",
@@ -248,7 +248,7 @@
             "../billing-copy": "./account-billing.billing-copy",
             "../billing-format": "./account-billing.billing-format"
           },
-          "checksum": "sha256:f43490cf0e08ac36d796e60387244366900adb24235fbfd2715261fce083b79e"
+          "checksum": "sha256:d68cb09b0c540b14b372d8e169d95480d65b6eafe6b9b963b28ae26406402103"
         },
         {
           "path": "src/blocks/account-billing.use-close-when-saved.ts",
@@ -274,7 +274,7 @@
             "./parts/billing-plan-cards.vue": "./account-billing-billing-plan-cards.vue",
             "./parts/billing-plan-upgrade.vue": "./account-billing-billing-plan-upgrade.vue"
           },
-          "checksum": "sha256:b2b408dead88b22fce8ec101c571733c33a900c5d155999a2c4e6246e242b253"
+          "checksum": "sha256:30a2e1dc2bdb66edf98e470f10e7ec4842fbd69df6faec0c187a071be3c1cca6"
         }
       ]
     },
@@ -480,7 +480,7 @@
             "../deployment-policies": "./account-deployment-settings.deployment-policies",
             "../deployment-settings-copy": "./account-deployment-settings.deployment-settings-copy"
           },
-          "checksum": "sha256:861aa63dc19d80638cab49aac3fae5a0d04a082ed364163e0eb63af280d08097"
+          "checksum": "sha256:15825e211574c5d80881ae9da0e3a2f8b82630bd9a4cfc986a534709ac630811"
         },
         {
           "path": "src/blocks/account-deployment-settings.deployment-policies.ts",
@@ -523,7 +523,7 @@
             "./deployment-settings-copy": "./account-deployment-settings.deployment-settings-copy",
             "./parts/deployment-setting-drawer.vue": "./account-deployment-settings-deployment-setting-drawer.vue"
           },
-          "checksum": "sha256:7a358995eb5ba16d20ad1c1d19061bde9423131f9f3e74c1240d2ae97c19d037"
+          "checksum": "sha256:7c0f0dacf4f40ffd35cd172028c92945fa6a2b1dc68a71b418539bcea7aecf04"
         },
         {
           "path": "src/blocks/account-deployment-settings.vue",
@@ -540,7 +540,7 @@
             "./parts/deployment-settings-table.vue": "./account-deployment-settings-deployment-settings-table.vue",
             "./use-setting-actions": "./account-deployment-settings.use-setting-actions"
           },
-          "checksum": "sha256:514b409c3be50c2684e94d7dc3b85e4eddcf1d16d1d456fb873c8bb6d31b0595"
+          "checksum": "sha256:9b616db3d27b5b69a34b06857f4269c2040916166fc26d0a9d32c1c3f74b9c65"
         }
       ]
     },
@@ -600,7 +600,7 @@
             "../hierarchy-model": "./account-hierarchy.hierarchy-model",
             "./hierarchy-resource-mark.vue": "./account-hierarchy-hierarchy-resource-mark.vue"
           },
-          "checksum": "sha256:a4d132b18a506b466e33425bc2f1431737c962dc08f857c17617a2c863521439"
+          "checksum": "sha256:9dde72e345e514f9234789054297e7d9d217a41d1d31b45ba0ab577525ac9a83"
         },
         {
           "path": "src/blocks/account-hierarchy-hierarchy-resources.vue",
@@ -691,7 +691,7 @@
             "./parts/hierarchy-resources.vue": "./account-hierarchy-hierarchy-resources.vue",
             "./parts/hierarchy-toolbar.vue": "./account-hierarchy-hierarchy-toolbar.vue"
           },
-          "checksum": "sha256:d8ef86ceadae92fcfcadd8c2f63ebe9cbe78e6b0be855743b365ac56f40be56c"
+          "checksum": "sha256:5034c8cc5e7138e41e2ad2e0edcccc22cea86857754e60c71d4198495872bbba"
         }
       ]
     },
@@ -706,13 +706,7 @@
             "../account-mfa-settings.vue": "./account-mfa-settings.vue",
             "../mfa-settings-copy": "./account-mfa-settings.mfa-settings-copy"
           },
-          "checksum": "sha256:3550057c7a0ae7e757fba5b44e630c4f3b959d9a44c226c97a7b134b22bc3d3f"
-        },
-        {
-          "path": "src/blocks/account-mfa-settings-mfa-request-dialog.vue",
-          "source": "blocks/account/account-mfa-settings/parts/mfa-request-dialog.vue",
-          "variant": "Data",
-          "checksum": "sha256:611870236748194276f41f19edbe172a0a5bbfbbb06dad9c2b32b2ac28334b05"
+          "checksum": "sha256:5e2fcbce68f4760e506a70e883baaf5eff454658704b3d7f1caf020573bc964b"
         },
         {
           "path": "src/blocks/account-mfa-settings.mfa-settings-copy.ts",
@@ -741,10 +735,9 @@
           "variant": "Default",
           "imports": {
             "./mfa-settings-copy": "./account-mfa-settings.mfa-settings-copy",
-            "./parts/mfa-members-panel.vue": "./account-mfa-settings-mfa-members-panel.vue",
-            "./parts/mfa-request-dialog.vue": "./account-mfa-settings-mfa-request-dialog.vue"
+            "./parts/mfa-members-panel.vue": "./account-mfa-settings-mfa-members-panel.vue"
           },
-          "checksum": "sha256:cbd2b6b8f57c9a6b32a37d856bcc7bc71baebebdbfb25f353a1fc112266208b1"
+          "checksum": "sha256:abea5ce11a08ce8416fbddaa5c506d8c5aca3eb4f076f4b323e08b33274146cd"
         }
       ]
     },
@@ -977,7 +970,7 @@
             "../account-personal-tokens.vue": "./account-personal-tokens.vue",
             "../personal-tokens-copy": "./account-personal-tokens.personal-tokens-copy"
           },
-          "checksum": "sha256:6d0d65f311537210af799c6ce9b66fcd98c7aa2b4682fb2ee70e7a7671654e30"
+          "checksum": "sha256:3888842226573a2731dd9fb78b34d207b01a6d2d61e00c8b0da215d1e6f24668"
         },
         {
           "path": "src/blocks/account-personal-tokens-create-token-drawer.vue",
@@ -1017,7 +1010,7 @@
             "../account-personal-tokens.vue": "./account-personal-tokens.vue",
             "../personal-tokens-copy": "./account-personal-tokens.personal-tokens-copy"
           },
-          "checksum": "sha256:ef86e6fc0a002dba17fb80f52380ab42d51b417c1c815b76f6c1712fe11eb220"
+          "checksum": "sha256:2c5832fa1305a4133a22596939726452bf8aa6867873cbfdc50ed829ff8b0bff"
         },
         {
           "path": "src/blocks/account-personal-tokens.personal-tokens-copy.ts",
@@ -1096,10 +1089,9 @@
           "variant": "Data",
           "imports": {
             "../account-sso-settings.vue": "./account-sso-settings.vue",
-            "../sso-settings-copy": "./account-sso-settings.sso-settings-copy",
-            "./sso-request-dialog.vue": "./account-sso-settings-sso-request-dialog.vue"
+            "../sso-settings-copy": "./account-sso-settings.sso-settings-copy"
           },
-          "checksum": "sha256:e3e01b5a42891b28cd06f3fa0e01b5e71405246281ab0be10aab76a5c7d919db"
+          "checksum": "sha256:9e1a009baaf8ac7130f57d31671b4765fef9f8347791c194285b63130e472105"
         },
         {
           "path": "src/blocks/account-sso-settings-sso-recovery-card.vue",
@@ -1110,12 +1102,6 @@
             "../sso-settings-copy": "./account-sso-settings.sso-settings-copy"
           },
           "checksum": "sha256:ae8bd393100bc8350de09d2905b9cba749f45e7858057edb770e1bf82eec2d8a"
-        },
-        {
-          "path": "src/blocks/account-sso-settings-sso-request-dialog.vue",
-          "source": "blocks/account/account-sso-settings/parts/sso-request-dialog.vue",
-          "variant": "Data",
-          "checksum": "sha256:abf13134c4fa92757be8e34b26788ef9021babfe2ed62c10c8e1aa3d4f1db047"
         },
         {
           "path": "src/blocks/account-sso-settings.sample-requests.ts",
@@ -1159,10 +1145,9 @@
             "./parts/sso-page-state.vue": "./account-sso-settings-sso-page-state.vue",
             "./parts/sso-policy-card.vue": "./account-sso-settings-sso-policy-card.vue",
             "./parts/sso-recovery-card.vue": "./account-sso-settings-sso-recovery-card.vue",
-            "./parts/sso-request-dialog.vue": "./account-sso-settings-sso-request-dialog.vue",
             "./sso-settings-copy": "./account-sso-settings.sso-settings-copy"
           },
-          "checksum": "sha256:0e855d016ce8a5ed42947ccf05e11e18ab78e7e9df411152170edc4b1937b582"
+          "checksum": "sha256:829015be8452964729f32d621f49acecd0c9e4385679616036113c06263e30e8"
         }
       ]
     },
@@ -1195,7 +1180,7 @@
             "./team-permissions-field.vue": "./account-team-permissions-team-permissions-field.vue",
             "./team-status-group.vue": "./account-team-permissions-team-status-group.vue"
           },
-          "checksum": "sha256:66e2e8c5db72908a2220bba0ac286c93bba65788b20349297b19d1d1db21eb6a"
+          "checksum": "sha256:ca9cc474dde86477ba534ddf24a99e882e69cfbe02f0908f49f2a7ccf44a1a5a"
         },
         {
           "path": "src/blocks/account-team-permissions-team-form-header.vue",
@@ -1284,7 +1269,7 @@
             "./lib/team-permissions-copy": "./account-team-permissions.team-permissions-copy",
             "./parts/teams-load-error.vue": "./account-team-permissions-teams-load-error.vue"
           },
-          "checksum": "sha256:df6274bad3c771bc11868c56b8a078e7af782826f18efb6c69de9a9aade834c0"
+          "checksum": "sha256:e6f6d2af73b7ac964d8e93e33e1cd4e53a981314839ba3930a18638426597e4a"
         }
       ]
     },
@@ -1405,7 +1390,7 @@
             "../user-profile-copy": "./account-user-profile.user-profile-copy",
             "../user-profile-model": "./account-user-profile.user-profile-model"
           },
-          "checksum": "sha256:c7b18521e75e245a42b0337d2e4418b9a78be6ba5d1bbbfee7fe4fe9b678ca85"
+          "checksum": "sha256:e5000fdeaf5ae58e072ea5a48381792c0443bc88eb3d976b2dabf0bc2e23a3c7"
         },
         {
           "path": "src/blocks/account-user-profile-profile-select.vue",
@@ -1553,12 +1538,6 @@
           "checksum": "sha256:d2d93bca026321fadb63bbf1a93c29af20a0595293c456977edb0e93351f1e99"
         },
         {
-          "path": "src/blocks/account-users-users-request-dialog.vue",
-          "source": "blocks/account/account-users/parts/users-request-dialog.vue",
-          "variant": "Data",
-          "checksum": "sha256:08c27dc1a2d48a33b6d161d5d4873f201effa7b2490229512a7f88ae6f8b6709"
-        },
-        {
           "path": "src/blocks/account-users-users-table.vue",
           "source": "blocks/account/account-users/parts/users-table.vue",
           "variant": "Data",
@@ -1567,7 +1546,7 @@
             "../account-users-format": "./account-users.account-users-format",
             "../users-copy": "./account-users.users-copy"
           },
-          "checksum": "sha256:d86cbfebe7faf3c3714a7f22eff74135f589592903aedb5e5bcedd99fc4b5ca8"
+          "checksum": "sha256:58f30c66395fd200f43e4ea4774fc19e9a3fa9f152ea276860d8834a9524fa78"
         },
         {
           "path": "src/blocks/account-users.account-users-format.ts",
@@ -1611,11 +1590,10 @@
             "./parts/user-profile-dialog.vue": "./account-users-user-profile-dialog.vue",
             "./parts/user-role-drawer.vue": "./account-users-user-role-drawer.vue",
             "./parts/users-load-error.vue": "./account-users-users-load-error.vue",
-            "./parts/users-request-dialog.vue": "./account-users-users-request-dialog.vue",
             "./parts/users-table.vue": "./account-users-users-table.vue",
             "./users-copy": "./account-users.users-copy"
           },
-          "checksum": "sha256:28b74407625da79189d2b7c11f4f49bd1a480142241b1652e3d238075636ec9e"
+          "checksum": "sha256:2869d9d886f2aee9ea5a0e24b8dd5d36681f83255224fe65aff925c0407ce145"
         }
       ]
     },
@@ -4069,7 +4047,7 @@
           "path": "src/blocks/dashboard-home.home-copy.ts",
           "source": "blocks/dashboard/dashboard-home/home-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:63204a614291817d875cd4d3a1f8d945b000ea16645f7b4c6bed090a5d239596"
+          "checksum": "sha256:9daed59f6c87bdf1200fa0b913209e4a315224bac022c2bba5cb29232705e3bf"
         },
         {
           "path": "src/blocks/dashboard-home.home-metrics.ts",
@@ -4530,7 +4508,7 @@
             "../deployment-logs-copy": "./detail-deployment-logs.deployment-logs-copy",
             "./deployment-settings-band.vue": "./detail-deployment-logs-deployment-settings-band.vue"
           },
-          "checksum": "sha256:f9f3694a37b6496adc61c9c7eff9f9da3e8c182e93a9f5ed1c2ba785dd9e162f"
+          "checksum": "sha256:4b1742e3df301282e9d9eaed15a743b53ddd29528251c2086bdd8ea5fc8ad83c"
         },
         {
           "path": "src/blocks/detail-deployment-logs-deployment-logs-card.vue",
@@ -4565,7 +4543,7 @@
           "path": "src/blocks/detail-deployment-logs.deployment-logs-copy.ts",
           "source": "blocks/detail/detail-deployment-logs/deployment-logs-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:406f8f99ce2d246d3911d9d0fe7c2cae6b5de0c3f062baa7324ada5d665c250d"
+          "checksum": "sha256:350bd515fbd33613b3f120b7405c723c4a20fb84aa62bd874a42e63095203701"
         },
         {
           "path": "src/blocks/detail-deployment-logs.sample.ts",
@@ -4599,7 +4577,7 @@
             "../dns-zone-copy": "./detail-dns-zone.dns-zone-copy",
             "../dns-zone-policy": "./detail-dns-zone.dns-zone-policy"
           },
-          "checksum": "sha256:190f5c913f5f28779c05a83ca72a762780291784fd7e40558c77ddeb1a2b44e4"
+          "checksum": "sha256:f7fabf0f945ce9bd6db0afdc262a2340c9883ceb76bf3b6473416df7b8c5d713"
         },
         {
           "path": "src/blocks/detail-dns-zone-dns-zone-settings-tab.vue",
@@ -4673,7 +4651,7 @@
           "path": "src/blocks/detail-domains-card.domains-card-copy.ts",
           "source": "blocks/detail/detail-domains-card/domains-card-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:c0802dff4540cafa61c50d3a9edac3df0a8179dde58920c09cc336090218d775"
+          "checksum": "sha256:2c18a9584def576193522e8fff0ab69903b37bb5d8a2343f722be4f1fa7707af"
         },
         {
           "path": "src/blocks/detail-domains-card.sample.ts",
@@ -4688,7 +4666,7 @@
           "imports": {
             "./domains-card-copy": "./detail-domains-card.domains-card-copy"
           },
-          "checksum": "sha256:c51e3331affa3289092a2c520f91fb1584268e472cd177b40e7ac9b64eb4b0ab"
+          "checksum": "sha256:21e84e9dfa1e30dd2f66f26a69007c2b70f2cf68832d5c919e29608a23a2bcac"
         }
       ]
     },
@@ -4702,7 +4680,7 @@
           "imports": {
             "../lib/environment-copy": "./detail-environment.environment-copy"
           },
-          "checksum": "sha256:242d6b5ae8052e89d504a38f3a5ee65977662397c216098cf7ff51e28aa9d759"
+          "checksum": "sha256:4d33771d322dfb71b568853b2e40110c4847d542420001501939c4bfd8f8095f"
         },
         {
           "path": "src/blocks/detail-environment-environment-deployments.vue",
@@ -4834,7 +4812,7 @@
             "./parts/environment-summary-card.vue": "./detail-environment-environment-summary-card.vue",
             "./parts/environment-tab-bar.vue": "./detail-environment-environment-tab-bar.vue"
           },
-          "checksum": "sha256:000fe96b9e487de6fab25134cd5bffff02f49664fba237b9deff6d5928c2151e"
+          "checksum": "sha256:ba801cbe25e5d5414e5489307440262384cfc9d5782405711b832edb24855f9d"
         }
       ]
     },
@@ -4885,13 +4863,13 @@
             "../invocations-copy": "./detail-invocations.invocations-copy",
             "../invocations-format": "./detail-invocations.invocations-format"
           },
-          "checksum": "sha256:aff4cd4c4aecb6da1cf7a30e997a8df6e607f019eb940cc29dcb649a79f62084"
+          "checksum": "sha256:e32fd90b4e559c6ae32617aad7c29744ebb1138a5388baace123930d1b2e4d53"
         },
         {
           "path": "src/blocks/detail-invocations.invocations-copy.ts",
           "source": "blocks/detail/detail-invocations/invocations-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:82b8d151e23b9d5fd48fd28257b34e831a5773889bb56c06f6f9873d9717e0b7"
+          "checksum": "sha256:7fcdfc9311ab775c5b7f1ead125faa06a2feb24dfc341c0b01c952a33bc98ee8"
         },
         {
           "path": "src/blocks/detail-invocations.invocations-format.ts",
@@ -5204,7 +5182,7 @@
             "./build-repository-row.vue": "./detail-resource-build-repository-row.vue",
             "./resource-build-git-mark.vue": "./detail-resource-resource-build-git-mark.vue"
           },
-          "checksum": "sha256:a1518dcfc75fdb86c32e1102fda6ada7b7ca19b9c0483aa9e247994b4c603256"
+          "checksum": "sha256:dfd92b8e306d1adb9ee0c38782f1ad42098350c8c34be105b50dbf082bfc3566"
         },
         {
           "path": "src/blocks/detail-resource-resource-build-tab.vue",
@@ -5306,7 +5284,7 @@
             "../resource-types": "./detail-resource.resource-types",
             "./resource-versions-controls.vue": "./detail-resource-resource-versions-controls.vue"
           },
-          "checksum": "sha256:868504480791d18f70cc44bdc7026c3a808efd6b06aed385a9c51bff816b0d7d"
+          "checksum": "sha256:2c153b8534d8b586420b08de4864a99fcb9330059f15e112321913c8ae3ee35e"
         },
         {
           "path": "src/blocks/detail-resource-service-deployment-settings.vue",
@@ -5417,7 +5395,7 @@
           "imports": {
             "../resource-copy": "./detail-resource.resource-copy"
           },
-          "checksum": "sha256:7fb0ac9db6b27ed5aa7fecbac211533997b5b9f79aa61840f7e6c45b4c778e81"
+          "checksum": "sha256:18c4e27d54ecf6c2ff4e3b50734a14c6cdc5670cd43df6a283a485c7a861c35c"
         },
         {
           "path": "src/blocks/detail-resource-tab-route-empty.vue",
@@ -5445,7 +5423,7 @@
           "imports": {
             "../resource-copy": "./detail-resource.resource-copy"
           },
-          "checksum": "sha256:415d1cc005bfebfe0b687d54a495173031afa8d9cc4473a398509ee88c584d27"
+          "checksum": "sha256:2353cfd840d1c80a2cefb0ec116c04f6d473237459cea56c885fdfa3b875228b"
         },
         {
           "path": "src/blocks/detail-resource.azion-application.ts",
@@ -5750,7 +5728,7 @@
           "imports": {
             "./delete-dialog-copy": "./edit-delete-dialog.delete-dialog-copy"
           },
-          "checksum": "sha256:c85214643d87799587c564a1a845cfbc553392139a6adc84a0dcda386536147e"
+          "checksum": "sha256:5ef24da685cd9eb8929a5c42758dad386bb4a6c79d6d1f800ae5231530929374"
         }
       ]
     },
@@ -5929,7 +5907,7 @@
             "./settings-no-record.vue": "./edit-resource-settings-no-record.vue",
             "./settings-save-bar.vue": "./edit-resource-settings-save-bar.vue"
           },
-          "checksum": "sha256:a51e190addfda77ca15bdfb2cda3bdccc4ef348456c64e6362b46990a51c33e8"
+          "checksum": "sha256:eff12d14243e40c959d327c936b6f6c5f0414ac1c5445afe5e3591b4adb1a241"
         },
         {
           "path": "src/blocks/edit-resource-data-stream-sampling-group.vue",
@@ -6056,7 +6034,7 @@
             "./settings-no-record.vue": "./edit-resource-settings-no-record.vue",
             "./settings-save-bar.vue": "./edit-resource-settings-save-bar.vue"
           },
-          "checksum": "sha256:482c21c1a6268a0b54cf8cbee41f5e490c88ac944568024b59db92a0f4257a88"
+          "checksum": "sha256:ce1992a7468b7dd7024f040d87313e779221ccaa1f230702c2806bbf73aed1f0"
         },
         {
           "path": "src/blocks/edit-resource-policy-groups.vue",
@@ -6591,7 +6569,7 @@
             "../lib/column-constraints": "./edit-schema.column-constraints",
             "../lib/schema-copy": "./edit-schema.schema-copy"
           },
-          "checksum": "sha256:e0e2e990fc4c7a61e4d568826f2817c9d80e302cbfeece1a4162b1e103052cac"
+          "checksum": "sha256:57554b3539262e30ab90402f42bf91e77ecbb7a56cd90c9ffc2a289d830e949c"
         },
         {
           "path": "src/blocks/edit-schema-truncate-table-dialog.vue",
@@ -6601,7 +6579,7 @@
             "../edit-schema.vue": "./edit-schema.vue",
             "../lib/schema-copy": "./edit-schema.schema-copy"
           },
-          "checksum": "sha256:fae5e50519d6b61d6d7f0b02f04762369ed266d26ff21ba98c6f77451572104e"
+          "checksum": "sha256:ca2e0f52bca8aaa88a84ca279dbfb22217a69317b1e4f2c965f5c9fad3aab89b"
         },
         {
           "path": "src/blocks/edit-schema.column-constraints.ts",
@@ -6647,7 +6625,7 @@
           "path": "src/blocks/edit-schema.schema-copy.ts",
           "source": "blocks/edit/edit-schema/lib/schema-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:f4e6aae17ecf5bbeb40823f253d26c82b4de06cff947aa2156371b55bb4731ca"
+          "checksum": "sha256:816b846ca6064b42df9fc51da1a700e427fb15c6aa13f6b21da2e0b73a4df05d"
         },
         {
           "path": "src/blocks/edit-schema.use-csv-import.ts",
@@ -6674,7 +6652,7 @@
             "./parts/schema-columns-table.vue": "./edit-schema-schema-columns-table.vue",
             "./parts/truncate-table-dialog.vue": "./edit-schema-truncate-table-dialog.vue"
           },
-          "checksum": "sha256:f238b3bd46e6846c488bc11d3490f3fc93cb3c6b03fae6044338a1e0a14dae58"
+          "checksum": "sha256:3d60bc4b0bca63cadc30815e84f4973601c5ed0d578c13f9b58d012033186cbc"
         }
       ]
     },
@@ -6762,7 +6740,7 @@
             "../lib/variables-copy": "./edit-variables.variables-copy",
             "../lib/variables-rows": "./edit-variables.variables-rows"
           },
-          "checksum": "sha256:5bd761c8d4c5b006ab7fd8d443b784bf563c7167a2996283ac77bb56bf4a8cb1"
+          "checksum": "sha256:c63d4c458b8e21d69e60635d58ce150caa08827da05324237847ef05972c320a"
         },
         {
           "path": "src/blocks/edit-variables.network-list.ts",
@@ -6849,7 +6827,7 @@
             "./parts/variables-leave-dialog.vue": "./edit-variables-variables-leave-dialog.vue",
             "./parts/variables-list.vue": "./edit-variables-variables-list.vue"
           },
-          "checksum": "sha256:e49aa01d85ec9ac290c0b73f63cf2aa74fa0efbfcdeab86565892bd56ea05f53"
+          "checksum": "sha256:7a0193844519dd34fe6a0f74f932907f6090c8f021941caef5a41e425d0b6a9e"
         }
       ]
     },
@@ -6982,7 +6960,7 @@
             "./parts/key-drawer.vue": "./settings-api-key-key-drawer.vue",
             "./parts/provider-row.vue": "./settings-api-key-provider-row.vue"
           },
-          "checksum": "sha256:7b4378f3cebc038f8768884ee5444e4493c5a92fac943c8441bc19dc7eaf902d"
+          "checksum": "sha256:2a395f558595812f5121495c039acb3cfd2354a9a9111177964f5e459b2353d6"
         }
       ]
     },
@@ -7007,7 +6985,7 @@
             "../canned-responses-copy": "./settings-canned-responses.canned-responses-copy",
             "../settings-canned-responses.vue": "./settings-canned-responses.vue"
           },
-          "checksum": "sha256:bd1bb2b2c5c3194c5ead004a5cf3e0f2772713bd059f171c3aa8828f7c8ddd98"
+          "checksum": "sha256:b48887b14f79e78d2048b36f9bbad65f7b3c8a3323a84d73ed5feac3bc8a0f5f"
         },
         {
           "path": "src/blocks/settings-canned-responses.canned-responses-copy.ts",
@@ -7030,7 +7008,7 @@
             "./parts/response-drawer.vue": "./settings-canned-responses-response-drawer.vue",
             "./parts/responses-table.vue": "./settings-canned-responses-responses-table.vue"
           },
-          "checksum": "sha256:6e8bcbb25f0cee6b8ddca78837751cb0a3064121bfe24d6af3d7b6fdc55f731e"
+          "checksum": "sha256:f4c7c5ade9281719f831f5ae5d11c995c5e7f676b09833f0f3cee90b9b80b7e2"
         }
       ]
     },
@@ -7260,7 +7238,7 @@
           "imports": {
             "../console-copy": "./shell-console.console-copy"
           },
-          "checksum": "sha256:87e6f8a4f830ead2f116f7083ef97f0dc93cf3475b0b6a6079b3db66295a6175"
+          "checksum": "sha256:f63fdfe9aa8bc4b8e006650aac9df744e816fb57ca4a2dc164855132c87aca0a"
         },
         {
           "path": "src/blocks/shell-console-sidebar-agent-setup.vue",
@@ -7877,7 +7855,7 @@
           "imports": {
             "../card-copy": "./view-card.card-copy"
           },
-          "checksum": "sha256:a3efb5e73aa3c3e08824792f09e4f9ec1996c40abf79487f8befcd12f0c7369e"
+          "checksum": "sha256:ecf140577a58d10086ee49263ea278c78d5993ad56d19686490f2361cb2da2cf"
         },
         {
           "path": "src/blocks/view-card-application-cards.vue",
@@ -7943,13 +7921,13 @@
             "../card-copy": "./view-card.card-copy",
             "../view-card.vue": "./view-card.vue"
           },
-          "checksum": "sha256:acdca6ccff23135eb22d8088cf48aa5a2ffa88fdbf1a0c87d8cef56eb078b032"
+          "checksum": "sha256:1c7d593429a30d508a9f9e2d6da92e829a65a8bec174a9961de518caa80a4d78"
         },
         {
           "path": "src/blocks/view-card.card-copy.ts",
           "source": "blocks/view/view-card/card-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:75a49456a43eec7e4ffc384254c16302d86c723207b76e704b4d75e1aee02a79"
+          "checksum": "sha256:e0be45a14a883f61370f2deceb2495558d567c470366d340f16169e244240c7b"
         },
         {
           "path": "src/blocks/view-card.frameworks.ts",
@@ -7984,7 +7962,7 @@
             "./parts/delete-applications-dialog.vue": "./view-card-delete-applications-dialog.vue",
             "./use-view-card": "./view-card.use-view-card"
           },
-          "checksum": "sha256:a495e02658e88ece08a7ff2201b15065ec6ca337e0a24bfea5b4caab0e1696c5"
+          "checksum": "sha256:e32c56004f86fb28513e125582fe763a71f9b9d0453e17bd6f73c2aaabd4a392"
         }
       ]
     },
@@ -8014,7 +7992,7 @@
             "./connector-general-group.vue": "./view-connectors-connector-general-group.vue",
             "./connector-origin-group.vue": "./view-connectors-connector-origin-group.vue"
           },
-          "checksum": "sha256:30f83337dc4b0791926f2a1b5d29718790bf46248ff0de2aa342a9781d203ddc"
+          "checksum": "sha256:b2f5e98a45345953fba92ca20202724860a5e8d9fdf03992df22ead6ef70ca4e"
         },
         {
           "path": "src/blocks/view-connectors-connector-general-group.vue",
@@ -8042,10 +8020,7 @@
           "path": "src/blocks/view-connectors-connector-row-actions.vue",
           "source": "blocks/view/view-connectors/parts/connector-row-actions.vue",
           "variant": "Data",
-          "imports": {
-            "../lib/connectors-copy": "./view-connectors.connectors-copy"
-          },
-          "checksum": "sha256:df54b1d74c7006ef976eaf5c1b616e6be5ebd1a319339122b31c4d23334f119e"
+          "checksum": "sha256:21243349ebab9e60631b65b321d7bba341ee8f03bf56bf13b75f47f9a36fc4e8"
         },
         {
           "path": "src/blocks/view-connectors.connector-resource.ts",
@@ -8062,7 +8037,7 @@
           "path": "src/blocks/view-connectors.connectors-copy.ts",
           "source": "blocks/view/view-connectors/lib/connectors-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:1857cffb83610cc3e5499926e02fc01e5cda6cf59882c10a76c2fe3747f3553b"
+          "checksum": "sha256:96e5815d2a03b530fbd53d6a19b78698543222c0453d7b18ebe09e1a92dc774e"
         },
         {
           "path": "src/blocks/view-connectors.sample.ts",
@@ -8082,7 +8057,7 @@
             "./lib/connectors-copy": "./view-connectors.connectors-copy",
             "./parts/connector-row-actions.vue": "./view-connectors-connector-row-actions.vue"
           },
-          "checksum": "sha256:b6b9e0025577eb318fffd66b048601156e9955a72224046ecfdff629bd3b0176"
+          "checksum": "sha256:609e4f94a4602f75feb089392f2867568ab9c2e45c1722a0cf26c7a97bf23c3c"
         }
       ]
     },
@@ -8109,16 +8084,13 @@
             "../lib/custom-pages-copy": "./view-custom-pages.custom-pages-copy",
             "./custom-page-entries-group.vue": "./view-custom-pages-custom-page-entries-group.vue"
           },
-          "checksum": "sha256:0269740940150818210e0a31ecf5b1b7cc43379c782fcf3fb17b1f636dd637b9"
+          "checksum": "sha256:e6ebf4842c287e884dc89023626d3810c54f7d17688d4b692bab0f0567411db5"
         },
         {
           "path": "src/blocks/view-custom-pages-custom-page-row-actions.vue",
           "source": "blocks/view/view-custom-pages/parts/custom-page-row-actions.vue",
           "variant": "Data",
-          "imports": {
-            "../lib/custom-pages-copy": "./view-custom-pages.custom-pages-copy"
-          },
-          "checksum": "sha256:cfb45f79f8d706532ba7cbc6c404d7c2962291d0787443c91cdeb12e9a0acf8a"
+          "checksum": "sha256:17ccc61347705761598ec95e18222c892901859afbf4f75c4f5cf053abd48766"
         },
         {
           "path": "src/blocks/view-custom-pages.custom-page-resource.ts",
@@ -8135,7 +8107,7 @@
           "path": "src/blocks/view-custom-pages.custom-pages-copy.ts",
           "source": "blocks/view/view-custom-pages/lib/custom-pages-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:2db7549f2513bbb64d95208b466134fc42689facf69dd0291c47e1eee3734f4c"
+          "checksum": "sha256:2ee3a66b6ba85a12e8f853f5d118a83633c77e60b24b3705e3e5b3a8dce00be1"
         },
         {
           "path": "src/blocks/view-custom-pages.sample.ts",
@@ -8155,7 +8127,7 @@
             "./lib/custom-pages-copy": "./view-custom-pages.custom-pages-copy",
             "./parts/custom-page-row-actions.vue": "./view-custom-pages-custom-page-row-actions.vue"
           },
-          "checksum": "sha256:cb7d3006b01667182c0f29ef57ede9553d2855f9196093e5594451e1c54eec66"
+          "checksum": "sha256:0ec9813b73d9b4f876d6d4b41ebd7591a99b58869f893d5f7aaed1856590bc2e"
         }
       ]
     },
@@ -8335,7 +8307,7 @@
           "imports": {
             "../sample": "./view-events-explorer.sample"
           },
-          "checksum": "sha256:138e36e38d3c741b82f4b5e27caaec488daf0d6a30b18d675b0ffac590aa0245"
+          "checksum": "sha256:5626432925d31e6346192540c2a6a1ef3c9c9785a252a780f048d8acff0c5baf"
         },
         {
           "path": "src/blocks/view-events-explorer-saved-queries.vue",
@@ -8603,7 +8575,7 @@
             "../lib/buckets": "./view-file-browser.buckets",
             "./bucket-table.vue": "./view-file-browser-bucket-table.vue"
           },
-          "checksum": "sha256:2aaf14cfc2c03cb252ca082ead34d8147d45dfdd543be8b8502b703a44c6e9ea"
+          "checksum": "sha256:ea0a38a444a4871a0c917a4bff5a38b84ae11af5b29ab4fc39403c4b73a144c9"
         },
         {
           "path": "src/blocks/view-file-browser-bucket-table.vue",
@@ -8613,7 +8585,7 @@
             "../lib/bucket-list-copy": "./view-file-browser.bucket-list-copy",
             "../lib/buckets": "./view-file-browser.buckets"
           },
-          "checksum": "sha256:fcfb3db7c1345bd121959d74e117cccd3e23ea8e7a59e8d7efd255d80e36b6c3"
+          "checksum": "sha256:c5dcdcae4a12094a0c0dce661afbcd73ea55a6301c0c2ef33c7476f12c6b5eec"
         },
         {
           "path": "src/blocks/view-file-browser-delete-entry-dialog.vue",
@@ -8623,7 +8595,7 @@
             "../lib/file-browser-copy": "./view-file-browser.file-browser-copy",
             "../lib/file-rows": "./view-file-browser.file-rows"
           },
-          "checksum": "sha256:de58630b93fd8f53db4653e7cf6f8149c602fe99053f9fa0be88b3e5128446fd"
+          "checksum": "sha256:f8538afd23191ca02f741485b4fab3efbec2f22d6fcadd34d8e7c4750526fd5b"
         },
         {
           "path": "src/blocks/view-file-browser-file-leave-dialog.vue",
@@ -8649,7 +8621,7 @@
             "../lib/file-browser-copy": "./view-file-browser.file-browser-copy",
             "../lib/file-rows": "./view-file-browser.file-rows"
           },
-          "checksum": "sha256:d41be1d2b7a23e02797f6af09a26128360137f01b849452c4dabbb848315f3b6"
+          "checksum": "sha256:dd604f6d25ca04a29fef3a3ecd847ba29952ee1be216affd3db0069e22ec1cd5"
         },
         {
           "path": "src/blocks/view-file-browser-folder-empty.vue",
@@ -8709,7 +8681,7 @@
             "../lib/file-rows": "./view-file-browser.file-rows",
             "../use-view-file-browser": "./view-file-browser.use-view-file-browser"
           },
-          "checksum": "sha256:6e69b5ae77e95dd750f1810572a49ec90abb57014b44417e35a612c1db5862e5"
+          "checksum": "sha256:3df5484c3818eb194a88bd48a740d8923bd05b35706d72937c4efdc6687dfc05"
         },
         {
           "path": "src/blocks/view-file-browser-transfer-card.vue",
@@ -8742,7 +8714,7 @@
           "path": "src/blocks/view-file-browser.bucket-list-copy.ts",
           "source": "blocks/view/view-file-browser/lib/bucket-list-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:c62617f9e7b313565031285ab21753dd4041065b4fcc3433bef61c75cf563569"
+          "checksum": "sha256:432260c249e2fb249f4601903ab5ebc77ebd8856718f488cc889cf74bb84ee89"
         },
         {
           "path": "src/blocks/view-file-browser.buckets.ts",
@@ -8757,7 +8729,7 @@
           "path": "src/blocks/view-file-browser.file-browser-copy.ts",
           "source": "blocks/view/view-file-browser/lib/file-browser-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:3b45acd71a57d12a70d395c3fd5c453b802336d4ead97eee6c3d5ad8b7fb73a6"
+          "checksum": "sha256:49f13e0a246e15c82726c053ff4fdf34e0eff112b94b9b00d9b31cd88589bdf2"
         },
         {
           "path": "src/blocks/view-file-browser.file-rows.ts",
@@ -8818,7 +8790,7 @@
             "./lib/file-browser-copy": "./view-file-browser.file-browser-copy",
             "./lib/file-rows": "./view-file-browser.file-rows"
           },
-          "checksum": "sha256:fb0e2431492c7f92fe264296e534fb557dcf0d274a8e5e2c46593c64fe3fa6f0"
+          "checksum": "sha256:f701b230239e80ce2bf52e43a6d47deb24447017d8805d5e3ac457938d6b58be"
         },
         {
           "path": "src/blocks/view-file-browser.vue",
@@ -8956,7 +8928,7 @@
             "../lib/network-lists-copy": "./view-network-lists.network-lists-copy",
             "../view-network-lists.vue": "./view-network-lists.vue"
           },
-          "checksum": "sha256:fe1a0a1e4b5b043fa25928393f611688dbd9219f669805017c0334087adb8217"
+          "checksum": "sha256:86be93687da67625fb7dccca848dc214fce3001223f7d5ac0d52d0f171e6f267"
         },
         {
           "path": "src/blocks/view-network-lists-network-list-detail.vue",
@@ -8968,7 +8940,7 @@
             "../view-network-lists.vue": "./view-network-lists.vue",
             "./delete-network-list-dialog.vue": "./view-network-lists-delete-network-list-dialog.vue"
           },
-          "checksum": "sha256:6ce8db9c00f7a4863604f8c543267b64e515405cdb42e51bc98c4ff928d7407a"
+          "checksum": "sha256:8fd347e4b49e8d403e709ae231f18e17741f0c3069328fde1ec608c18dc24275"
         },
         {
           "path": "src/blocks/view-network-lists-network-list-row-actions.vue",
@@ -8977,7 +8949,7 @@
           "imports": {
             "../lib/network-lists-copy": "./view-network-lists.network-lists-copy"
           },
-          "checksum": "sha256:c2d6c95898633ee9f68d202409a3cee1ba17307b1e4dea36cef65662adb817e5"
+          "checksum": "sha256:ec453b728b28d36c1c327a000f8ddeefca5be0377e7bb7a831ada7567513fe72"
         },
         {
           "path": "src/blocks/view-network-lists-network-lists-empty.vue",
@@ -9002,7 +8974,7 @@
           "path": "src/blocks/view-network-lists.network-lists-copy.ts",
           "source": "blocks/view/view-network-lists/lib/network-lists-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:6e4184f80f2dfcf5d7c783c12fe3405572f32b51ea4ebe4541bfb04e52e09681"
+          "checksum": "sha256:a3d98471fc893c4ac6013d32331630ea19af14f02e5ccd0938589fd9138bf985"
         },
         {
           "path": "src/blocks/view-network-lists.sample.ts",
@@ -9021,7 +8993,7 @@
             "./parts/network-list-row-actions.vue": "./view-network-lists-network-list-row-actions.vue",
             "./parts/network-lists-empty.vue": "./view-network-lists-network-lists-empty.vue"
           },
-          "checksum": "sha256:8bb85e70e2d277cfb634531765bca07bc6e16986ec67a5454a0d04879dc7855b"
+          "checksum": "sha256:70fdbf8464e19453b8bc2210fac9fe078482a33ad4c0c195574b41e0b5e50208"
         }
       ]
     },
@@ -9090,7 +9062,7 @@
             "../composables/use-query-editor-deletes": "./view-query-editor.use-query-editor-deletes",
             "../lib/query-editor-copy": "./view-query-editor.query-editor-copy"
           },
-          "checksum": "sha256:db938191705c7210279d3f0cbb0736f4e40d0b88b33d17c74748005ff71ac641"
+          "checksum": "sha256:e99cdd10a9137506e97ebbfe661a208e14a51878209bad12aad8e178700cf799"
         },
         {
           "path": "src/blocks/view-query-editor-query-leave-dialog.vue",
@@ -9137,7 +9109,7 @@
             "../lib/sidebar-frame": "./view-query-editor.sidebar-frame",
             "../types": "./view-query-editor.types"
           },
-          "checksum": "sha256:a93b54c2278ec2a634e17464c1b02be049976a1c41288dc76943a13e9402d1bd"
+          "checksum": "sha256:2b71006c7c2460442b82274b4e27fa204502864d6e5cbf0fe8d0ffb64b30deb4"
         },
         {
           "path": "src/blocks/view-query-editor-templates-drawer.vue",
@@ -9202,7 +9174,7 @@
           "imports": {
             "../types": "./view-query-editor.types"
           },
-          "checksum": "sha256:e6a4a31f88e65e35cc7b461c54417bcfff1674d4a87049f34ffbd5cf68d9ebcf"
+          "checksum": "sha256:41db3bd7095b112e9995f92c6d0fc1aca2d73ebefc6482a669bcfffd07e786b7"
         },
         {
           "path": "src/blocks/view-query-editor.use-query-editor-results.ts",
@@ -9250,7 +9222,7 @@
             "./parts/templates-drawer.vue": "./view-query-editor-templates-drawer.vue",
             "./types": "./view-query-editor.types"
           },
-          "checksum": "sha256:57937f7b55cd3ee94f0e4234f3abc1fbd37530a39c115b200d1c2f3123e13121"
+          "checksum": "sha256:2410350756cca29436f9450e6a95ddfc2f4b4ab4d8e5da4d2cdc764d00168c9d"
         }
       ]
     },
@@ -9266,7 +9238,7 @@
             "../lib/revocation-status": "./view-revocation-lists.revocation-status",
             "../view-revocation-lists.vue": "./view-revocation-lists.vue"
           },
-          "checksum": "sha256:887ca396c562ca8ff3ab6004f58d3b3a9a2b3caaf10d4db056bd4118402ab35a"
+          "checksum": "sha256:aa6ccf504e70ea973f20854c5617347dd32ef95083f363a988982b871a0aae21"
         },
         {
           "path": "src/blocks/view-revocation-lists-revocation-list-controls.vue",
@@ -9292,7 +9264,7 @@
             "./revocation-list-facts.vue": "./view-revocation-lists-revocation-list-facts.vue",
             "./revoked-certificates-table.vue": "./view-revocation-lists-revoked-certificates-table.vue"
           },
-          "checksum": "sha256:fee91c2a618da2a58f329b75189a33759625cb50a3bb234ad9866cbb6ee0f974"
+          "checksum": "sha256:dbace26cea789ac26c808cdc194dad6d42b51bcbb90ef896bdf0ea9cda5ab7bb"
         },
         {
           "path": "src/blocks/view-revocation-lists-revocation-list-drawer.vue",
@@ -9324,7 +9296,7 @@
           "imports": {
             "../lib/revocation-lists-copy": "./view-revocation-lists.revocation-lists-copy"
           },
-          "checksum": "sha256:554167ae99a76b0ee74cf7bc24f21a9a1921ed1e0d652def59f6e508e2a983c0"
+          "checksum": "sha256:bb92099d568dd9115957df3a820ea8733655fc0fb78f792bad8bf69434a79ec5"
         },
         {
           "path": "src/blocks/view-revocation-lists-revocation-lists-empty.vue",
@@ -9362,7 +9334,7 @@
           "path": "src/blocks/view-revocation-lists.revocation-lists-copy.ts",
           "source": "blocks/view/view-revocation-lists/lib/revocation-lists-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:230676fa26e227b3c04332048badd85cd5f0848ef6b6979b83500fc9625416b2"
+          "checksum": "sha256:fa49b7d8bf24062822b10f118c5debf19eed175efa839bafb18b6aa5b1de88d0"
         },
         {
           "path": "src/blocks/view-revocation-lists.revocation-status.ts",
@@ -9534,7 +9506,7 @@
           "path": "src/blocks/view-rule-list.rule-list-copy.ts",
           "source": "blocks/view/view-rule-list/lib/rule-list-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:0ddda169e536816230c100d75812bbdba7bfc15b6fcf74bcf585f0e298574b14"
+          "checksum": "sha256:1cd2265700efbf70d486a380001e3ad1e2e23486cf1c25206cc2cf530fed2fbc"
         },
         {
           "path": "src/blocks/view-rule-list.rule-list.ts",
@@ -9617,7 +9589,7 @@
             "./parts/rule-phases-card.vue": "./view-rule-list-rule-phases-card.vue",
             "./parts/rule-review-dialog.vue": "./view-rule-list-rule-review-dialog.vue"
           },
-          "checksum": "sha256:5649e8c1c18c97d84a5d13c59b6f76c194198df5978dec2f03e3c0bd1d30dcc1"
+          "checksum": "sha256:75f251a7fa75f21407f9347e1f079ace1d858ced90f4a0f83fde6ed277233e58"
         }
       ]
     },
@@ -9634,7 +9606,7 @@
             "../lib/table-copy": "./view-table.table-copy",
             "./deployments-table.vue": "./view-table-deployments-table.vue"
           },
-          "checksum": "sha256:4a4d10b68c5239a4c36ac0c4fad07016bd0ab19cd3eb31c64d7d3873e97bb343"
+          "checksum": "sha256:dd36017dc81584d8a90ca59c6098706dd4e2aa5848bd7349dc7690544acf6088"
         },
         {
           "path": "src/blocks/view-table-deployments-table.vue",
@@ -9644,7 +9616,7 @@
             "../lib/deployments": "./view-table.deployments",
             "../lib/table-copy": "./view-table.table-copy"
           },
-          "checksum": "sha256:7840ab8697aeaf30c9b8e63ebf006b983977b78b764a3af9bfc8b48d6d93d6d5"
+          "checksum": "sha256:0fffff1450339cc33a361256b063dc91d5d6dddd774816b463ebeb43922d0f2c"
         },
         {
           "path": "src/blocks/view-table-resource-delete-dialog.vue",
@@ -9654,7 +9626,7 @@
             "../lib/table-copy": "./view-table.table-copy",
             "../view-table.vue": "./view-table.vue"
           },
-          "checksum": "sha256:96ee6a7a6e3249beda0fe2e4be688b2b83f90bae74adc837698f2f809c06d968"
+          "checksum": "sha256:8adba787f4b7aa613262647bcd8c05abf176d8749db449dc0c2f021a776b2cf7"
         },
         {
           "path": "src/blocks/view-table-resource-row-actions.vue",
@@ -9663,7 +9635,7 @@
           "imports": {
             "../lib/table-copy": "./view-table.table-copy"
           },
-          "checksum": "sha256:66287b4c062ec8690f661edcdbc5bd3e56f5e6441b4b36a64dea7121fef3e4e7"
+          "checksum": "sha256:87f583d13a997fdb408b23ac05b2da76c692ecf8bc81b5d7b1215178f304c0ae"
         },
         {
           "path": "src/blocks/view-table-table-view-error.vue",
@@ -9729,13 +9701,13 @@
           "imports": {
             "../view-table.vue": "./view-table.vue"
           },
-          "checksum": "sha256:10b47a67466f15e4b3106efebbc430d6009f89e203c5a8ad4a2d7e1213eb31f6"
+          "checksum": "sha256:83405af79cec98b99d43f2d324d4518b1227212ca58d871b14310609e5202154"
         },
         {
           "path": "src/blocks/view-table.use-row-delete.ts",
           "source": "blocks/view/view-table/composables/use-row-delete.ts",
           "variant": "Data",
-          "checksum": "sha256:64a1b9e6d7019116cea755137fc7d5be286edb4cd5983e6e01b9605e24a50686"
+          "checksum": "sha256:ae6c8c96ee1911597c8179475e094e003578d793829dbb202bc14aabbaa560d8"
         },
         {
           "path": "src/blocks/view-table.vue",
@@ -9933,7 +9905,7 @@
           "imports": {
             "../waf-tuning-copy": "./view-waf-tuning.waf-tuning-copy"
           },
-          "checksum": "sha256:a7b505af6025508fba8c77c63a1379f5202a091e4b5f22b4f0fd10ff42322494"
+          "checksum": "sha256:af5055d4562e19316616c7832484489914ab0ff5f96505560a45d1e7e9789346"
         },
         {
           "path": "src/blocks/view-waf-tuning.sample.ts",
@@ -9957,7 +9929,7 @@
           "path": "src/blocks/view-waf-tuning.waf-tuning-copy.ts",
           "source": "blocks/view/view-waf-tuning/waf-tuning-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:e0feed4e358dc1bf6494020ecb75f38cbcc19f3070dde28b9ee40e0bd95b1c09"
+          "checksum": "sha256:aabc59caab3a39d7dd64fd8bc27ad97783a024161e7ceb73f5c61dfc92e319a1"
         },
         {
           "path": "src/blocks/view-waf-tuning.waf-tuning-filter.ts",

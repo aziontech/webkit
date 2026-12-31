@@ -774,6 +774,7 @@
     "resizable-handle",
     "resizable-pane",
     "resizable-root",
+    "resource-actions",
     "response-branches",
     "response-loading",
     "save-bar",
@@ -1565,6 +1566,16 @@
         "outline",
         "primary",
         "secondary"
+      ]
+    },
+    "resource-actions": {
+      "eventsHref": null,
+      "items": null,
+      "label": null,
+      "name": null,
+      "size": [
+        "medium",
+        "small"
       ]
     },
     "split-button": {
@@ -5001,6 +5012,7 @@
       "defaultOpen": null,
       "description": null,
       "disabled": null,
+      "error": null,
       "loading": null,
       "open": null,
       "size": [
@@ -5011,7 +5023,8 @@
       "variant": [
         "danger",
         "primary"
-      ]
+      ],
+      "warning": null
     },
     "drawer": {
       "closable": null,
@@ -5943,6 +5956,7 @@
     "prompt-queue",
     "rating",
     "reasoning",
+    "resource-actions",
     "response-branches",
     "response-loading",
     "selection-bar",

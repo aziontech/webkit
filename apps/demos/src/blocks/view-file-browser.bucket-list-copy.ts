@@ -1,6 +1,5 @@
 export const BUCKET_LIST_COPY = {
   title: 'Object Storage',
-  viewInEvents: 'View in Events',
   description: 'Store files in buckets and serve them from your applications.',
   documentation: 'Documentation',
   documentationAriaLabel: 'Documentation (opens in a new tab)',

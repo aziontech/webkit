@@ -3,10 +3,10 @@
   import Card from '@aziontech/ui/card'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import ListState from '@aziontech/ui/list-state'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { type TableColumn } from '@aziontech/ui/table'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
   import type {
@@ -90,6 +90,12 @@
     if (target?.closest('a, button, input')) return
     emit('action', event, 'edit', response)
   }
+
+  const rowActions = computed<DropdownMenuItemData[]>(() => [
+    { value: 'edit', label: copy.value.edit },
+    { value: 'duplicate', label: copy.value.duplicate },
+    { value: 'remove', label: copy.value.delete, severity: 'danger' }
+  ])
 </script>
 
 <template>
@@ -180,28 +186,11 @@
           <span class="sr-only">{{ copy.columnActions }}</span>
         </template>
         <template #cell-actions="{ row }">
-          <TableCellActions
+          <ResourceActions
             :name="row.title"
+            :items="rowActions"
             @select="(event, value) => onSelect(event, value, row)"
-          >
-            <DropdownMenu.Group>
-              <DropdownMenu.Item
-                value="edit"
-                :label="copy.edit"
-              />
-              <DropdownMenu.Item
-                value="duplicate"
-                :label="copy.duplicate"
-              />
-            </DropdownMenu.Group>
-            <DropdownMenu.Group>
-              <DropdownMenu.Item
-                value="remove"
-                :label="copy.delete"
-                severity="danger"
-              />
-            </DropdownMenu.Group>
-          </TableCellActions>
+          />
         </template>
         <template #empty>
           <ListState

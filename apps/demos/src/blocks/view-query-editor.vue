@@ -177,7 +177,6 @@
   const {
     deletion,
     deleteOpen,
-    deleteFailure,
     onTableAction,
     deleteRow,
     deleteSelected,
@@ -433,7 +432,7 @@
       v-model:open="deleteOpen"
       :deletion="deletion"
       :deleting="deleting"
-      :error="deleteFailure"
+      :error="deleteError"
       :labels="labels"
       @confirm="confirmDelete"
     />

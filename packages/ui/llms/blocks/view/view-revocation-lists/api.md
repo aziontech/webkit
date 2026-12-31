@@ -28,9 +28,9 @@ When `error` is set or the server fetch rejects, a danger `Alert` with the messa
 
 Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Current is success, Expiring soon (the next update is seven days away or less) is warning, Expired is danger. Next update is `TableCellTime` (relative, absolute in the tooltip), read on the block's clock: the table sits in a `ConfigProvider` with the `now` the statuses use, so Expiring soon and in 5 days always agree. ID is `TableCellId` with a copy button named "Copy revocation list ID".
 
-### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+### G. Row actions — `ResourceActions` (required)
 
-`parts/revocation-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details, Replace, Download and, with `eventsHref`, View in Events in one group and Delete alone in the last. Replace opens the drawer for that row (the `replaceKey` model); Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
+`parts/revocation-list-row-actions.vue`: an ellipsis `ResourceActions` named after the row, with View details, Replace, Download and, with `eventsHref`, View in Events in one group and Delete alone in the last. Replace opens the drawer for that row (the `replaceKey` model); Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
 
 ### H. Create and Replace drawer — `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `Textarea`, `Kbd` (required)
 

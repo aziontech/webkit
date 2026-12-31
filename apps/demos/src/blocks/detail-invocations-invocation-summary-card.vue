@@ -2,8 +2,9 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import CopyText from '@aziontech/ui/copy-text'
-  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import IconButton from '@aziontech/ui/icon-button'
+  import type { DropdownMenuItemData, DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -58,6 +59,10 @@
 
   const FOOTER_BAND_CLASS =
     '@container/band flex bar-md flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md) '
+
+  const actions = computed<DropdownMenuItemData[]>(() => [
+    { value: 'settings', label: copy.value.functionSettings, icon: 'az az-settings' }
+  ])
 </script>
 
 <template>
@@ -145,49 +150,13 @@
             </DropdownMenu.Group>
           </DropdownMenu>
 
-          <DropdownMenu
-            side="bottom"
-            align="end"
+          <ResourceActions
+            :label="copy.actions"
+            size="medium"
+            :items="actions"
+            :events-href="eventsHref"
             @select="(event, value) => emit('invocation-action', event, value)"
-          >
-            <DropdownMenu.Trigger>
-              <Tooltip :content="copy.actions">
-                <IconButton
-                  icon="az az-ellipsis"
-                  variant="outline"
-                  size="medium"
-                  :aria-label="copy.actions"
-                />
-              </Tooltip>
-            </DropdownMenu.Trigger>
-
-            <DropdownMenu.Group>
-              <DropdownMenu.Item
-                value="settings"
-                :label="copy.functionSettings"
-              >
-                <template #leading>
-                  <i
-                    class="az az-settings"
-                    aria-hidden="true"
-                  />
-                </template>
-              </DropdownMenu.Item>
-              <DropdownMenu.Item
-                v-if="eventsHref"
-                value="events"
-                :label="copy.viewInEvents"
-                :href="eventsHref"
-              >
-                <template #leading>
-                  <i
-                    class="az az-real-time-events"
-                    aria-hidden="true"
-                  />
-                </template>
-              </DropdownMenu.Item>
-            </DropdownMenu.Group>
-          </DropdownMenu>
+          />
         </div>
       </div>
 

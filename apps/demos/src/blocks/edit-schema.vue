@@ -336,15 +336,15 @@
     emit('truncate', event, target)
   }
 
+  const truncateError = computed(() => (pending.value?.kind === 'truncate' ? props.error : ''))
   const failures = computed<Partial<Record<SchemaEditorDialog, string>>>(() => ({
     column: copy.value.columnFailed,
     row: copy.value.rowFailed,
-    alter: copy.value.typeFailed,
-    truncate: copy.value.truncateFailed
+    alter: copy.value.typeFailed
   }))
   const showFailure = () => {
     const change = pending.value
-    if (!change || !props.error) return
+    if (!change || !props.error || change.kind === 'truncate') return
     if (change.kind === 'create') {
       createServerError.value = props.error
       return
@@ -452,6 +452,7 @@
       v-model:open="truncateOpen"
       :table="table"
       :submitting="submitting"
+      :error="truncateError"
       :labels="labels"
       @confirm="confirmTruncate"
     />

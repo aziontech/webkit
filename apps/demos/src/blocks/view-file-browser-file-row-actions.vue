@@ -1,8 +1,7 @@
 <script setup lang="ts">
   import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
+  import ResourceActions from '@aziontech/ui/resource-actions'
   import { computed } from 'vue'
 
   import { FILE_BROWSER_COPY, type FileBrowserCopy } from './view-file-browser.file-browser-copy'
@@ -23,64 +22,23 @@
   }>()
 
   const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
+
+  const items = computed<DropdownMenuItemData[]>(() => [
+    props.item.kind === 'folder'
+      ? { value: 'open', label: copy.value.open, icon: 'az az-folder-open' }
+      : { value: 'download', label: copy.value.download, icon: 'az az-download' },
+    ...(props.movable && props.item.kind === 'file'
+      ? [{ value: 'move', label: copy.value.move, icon: 'az az-arrow-right-left' }]
+      : []),
+    { value: 'delete', label: copy.value.delete, icon: 'az az-trash', severity: 'danger' }
+  ])
 </script>
 
 <template>
-  <TableCellActions
+  <ResourceActions
     v-if="item.kind !== 'parent'"
     :name="item.name"
+    :items="items"
     @select="(event, value) => emit('select', event, { value, item })"
-  >
-    <DropdownMenuGroup>
-      <DropdownMenuItem
-        v-if="item.kind === 'folder'"
-        key="open"
-        value="open"
-        :label="copy.open"
-      >
-        <template #leading
-          ><i
-            class="az az-folder-open"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        v-else
-        key="download"
-        value="download"
-        :label="copy.download"
-      >
-        <template #leading
-          ><i
-            class="az az-download"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        v-if="movable && item.kind === 'file'"
-        key="move"
-        value="move"
-        :label="copy.move"
-      >
-        <template #leading
-          ><i
-            class="az az-arrow-right-left"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-    <DropdownMenuGroup>
-      <DropdownMenuItem
-        value="delete"
-        :label="copy.delete"
-        severity="danger"
-      >
-        <template #leading
-          ><i
-            class="az az-trash"
-            aria-hidden="true"
-        /></template>
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-  </TableCellActions>
+  />
 </template>

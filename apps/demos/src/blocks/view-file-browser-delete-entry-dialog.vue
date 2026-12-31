@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { computed } from 'vue'
 
@@ -33,26 +32,14 @@
     v-model:open="open"
     :title="pending?.kind === 'folder' ? copy.deleteFolder : copy.deleteFile"
     :confirm-label="pending?.kind === 'folder' ? copy.deleteFolder : copy.deleteFile"
+    :warning="copy.deleteWarning"
     :loading="deleting"
+    :error="error"
     :confirmation-phrase="pending?.name ?? ''"
     @confirm="(event: Event) => emit('confirm', event)"
   >
-    <div class="flex flex-col gap-(--spacing-md)">
-      <Alert
-        v-if="error"
-        key="delete-error"
-        severity="danger"
-        :label="error"
-      />
-      <Alert
-        v-else
-        key="delete-warning"
-        severity="warning"
-        :label="copy.deleteWarning"
-      />
-      <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ pending?.kind === 'folder' ? copy.deleteFolderConsequence : copy.deleteFileConsequence }}
-      </p>
-    </div>
+    <p class="m-0 text-body-sm text-(--text-muted)">
+      {{ pending?.kind === 'folder' ? copy.deleteFolderConsequence : copy.deleteFileConsequence }}
+    </p>
   </ConfirmDialog>
 </template>
