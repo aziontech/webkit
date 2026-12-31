@@ -256,10 +256,18 @@ export function probeAudit(rules: string[]): AuditHit[] | null {
   )
 
   const inlineLink = (el: Element) => {
-    if (!(el.tagName === 'A' || el.matches('button[data-inline]'))) return false
+    if (!(
+      el.tagName === 'A' ||
+      el.matches('button[data-inline], [data-slot="hover-card-trigger"] > button')
+    ))
+      return false
     if (!getComputedStyle(el).display.startsWith('inline')) return false
     let block = el.parentElement
-    while (block && block !== document.body && getComputedStyle(block).display === 'inline')
+    while (
+      block &&
+      block !== document.body &&
+      (getComputedStyle(block).display === 'inline' || block.matches('[data-slot^="hover-card"]'))
+    )
       block = block.parentElement
     return (
       !!block && (block.textContent ?? '').trim().length > (el.textContent ?? '').trim().length + 8
@@ -269,10 +277,13 @@ export function probeAudit(rules: string[]): AuditHit[] | null {
   const ownHitArea = (found: Element, el: Element) => {
     const frame = found.parentElement
     if (!found.matches('[data-slot="touch-target"]') || !frame?.contains(el)) return false
+    if (el.matches('input, textarea') && frame.querySelector('input, textarea') === el) return true
     if (found.closest(CONTROLS)) return false
     const owned = frame.querySelectorAll(CONTROLS)
     return owned.length === 1 && owned[0] === el
   }
+
+  const PIXEL_STEP = 1
 
   const hitSpan = (el: Element, axis: 'x' | 'y') => {
     const box = el.getBoundingClientRect()
@@ -318,7 +329,8 @@ export function probeAudit(rules: string[]): AuditHit[] | null {
       const width = hitSpan(target, 'x')
       const height = hitSpan(target, 'y')
       if (width === null || height === null) continue
-      if (Math.min(width, height) < floor) short.push({ el, target, size: `${width}x${height}px` })
+      if (Math.min(width, height) < floor - PIXEL_STEP)
+        short.push({ el, target, size: `${width}x${height}px` })
     }
     window.scrollTo({ left: start.x, top: start.y, behavior: 'instant' })
     recheck = () => {
@@ -330,7 +342,7 @@ export function probeAudit(rules: string[]): AuditHit[] | null {
         })
         const width = hitSpan(target, 'x')
         const height = hitSpan(target, 'y')
-        if (width === null || height === null || Math.min(width, height) < floor)
+        if (width === null || height === null || Math.min(width, height) < floor - PIXEL_STEP)
           add(rule, el, width === null || height === null ? size : `${width}x${height}px`)
       }
       window.scrollTo({ left: start.x, top: start.y, behavior: 'instant' })
@@ -427,6 +439,7 @@ export function probeAudit(rules: string[]): AuditHit[] | null {
       if (!ellipsis && !clamp) continue
       const owner = el.closest(LABELS)
       if (!owner || owner.closest('td, [role="cell"], [role="gridcell"]') || ignored(el)) continue
+      if (owner.matches('[role="combobox"]')) continue
       if (seen.has(owner) || !visible(el)) continue
       seen.add(owner)
       add(

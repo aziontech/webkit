@@ -47,7 +47,7 @@ them.
 | The task | Read |
 | --- | --- |
 | Label a create, add, save, build or deploy button, or the title of what it opens | [Action labels](references/action-labels.md) |
-| Name an object, write its case from data, or meet the word `edge` | [Object names, built-in strings and the edge prefix](references/object-names.md) |
+| Name an object, write its case from data, or meet the word `edge` | [Object names and built-in strings](references/object-names.md) |
 | Label a permission of a role, a team or a token | [Permission labels](references/permission-labels.md) |
 | Name a page, a nav item, a tab or an accordion, or check copy at a phone width | [Navigation names and narrow copy](references/navigation-copy.md) |
 

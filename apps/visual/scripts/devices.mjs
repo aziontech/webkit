@@ -37,6 +37,7 @@ const PAGES_PER_BROWSER = 60
 const STARTS = 8
 
 const CLOSED = /has been closed|invalid session|no such (window|frame)|crashed/i
+const LOST = /^timeout: *$|execution context was destroyed/i
 
 const DEVICES = {
   android: { driver: 'android' },
@@ -356,6 +357,11 @@ const inspect = () => {
 
 const openPanels = async () => {
   const wait = (ms) => new Promise((done) => setTimeout(done, ms))
+  if (navigator.clipboard)
+    navigator.clipboard.write = async (items) => {
+      for (const item of items)
+        for (const type of item.types) item.getType(type).catch(() => undefined)
+    }
   const PANELS =
     '[data-anchored-popover]:popover-open, body > :is([data-side], [role=dialog], [role=listbox], [role=menu])'
   const panels = () => [...document.querySelectorAll(PANELS)]
@@ -590,8 +596,8 @@ async function main() {
         ;({ note, findings } = await attempt(path, work))
       } catch (error) {
         const detail = String(error.message ?? error).split('\n')[0]
-        if (CLOSED.test(detail) && tries === 1) {
-          console.log(`The browser closed on ${name}; opening it again`)
+        if ((CLOSED.test(detail) || LOST.test(detail)) && tries === 1) {
+          console.log(`The browser was lost on ${name} (${detail}); opening it again`)
           await driver.reopen()
           continue
         }

@@ -1,4 +1,4 @@
-# Object names, built-in strings and the edge prefix
+# Object names and built-in strings
 
 Part of [Interface text](../SKILL.md), which holds the rules every string follows.
 

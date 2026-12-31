@@ -258,13 +258,13 @@
           "slug": "console-shell",
           "file": "references/console-shell.md",
           "title": "The console shell",
-          "summary": "Compose ConsoleLayout once in App.vue: the navigation data, search, the account, a language switch, collapse and compact."
+          "summary": "Compose ConsoleLayout once in App.vue: navigation, search, the account, language and collapse."
         },
         {
           "slug": "creation-shell",
           "file": "references/creation-shell.md",
           "title": "The focused creation shell",
-          "summary": "The bar of a create, import or deploy-a-template flow: its route outside the console layout, how to share it and the way out."
+          "summary": "The bar of a create, import or deploy flow: its own route, how to share it and the way out."
         },
         {
           "slug": "page-body",
@@ -353,7 +353,7 @@
         {
           "slug": "object-names",
           "file": "references/object-names.md",
-          "title": "Object names, built-in strings and the edge prefix",
+          "title": "Object names and built-in strings",
           "summary": "How a label built from data keeps its case, who owns the built-in strings, and where edge stays."
         },
         {
