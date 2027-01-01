@@ -4,7 +4,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { buildWhatsNew, WHATS_NEW_LINE, whatsNewPage, whatsNewPages } from '../../scripts/lib/whats-new.mjs'
+import {
+  buildWhatsNew,
+  WHATS_NEW_LINE,
+  whatsNewPage,
+  whatsNewPages
+} from '../../scripts/lib/whats-new.mjs'
 import { whatsNew } from '../../src/catalog/index.js'
 
 const item = (type, names) => ({ type, names, text: 'x', who: 'Every app.', todo: 'Nothing.' })

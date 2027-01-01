@@ -76,7 +76,8 @@ export function packagePages(llmsDir = LLMS) {
   )
 }
 
-const SITE_INLINED = /^(?:llms\.txt|(?:blocks\/.+|components\/[a-z0-9-]+(?:\/examples(?:-\d+)?)?)\.md)$/
+const SITE_INLINED =
+  /^(?:llms\.txt|(?:blocks\/.+|components\/[a-z0-9-]+(?:\/examples(?:-\d+)?)?)\.md)$/
 
 export function siteSizes(files) {
   const sizes = {}

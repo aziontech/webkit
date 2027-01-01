@@ -5,7 +5,7 @@ import { pageItems, releaseHistory } from '../../../../scripts/lib/release-note-
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
 
 export const WHATS_NEW_FILE = 'catalog/whats-new.json'
-export const WHATS_NEW_PAGE = 'releases.md'
+const WHATS_NEW_PAGE = 'releases.md'
 export const WHATS_NEW_LINE = `- [What is new in each version](${WHATS_NEW_PAGE}): what changed, who it affects and what to do. Read it before and after you update the package; MCP: \`list_releases\`.`
 
 export function buildWhatsNew(root = ROOT) {
@@ -35,7 +35,8 @@ export function whatsNewPages(root = ROOT, target = PAGE_TARGET) {
       const kind = heading.slice(4).trim()
       const path = `releases/${version}-${slug(kind)}.md`
       const notes = rest.join('\n').trim()
-      pages[path] = `# ${name}: ${kind}\n\n> Part of [what is new in each version](../${WHATS_NEW_PAGE}). ${when}\n\n${notes}\n`
+      pages[path] =
+        `# ${name}: ${kind}\n\n> Part of [what is new in each version](../${WHATS_NEW_PAGE}). ${when}\n\n${notes}\n`
       return `- [${kind}](${path}): ${notes.match(/^- /gm)?.length ?? 0} notes`
     })
     return [`## ${name}`, when, lead, links.join('\n')].filter(Boolean).join('\n\n')
@@ -53,8 +54,7 @@ export function whatsNewPage(root = ROOT) {
     ({ version, date, body }) =>
       `## ${version === 'next' ? 'Next version' : version}\n\n${date ? `Released on ${date}.` : 'Not released yet.'}\n\n${body}`
   )
-  return `${[
-    ...PAGE_HEAD,
-    ...(versions.length ? versions : ['No version has notes yet.'])
-  ].join('\n\n')}\n`
+  return `${[...PAGE_HEAD, ...(versions.length ? versions : ['No version has notes yet.'])].join(
+    '\n\n'
+  )}\n`
 }

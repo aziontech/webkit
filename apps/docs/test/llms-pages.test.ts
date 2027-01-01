@@ -23,12 +23,15 @@ const packageBuild = () => (shipped ??= Object.fromEntries(Object.entries(buildL
 
 test('the site serves block and component pages with their code inlined, the package names the files', () => {
   const pages = inlineLlmsPages()
-  assert.match(pages['blocks/view/view-table/code.md'] ?? '', /^## Code \(`Default`\)\n\n```vue\n/m)
   assert.match(
-    pages['blocks/view/view-table/code.md'] ?? '',
+    pages['blocks/view/view-ticket-inbox/code.md'] ?? '',
+    /^## Code \(`Default`\)\n\n```vue\n/m
+  )
+  assert.match(
+    pages['blocks/view/view-ticket-inbox/code.md'] ?? '',
     /^## `parts\/[a-z-]+\.vue`\n\n```vue\n/m
   )
-  assert.equal(pages['blocks/view/view-table.md'], undefined)
+  assert.equal(pages['blocks/view/view-ticket-inbox.md'], undefined)
   assert.match(pages['components/table.md'] ?? '', /\]\(table\/examples\.md\)/)
   assert.match(
     pages['components/table/examples.md'] ?? '',
@@ -39,23 +42,26 @@ test('the site serves block and component pages with their code inlined, the pac
     /^### Variants\n\n#### Default\n\nThe primary action[^\n]*\n\n```vue\n/m
   )
   assert.doesNotMatch(pages['components/button.md'] ?? '', /^File: `/m)
-  const shipped = read('../../../packages/ui/llms/blocks/view/view-table/code.md')
+  const shipped = read('../../../packages/ui/llms/blocks/view/view-ticket-inbox/code.md')
   assert.doesNotMatch(shipped, /^## Code \(/m)
-  assert.match(shipped, /^- `blocks\/view\/view-table\/view-table\.vue` \(`Default`\)$/m)
-  const main = read('../../../packages/ui/llms/blocks/view/view-table.md')
+  assert.match(
+    shipped,
+    /^- `blocks\/view\/view-ticket-inbox\/view-ticket-inbox\.vue` \(`Default`\)$/m
+  )
+  const main = read('../../../packages/ui/llms/blocks/view/view-ticket-inbox.md')
   assert.doesNotMatch(main, /^## Code \(/m)
-  const guidelines = read('../../../packages/ui/blocks/view/view-table/guidelines.md')
+  const guidelines = read('../../../packages/ui/blocks/view/view-ticket-inbox/guidelines.md')
   for (const [sample] of main.matchAll(/^```vue$[\s\S]*?^```$/gm))
     assert.ok(
       guidelines.includes(sample),
       'a code block on the page is not a sample of the guidelines'
     )
-  assert.match(main, /\]\(view-table\/code\.md\)/)
+  assert.match(main, /\]\(view-ticket-inbox\/code\.md\)/)
   assert.equal(siteMarkdown('/components/button.md'), pages['components/button.md'])
-  assert.equal(siteMarkdown('blocks/view/view-table.md'), main)
+  assert.equal(siteMarkdown('blocks/view/view-ticket-inbox.md'), main)
   assert.equal(
-    siteMarkdown('blocks/view/view-table/code.md'),
-    pages['blocks/view/view-table/code.md']
+    siteMarkdown('blocks/view/view-ticket-inbox/code.md'),
+    pages['blocks/view/view-ticket-inbox/code.md']
   )
 })
 
@@ -86,7 +92,7 @@ test('the site mirrors the package llms tree at its root, with no llms prefix', 
 test('the inlined pages the site builds from the shipped llms files match the library build byte for byte', () => {
   const pages = inlineLlmsPages()
   const reference = Object.entries(library()).filter(([file]) =>
-    /^(blocks\/.+\/code(?:-\d+)?|components\/[a-z0-9-]+(?:\/examples)?)\.md$/.test(file)
+    /^(blocks\/.+\/code(?:-\d+)?|components\/[a-z0-9-]+(?:\/examples(?:-\d+)?)?)\.md$/.test(file)
   )
   assert.equal(Object.keys(pages).length, reference.length)
   for (const [file, text] of reference) assert.equal(pages[file], text, file)

@@ -27,7 +27,7 @@ function fitting(items, room, max = Infinity) {
   return items.slice(0, count)
 }
 
-export function pageAnswer(result, key, { cursor, limit } = {}) {
+function pageAnswer(result, key, { cursor, limit } = {}) {
   const items = result?.[key]
   if (!Array.isArray(items)) return result
   const start = Math.max(0, numberFrom(cursor, 0))
@@ -55,7 +55,7 @@ function splitLine(line, room) {
   return out
 }
 
-export function textParts(text, room) {
+function textParts(text, room) {
   const parts = []
   let lines = []
   let used = 0
@@ -77,7 +77,7 @@ export function textParts(text, room) {
   return parts.length ? parts : ['']
 }
 
-export function partAnswer(head, key, text, part, next = head) {
+function partAnswer(head, key, text, part, next = head) {
   const whole = { ...head, [key]: text }
   const wanted = numberFrom(part, 1)
   if (answerSize(whole) <= ANSWER_LIMIT && wanted === 1) return whole

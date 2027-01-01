@@ -12,7 +12,8 @@ import {
   walk
 } from './paths.ts'
 
-const INLINE_PAGE = /^(blocks\/.+\/code(?:-\d+)?|components\/[a-z0-9-]+(?:\/examples(?:-\d+)?)?)\.md$/
+const INLINE_PAGE =
+  /^(blocks\/.+\/code(?:-\d+)?|components\/[a-z0-9-]+(?:\/examples(?:-\d+)?)?)\.md$/
 const CODE_PAGE = /\/code(?:-\d+)?\.md$/
 const EXAMPLES_LEAD = 'Each example ships in `@aziontech/ui`: open its file for the code.'
 const EXAMPLE_FILE = /^File: `(examples\/[^`]+)`$/
@@ -180,5 +181,6 @@ export function siteMarkdown(path: string): string | null {
   const file = join(LLMS, clean)
   if (!existsSync(file) || !statSync(file).isFile()) return null
   const text = readFileSync(file, 'utf8')
+  if (clean === 'releases.md') return text.replaceAll('](releases/', '](/releases/')
   return clean === 'llms.txt' ? siteLlmsTxt(text) : text
 }
