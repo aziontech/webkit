@@ -39,11 +39,12 @@
         "scripts/lib/*.d.mts",
         "src/lib/virtual/*.d.ts",
         "src/entry-server.ts",
-        "azion.config.cjs"
+        "azion.config.cjs",
+        "public/*.js"
       ]
     },
     "apps/demos": {
-      "entry": ["src/blocks/*.{vue,ts}"]
+      "entry": ["src/blocks/*.{vue,ts}", "public/*.js"]
     },
     "apps/visual": {
       "entry": ["scripts/*.mjs", "playwright.engines.config.ts"]
