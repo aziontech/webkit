@@ -14,6 +14,8 @@ const filesWith = (plan, status) =>
     .filter((file) => file.status === status)
     .map((f) => f.path)
 
+const reusedFiles = (plan) => plan.files.filter((file) => file.reused).map((file) => file.path)
+
 export function flowReport(id, plan, parsed, { written, sources }) {
   return {
     ok: plan.ok,
@@ -28,6 +30,7 @@ export function flowReport(id, plan, parsed, { written, sources }) {
           separateFlows: plan.separateFlows,
           unchanged: filesWith(plan, 'unchanged'),
           kept: filesWith(plan, 'kept'),
+          reused: reusedFiles(plan),
           blocks: Object.keys(plan.blocks),
           routes: plan.routes,
           router: plan.router.path,
@@ -127,6 +130,8 @@ export function printFlowAdded(id, plan, dryRun) {
   out(`\n${id} (${plan.title}): the pages, block copies and glue the demo runs\n\n`)
   const all = flowOutput(plan)
   for (const file of all) if (file.status !== 'unchanged') out(fileLine(file, dryRun))
+  const reused = reusedFiles(plan).length
+  if (reused) out(`reused ${reused} block file(s) the app has already, where they are\n`)
   const unchanged = all.filter((file) => file.status === 'unchanged').length
   if (unchanged) out(`unchanged ${unchanged} file(s) the app already has with the same content\n`)
   out(

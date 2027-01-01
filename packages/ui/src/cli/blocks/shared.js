@@ -1,8 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { basename, dirname, join, posix } from 'node:path'
 
 import { dependencyPiece, importedPaths } from './imports.js'
-import { checksum, read, readManifest, sortFiles } from './manifest.js'
+import { checksum, read, recordedCopies, sortFiles } from './manifest.js'
 import { importersOf } from './remove.js'
 import { targetPaths } from './targets.js'
 
@@ -41,12 +41,15 @@ function sharedName(projectDir, ui, source) {
   return { owner: owner.id, name: ownerName(projectDir, owner, source) }
 }
 
-function recordedCopies(projectDir) {
-  return Object.entries(readManifest(projectDir).blocks).flatMap(([id, entry]) =>
-    (entry.files || [])
-      .filter((file) => existsSync(join(projectDir, file.path)))
-      .map((file) => ({ ...file, id }))
+export function recordedHome(projectDir, block, fallback) {
+  const own = recordedCopies(projectDir).filter(
+    (copy) => copy.id === block.id && copy.source.startsWith(`${BLOCKS}/${block.id}/`)
   )
+  const primary = own.filter((copy) => copy.source === sourceOf(block, block.meta.primary.file))
+  const homes = primary.length
+    ? primary.map((copy) => copy.path)
+    : own.map((copy) => `${dirname(copy.path)}/${basename(fallback)}`)
+  return homes.includes(fallback) ? null : (homes[0] ?? null)
 }
 
 export function sharedCopies(projectDir, ui, block, paths, keepOwn) {
@@ -93,9 +96,11 @@ export function sharedStatus(projectDir, block, records, file, force) {
   const users = records.filter(
     (copy) => copy.path === file.path && copy.source === file.source && copy.id !== block.id
   )
-  if (!users.length) return { ...file, status: 'overwrite' }
-  const shared = { ...file, sharedWith: users.map((copy) => copy.id) }
   const local = checksum(readFileSync(join(projectDir, file.path), 'utf8'))
+  if (!users.length) {
+    return { ...file, status: local === file.checksum ? 'unchanged' : 'overwrite' }
+  }
+  const shared = { ...file, sharedWith: users.map((copy) => copy.id) }
   if (local === file.checksum) return { ...shared, status: 'unchanged' }
   if (force) return { ...shared, status: 'overwrite' }
   if (local === users[0].checksum) return { ...shared, status: 'update' }

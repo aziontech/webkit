@@ -128,7 +128,7 @@ export function localImports(content, fromFile, targets, toPath) {
     if (suffix === undefined) continue
     const target = targets[resolved + suffix]
     let next = posix.relative(posix.dirname(toPath), target)
-    if (!extname(spec)) next = next.slice(0, next.length - extname(next).length)
+    if (!spec.endsWith(extname(target))) next = next.slice(0, next.length - extname(next).length)
     if (!next.startsWith('.')) next = `./${next}`
     if (next !== spec) out[spec] = next
   }

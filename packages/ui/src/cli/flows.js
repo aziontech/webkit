@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { flowCopies } from './blocks/flow-copies.js'
 import {
   checksum,
   readManifest,
@@ -10,7 +11,7 @@ import {
   writeManifest
 } from './blocks/manifest.js'
 import { importersOf } from './blocks/remove.js'
-import { appName, appVersion, starterSource } from './create.js'
+import { starterSource } from './create.js'
 import { AREAS, flowRecords, readAreaRoutes, resolveFlow } from './demos.js'
 import {
   FLOW_ROUTES_INDEX,
@@ -40,13 +41,13 @@ export function readFlows(packageRoot = PACKAGE_ROOT) {
   return { routes: index.routes ?? [], flows: index.flows ?? [] }
 }
 
-function sourceManifestEntries(source, blockFiles, blocks) {
-  const wanted = new Set(blockFiles)
+function sourceManifestEntries(source, copies, blocks) {
+  const records = new Map(copies.map((file) => [file.from, file.record]))
   const manifest = readManifest(source)
   const entries = {}
   for (const [id, entry] of Object.entries(manifest.blocks)) {
     if (!blocks.includes(id)) continue
-    const files = (entry.files ?? []).filter((file) => wanted.has(file.path))
+    const files = (entry.files ?? []).map((file) => records.get(file.path)).filter(Boolean)
     if (files.length) entries[id] = { ...entry, files }
   }
   return entries
@@ -69,15 +70,6 @@ function fileStatus(projectDir, path, content, accepted, force) {
   if (current === null) return { path, content, status: 'new' }
   if (accepted.includes(current)) return { path, content: current, status: 'unchanged' }
   return { path, content, status: force ? 'overwrite' : 'kept' }
-}
-
-function flowFiles(projectDir, source, paths, force) {
-  const app = appName(projectDir)
-  return paths.map((path) => {
-    const shipped = readFileSync(join(source, path), 'utf8')
-    const content = appVersion(source, path, shipped, app)
-    return fileStatus(projectDir, path, content, [content, shipped], force)
-  })
 }
 
 function routeKey(record) {
@@ -241,9 +233,13 @@ export function planAddFlow(projectDir, id, opts = {}) {
   if (missing.length) {
     return { ok: false, id, reason: `The demo sources lack ${missing.join(', ')}.` }
   }
-  const files = flowFiles(projectDir, source, paths, opts.force)
-  const kept = new Set(files.filter((file) => file.status === 'kept').map((file) => file.path))
-  const blockFiles = resolved.blockFiles.filter((path) => !kept.has(path))
+  const files = flowCopies(projectDir, {
+    source,
+    packageRoot: opts.packageRoot ?? PACKAGE_ROOT,
+    paths,
+    blockFiles: resolved.blockFiles,
+    force: opts.force
+  })
   return {
     ok: true,
     id,
@@ -252,7 +248,7 @@ export function planAddFlow(projectDir, id, opts = {}) {
     files,
     binding: flowBinding(flow.name),
     ...planRoutes(projectDir, { source, flow, declared, flowNames, force: opts.force }),
-    blocks: sourceManifestEntries(source, blockFiles, resolved.blocks),
+    blocks: sourceManifestEntries(source, files, resolved.blocks),
     routes: flow.routes.map((path) => {
       const route = routes.find((entry) => entry.path === path)
       return { path, name: route?.name ?? null, files: route?.files ?? [] }

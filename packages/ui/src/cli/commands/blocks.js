@@ -47,6 +47,9 @@ function printAddFailure(plan) {
 }
 
 function addFileLine(file, verb) {
+  if (file.status === 'unchanged' && !file.sharedWith) {
+    return `unchanged ${file.path}  ← ${file.variant}\n`
+  }
   if (file.status === 'unchanged' || file.status === 'kept') {
     return `shared ${file.path}  ← already copied for ${file.sharedWith.join(', ')}\n`
   }

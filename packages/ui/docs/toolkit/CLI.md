@@ -69,7 +69,8 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   relative path (`../../<block>/parts/<part>.vue`); `add` follows that import and copies the part
   once for the whole app, so a shared part needs no flag (see the next point). `<views>` is
   the directory the router (`src/router/index.*`, `src/router.*`) imports its views from, else
-  `src/views`, else `src/pages`; `--dest <dir|file.vue>` overrides it. Every
+  `src/views`, else `src/pages`. When the app has the block already (a flow brought it, or an earlier
+  `add`), the block goes where it is; `--dest <dir|file.vue>` overrides both. Every
   `@aziontech/ui/*` import of the copy is checked against the installed package's `exports`
   (an import it does not export is an error, and nothing is written), and every other package it
   imports is checked as installed. `--with-guidelines` also writes the block guidelines, without
@@ -89,14 +90,19 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   with the package for each of them, and `check` reports a difference once. A shared copy you did
   not edit is updated when the installed version changed it, with a warning that names the other
   blocks; a copy you edited is kept, and `--force` replaces it.
+- **A block and a flow share one copy too.** `add <block-id>` after a flow that draws the block adds
+  only the files it lacks, in `src/blocks`. `add flow/<name>` after the block keeps the block files
+  where they are and points the pages at them: it prints `reused`, and `--json` lists them in
+  `reused`. A copy an earlier version wrote is updated in place, a copy you edited is kept, and
+  `--force` replaces it. An app that has two copies already keeps both.
 - **Copies from an earlier version**, which wrote a shared file once per block, keep working and keep
   passing `check --strict`. To move to one copy, run `add <block-id> --force` for each block: it
   points the block at the shared copy and deletes the old one. `--force` also replaces the edits in
   that block's files, so run `diff <block-id>` first. An old copy that you edited, or that another
   file of the app imports, is kept with a warning.
 - **`add flow/<name>`** installs a demo flow from `catalog/demos.json` (`flows`): the pages,
-  the block copies they import and their glue (`src/lib`), byte for byte what the demo at that
-  route runs, and the flow's entries in `azion-ui.blocks.json`. It copies only the flow's own pages
+  the block copies they import and their glue (`src/lib`), what the demo at that route runs byte for
+  byte (only the imports of a block file the app already has differ), and the flow's entries in `azion-ui.blocks.json`. It copies only the flow's own pages
   and what they import: a link to another flow's screen stays a link (it opens the console 404
   until you add that flow). A console page always brings the console shell and the demo store,
   with the block files they import (the workspace switcher, the agent history, the sample records).
@@ -129,7 +135,7 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
 - **Existing files are kept.** A file the app already has with the same content is reported as
   unchanged and not rewritten (the console shell and the store a second flow shares); a file that
   differs (you changed it) is kept and reported, and `--force` replaces it. `add flow` lists the
-  flows; `--dry-run` writes nothing; `--json` for tools (`written`, `unchanged`, `kept`,
+  flows; `--dry-run` writes nothing; `--json` for tools (`written`, `unchanged`, `kept`, `reused`,
   `routesFile`, `routesIndex`, `router`, `separateFlows`). The demo chrome (`demo-bar.vue`, `demo-index-page.vue`,
   `src/routes/demo.ts`) never ships in a flow. It also names the packages the pages import that the
   app's `package.json` lacks. While a demo copy

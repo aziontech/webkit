@@ -33,7 +33,8 @@ each one runs, and `npx @aziontech/ui add flow/<name>` installs exactly those fi
 (`add flow` lists them), with the flow's routes generated from `src/routes/*.ts` into the app's
 `src/router/flows/<name>.ts` (static `meta` only; a title or breadcrumb computed at run time falls
 back to the route's `indexTitle`), joined with every other flow of the app in
-`src/router/flows/index.ts`, the one file the app router imports. Glue imports the router as the default export of `src/router`, so
+`src/router/flows/index.ts`, the one file the app router imports. A block the app already has is
+reused where it is, and the pages import it from there. Glue imports the router as the default export of `src/router`, so
 the same copy runs in a create-vue app (`src/router/index.ts`). The demo bar's Flows menu is generated from the same list, so a new route
 shows up there once it is in a flow; `labels` names a route whose title is set at run time.
 The store is in memory, so a session can delete the seeded resource the resource and workload

@@ -132,7 +132,8 @@ Options (init):
 
 Options (add):
   --variant <name>  Also copy this variant (state) of the block, as <Name><Variant>.vue.
-  --dest <path>     Directory (or .vue file) for the copy; default: the router's views
+  --dest <path>     Directory (or .vue file) for the copy; default: where the app has
+                    the block already, else the router's views
                     directory, else src/views, else src/pages; in a Nuxt app
                     <srcDir>/views (pages/ is routed by file, so no route is printed).
   --with-guidelines Copy the block guidelines next to it as <Name>.guidelines.md.

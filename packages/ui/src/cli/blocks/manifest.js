@@ -33,6 +33,14 @@ export function writeManifest(projectDir, manifest) {
   )
 }
 
+export function recordedCopies(projectDir) {
+  return Object.entries(readManifest(projectDir).blocks).flatMap(([id, entry]) =>
+    (entry.files || [])
+      .filter((file) => existsSync(join(projectDir, file.path)))
+      .map((file) => ({ ...file, id }))
+  )
+}
+
 export function blocksAt(manifest, path) {
   return Object.keys(manifest.blocks).filter((id) =>
     (manifest.blocks[id].files || []).some((file) => file.path === path)

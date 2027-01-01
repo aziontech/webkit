@@ -20,7 +20,13 @@ import {
   writeManifest
 } from './manifest.js'
 import { resolveBlock } from './resolve.js'
-import { completeSharedRecords, sharedCopies, sharedStatus, supersededCopies } from './shared.js'
+import {
+  completeSharedRecords,
+  recordedHome,
+  sharedCopies,
+  sharedStatus,
+  supersededCopies
+} from './shared.js'
 import { suggestRoute, targetPaths } from './targets.js'
 
 function stripHeading(markdown) {
@@ -161,11 +167,21 @@ function addErrors(ui, imports, clashes, opts) {
   return errors
 }
 
+function blockPaths(projectDir, block, dest) {
+  const paths = targetPaths(projectDir, block, dest)
+  const home = dest ? null : recordedHome(projectDir, block, paths.primary)
+  if (!home) return paths
+  return {
+    ...targetPaths(projectDir, block, home),
+    viewsReason: `${dirname(home)}, where ${MANIFEST} records this block`
+  }
+}
+
 export function planAdd(projectDir, ui, catalog, id, opts = {}) {
   const block = resolveBlock(ui, catalog, id, { variant: opts.variant })
   if (!block.ok) return { ok: false, errors: [block.message], suggestions: block.suggestions }
 
-  const paths = targetPaths(projectDir, block, opts.dest)
+  const paths = blockPaths(projectDir, block, opts.dest)
   const keep = keepRules(projectDir, block, paths, opts)
   paths.extras = variantExtras(block, paths, keep.keepPrimary)
   const shared = sharedCopies(projectDir, ui, block, paths, keep.keepPrimary)
