@@ -101,7 +101,7 @@ export function partAnswer(head, key, text, part, next = head) {
 
 export const installedPath = (path) => `node_modules/@aziontech/ui/${path}`
 
-export function blockFileList(files) {
+function blockFileList(files) {
   return Object.entries(files ?? {}).map(([file, text]) => ({ file, characters: text.length }))
 }
 

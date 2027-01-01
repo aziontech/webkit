@@ -1,4 +1,4 @@
-import { ANSWER_LIMIT, answerSize, blockFileList, installedPath } from '../catalog/answers.js'
+import { ANSWER_LIMIT, answerSize, installedPath } from '../catalog/answers.js'
 import {
   getBlock,
   getComponent,
@@ -127,9 +127,7 @@ function blockView(catalog, { files, sfc, ...block }) {
     kind: 'block',
     ...(block.kind === 'fragment' ? { fragment: true } : {}),
     sfcPath: installedPath(file),
-    ...(files
-      ? { filesPath: installedPath(`blocks/${block.id}/`), files: blockFileList(files) }
-      : {})
+    ...(files ? { filesPath: installedPath(`blocks/${block.id}/`), files: Object.keys(files) } : {})
   }
   return answerSize({ ...view, sfc }) <= ANSWER_LIMIT ? { ...view, sfc } : view
 }
@@ -168,8 +166,7 @@ function formatBlockView(result) {
   out.push(`Variants: ${result.variants.map((v) => v.name).join(', ')}`)
   out.push(`Imports: ${result.imports.join(', ')}`)
   if (result.skills.length) out.push(`Skills: ${result.skills.join(', ')}`)
-  if (result.files?.length)
-    out.push(`Files in ${result.filesPath}: ${result.files.map(({ file }) => file).join(', ')}`)
+  if (result.files?.length) out.push(`Files in ${result.filesPath}: ${result.files.join(', ')}`)
   const variantFlag =
     result.variant !== result.variants[0]?.name ? ` --variant ${result.variant}` : ''
   out.push('', `Copy it: npx ${PACKAGE_NAME} add ${result.id}${variantFlag}`)

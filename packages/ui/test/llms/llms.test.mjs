@@ -276,6 +276,7 @@ test('llms-full.txt and llms-full-site.txt hold every page between them, split b
   const splitPage = (f) =>
     !f.includes('/') ||
     f === 'product-ui/demos.md' ||
+    f.startsWith('releases/') ||
     /^(?:components|foundations)\/[^/]+\/[^/]+\.md$/.test(f) ||
     /^blocks\/[^/]+\/[^/]+\/[^/]+\.md$/.test(f)
   for (const file of Object.keys(files).filter((f) => f.endsWith('.md') && !splitPage(f))) {
