@@ -69,8 +69,8 @@ describe('view blocks, styled layout', () => {
     await settle()
     const headers = view.getAllByRole('columnheader')
     const header = headers[headers.length - 1]!
-    const scroller = header.closest<HTMLElement>('[data-testid$="__scroll"]')
-    expect(header).toHaveTextContent('Remote address')
+    const scroller = header.closest<HTMLElement>('[data-testid$="__viewport"]')
+    expect(header).toBe(view.getByRole('columnheader', { name: /Remote address/ }))
     scroller?.scrollTo({ left: scroller.scrollWidth })
     await settle()
     const edge = (scroller ?? view.container).getBoundingClientRect().right
