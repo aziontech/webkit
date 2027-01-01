@@ -521,36 +521,36 @@ describe('ConfirmDialog', () => {
       })
     })
   })
-})
 
-describe('ConfirmDialog opened by a menu item', () => {
-  for (const key of ['', '{Enter}', ' '])
-    it(`opens by ${key.trim() || (key ? 'Space' : 'pointer')}, leaves no nameless button and returns focus to the menu button`, async () => {
-      render({
-        render: () =>
-          h(DropdownMenu, null, () => [
-            h(DropdownMenuTrigger, null, () => h('button', 'Actions for shop')),
-            h(
-              ConfirmDialog,
-              { title: 'Delete shop?' },
-              { trigger: () => h(DropdownMenuItem, { value: 'delete', label: 'Delete' }) }
-            )
-          ])
+  describe('opened by a menu item', () => {
+    for (const key of ['', '{Enter}', ' '])
+      it(`opens by ${key.trim() || (key ? 'Space' : 'pointer')}, leaves no nameless button and returns focus to the menu button`, async () => {
+        render({
+          render: () =>
+            h(DropdownMenu, null, () => [
+              h(DropdownMenuTrigger, null, () => h('button', 'Actions for shop')),
+              h(
+                ConfirmDialog,
+                { title: 'Delete shop?' },
+                { trigger: () => h(DropdownMenuItem, { value: 'delete', label: 'Delete' }) }
+              )
+            ])
+        })
+        await expectNoA11yViolations(document.body)
+        const button = screen.getByRole('button')
+        expect(button).toHaveAccessibleName('Actions for shop')
+        await userEvent.click(button)
+        const item = await screen.findByRole('menuitem', { name: 'Delete' })
+        expect(item).toHaveAttribute('aria-haspopup', 'dialog')
+        if (key) {
+          await vi.waitFor(() => expect(item).toHaveFocus())
+          await userEvent.keyboard(key)
+        } else await userEvent.click(item)
+        await screen.findByRole('alertdialog')
+        await userEvent.click(byTestId('confirm-dialog__cancel')!)
+        await vi.waitFor(() => expect(button).toHaveFocus())
       })
-      await expectNoA11yViolations(document.body)
-      const button = screen.getByRole('button')
-      expect(button).toHaveAccessibleName('Actions for shop')
-      await userEvent.click(button)
-      const item = await screen.findByRole('menuitem', { name: 'Delete' })
-      expect(item).toHaveAttribute('aria-haspopup', 'dialog')
-      if (key) {
-        await vi.waitFor(() => expect(item).toHaveFocus())
-        await userEvent.keyboard(key)
-      } else await userEvent.click(item)
-      await screen.findByRole('alertdialog')
-      await userEvent.click(byTestId('confirm-dialog__cancel')!)
-      await vi.waitFor(() => expect(button).toHaveFocus())
-    })
+  })
 })
 
 describeDialogPattern(Default, { role: 'alertdialog' })

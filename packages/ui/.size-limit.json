@@ -339,7 +339,7 @@
   {
     "name": "doc-page-header",
     "path": "src/components/docs/doc-page-header/doc-page-header.vue",
-    "limit": "46.2 KB",
+    "limit": "46.25 KB",
     "entryOnly": true
   },
   {
@@ -984,7 +984,7 @@
   {
     "name": "timeline-item",
     "path": "src/components/content/timeline/timeline-item/timeline-item.vue",
-    "limit": "24.05 KB",
+    "limit": "24.1 KB",
     "entryOnly": true
   },
   {
@@ -1075,7 +1075,7 @@
   {
     "name": "message-thread",
     "path": "src/components/content/message-thread/index.ts",
-    "limit": "40.1 KB",
+    "limit": "40.15 KB",
     "entryOnly": true
   },
   {
@@ -1418,7 +1418,7 @@
   {
     "name": "prompt-input-context-picker",
     "path": "src/components/ai/prompt-input/prompt-input-context-picker/prompt-input-context-picker.vue",
-    "limit": "25.8 KB",
+    "limit": "25.85 KB",
     "entryOnly": true
   },
   {
@@ -1628,7 +1628,7 @@
   {
     "name": "table-cell-link",
     "path": "src/components/data/table/table-cell-link/table-cell-link.vue",
-    "limit": "27.1 KB",
+    "limit": "27.15 KB",
     "entryOnly": true
   },
   {
@@ -1646,7 +1646,7 @@
   {
     "name": "table-cell-tags",
     "path": "src/components/data/table/table-cell-tags/table-cell-tags.vue",
-    "limit": "21.95 KB"
+    "limit": "22 KB"
   },
   {
     "name": "file-token-group",
@@ -1656,13 +1656,13 @@
   {
     "name": "filter-menu",
     "path": "src/components/data/filter-menu/index.ts",
-    "limit": "47 KB",
+    "limit": "47.05 KB",
     "entryOnly": true
   },
   {
     "name": "filter-menu-root",
     "path": "src/components/data/filter-menu/filter-menu.vue",
-    "limit": "40.2 KB",
+    "limit": "40.25 KB",
     "entryOnly": true
   },
   {
@@ -1711,7 +1711,7 @@
   {
     "name": "resource-actions",
     "path": "src/components/action/resource-actions/resource-actions.vue",
-    "limit": "26.4 KB",
+    "limit": "26.45 KB",
     "entryOnly": true
   },
   {
@@ -2534,7 +2534,7 @@
   {
     "name": "breadcrumb",
     "path": "src/components/navigation/breadcrumb/index.ts",
-    "limit": "37.4 KB",
+    "limit": "37.45 KB",
     "entryOnly": true
   },
   {
@@ -2735,7 +2735,7 @@
   {
     "name": "dialog",
     "path": "src/components/overlay/dialog/index.ts",
-    "limit": "26.55 KB"
+    "limit": "26.6 KB"
   },
   {
     "name": "dialog-root",
@@ -2890,7 +2890,7 @@
   {
     "name": "popover-trigger",
     "path": "src/components/overlay/popover/popover-trigger/popover-trigger.vue",
-    "limit": "2.75 KB"
+    "limit": "2.8 KB"
   },
   {
     "name": "popover-content",
