@@ -5,6 +5,6 @@
     mode =
       new URLSearchParams(location.search).get('theme') ||
       localStorage.getItem('azion-ui-color-mode')
-  } catch (e) {}
+  } catch {}
   root.setAttribute('data-theme', mode === 'light' || mode === 'dark' ? mode : 'system')
 })()

@@ -31,9 +31,9 @@ function inFolder(run: (dist: string, config: string) => void, values: string[])
 
 test('the site allows the inline scripts of every page and nothing else', () => {
   const [, scripts] = sitePolicies([HOME, MENU, HOME], [])
-  const pages = ['<script>theme()</script>', MENU].flatMap((page) => hashes(pagePolicy(page, [])))
+  const pages = [HOME, MENU].flatMap((page) => hashes(pagePolicy(page, [])))
   assert.deepEqual(hashes(scripts).sort(), pages.sort())
-  assert.match(scripts ?? '', /^script-src 'self' 'inline-speculation-rules' 'sha256-/)
+  assert.match(scripts ?? '', /^script-src 'self' 'sha256-/)
   assert.doesNotMatch(scripts ?? '', /unsafe-inline|unsafe-eval/)
 })
 

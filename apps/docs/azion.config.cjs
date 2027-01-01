@@ -417,7 +417,7 @@ module.exports = {
                 type: 'add_response_header',
                 attributes: {
                   value:
-                    "Content-Security-Policy: script-src 'self' 'inline-speculation-rules' 'sha256-HIbC0n58aG+I5dFRVGz/ElXCppYZi8LBX07h8lfl0Ds=' 'sha256-RdtEzNYV2UdDHZMTG2ZAb8EJASweceSuRwtAJ2VAjIo=' 'sha256-YE39XyVN0Yn7nOv/wRObcU00pS/uo1t/SxQAzeie4L0='"
+                    "Content-Security-Policy: script-src 'self' 'sha256-RdtEzNYV2UdDHZMTG2ZAb8EJASweceSuRwtAJ2VAjIo=' 'sha256-YE39XyVN0Yn7nOv/wRObcU00pS/uo1t/SxQAzeie4L0=' 'sha256-s2tJgR0LrAXmkwbLJZavuFI3lOMFxCmuhSQSD8fvx1E='"
                 }
               }
             ]
