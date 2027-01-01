@@ -203,10 +203,11 @@ capped at one per 768 MB. The first line of the build log says which it chose.
   `Referrer-Policy: strict-origin-when-cross-origin`, and on each HTML page a
   `Content-Security-Policy` of `frame-ancestors 'self'; object-src 'none'; base-uri 'self';
   script-src 'self'` plus the `sha256` hash of each inline script the page carries, and
-  `worker-src 'self' blob:` (`pagePolicy()` computes it from the page). Azion sends one policy for
-  the whole site, with the hashes of every page: `check:dist` compares it with the build, and
-  `node scripts/check-dist.mjs --write-policy` writes it in `azion.config.cjs` after an inline
-  script changed.
+  `worker-src 'self' blob:` (`pagePolicy()` computes it from the page). Azion takes 255
+  characters in a header, so it sends the policy of the whole site in two headers, which a browser
+  applies together: `check:dist` compares them with the build, and
+  `node scripts/check-dist.mjs --write-policy` writes them in `azion.config.cjs` after an inline
+  script changed. A script that can wait for a request is a file (`public/redirect.js`), not inline.
 - The site expects to live at the domain root. To serve it under a path, set Vite's `base` in
   `vite.config.ts`.
 - Serve it compressed (brotli or gzip) over HTTP/2, as every CDN does by default (Azion's Edge

@@ -158,11 +158,10 @@ test('the build writes a static forward for every old address', () => {
   const html = redirectPage('/brand/voice-and-tone')
   assert.match(html, /<meta http-equiv="refresh" content="0; url=\/brand\/voice-and-tone">/)
   assert.match(html, /<link rel="canonical" href="\/brand\/voice-and-tone">/)
-  assert.match(html, /<script data-to="\/brand\/voice-and-tone" data-by-hash="\{\}">/)
-  const scripts = ['/brand/voice-and-tone', '/releases'].map(
-    (to) => /<script[^>]*>(.*?)<\/script>/.exec(redirectPage(to, { '#a': to }))?.[1]
+  assert.match(
+    html,
+    /<script src="\/redirect\.js" data-to="\/brand\/voice-and-tone" data-by-hash="\{\}"><\/script>/
   )
-  assert.equal(scripts[0], scripts[1])
   assert.match(html, /<meta name="robots" content="noindex">/)
   assert.match(
     read('plugins/docs-plugin.ts'),

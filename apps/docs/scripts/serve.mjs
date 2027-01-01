@@ -26,6 +26,8 @@ export const SECURITY_HEADERS = {
 const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi
 const DATA_BLOCK = /\btype\s*=\s*["']?application\/(?:ld\+)?json/i
 
+const SPECULATION = /\btype\s*=\s*["']?speculationrules/i
+
 const WIDGET_SCRIPT = /<script>([\s\S]*?)<\$\{'\/'\}script>/g
 
 const scriptHash = (code) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`
@@ -53,8 +55,18 @@ function inlineHashes(html) {
   return hashes
 }
 
-export const sitePolicy = (pages, widgetHashes = WIDGET_HASHES) =>
-  policyOf([...new Set([...pages].flatMap(inlineHashes))].sort(), widgetHashes)
+export function sitePolicies(pages, widgetHashes = WIDGET_HASHES) {
+  const scripts = new Set()
+  for (const html of pages)
+    for (const [script, attributes] of html.matchAll(INLINE_SCRIPT))
+      if (SPECULATION.test(attributes)) scripts.add("'inline-speculation-rules'")
+      else for (const hash of inlineHashes(script)) scripts.add(hash)
+  for (const hash of widgetHashes) scripts.add(hash)
+  return [
+    `${SECURITY_HEADERS['Content-Security-Policy']}; worker-src 'self' blob:`,
+    `script-src 'self' ${[...scripts].sort().join(' ')}`.trim()
+  ]
+}
 
 export const pagePolicy = (html, widgetHashes = WIDGET_HASHES) =>
   policyOf(inlineHashes(html), widgetHashes)

@@ -5,34 +5,58 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 
 import { policyProblems } from '../scripts/check-dist.mjs'
-import { pagePolicy, sitePolicy } from '../scripts/serve.mjs'
+import { pagePolicy, sitePolicies } from '../scripts/serve.mjs'
 
-const HOME = '<script>theme()</script><script type="module" src="/docs.js"></script>'
-const MOVED = '<script>forward()</script><script type="application/ld+json">{}</script>'
-const hashes = (policy: string) => policy.match(/'sha256-[^']+'/g) ?? []
+const HOME =
+  '<script>theme()</script><script type="speculationrules">{}</script><script src="/docs.js"></script>'
+const MENU = '<script>reveal()</script><script type="application/ld+json">{}</script>'
+const hashes = (policy = '') => policy.match(/'sha256-[^']+'/g) ?? []
 
-test('the policy of the site allows the inline scripts of every page and nothing else', () => {
-  const site = sitePolicy([HOME, MOVED, HOME], [])
-  const pages = [HOME, MOVED].flatMap((page) => hashes(pagePolicy(page, [])))
-  assert.deepEqual(hashes(site).sort(), pages.sort())
-  assert.match(site, /script-src 'self' 'sha256-/)
-  assert.doesNotMatch(site, /unsafe-inline|unsafe-eval/)
-})
-
-test('a build whose inline scripts the site would block fails, and the command writes the policy', () => {
+function inFolder(run: (dist: string, config: string) => void, values: string[]) {
   const root = mkdtempSync(join(tmpdir(), 'docs-policy-'))
   try {
     const dist = join(root, 'dist')
     mkdirSync(dist)
-    writeFileSync(join(dist, 'index.html'), HOME)
     const config = join(root, 'azion.config.cjs')
-    const value = `Content-Security-Policy: ${sitePolicy([MOVED])}`
-    const rules = { response: [{ behaviors: [{ attributes: { value } }] }] }
+    const behaviors = values.map((value) => ({
+      attributes: { value: `Content-Security-Policy: ${value}` }
+    }))
+    const rules = { response: [{ behaviors }] }
     writeFileSync(config, `module.exports = ${JSON.stringify({ applications: [{ rules }] })}\n`)
-    assert.equal(policyProblems(dist, { config }).length, 1)
-    assert.deepEqual(policyProblems(dist, { config, write: true }), [])
-    assert.ok(readFileSync(config, 'utf8').includes(sitePolicy([HOME])))
+    run(dist, config)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+}
+
+test('the site allows the inline scripts of every page and nothing else', () => {
+  const [, scripts] = sitePolicies([HOME, MENU, HOME], [])
+  const pages = ['<script>theme()</script>', MENU].flatMap((page) => hashes(pagePolicy(page, [])))
+  assert.deepEqual(hashes(scripts).sort(), pages.sort())
+  assert.match(scripts ?? '', /^script-src 'self' 'inline-speculation-rules' 'sha256-/)
+  assert.doesNotMatch(scripts ?? '', /unsafe-inline|unsafe-eval/)
+})
+
+test('a build whose inline scripts the site would block fails, and the command writes the policy', () => {
+  inFolder(
+    (dist, config) => {
+      writeFileSync(join(dist, 'index.html'), HOME)
+      assert.equal(policyProblems(dist, { config }).length, 1)
+      assert.deepEqual(policyProblems(dist, { config, write: true }), [])
+      for (const policy of sitePolicies([HOME]))
+        assert.ok(readFileSync(config, 'utf8').includes(policy))
+    },
+    sitePolicies([MENU])
+  )
+})
+
+test('a policy longer than Azion takes in a header fails before the deploy', () => {
+  inFolder(
+    (dist, config) => {
+      const many = ['a', 'b', 'c', 'd'].map((code) => `<script>${code}</script>`)
+      writeFileSync(join(dist, 'index.html'), many.join(''))
+      assert.match(policyProblems(dist, { config }).join(), /255 characters/)
+    },
+    sitePolicies([HOME])
+  )
 })

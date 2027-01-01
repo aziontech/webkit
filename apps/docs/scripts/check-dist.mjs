@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 
 import { sizeProblem } from '../../../scripts/lib/build-budgets.mjs'
 import { FIRST_PAINT_SHEET, FULL_SHEET } from './lib/first-paint.mjs'
-import { sitePolicy } from './serve.mjs'
+import { sitePolicies } from './serve.mjs'
 import { catalogPointerProblems, markdownLinkProblems } from './lib/markdown-links.mjs'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -83,22 +83,29 @@ function distMetrics(dist) {
 
 const AZION_CONFIG = join(APP, 'azion.config.cjs')
 const POLICY = 'Content-Security-Policy: '
+const AZION_VALUE_LIMIT = 255
 
 export function policyProblems(dist, { config = AZION_CONFIG, write = false } = {}) {
   const pages = files(dist).filter((path) => path.endsWith('.html'))
-  const built = sitePolicy(pages.map((path) => readFileSync(path, 'utf8')))
+  const built = sitePolicies(pages.map((path) => readFileSync(path, 'utf8'))).map(
+    (policy) => POLICY + policy
+  )
+  const long = built.find((value) => value.length > AZION_VALUE_LIMIT)
+  if (long)
+    return [
+      `azion.config.cjs: Azion takes ${AZION_VALUE_LIMIT} characters in a header and the policy needs ` +
+        `${long.length}; move an inline script to a file`
+    ]
   const { applications } = createRequire(import.meta.url)(config)
   const sent = applications[0].rules.response
     .flatMap((rule) => rule.behaviors)
     .map((behavior) => behavior.attributes?.value ?? '')
-    .find((value) => value.startsWith(POLICY))
-    ?.slice(POLICY.length)
-  if (sent === built) return []
-  if (write && sent) {
-    writeFileSync(
-      config,
-      readFileSync(config, 'utf8').replace(sent, () => built)
-    )
+    .filter((value) => value.startsWith(POLICY))
+  if (sent.join() === built.join()) return []
+  if (write && sent.length === built.length) {
+    let text = readFileSync(config, 'utf8')
+    sent.forEach((value, index) => (text = text.replace(value, () => built[index])))
+    writeFileSync(config, text)
     console.log('wrote the policy of this build in azion.config.cjs')
     return []
   }
