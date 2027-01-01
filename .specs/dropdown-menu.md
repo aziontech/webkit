@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 7784f0b85d71849e63c54587bf7b0d543efba7dc0cea1064565011074e6e3eeb
+checksum: 3662e95a65babd0726019979ee1338cc54230d7d4e724ff4c31aa6d1ca47052b
 created: 2026-06-26
-last_updated: 2026-12-30
+last_updated: 2027-01-01
 ---
 
 # DropdownMenu — Component Spec
@@ -199,7 +199,7 @@ Part: [DropdownMenu: parts](dropdown-menu/parts.md), the panel, trigger, groups,
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type="checkbox"` / `type="switch"` / `type="radio"` options, which keep it open. Options inside a sub-menu emit on the same root event. |
+| `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type="checkbox"` / `type="switch"` / `type="radio"` options, which keep it open. Options inside a sub-menu emit on the same root event. A `click` listener on a `DropdownMenu.Item` runs after `select` on every activation, the keyboard and the shortcut included, and never on a disabled item. |
 | `retry` | `(event: MouseEvent)` | Fired by Try again in the failed state; load the actions again. |
 | `load-more` | `(event: MouseEvent)` | Fired by Load more while `moreRows` and not `loadingMore`; append the next actions to `items`. |
 

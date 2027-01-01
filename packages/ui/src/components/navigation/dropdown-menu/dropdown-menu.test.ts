@@ -1490,6 +1490,44 @@ describe('DropdownMenu', () => {
     })
   })
 
+  describe('a click listener on an item', () => {
+    const show = (item: Record<string, unknown>) => {
+      const calls: string[] = []
+      render({
+        render: () =>
+          h(DropdownMenu, { open: true, onSelect: () => calls.push('select') }, () => [
+            h(DropdownMenuTrigger, null, () => h('button', 'Actions')),
+            h(DropdownMenuItem, {
+              value: 'copy',
+              label: 'Copy',
+              onClick: () => calls.push('click'),
+              ...item
+            })
+          ])
+      })
+      return calls
+    }
+
+    it('runs after select for the pointer, the keyboard and the shortcut', async () => {
+      const calls = show({ command: 'mod+J' })
+      const item = await screen.findByRole('menuitem')
+      await fireEvent.click(item)
+      await fireEvent.keyDown(item, { key: 'Enter' })
+      await fireEvent.keyDown(item, { key: ' ' })
+      expect(calls).toEqual(['select', 'click', 'select', 'click', 'select', 'click'])
+      await fireEvent.keyDown(window, { key: 'j', ...PRIMARY })
+      expect(calls.slice(6)).toEqual(['select', 'click'])
+    })
+
+    it('never runs on a disabled item', async () => {
+      const calls = show({ disabled: true })
+      const item = await screen.findByRole('menuitem')
+      await fireEvent.click(item)
+      await fireEvent.keyDown(item, { key: 'Enter' })
+      expect(calls).toEqual([])
+    })
+  })
+
   describe('a trigger that is not a control', () => {
     it('names the avatar trigger by its aria-label and gives it a touch target', () => {
       render(CustomTriggers)

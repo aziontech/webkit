@@ -57,6 +57,9 @@ function isInert(nodes: VNodeArrayChildren): boolean {
   )
 }
 
+const isMenuItem = (vnode: VNode): boolean =>
+  nameOf(vnode) === 'DropdownMenuItem' && !vnode.props?.['href']
+
 const NON_TEXT_INPUTS = [
   'button',
   'submit',
@@ -139,6 +142,7 @@ export const TriggerHost = defineComponent({
     const hostEl = ref<globalThis.HTMLElement | null>(null)
     let control: globalThis.HTMLElement | null = null
     let ownsId = false
+    let ofMenu = false
 
     const hostAttrs = (): TriggerAria => ({
       ...props.aria,
@@ -156,6 +160,7 @@ export const TriggerHost = defineComponent({
       const host = hostEl.value
       if (!host) return
       const next = triggerControl(host)
+      if (next === host && ofMenu) return emit('control', null)
       if (control !== next) {
         if (control) release(control)
         ownsId = !!props.controlId && (!next.id || next.id === props.controlId)
@@ -187,6 +192,20 @@ export const TriggerHost = defineComponent({
 
     return () => {
       const nodes = flatten(slots['default']?.() ?? [])
+      ofMenu = props.asButton && nodes.some(isMenuItem)
+      if (ofMenu)
+        return h(
+          'span',
+          { ref: hostEl },
+          nodes.map((vnode) =>
+            isMenuItem(vnode)
+              ? cloneVNode(vnode, {
+                  'aria-haspopup': props.aria['aria-haspopup'],
+                  onClick: (event: globalThis.MouseEvent) => emit('click', event)
+                })
+              : vnode
+          )
+        )
       if (merge(nodes, () => ({ ...props.aria, id: props.controlId })))
         return h('span', { ref: hostEl }, nodes)
       if (!isInert(nodes)) return h('span', { ref: hostEl }, nodes)

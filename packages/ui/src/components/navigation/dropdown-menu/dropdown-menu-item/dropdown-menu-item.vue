@@ -100,6 +100,11 @@
   registry?.register(registryId)
   onBeforeUnmount(() => registry?.unregister(registryId))
 
+  const rootAttrs = computed(() => {
+    const { onClick: _onClick, ...rest } = attrs
+    return rest
+  })
+
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'dropdown-menu-item'
   )
@@ -151,6 +156,8 @@
   function activate(event: globalThis.MouseEvent | globalThis.KeyboardEvent) {
     if (props.disabled) return
     ctx.selectOption(props.value, event, !checkable.value)
+    for (const listener of [attrs['onClick']].flat())
+      if (typeof listener === 'function') listener(event)
   }
 
   function onClick(event: globalThis.MouseEvent) {
@@ -227,7 +234,7 @@
     <component
       :is="isLink ? 'a' : 'div'"
       :id="itemId"
-      v-bind="attrs"
+      v-bind="rootAttrs"
       :href="isLink ? (linkHref ?? undefined) : undefined"
       :target="isLink && target === '_blank' ? '_blank' : undefined"
       :rel="newTab ? 'noopener noreferrer' : undefined"

@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render, within } from '@testing-library/vue'
+import { fireEvent, render, screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/confirm-dialog/default.vue'
 import RunAgain from '../../../../examples/confirm-dialog/run-again.vue'
@@ -10,6 +10,10 @@ import TypedConfirmation from '../../../../examples/confirm-dialog/typed-confirm
 import WaitForServer from '../../../../examples/confirm-dialog/wait-for-server.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeDialogPattern } from '../../../test/patterns'
+import DropdownMenu, {
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '../../navigation/dropdown-menu/index'
 import ConfirmDialog from './confirm-dialog.vue'
 
 const settle = async () => {
@@ -517,6 +521,36 @@ describe('ConfirmDialog', () => {
       })
     })
   })
+})
+
+describe('ConfirmDialog opened by a menu item', () => {
+  for (const key of ['', '{Enter}', ' '])
+    it(`opens by ${key.trim() || (key ? 'Space' : 'pointer')}, leaves no nameless button and returns focus to the menu button`, async () => {
+      render({
+        render: () =>
+          h(DropdownMenu, null, () => [
+            h(DropdownMenuTrigger, null, () => h('button', 'Actions for shop')),
+            h(
+              ConfirmDialog,
+              { title: 'Delete shop?' },
+              { trigger: () => h(DropdownMenuItem, { value: 'delete', label: 'Delete' }) }
+            )
+          ])
+      })
+      await expectNoA11yViolations(document.body)
+      const button = screen.getByRole('button')
+      expect(button).toHaveAccessibleName('Actions for shop')
+      await userEvent.click(button)
+      const item = await screen.findByRole('menuitem', { name: 'Delete' })
+      expect(item).toHaveAttribute('aria-haspopup', 'dialog')
+      if (key) {
+        await vi.waitFor(() => expect(item).toHaveFocus())
+        await userEvent.keyboard(key)
+      } else await userEvent.click(item)
+      await screen.findByRole('alertdialog')
+      await userEvent.click(byTestId('confirm-dialog__cancel')!)
+      await vi.waitFor(() => expect(button).toHaveFocus())
+    })
 })
 
 describeDialogPattern(Default, { role: 'alertdialog' })
