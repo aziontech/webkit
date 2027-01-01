@@ -107,7 +107,7 @@
   const rowEl = ref<globalThis.HTMLElement | null>(null)
   const separatorEl = ref<globalThis.HTMLElement | null>(null)
   const setSeparatorEl = (el: unknown) => {
-    separatorEl.value = el instanceof globalThis.HTMLElement ? el : null
+    if (el instanceof globalThis.HTMLElement) separatorEl.value = el
   }
   const dir = useDirection(rootEl)
 
