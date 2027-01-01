@@ -1,6 +1,10 @@
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 
+import { listComponents, loadCatalogFrom } from '../../src/catalog/index.js'
+import { formatView, runView } from '../../src/cli/query.js'
 import { cleanup, cli, cliJson, makeProject } from './lib/cli-project.mjs'
 
 test('search returns blocks, components and examples', () => {
@@ -50,4 +54,26 @@ test('view shows a component API with an example, and a block with guidelines an
   } finally {
     cleanup(dir)
   }
+})
+
+test('view never prints more than an agent shows whole, and names the file it leaves out', () => {
+  const catalog = loadCatalogFrom(fileURLToPath(new URL('../../catalog.json', import.meta.url)))
+  const ids = [
+    ...Object.keys(catalog.blocks),
+    ...listComponents(catalog).components.map((c) => c.name)
+  ]
+  for (const id of ids) {
+    const view = runView(catalog, id)
+    assert.ok(JSON.stringify(view).length <= 48_000, `${id} --json: ${JSON.stringify(view).length}`)
+    assert.ok(formatView(view).length <= 48_000, `${id}: ${formatView(view).length}`)
+    if (view.kind === 'block' && !view.sfc)
+      assert.ok(
+        existsSync(new URL(`../../${view.sfcPath.split('@aziontech/ui/')[1]}`, import.meta.url))
+      )
+  }
+  assert.ok(!runView(catalog, 'edit/edit-resource').sfc)
+  assert.match(
+    formatView(runView(catalog, 'edit/edit-resource')),
+    /read node_modules\/@aziontech\/ui\/blocks/
+  )
 })

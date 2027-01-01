@@ -49,7 +49,7 @@ alone, such as `StatTile`, `StatTileGroup`, `Chart` and its marks, `BarList`, `D
 
 | Who reads it | Where |
 | --- | --- |
-| A model, through MCP | the tool `get_generative_catalog` (components, schemas, how to write a tree, an example) |
+| A model, through MCP | the tool `get_generative_catalog`: first the index (when to use each component, how to write a tree, an example), then the props schema of the ones you name in `components` |
 | An app, at run time | `loadGenerativeCatalog()` from `@aziontech/ui/utils/generative` |
 | A server or a build step | the file `@aziontech/ui/catalog/generative.json` |
 

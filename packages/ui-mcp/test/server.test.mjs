@@ -279,9 +279,30 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
   assert.equal(generative.ok, true)
   assert.equal(generative.version, 1)
   assert.equal(generative.components.Button.actionable, true)
-  assert.equal(generative.components.StatTile.props.additionalProperties, false)
+  assert.equal(generative.components.StatTile.props, undefined)
   assert.ok(generative.howTo.length > 0)
-  assert.ok(Buffer.byteLength(JSON.stringify(generative)) < 60_000)
+  const text = async (name, args) =>
+    (await server.request('tools/call', { name, arguments: args })).result.content[0].text
+  const props = JSON.parse(await text('get_generative_catalog', { components: ['StatTile'] }))
+  assert.equal(props.components.StatTile.props.additionalProperties, false)
+
+  for (const [name, args] of [
+    ['get_block', { id: 'edit/edit-resource' }],
+    ['get_block', { id: 'edit/edit-resource', sections: ['sfc'] }],
+    ['get_block', { id: 'ai/ai-chat', file: 'sample.ts' }],
+    ['get_component', { name: 'data-table' }],
+    ['get_component', { name: 'flow-diagram' }],
+    ['list_components', { limit: 300 }],
+    ['list_assets', { kind: 'icons' }],
+    ['list_assets', { kind: 'productVisuals' }],
+    ['search_blocks', { query: '' }],
+    ['search_demos', { query: '' }],
+    ['list_releases', {}]
+  ]) {
+    const answer = await text(name, args)
+    assert.ok(answer.length <= 40_500, `${name} ${JSON.stringify(args)}: ${answer.length}`)
+    assert.equal(JSON.parse(answer).ok, true, `${name} ${JSON.stringify(args)}`)
+  }
 
   const check = async (args) =>
     JSON.parse(

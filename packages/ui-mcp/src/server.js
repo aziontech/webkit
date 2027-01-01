@@ -4,25 +4,29 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
 import {
+  assetsAnswer,
+  blockAnswer,
+  blocksAnswer,
+  boundedAnswer,
   checkGenerativeTree,
+  componentAnswer,
+  componentsAnswer,
+  demosAnswer,
+  ERROR_LIMIT,
+  generativeAnswer,
   getBestPractices,
-  getBlock,
-  getComponent,
-  getGenerativeCatalog,
   getImport,
   getUsageExample,
+  issuesAnswer,
   LAYOUT_CLASS_FAMILIES,
-  listAssets,
   listCategories,
-  listComponents,
   listTokens,
   loadCatalog,
-  searchBlocks,
+  pageCheckAnswer,
+  releasesAnswer,
   searchComponents,
-  searchDemos,
   suggestComponent,
-  validateUsage,
-  whatsNew
+  validateUsage
 } from '@aziontech/ui/catalog-queries'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
@@ -108,7 +112,7 @@ function countNodes(tree) {
 }
 
 function json(result) {
-  return { content: [{ type: 'text', text: JSON.stringify(result) }] }
+  return { content: [{ type: 'text', text: JSON.stringify(boundedAnswer(result)) }] }
 }
 
 async function main() {
@@ -152,7 +156,7 @@ async function main() {
         'surface, structure, import, tree-shakeable import, PascalCase binding). Optionally filter ' +
         'by category or by surface: "app" (console and apps), "site" (the azion.com site: ' +
         'sections, bands, brand assets) or "docs" (the documentation site). Returns ' +
-        `${LIST_LIMIT} cards per page; pass the answer's \`nextCursor\` as \`cursor\` for the next page. ` +
+        `${LIST_LIMIT} cards per page, fewer when they are long; pass the answer's \`nextCursor\` as \`cursor\` for the next page. ` +
         'A card with stability: "preview" may change its API in a minor release before GA.',
       inputSchema: {
         category: z
@@ -177,7 +181,7 @@ async function main() {
       }
     },
     async ({ category, surface, cursor, limit }) =>
-      json(listComponents(catalog, { category, surface, cursor, limit: limit ?? LIST_LIMIT }))
+      json(componentsAnswer(catalog, { category, surface, cursor, limit: limit ?? LIST_LIMIT }))
   )
 
   tool(
@@ -228,7 +232,8 @@ async function main() {
         'functions, firewall, metrics, events, storage, dns, ai, platform), scenes (the assets/*-scene components), Diagram names, backdrops (Texture, ' +
         'NetworkMap, globe), brand marks (Marquee marks, QuoteTabs / ClientQuotesSection mark) and icon classes with ' +
         'keywords. Without a kind, returns each kind with its count and the components that use it; ' +
-        'with a kind, every valid name (filtered by query over name, label and keywords).',
+        'with a kind, its valid names (filtered by query over name, label and keywords), a page at a time: ' +
+        'for icons, pass a query.',
       inputSchema: {
         kind: z
           .string()
@@ -239,10 +244,14 @@ async function main() {
         query: z
           .string()
           .optional()
-          .describe('Words to filter by name, label or keyword (e.g. "ddos", "delete", "react").')
+          .describe('Words to filter by name, label or keyword (e.g. "ddos", "delete", "react").'),
+        cursor: z
+          .string()
+          .optional()
+          .describe('The `nextCursor` of the previous answer. Omit for the first page.')
       }
     },
-    async ({ kind, query }) => json(listAssets(catalog, { kind, query }))
+    async ({ kind, query, cursor }) => json(assetsAnswer(catalog, { kind, query, cursor }))
   )
 
   tool(
@@ -252,7 +261,8 @@ async function main() {
       description:
         'Full API for one component: purpose, when to use / when not to use, props, events, ' +
         'slots, sub-components, structure, compound-root info, runnable examples taken from its ' +
-        'examples and the classes allowed on its tag. A deprecated part carries deprecated: true, its note ' +
+        'examples and the classes allowed on its tag. When the examples are long, some are listed without ' +
+        'their code: get_usage_example returns one. A deprecated part carries deprecated: true, its note ' +
         'and replacedBy; use the replacement. A preview part carries stability: "preview" and a ' +
         'stabilityNote: its API may change in a minor release before GA, so tell the user. ' +
         'Also returns the docs page: `url` (HTML), `mdUrl` and `jsonUrl` on the live site, and ' +
@@ -263,7 +273,7 @@ async function main() {
         name: z.string().describe('Component name (kebab-case), e.g. "button" or "table".')
       }
     },
-    async ({ name }) => json(withComponentPage(getComponent(catalog, name)))
+    async ({ name }) => json(withComponentPage(componentAnswer(catalog, name)))
   )
 
   tool(
@@ -348,7 +358,7 @@ async function main() {
         '"WAF"). Blocks are whole screens built from Azion UI components: start every screen ' +
         'from one. Returns ranked ids with a one-line summary, the first intents, the Azion ' +
         '`products` it draws, the `variant` a product query points to, components, skills, steps ' +
-        'and `guidelinesSummary` (the job the screen serves); get_block has the detail. An empty query lists every block. A block with ' +
+        'and `guidelinesSummary` (the job the screen serves); get_block has the detail. An empty query lists every block, a page at a time. A block with ' +
         'stability: "preview" may still change in a minor release before GA.',
       inputSchema: {
         query: z
@@ -365,11 +375,15 @@ async function main() {
           .optional()
           .describe(
             'Fragments are cards dropped into a page, not screens. They are left out when the query asks for a page or screen; pass true to include them, false to never include them.'
-          )
+          ),
+        cursor: z
+          .string()
+          .optional()
+          .describe('The `nextCursor` of the previous answer. Omit for the first page.')
       }
     },
-    async ({ query, surface, fragments }) =>
-      json(searchBlocks(catalog, query, { surface, fragments }))
+    async ({ query, surface, fragments, cursor }) =>
+      json(blocksAnswer(catalog, query, { surface, fragments, cursor }))
   )
 
   tool(
@@ -382,7 +396,9 @@ async function main() {
         "the same screen and its `guidelines` (when to use, building blocks, do and don't, copy, " +
         'accessibility). Read the guidelines, copy the SFC and change only the content. Pass ' +
         '`sections: ["guidelines"]` to read the guidelines first and fetch the SFC with ' +
-        '`sections: ["sfc"]` after. A pre-v6 id (e.g. ' +
+        '`sections: ["sfc"]` after; a block too long for one answer does it by itself and names what it ' +
+        'left in `omitted`. `files` lists the other files of the block by name: `add` copies them, and ' +
+        '`file` returns one. A pre-v6 id (e.g. ' +
         '"platform/lists/table-view") resolves to its new block and carries a `note`. Also returns ' +
         '`url` and `mdUrl`, the block page on the live site, and `llmsPath`, the same page installed with the package.',
       inputSchema: {
@@ -396,11 +412,21 @@ async function main() {
         sections: z
           .array(z.enum(['sfc', 'guidelines']))
           .optional()
-          .describe('Return only these heavy parts. Omit for both.')
+          .describe('Return only these heavy parts. Omit for both.'),
+        file: z
+          .string()
+          .optional()
+          .describe('Return only this file of the block, a name from `files`, e.g. "sample.ts".'),
+        part: z
+          .number()
+          .int()
+          .min(1)
+          .optional()
+          .describe('The next part of a long text, when the answer says it has `parts`.')
       }
     },
-    async ({ id, variant, sections }) =>
-      json(withBlockPage(getBlock(catalog, id, { variant, sections })))
+    async ({ id, variant, sections, file, part }) =>
+      json(withBlockPage(blockAnswer(catalog, id, { variant, sections, file, part })))
   )
 
   tool(
@@ -414,17 +440,21 @@ async function main() {
         'its page sources (`files`), the tests that cover it (agent task, visual suites, by `id`) and the ' +
         '`starter` command (`npx @aziontech/ui create <name> --template app|site|docs`) that ' +
         'creates an app from the same pages. `flow`, `guide` and `add` name the demo flow of the page, ' +
-        'its guide and the command that copies every page of it. An empty query lists every route. Ranked by the ' +
+        'its guide and the command that copies every page of it. An empty query lists every route, a page at a time. Ranked by the ' +
         'block intents of search_blocks plus the route title and path.',
       inputSchema: {
         query: z.string().describe('The page or flow you need, in plain words (en, pt-BR or es).'),
         area: z
           .enum(['app', 'site', 'docs'])
           .optional()
-          .describe('Restrict to one demo area: "app" (console), "site" or "docs".')
+          .describe('Restrict to one demo area: "app" (console), "site" or "docs".'),
+        cursor: z
+          .string()
+          .optional()
+          .describe('The `nextCursor` of the previous answer. Omit for the first page.')
       }
     },
-    async ({ query, area }) => json(searchDemos(catalog, query, { area }))
+    async ({ query, area, cursor }) => json(demosAnswer(catalog, query, { area, cursor }))
   )
 
   tool(
@@ -445,10 +475,14 @@ async function main() {
         since: z
           .string()
           .optional()
-          .describe('Only versions newer than this one, e.g. the version the app has: "6.0.0".')
+          .describe('Only versions newer than this one, e.g. the version the app has: "6.0.0".'),
+        cursor: z
+          .string()
+          .optional()
+          .describe('The `nextCursor` of the previous answer. Omit for the first page.')
       }
     },
-    async ({ name, since }) => json(whatsNew(catalog, { name, since }))
+    async ({ name, since, cursor }) => json(releasesAnswer(catalog, { name, since, cursor }))
   )
 
   tool(
@@ -508,13 +542,19 @@ async function main() {
     {
       title: 'Get the generative UI catalog',
       description:
-        'The components a model may draw at run time in a chat (the chat channel): for each, ' +
-        'one sentence on when to use it, its props as JSON Schema (no other keys), what it takes ' +
-        'as children and whether it takes an action. Also returns how to write a tree and one ' +
-        'example. Read it before you write a generated view; answer with a tree, never HTML.',
-      inputSchema: {}
+        'The components a model may draw at run time in a chat (the chat channel). Without arguments, ' +
+        'the index: for each, one sentence on when to use it, what it takes as children and whether ' +
+        'it takes an action, plus how to write a tree and one example. With `components`, the props ' +
+        'of those as JSON Schema (no other keys). Read both before you write a generated view; ' +
+        'answer with a tree, never HTML.',
+      inputSchema: {
+        components: z
+          .array(z.string())
+          .optional()
+          .describe('The components you will use, e.g. ["StatTile", "Chart"]: returns their props.')
+      }
     },
-    async () => json(getGenerativeCatalog(catalog))
+    async ({ components }) => json(generativeAnswer(catalog, { components }))
   )
 
   tool(
@@ -538,7 +578,7 @@ async function main() {
           )
       }
     },
-    async ({ tree, partial }) => json(checkGenerativeTree(catalog, tree, { partial }))
+    async ({ tree, partial }) => json(issuesAnswer(checkGenerativeTree(catalog, tree, { partial })))
   )
 
   server.registerResource(
@@ -587,7 +627,7 @@ async function main() {
     },
     async ({ tree, title }) => {
       const check = checkGenerativeTree(catalog, tree)
-      if (!check.ok) return { ...json(check), isError: true }
+      if (!check.ok) return { ...json(issuesAnswer(check, ERROR_LIMIT)), isError: true }
       const named = title ? ` "${title}"` : ''
       return {
         content: [
@@ -637,19 +677,26 @@ async function main() {
           .optional()
           .describe(
             'Fail a step whose role and name match several visible elements instead of using the first.'
+          ),
+        part: z
+          .number()
+          .int()
+          .min(1)
+          .optional()
+          .describe(
+            'The next part of a long accessibility tree, when the answer says it has `parts`.'
           )
       }
     },
-    async ({ url, steps, width, strict }) => {
+    async ({ url, steps, width, strict, part }) => {
       const { operatePage } = await import('@aziontech/ui/page-check')
       const w = width ?? 1280
-      return json(
-        await operatePage(process.cwd(), url, steps ?? [], {
-          width: w,
-          height: w < 600 ? 844 : 900,
-          strict: strict ?? false
-        })
-      )
+      const result = await operatePage(process.cwd(), url, steps ?? [], {
+        width: w,
+        height: w < 600 ? 844 : 900,
+        strict: strict ?? false
+      })
+      return json(pageCheckAnswer(result, { part }))
     }
   )
 

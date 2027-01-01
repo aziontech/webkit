@@ -1470,7 +1470,6 @@ component pages): twelve sources were tightened to fit, each checked against the
 | 7 | A legal reading of the accessibility statement, which is live with `accessibility@azion.com` and 10 business days (A11-WCAG-2) | Rafael Umann |
 | 8 | `PageTabs` takes an `eventsHref`, so five pages stop writing View in Events by hand (A12-EVENTS-1) | An agent |
 | 9 | Make the Governance Gate required on the `ai` branch once pillow has a fixed version; until then it is red for every pull request | Rafael Umann |
-| 10 | Split the agent page of the releases (`llms/releases.md`) per version: it is at 19,828 of its 20,000 characters, so the next notes do not fit | An agent |
 
 ## How to keep it current
 

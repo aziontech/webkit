@@ -1,3 +1,4 @@
+import { ANSWER_LIMIT, answerSize, blockFileList, installedPath } from '../catalog/answers.js'
 import {
   getBlock,
   getComponent,
@@ -106,13 +107,31 @@ function componentView(component, example) {
     }
   }
   const { examples: _all, ...rest } = component
-  return {
+  const view = {
     ok: true,
     kind: 'component',
     ...rest,
     examples: examples.map((e) => ({ name: e.name, summary: e.summary || '' })),
     example: chosen ? { name: chosen.name, sfc: chosen.sfc } : null
   }
+  return answerSize(view) <= ANSWER_LIMIT
+    ? view
+    : { ...view, examples: examples.map((e) => ({ name: e.name })) }
+}
+
+function blockView(catalog, { files, sfc, ...block }) {
+  const { source, variants = [] } = catalog.block(block.id)
+  const file = variants.find((v) => v.name === block.variant)?.file ?? source
+  const view = {
+    ...block,
+    kind: 'block',
+    ...(block.kind === 'fragment' ? { fragment: true } : {}),
+    sfcPath: installedPath(file),
+    ...(files
+      ? { filesPath: installedPath(`blocks/${block.id}/`), files: blockFileList(files) }
+      : {})
+  }
+  return answerSize({ ...view, sfc }) <= ANSWER_LIMIT ? { ...view, sfc } : view
 }
 
 function notFound(key, component, block) {
@@ -138,7 +157,7 @@ export function runView(catalog, id, { variant, example } = {}) {
   const component = looksLikeBlock ? null : getComponent(catalog, key)
   if (component?.found) return componentView(component, example)
   const block = getBlock(catalog, key, variant ? { variant } : {})
-  if (block.found) return { kind: 'block', ...block }
+  if (block.found) return blockView(catalog, block)
   return notFound(key, component, block)
 }
 
@@ -149,11 +168,18 @@ function formatBlockView(result) {
   out.push(`Variants: ${result.variants.map((v) => v.name).join(', ')}`)
   out.push(`Imports: ${result.imports.join(', ')}`)
   if (result.skills.length) out.push(`Skills: ${result.skills.join(', ')}`)
+  if (result.files?.length)
+    out.push(`Files in ${result.filesPath}: ${result.files.map(({ file }) => file).join(', ')}`)
   const variantFlag =
     result.variant !== result.variants[0]?.name ? ` --variant ${result.variant}` : ''
   out.push('', `Copy it: npx ${PACKAGE_NAME} add ${result.id}${variantFlag}`)
   if (result.guidelines) out.push('', '--- guidelines ---', result.guidelines.trim())
-  out.push('', `--- ${result.variant}.vue ---`, result.sfc.trimEnd(), '')
+  out.push(
+    '',
+    `--- ${result.variant}.vue ---`,
+    (result.sfc ?? `Too long to print with the guidelines: read ${result.sfcPath}`).trimEnd(),
+    ''
+  )
   return out.join('\n')
 }
 

@@ -5,6 +5,22 @@ export {
   validateGenerativeTree,
   validateGenerativeValue
 } from '../utils/lib/generative-validate.js'
+export {
+  ANSWER_LIMIT,
+  answerSize,
+  assetsAnswer,
+  blockAnswer,
+  blocksAnswer,
+  boundedAnswer,
+  componentAnswer,
+  componentsAnswer,
+  demosAnswer,
+  ERROR_LIMIT,
+  generativeAnswer,
+  issuesAnswer,
+  pageCheckAnswer,
+  releasesAnswer
+} from './answers.js'
 export { loadCatalog, loadCatalogFrom } from './catalog.js'
 export {
   getBestPractices,

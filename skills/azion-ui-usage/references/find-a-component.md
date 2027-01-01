@@ -9,12 +9,15 @@ The server exposes tools grounded in the exact Azion UI version this project ins
 
 - `search_demos`: **`query`** (the page or flow in plain words), `area` (`app`, `site` or `docs`): the demo pages with the blocks they use. Start every screen here, then `add flow/<name>`.
 - `search_blocks`: **`query`** (the screen in plain words), `surface`, `fragments` (boolean). The next stop when no flow does the screen.
-- `get_block`: **`id`**, `variant`, `sections` (`["guidelines"]` or `["sfc"]`).
+- `get_block`: **`id`**, `variant`, `sections` (`["guidelines"]` or `["sfc"]`), `file` (one of its `files`), `part`.
+- `get_generative_catalog`: `components` (names; returns their props).
 - `suggest_component`: **`need`** (what you are building, e.g. `"a ranked top list"`), `surface`; the block, section or component that fits, with alternatives.
 - `search_components`: **`query`**, `surface`.
 - `get_component`, `get_import`, `get_usage_example`, `get_best_practices`: **`name`** (kebab-case, e.g. `"bar-list"`).
-- `list_components`: `category`, `surface`, `cursor`, `limit`; `list_categories`: none; `list_tokens`: `category` (a group such as `bg`, or one token name such as `--bg-surface`; each semantic token comes with its light and dark value and its purpose); `list_assets`: `kind`, `query`.
+- `list_components`: `category`, `surface`, `cursor`, `limit`; `list_categories`: none; `list_tokens`: `category` (a group such as `bg`, or one token name such as `--bg-surface`; each semantic token comes with its light and dark value and its purpose); `list_assets`: `kind`, `query`, `cursor`.
 - `validate_usage`: `import`, `classes`, `component`: confirm a subpath is real and a class string is allowed.
+
+No answer is longer than 40,000 characters. Read what it says it left out before you build: call again with `nextCursor` as `cursor`, with the next `part`, or with the `sections` in `omitted`.
 
 ## Without the MCP server
 

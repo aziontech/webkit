@@ -115,8 +115,8 @@ test('every skill the site llms.txt links is a file the site serves under /skill
 test('every page the site serves fits its target once the code is inlined, with a contents list over 20k', () => {
   for (const [file, text] of Object.entries(library())) {
     if (!/^(?:blocks|components)\/.+\.md$/.test(file)) continue
-    const split = /\/(?:examples|code(?:-\d+)?|api)\.md$/.test(file)
-    assert.ok(text.length <= (split ? 100_000 : 40_000), `${file}: ${text.length}`)
+    const split = /\/(?:(?:examples|code)(?:-\d+)?|api)\.md$/.test(file)
+    assert.ok(text.length <= (split ? 48_000 : 40_000), `${file}: ${text.length}`)
     const headings = text.replace(/^(`{3,})[\s\S]*?^\1/gm, '').match(/^## /gm) ?? []
     if (text.length <= 20_000 || headings.length < 3) continue
     const contents = text.indexOf('\nOn this page: ')

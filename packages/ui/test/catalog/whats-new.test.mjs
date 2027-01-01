@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { buildWhatsNew, WHATS_NEW_LINE, whatsNewPage } from '../../scripts/lib/whats-new.mjs'
+import { buildWhatsNew, WHATS_NEW_LINE, whatsNewPage, whatsNewPages } from '../../scripts/lib/whats-new.mjs'
 import { whatsNew } from '../../src/catalog/index.js'
 
 const item = (type, names) => ({ type, names, text: 'x', who: 'Every app.', todo: 'Nothing.' })
@@ -77,6 +77,15 @@ test('the catalog part and the Markdown page come from the same pages and notes'
     const page = whatsNewPage(root)
     assert.match(page, /## 6\.0\.0\n\nNot released yet\.\n\nLead\./)
     assert.match(page, /\*\*Table\*\*: Sorts again\./)
+    assert.deepEqual(whatsNewPages(root), { 'releases.md': page })
+    const split = whatsNewPages(root, 100)
+    assert.deepEqual(Object.keys(split), [
+      'releases.md',
+      'releases/6.0.0-new.md',
+      'releases/6.0.0-fixed.md'
+    ])
+    assert.match(split['releases.md'], /Lead\.\n\n- \[New\]\(releases\/6\.0\.0-new\.md\): 1 notes/)
+    assert.match(split['releases/6.0.0-fixed.md'], /\*\*Table\*\*: Sorts again\./)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

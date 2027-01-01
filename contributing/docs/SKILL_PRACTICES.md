@@ -26,6 +26,7 @@ exception.
 | `AGENTS.md`, `CLAUDE.md` and the `AGENTS.md` block an app installs | as short as it can be | 24,000 |
 | The `description` of a skill, an agent or a command | 300 to 500 | 1,024 |
 | Every other document: README, guide, package docs, spec, block guidelines | 30,000 | 40,000 |
+| An answer of an MCP tool (pages for a list, parts for a text) | as short as the question allows | 40,000 |
 | What an agent reads before its first task (index and entry skill) | 40,000 | 60,000 |
 
 Four characters are about one token.

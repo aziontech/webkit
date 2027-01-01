@@ -4,7 +4,10 @@ import { normalize } from '../lib/text.js'
 const ASSET_KIND_ALIASES = {
   illustration: 'illustrations',
   illustrations: 'illustrations',
-  scene: 'illustrations',
+  scene: 'scenes',
+  backdrop: 'backdrops',
+  'product-visual': 'productVisuals',
+  'product-visuals': 'productVisuals',
   diagram: 'diagrams',
   diagrams: 'diagrams',
   'brand-mark': 'brandMarks',
@@ -52,8 +55,7 @@ function assetKinds(catalog, kinds, words) {
       return { kind: k, ...kindMeta(catalog, k), ...(matches != null ? { matches } : {}) }
     }),
     hint:
-      'Call list_assets with a kind ("illustrations", "diagrams", "brandMarks", "icons") for every ' +
-      'valid name, and a query to filter by name, label or keyword. Never guess a name from a file ' +
+      'Call list_assets with one of these kinds for its valid names, and a query to filter by name, label or keyword. Never guess a name from a file ' +
       'in src/: an unregistered name renders a placeholder or nothing.'
   }
 }

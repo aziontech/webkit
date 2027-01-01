@@ -12,7 +12,7 @@ import {
   walk
 } from './paths.ts'
 
-const INLINE_PAGE = /^(blocks\/.+\/code(?:-\d+)?|components\/[a-z0-9-]+(?:\/examples)?)\.md$/
+const INLINE_PAGE = /^(blocks\/.+\/code(?:-\d+)?|components\/[a-z0-9-]+(?:\/examples(?:-\d+)?)?)\.md$/
 const CODE_PAGE = /\/code(?:-\d+)?\.md$/
 const EXAMPLES_LEAD = 'Each example ships in `@aziontech/ui`: open its file for the code.'
 const EXAMPLE_FILE = /^File: `(examples\/[^`]+)`$/

@@ -33,6 +33,6 @@ narrowed list in its prompt, so it never names a component the view will not dra
 
 ## Hand it to a model
 
-A model reads the catalog through the MCP tool `get_generative_catalog`, which returns it in a
-compact form and explains how to write a tree, or from `catalog/generative.json` in the package.
+A model reads the catalog through the MCP tool `get_generative_catalog`, which returns an
+index of the components and explains how to write a tree, then the props of the ones it names in `components`, or from `catalog/generative.json` in the package.
 See [Chat and MCP](./chat.md).

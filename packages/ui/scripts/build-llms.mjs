@@ -25,7 +25,7 @@ import {
 import { sentenceTitle } from './lib/sentence-title.mjs'
 import { findSection, sourceLinks } from './lib/source-links.mjs'
 import { expandType, typeLiterals } from './lib/type-literals.mjs'
-import { WHATS_NEW_LINE, WHATS_NEW_PAGE, whatsNewPage } from './lib/whats-new.mjs'
+import { WHATS_NEW_LINE, whatsNewPages } from './lib/whats-new.mjs'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const PKG_ROOT = resolve(SCRIPT_DIR, '..')
@@ -234,7 +234,9 @@ function apiJson(api, names) {
         ? value.map(({ sfc, ...x }) => x)
         : JSON.parse(specLinks(JSON.stringify(value), names))
   }
-  return JSON.stringify(cleanProse(linked), null, 1) + '\n'
+  const clean = cleanProse(linked)
+  const text = JSON.stringify(clean, null, 1)
+  return `${text.length > PAGE_LIMITS.limit ? JSON.stringify(clean) : text}\n`
 }
 
 function proseSpecLinks(md, names) {
@@ -247,7 +249,7 @@ function proseSpecLinks(md, names) {
       if (spec && names.has(spec[1])) return `](${spec[1]}.md${hash ? `#${hash}` : ''})`
       const api = path.match(/^([a-z0-9-]+)\.json$/)
       if (api && names.has(api[1])) return m
-      const split = path.match(/^([a-z0-9-]+)\/(?:api|examples)\.md$/)
+      const split = path.match(/^([a-z0-9-]+)\/(?:api|examples(?:-\d+)?)\.md$/)
       if (split && names.has(split[1])) return m
       if (/^\.\.\/(foundations|blocks)\/[^/].*\.md$/.test(path)) return m
       if (resolved.startsWith('..')) return m
@@ -851,7 +853,7 @@ export const PAGE_LIMITS = {
   site: 48_000,
   indexTarget: 30_000,
   index: 50_000,
-  split: 100_000
+  split: 48_000
 }
 const COMPONENT_API_SECTIONS = ['Schema mapping', 'ui options', 'Assets']
 const PURPOSE_LEAD_MAX = 900
@@ -1265,7 +1267,15 @@ function fullComponentPage(catalog, name, { inline = true } = {}) {
         names,
         examplesPath
       )
-    extra[examplesPath] = withContents(examplesPage(exampleBody), examplesPage(inlineExamples))
+    Object.assign(
+      extra,
+      examplePages(api, name, {
+        inline,
+        names,
+        whole: examplesPage(exampleBody),
+        measure: examplesPage(inlineExamples)
+      })
+    )
     list = list.map(([h, body]) =>
       h === 'Examples'
         ? [
@@ -1305,6 +1315,59 @@ function fullComponentPage(catalog, name, { inline = true } = {}) {
   if (apiRoot !== null || overviewMoved || movedSections.length) extra[apiPath] = apiPage()
   const contents = sized(list) > CONTENTS_AT || sizedSite(list) > CONTENTS_AT
   return { md: render(list, contents), extra }
+}
+
+function examplePages(api, name, { inline, names, whole, measure }) {
+  const base = `components/${name}/examples`
+  if (measure.length <= CODE_PAGE_BUDGET) return { [`${base}.md`]: withContents(whole, measure) }
+  const title = titleOf(name)
+  const sections = exampleGroups(api.examples).flatMap(({ group, examples }) =>
+    examples.map((x) => ({
+      title: x.title,
+      heading: group ? `${group}: ${x.title}` : x.title,
+      lines: (code) => exampleEntry(x, 2, code).slice(2)
+    }))
+  )
+  const chunks = []
+  let size = Infinity
+  for (const section of sections) {
+    const length = section.lines(true).join('\n').length + section.heading.length + 10
+    if (size + length > CODE_PAGE_BUDGET - 3_000) {
+      chunks.push([])
+      size = 0
+    }
+    chunks.at(-1).push(section)
+    size += length
+  }
+  const page = (path, lines) => finishPage(lines.join('\n'), names, path)
+  const out = {
+    [`${base}.md`]: page(`${base}.md`, [
+      `# ${title} examples`,
+      '',
+      `> Every example of [${title}](${name}.md), on ${chunks.length} pages.`,
+      '',
+      bullets(
+        chunks.map(
+          (chunk, i) =>
+            `[Page ${i + 1}](${name}/examples-${i + 1}.md): ${chunk.map((x) => x.title).join(', ')}`
+        )
+      )
+    ])
+  }
+  chunks.forEach((chunk, i) => {
+    const path = `${base}-${i + 1}.md`
+    const text = (code) =>
+      page(path, [
+        `# ${title} examples, page ${i + 1} of ${chunks.length}`,
+        '',
+        `> Part of [the examples of ${title}](${name}/examples.md).`,
+        '',
+        ...(code ? [] : [EXAMPLES_LEAD, '']),
+        ...chunk.flatMap((x) => [`## ${x.heading}`, '', ...x.lines(code)])
+      ])
+    out[path] = withContents(text(inline), text(true))
+  })
+  return out
 }
 
 function purposeLead(purpose, max = PURPOSE_LEAD_MAX) {
@@ -2564,7 +2627,7 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
     if (file.startsWith('product-ui/demos/'))
       files['llms-full.txt'] += `\n---\n\n<!-- ${file} -->\n\n${page.replaceAll('](../../', '](')}`
   }
-  files[WHATS_NEW_PAGE] = whatsNewPage()
+  Object.assign(files, whatsNewPages())
   Object.assign(files, resolveAnchors(files))
   const size = (file) => `${Math.round(Buffer.byteLength(files[file]) / 1024)} KB`
   index.push(

@@ -33,7 +33,7 @@ export const GROWTH = 0.02
 
 export const EXEMPT = new Set(['llms-full.txt', 'llms-full-site.txt'])
 
-const SPLIT_PAGE = /\/(?:examples|code(?:-\d+)?|api)\.md$/
+const SPLIT_PAGE = /\/(?:(?:examples|code)(?:-\d+)?|api)\.md$/
 
 export function kindOf(key) {
   const at = key.indexOf(':')
@@ -76,7 +76,7 @@ export function packagePages(llmsDir = LLMS) {
   )
 }
 
-const SITE_INLINED = /^(?:llms\.txt|(?:blocks\/.+|components\/[a-z0-9-]+(?:\/examples)?)\.md)$/
+const SITE_INLINED = /^(?:llms\.txt|(?:blocks\/.+|components\/[a-z0-9-]+(?:\/examples(?:-\d+)?)?)\.md)$/
 
 export function siteSizes(files) {
   const sizes = {}
