@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { effectScope, nextTick, ref } from 'vue'
 
-import { holdsTabbable } from './use-holds-tabbable'
+import { holdsTabbable, useHoldsTabbable } from './use-holds-tabbable'
 
 const fragment = (html: string) => {
   const root = document.createElement('div')
@@ -43,5 +44,19 @@ describe('holdsTabbable', () => {
       holdsTabbable(fragment('<a href="#a" style="visibility:hidden">A</a>'), { visible: true })
     ).toBe(false)
     expect(holdsTabbable(fragment('<a href="#a">A</a>'), { visible: true })).toBe(true)
+  })
+  it('starts watching the size on the next frame, never inside the resize pass that turned it on', async () => {
+    const observe = vi.spyOn(ResizeObserver.prototype, 'observe')
+    const box = fragment('<a href="#a">A</a>')
+    const active = ref(false)
+    const scope = effectScope()
+    const holds = scope.run(() => useHoldsTabbable(box, active))
+    active.value = true
+    await nextTick()
+    expect(observe).not.toHaveBeenCalledWith(box)
+    await expect.poll(() => holds?.value).toBe(true)
+    expect(observe).toHaveBeenCalledWith(box)
+    scope.stop()
+    observe.mockRestore()
   })
 })

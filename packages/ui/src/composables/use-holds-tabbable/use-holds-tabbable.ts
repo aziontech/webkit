@@ -52,6 +52,7 @@ function observeTarget(target: () => globalThis.Element | null | undefined, meas
   let mutations: globalThis.MutationObserver | undefined
   let sizes: globalThis.ResizeObserver | undefined
   let frame = 0
+  let start = 0
   const schedule = () => {
     if (frame) return
     frame = globalThis.requestAnimationFrame(() => {
@@ -61,7 +62,8 @@ function observeTarget(target: () => globalThis.Element | null | undefined, meas
   }
   const stop = () => {
     globalThis.cancelAnimationFrame?.(frame)
-    frame = 0
+    globalThis.cancelAnimationFrame?.(start)
+    frame = start = 0
     mutations?.disconnect()
     sizes?.disconnect()
     mutations = sizes = undefined
@@ -82,7 +84,7 @@ function observeTarget(target: () => globalThis.Element | null | undefined, meas
       }
       if ('ResizeObserver' in window) {
         sizes = new ResizeObserver(measure)
-        sizes.observe(el)
+        start = globalThis.requestAnimationFrame(() => sizes?.observe(el))
       } else measure()
     },
     { immediate: true, flush: 'post' }
