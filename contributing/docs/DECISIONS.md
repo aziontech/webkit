@@ -3947,7 +3947,7 @@ The 104 failures of the first full visual run after the port. A test changes onl
 | A13-SIZE-1 | Owner, 2027-01-01: menus, tooltips and popovers keep the size they gained with the top layer (about 3 KB each). | done | `packages/ui/docs/reviews/size-budgets-v6.md` |
 | A13-MOTION-1 | Owner, 2027-01-01: with reduced motion only an element that has a transition gets the 0.01 ms one; every other element gets none, so a script in Safari reads the size it just set. | done | `packages/theme/scripts/build-tokens.mjs`, `packages/theme/test/reduced-motion.test.mjs` |
 | A13-WAIT-1 | Owner, 2027-01-01: a new package version waits the default of pnpm, one day, and not seven: a longer wait also delays security fixes. | done | `contributing/docs/CI_CHECKS.md` EXT9 |
-| A13-CHART-1 | Owner, 2027-01-01: the first load of a chart is a skeleton. A chart that refreshes data it already shows keeps dimming its marks until the owner decides with the difference explained. | open | `.specs/chart.md` |
+| A13-CHART-1 | Owner, 2027-01-01: the first load of a chart is a skeleton. A chart that refreshes data it already shows keeps dimming its marks: confirmed with the difference explained. | done | `.specs/chart.md` |
 | A13-EVENTS-1 | Owner, 2027-01-01: Events shows Remote address from the start; on a small laptop the table scrolls sideways. | done | `packages/ui/blocks/view/view-events-explorer/` |
 | A13-GUTTER-1 | Owner, 2027-01-01: only the docs site reserves the space of the scrollbar; the theme does not. Replaces that part of OD-1216-6. | done | `apps/docs/src/styles/main.css` |
 | A13-PIECES-1 | Owner, 2027-01-01: the components made for documentation pages stay listed under Marketing, Website. | done | `apps/docs/src/lib/i18n.ts` |
