@@ -29,7 +29,7 @@ export const DEMO_ONLY = [
 ]
 const GENERATED_BY_INIT = ['src/azion-ui.css', 'src/azion-ui.sources.css']
 const ENTRIES = ['src/main.ts', 'src/router.ts', 'src/styles/main.css']
-const ROOT_FILES = ['index.html', 'vite.config.ts']
+const ROOT_FILES = ['index.html', 'vite.config.ts', 'public/theme.js']
 
 const EMPTY_ROUTES = `import type { RouteRecordRaw } from 'vue-router'
 
