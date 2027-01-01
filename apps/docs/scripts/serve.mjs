@@ -18,7 +18,7 @@ const DEMOS_APP = /^\/demos(\/|$)/
 const EXAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../../packages/ui/examples')
 
 export const SECURITY_HEADERS = {
-  'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+  'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin'
 }
@@ -53,25 +53,13 @@ function inlineHashes(html) {
   return hashes
 }
 
-export function sitePolicies(pages, widgetHashes = WIDGET_HASHES) {
+export function sitePolicy(pages, widgetHashes = WIDGET_HASHES) {
   const hashes = new Set([...pages.flatMap(inlineHashes), ...widgetHashes])
-  return [
-    `${SECURITY_HEADERS['Content-Security-Policy']}; worker-src 'self' blob:`,
-    `script-src 'self' ${[...hashes].sort().join(' ')}`.trim()
-  ]
+  const scripts = ["script-src 'self'", ...[...hashes].sort()].join(' ')
+  return `${SECURITY_HEADERS['Content-Security-Policy']}; ${scripts}`
 }
 
-export const pagePolicy = (html, widgetHashes = WIDGET_HASHES) =>
-  policyOf(inlineHashes(html), widgetHashes)
-
-function policyOf(pageHashes, widgetHashes) {
-  const hashes = new Set([...pageHashes, ...widgetHashes])
-  return [
-    SECURITY_HEADERS['Content-Security-Policy'],
-    `script-src 'self' ${[...hashes].join(' ')}`.trim(),
-    "worker-src 'self' blob:"
-  ].join('; ')
-}
+export const pagePolicy = (html, widgetHashes = WIDGET_HASHES) => sitePolicy([html], widgetHashes)
 
 const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.md', '.txt', '.svg'])
 

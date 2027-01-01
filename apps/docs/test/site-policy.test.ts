@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 
 import { policyProblems } from '../scripts/check-dist.mjs'
-import { pagePolicy, sitePolicies } from '../scripts/serve.mjs'
+import { pagePolicy, sitePolicy } from '../scripts/serve.mjs'
 
 const HOME =
   '<script>theme()</script><script type="speculationrules">{}</script><script src="/docs.js"></script>'
@@ -30,11 +30,11 @@ function inFolder(run: (dist: string, config: string) => void, values: string[])
 }
 
 test('the site allows the inline scripts of every page and nothing else', () => {
-  const [, scripts] = sitePolicies([HOME, MENU, HOME], [])
+  const scripts = sitePolicy([HOME, MENU, HOME], [])
   const pages = [HOME, MENU].flatMap((page) => hashes(pagePolicy(page, [])))
   assert.deepEqual(hashes(scripts).sort(), pages.sort())
-  assert.match(scripts ?? '', /^script-src 'self' 'sha256-/)
-  assert.doesNotMatch(scripts ?? '', /unsafe-inline|unsafe-eval/)
+  assert.match(scripts, /; script-src 'self' 'sha256-/)
+  assert.doesNotMatch(scripts, /unsafe-inline|unsafe-eval/)
 })
 
 test('a build whose inline scripts the site would block fails, and the command writes the policy', () => {
@@ -43,10 +43,9 @@ test('a build whose inline scripts the site would block fails, and the command w
       writeFileSync(join(dist, 'index.html'), HOME)
       assert.equal(policyProblems(dist, { config }).length, 1)
       assert.deepEqual(policyProblems(dist, { config, write: true }), [])
-      for (const policy of sitePolicies([HOME]))
-        assert.ok(readFileSync(config, 'utf8').includes(policy))
+      assert.ok(readFileSync(config, 'utf8').includes(sitePolicy([HOME])))
     },
-    sitePolicies([MENU])
+    [sitePolicy([MENU])]
   )
 })
 
@@ -57,6 +56,16 @@ test('a policy longer than Azion takes in a header fails before the deploy', () 
       writeFileSync(join(dist, 'index.html'), many.join(''))
       assert.match(policyProblems(dist, { config }).join(), /255 characters/)
     },
-    sitePolicies([HOME])
+    [sitePolicy([HOME])]
+  )
+})
+
+test('a config that sends the policy in two headers fails, as Azion delivers only the last', () => {
+  inFolder(
+    (dist, config) => {
+      writeFileSync(join(dist, 'index.html'), HOME)
+      assert.match(policyProblems(dist, { config }).join(), /only the last/)
+    },
+    ["frame-ancestors 'self'", sitePolicy([HOME])]
   )
 })

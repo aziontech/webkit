@@ -7,7 +7,7 @@ module.exports = {
   storage: [
     {
       name: 'design-docs',
-      prefix: 'v5-20270101060400',
+      prefix: 'v5-20270101195513',
       dir: './dist',
       workloadsAccess: 'read_only'
     }
@@ -18,7 +18,7 @@ module.exports = {
       type: 'storage',
       attributes: {
         bucket: 'design-docs',
-        prefix: 'v5-20270101060400'
+        prefix: 'v5-20270101195513'
       }
     }
   ],
@@ -410,14 +410,7 @@ module.exports = {
                 type: 'add_response_header',
                 attributes: {
                   value:
-                    "Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; worker-src 'self' blob:"
-                }
-              },
-              {
-                type: 'add_response_header',
-                attributes: {
-                  value:
-                    "Content-Security-Policy: script-src 'self' 'sha256-RdtEzNYV2UdDHZMTG2ZAb8EJASweceSuRwtAJ2VAjIo=' 'sha256-YE39XyVN0Yn7nOv/wRObcU00pS/uo1t/SxQAzeie4L0=' 'sha256-s2tJgR0LrAXmkwbLJZavuFI3lOMFxCmuhSQSD8fvx1E='"
+                    "Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-RdtEzNYV2UdDHZMTG2ZAb8EJASweceSuRwtAJ2VAjIo=' 'sha256-YE39XyVN0Yn7nOv/wRObcU00pS/uo1t/SxQAzeie4L0=' 'sha256-s2tJgR0LrAXmkwbLJZavuFI3lOMFxCmuhSQSD8fvx1E='"
                 }
               }
             ]

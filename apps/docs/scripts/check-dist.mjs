@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 
 import { sizeProblem } from '../../../scripts/lib/build-budgets.mjs'
 import { FIRST_PAINT_SHEET, FULL_SHEET } from './lib/first-paint.mjs'
-import { sitePolicies } from './serve.mjs'
+import { sitePolicy } from './serve.mjs'
 import { catalogPointerProblems, markdownLinkProblems } from './lib/markdown-links.mjs'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -87,25 +87,28 @@ const AZION_VALUE_LIMIT = 255
 
 export function policyProblems(dist, { config = AZION_CONFIG, write = false } = {}) {
   const pages = files(dist).filter((path) => path.endsWith('.html'))
-  const built = sitePolicies(pages.map((path) => readFileSync(path, 'utf8'))).map(
-    (policy) => POLICY + policy
-  )
-  const long = built.find((value) => value.length > AZION_VALUE_LIMIT)
-  if (long)
+  const built = POLICY + sitePolicy(pages.map((path) => readFileSync(path, 'utf8')))
+  if (built.length > AZION_VALUE_LIMIT)
     return [
       `azion.config.cjs: Azion takes ${AZION_VALUE_LIMIT} characters in a header and the policy needs ` +
-        `${long.length}; move an inline script to a file`
+        `${built.length}; move an inline script to a file`
     ]
   const { applications } = createRequire(import.meta.url)(config)
   const sent = applications[0].rules.response
     .flatMap((rule) => rule.behaviors)
     .map((behavior) => behavior.attributes?.value ?? '')
     .filter((value) => value.startsWith(POLICY))
-  if (sent.join() === built.join()) return []
-  if (write && sent.length === built.length) {
-    let text = readFileSync(config, 'utf8')
-    sent.forEach((value, index) => (text = text.replace(value, () => built[index])))
-    writeFileSync(config, text)
+  if (sent.length !== 1)
+    return [
+      `azion.config.cjs: sends ${sent.length} Content-Security-Policy headers, and Azion delivers only the last one`
+    ]
+  if (sent[0] === built) return []
+  if (write) {
+    const text = readFileSync(config, 'utf8')
+    writeFileSync(
+      config,
+      text.replace(sent[0], () => built)
+    )
     console.log('wrote the policy of this build in azion.config.cjs')
     return []
   }

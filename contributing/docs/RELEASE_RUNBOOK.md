@@ -128,20 +128,16 @@ server; listed in `apps/docs/README.md` and `apps/demos/README.md`).
 
 **Done:** the docs workload sends the three static headers below on every response, the demos under
 `/demos/` included, from the `Security Headers` response rule of `apps/docs/azion.config.cjs`.
-**Left:** the per-page `script-src`, and `/.vite/`.
+**Left:** `/.vite/`.
 
 On every response of the docs site and the demos:
 
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
-- `Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'`
-
-On each HTML page, the same `Content-Security-Policy` also carries `script-src 'self'` plus the
-`'sha256-…'` hash of each inline script of that page, and `worker-src 'self' blob:`. No
-`'unsafe-inline'` and no `default-src`. A static rule cannot hold a per-page hash: emit the policy
-as a `<meta http-equiv="Content-Security-Policy">` at build time, or add a small edge function that
-reads the hash list the build writes. The demos have their own inline theme script, so their pages
-need its hash, not the docs hashes.
+- `Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; script-src 'self'` plus the
+  `'sha256-…'` hash of each inline script of the site, in one header of at most 255 characters:
+  Azion delivers only the last of two headers with one name. No `'unsafe-inline'` and no
+  `default-src`. Each page carries `base-uri 'self'` in a `<meta>`.
 
 The hosts must not serve `/.vite/`.
 

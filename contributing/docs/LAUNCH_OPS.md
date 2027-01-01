@@ -54,10 +54,8 @@ address `SECURITY.md` publishes.
 The repo servers (`apps/docs/scripts/serve.mjs`, the demos server) already send the headers both
 READMEs list. On Azion, the docs workload sends the static ones from a response rule
 (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
-`Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'`). Left: the
-per-page `script-src 'self' 'sha256-…'` that `serve.mjs` computes from each page's inline scripts
-cannot be a static rule; either emit it as a `<meta http-equiv="Content-Security-Policy">` at build
-time, or add a small edge function that reads the hash list the build writes. Check:
+`Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-…'`,
+one header for the whole site, held to the build by `check:dist`). Check:
 `curl -sI https://design.azion.run/ | grep -i -E 'content-security|nosniff|referrer'`.
 
 ## 6. Budgets and paid runs (owner)
