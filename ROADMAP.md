@@ -1395,8 +1395,6 @@ The build and contributor prompts, the flow routes, the block content slots and 
 
 | # | Item | Status |
 | --- | --- | --- |
-| 2 | Every flow `add flow` copies brings its own console shell route and page: share one shell route across the flows of an app | Open |
-| 3 | Files several blocks share are still copied through their imports, once per block: copy each one once and point every block at it | Open |
 | 5 | At the 6.0 merge into `main`, change `DEPLOY_BRANCH` in `apps/docs/scripts/lib/deploy-guard.mjs` to `main`, or every docs deploy is refused | Open: with M2.11 |
 
 ## Coming soon pages (2026-12-17)
