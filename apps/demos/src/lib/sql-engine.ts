@@ -257,7 +257,7 @@ function select(statement: string): QueryEditorResult {
     for (const item of items) values[item.name] = valueOf(item.expression, group, scope)
     return { values, scope }
   })
-  for (const part of orderBy ? orderBy.split(',').toReversed() : []) {
+  for (const part of orderBy ? orderBy.split(',').reverse() : []) {
     const [, column = '', direction = ''] = /^\s*(\S+)(?:\s+(asc|desc))?\s*$/i.exec(part) ?? []
     const sign = /^desc$/i.test(direction) ? -1 : 1
     output.sort(

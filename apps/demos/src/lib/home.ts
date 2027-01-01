@@ -77,6 +77,6 @@ export const homeApplications = computed<HomeDashboardResource[]>(() =>
   }))
 )
 
-export const homeDomains = computed(() => domainRows.value.toReversed().slice(0, PANEL_ROWS))
+export const homeDomains = computed(() => [...domainRows.value].reverse().slice(0, PANEL_ROWS))
 
 export const homeRecents = computed(() => opened.value.flatMap(openedRow).slice(0, PANEL_ROWS))
