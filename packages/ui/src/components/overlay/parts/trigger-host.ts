@@ -60,15 +60,11 @@ function isInert(nodes: VNodeArrayChildren): boolean {
 const isMenuItem = (vnode: VNode): boolean =>
   nameOf(vnode) === 'DropdownMenuItem' && !vnode.props?.['href']
 
-function openFromItem(
-  nodes: VNode[],
-  aria: TriggerAria,
-  onClick: (event: globalThis.Event) => void
-): VNode[] {
+function openFromItem(nodes: VNode[], onClick: (event: globalThis.Event) => void): VNode[] {
   return nodes.map((vnode) =>
     isMenuItem(vnode)
       ? cloneVNode(vnode, {
-          'aria-haspopup': aria['aria-haspopup'] as 'dialog' | undefined,
+          'aria-haspopup': 'dialog',
           onClick
         })
       : vnode
@@ -209,7 +205,7 @@ export const TriggerHost = defineComponent({
     return () => {
       const nodes = flatten(slots['default']?.() ?? [])
       ofMenu = props.asButton && nodes.some(isMenuItem)
-      if (ofMenu) return h('span', { ref: hostEl }, openFromItem(nodes, props.aria, onItem))
+      if (ofMenu) return h('span', { ref: hostEl }, openFromItem(nodes, onItem))
       if (merge(nodes, () => ({ ...props.aria, id: props.controlId })))
         return h('span', { ref: hostEl }, nodes)
       if (!isInert(nodes)) return h('span', { ref: hostEl }, nodes)
