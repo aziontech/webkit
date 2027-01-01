@@ -193,7 +193,7 @@ The block takes its events through props and emits every action; it fetches noth
 | Prop / model | Type | What it does |
 | --- | --- | --- |
 | `events` | `EventsExplorerEvent[]` | The events: `id`, `at`, `source`, `level`, `message`, optional `spans` (the `TraceSpan`s of the request, shown as its trace in the document) and one key per field. Pass `[]` for a workspace with no traffic. |
-| `fields` | `EventsExplorerField[]` | The fields, in order; the columns, the fields panel and the document follow them. Core fields stay shown, and the first columns are `host` and `status` when the fields have them, else the first two others, so every shown column keeps its minimum width at 1280 px with the fields panel open (Remote address and the rest are one click away in the fields panel); `time` and `sourceLabel` are derived from `at` and `source`. |
+| `fields` | `EventsExplorerField[]` | The fields, in order; the columns, the fields panel and the document follow them. Core fields stay shown, and the first columns are `host`, `status` and `remoteAddress` when the fields have them, else the first two others; each column keeps its minimum width, so on a small laptop with the fields panel open the table scrolls sideways; `time` and `sourceLabel` are derived from `at` and `source`. |
 | `categories` | `EventsExplorerFieldCategory[]` | The groups of the fields panel, in order. Left out with `fields` given, one group per `category` the fields name. |
 | `buckets` | `EventsExplorerBucket[]` | The volume chart bars, per level. Left out, the block counts them from the events in the period. |
 | `summary` | `EventsExplorerSummary` | Events, Errors and Avg request time. Left out, counted from the events that match. |
