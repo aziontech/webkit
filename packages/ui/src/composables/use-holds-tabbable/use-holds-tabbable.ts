@@ -1,4 +1,13 @@
-import { type MaybeRefOrGetter, onMounted, readonly, type Ref, ref, toValue, watch } from 'vue'
+import {
+  type MaybeRefOrGetter,
+  onMounted,
+  onScopeDispose,
+  readonly,
+  type Ref,
+  ref,
+  toValue,
+  watch
+} from 'vue'
 
 /** Whether the element holds a control that `Tab` reaches; false on the server and until mounted. */
 export type UseHoldsTabbableReturn = Readonly<Ref<boolean>>
@@ -40,9 +49,12 @@ export function holdsTabbable(root: globalThis.Element, { visible = false } = {}
 }
 
 function observeTarget(target: () => globalThis.Element | null | undefined, measure: () => void) {
+  let stop: (() => void) | undefined
   watch(
     target,
-    (el, _, onCleanup) => {
+    (el) => {
+      stop?.()
+      stop = undefined
       if (!el) return
       let frame = 0
       const mutations = new MutationObserver(() => {
@@ -57,15 +69,16 @@ function observeTarget(target: () => globalThis.Element | null | undefined, meas
       })
       const sizes = 'ResizeObserver' in globalThis ? new ResizeObserver(measure) : null
       const start = requestAnimationFrame(() => (sizes ? sizes.observe(el) : measure()))
-      onCleanup(() => {
+      stop = () => {
         cancelAnimationFrame(frame)
         cancelAnimationFrame(start)
         mutations.disconnect()
         sizes?.disconnect()
-      })
+      }
     },
     { immediate: true, flush: 'post' }
   )
+  onScopeDispose(() => stop?.())
 }
 
 export function useHoldsTabbable(
