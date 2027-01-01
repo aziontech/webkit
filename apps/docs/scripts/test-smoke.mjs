@@ -74,6 +74,28 @@ const axeFailures = []
 let axeChecked = 0
 let knownAzionUi = 0
 
+const MOTION_WAIT = 15_000
+const CLICK_AGAIN = 1000
+
+const watchMotion = (el, wait) =>
+  new Promise((done) => {
+    const timing = ['offset', 'computedOffset', 'easing', 'composite']
+    const moves = (animation) => {
+      if (animation.effect.target.closest('button')) return false
+      const frames = animation.effect.getKeyframes()
+      return Object.keys(frames[0])
+        .filter((key) => !timing.includes(key))
+        .some((key) => frames.some((frame) => frame[key] !== frames[0][key]))
+    }
+    const until = performance.now() + wait
+    const look = () => {
+      if (el.getAnimations({ subtree: true }).some(moves)) done(true)
+      else if (performance.now() > until) done(false)
+      else requestAnimationFrame(look)
+    }
+    look()
+  })
+
 async function stillMotionSamples(page) {
   await page.waitForLoadState('networkidle')
   await page.waitForFunction(() => document.querySelector('#app')?.__vue_app__)
@@ -81,17 +103,13 @@ async function stillMotionSamples(page) {
   const samples = page.locator('[data-motion-sample]')
   for (let at = 0; at < (await samples.count()); at += 1) {
     const sample = samples.nth(at)
-    await sample.getByRole('button').click()
-    const moves = await sample.evaluate((el) =>
-      el.getAnimations({ subtree: true }).some((animation) => {
-        const frames = animation.effect.getKeyframes()
-        const timing = ['offset', 'computedOffset', 'easing', 'composite']
-        return Object.keys(frames[0])
-          .filter((key) => !timing.includes(key))
-          .some((key) => frames.some((frame) => frame[key] !== frames[0][key]))
-      })
-    )
-    if (!moves) still.push(await sample.getAttribute('data-motion-sample'))
+    const moved = sample.evaluate(watchMotion, MOTION_WAIT)
+    let seen = null
+    while (seen === null) {
+      await sample.getByRole('button').click()
+      seen = await Promise.race([moved, page.waitForTimeout(CLICK_AGAIN).then(() => null)])
+    }
+    if (!seen) still.push(await sample.getAttribute('data-motion-sample'))
   }
   return still
 }
