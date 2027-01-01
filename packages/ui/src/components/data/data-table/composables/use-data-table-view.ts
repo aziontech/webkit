@@ -25,12 +25,10 @@ import { useDataTableLive } from './use-data-table-live'
 import { useDataTableReorder } from './use-data-table-reorder'
 import { useDataTableResize } from './use-data-table-resize'
 import { useDataTableRowFocus } from './use-data-table-row-focus'
-import { useDataTableWidth } from './use-data-table-width'
+import { useDataTableStacked } from './use-data-table-stacked'
 import { useDataTableWindow } from './use-data-table-window'
 
 const FIRST_LOAD_ROWS = 10
-
-const STACK_FALLBACK_WIDTH = 552
 
 export interface DataTableViewHost extends DataTableHost {
   core: UseDataTableCoreReturn
@@ -39,24 +37,6 @@ export interface DataTableViewHost extends DataTableHost {
   tableAttrs: () => Record<string, unknown>
   rootEl: Ref<HTMLElement | null>
   slotsVersion: Ref<number>
-}
-
-const useStacked = (host: DataTableViewHost): ComputedRef<boolean> => {
-  const stackWidth = ref<number>(STACK_FALLBACK_WIDTH)
-  const width = useDataTableWidth(host.rootEl)
-  watch(
-    () => host.props.stackable && width.value > 0,
-    (measured) => {
-      const el = host.rootEl.value
-      if (!el || !measured) return
-      const token = Number.parseFloat(
-        globalThis.getComputedStyle(el).getPropertyValue('--container-lg')
-      )
-      if (Number.isFinite(token) && token > 0) stackWidth.value = token
-    },
-    { flush: 'sync' }
-  )
-  return computed(() => host.props.stackable && width.value > 0 && width.value < stackWidth.value)
 }
 
 const useBodyTransition = (
@@ -125,7 +105,7 @@ export type DataTableView = ReturnType<typeof assembleView>
 
 export function useDataTableView(host: DataTableViewHost): DataTableView {
   const { core, props } = host
-  const stacked = useStacked(host)
+  const stacked = useDataTableStacked(() => props.stackable, host.rootEl)
   const viewportEl = ref<ComponentPublicInstance | null>(null)
   const reorderActive = computed(() => props.reorderable && !core.tree())
   const leadingCells = (): number => (props.selectable ? 1 : 0) + (reorderActive.value ? 1 : 0)

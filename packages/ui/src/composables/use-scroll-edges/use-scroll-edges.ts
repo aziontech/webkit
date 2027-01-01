@@ -79,7 +79,8 @@ const columnEdges = (
   }
 }
 
-const frozenStartReach = (el: HTMLElement, columns: string): number => {
+const frozenStartReach = (el: HTMLElement | null | undefined, columns?: string): number => {
+  if (!el || !columns) return 0
   const box = el.getBoundingClientRect()
   const rtl = getComputedStyle(el).direction === 'rtl'
   let reach = 0
@@ -97,17 +98,14 @@ const revealFocus = (event: FocusEvent): void => {
   target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
-const watchColumnFocus = (): { on: (el: HTMLElement) => void; off: () => void } => {
-  let listened: HTMLElement | null = null
-  return {
-    on: (el) => {
-      listened = el
-      el.addEventListener('focusin', revealFocus)
-    },
-    off: () => {
-      listened?.removeEventListener('focusin', revealFocus)
-      listened = null
-    }
+const watchScroller = (el: HTMLElement, measure: () => void, columns?: string): (() => void) => {
+  if (columns) el.addEventListener('focusin', revealFocus)
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+  observer?.observe(el)
+  if (el.firstElementChild) observer?.observe(el.firstElementChild)
+  return () => {
+    observer?.disconnect()
+    el.removeEventListener('focusin', revealFocus)
   }
 }
 
@@ -119,9 +117,8 @@ export function useScrollEdges(
   const end = ref<number>(0)
   const endInset = ref<number>(0)
   const startInset = ref<number>(0)
-  let observer: ResizeObserver | null = null
+  let unwatch: (() => void) | undefined
   let frame = 0
-  const columnFocus = watchColumnFocus()
 
   const measureColumns = (): void => {
     frame = 0
@@ -132,8 +129,7 @@ export function useScrollEdges(
 
   const measureAll = (): void => {
     measure()
-    const el = toValue(scroller)
-    startInset.value = el && options.columns ? frozenStartReach(el, options.columns) : 0
+    startInset.value = frozenStartReach(toValue(scroller), options.columns)
   }
 
   const measure = (): void => {
@@ -162,17 +158,12 @@ export function useScrollEdges(
   onMounted(() => {
     void nextTick(() => {
       const el = toValue(scroller)
-      if (el && options.columns) columnFocus.on(el)
       frame = requestAnimationFrame(measureFirst)
-      if (!el || typeof ResizeObserver === 'undefined') return
-      observer = new ResizeObserver(measureAll)
-      observer.observe(el)
-      if (el.firstElementChild) observer.observe(el.firstElementChild)
+      if (el) unwatch = watchScroller(el, measureAll, options.columns)
     })
   })
   onScopeDispose(() => {
-    observer?.disconnect()
-    columnFocus.off()
+    unwatch?.()
     if (frame) cancelAnimationFrame(frame)
   })
 

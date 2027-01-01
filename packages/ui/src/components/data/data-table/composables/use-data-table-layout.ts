@@ -7,18 +7,15 @@ import {
   type ColumnLike,
   contentFloorOf,
   frozenEdgeOf,
-  isStackedField,
   metaOf,
   SELECTION_WIDTH,
-  shareFloorOf,
-  stackedLabelOf
+  shareFloorOf
 } from '../lib/column-meta'
+import { columnViewOf, sameColumnViews } from '../lib/column-view'
 import {
-  gridClassOf,
   gridVariablesOf,
   narrowSoleColumnOf,
   narrowSummaryLinesOf,
-  stackedClassOf,
   stackedRowClassOf
 } from '../lib/column-view-classes'
 
@@ -251,28 +248,6 @@ const widthStyleOf = (
   floorStyleOf(o, column, style)
 }
 
-const sameEntries = (a: object | undefined, b: object | undefined): boolean => {
-  const before = Object.entries(a ?? {})
-  const after = new Map(Object.entries(b ?? {}))
-  return before.length === after.size && before.every(([key, value]) => after.get(key) === value)
-}
-
-const sameView = (a: DataTableColumnView, b: DataTableColumnView | undefined): boolean =>
-  b !== undefined &&
-  sameEntries({ ...a, style: undefined }, { ...b, style: undefined }) &&
-  sameEntries(a.style, b.style)
-
-const sameViews = (
-  a: Map<string, DataTableColumnView>,
-  b: Map<string, DataTableColumnView>
-): boolean => {
-  const order = [...b.keys()]
-  return (
-    a.size === b.size &&
-    [...a].every(([id, view], i) => id === order[i] && sameView(view, b.get(id)))
-  )
-}
-
 export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayoutReturn {
   const { leftFrozen, startOf, endOf } = frozenOffsets(o)
   const selectionFrozen = computed(() => o.selectable() && leftFrozen.value.length > 0)
@@ -290,29 +265,6 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
     return Object.keys(style).length > 0 ? style : undefined
   }
   const narrowSole = computed(() => narrowSoleColumnOf(o.headers.value))
-  const viewOf = (column: ColumnLike): DataTableColumnView => {
-    const meta = metaOf(column)
-    const stackable = o.stackable()
-    const stackedField = stackable && isStackedField(column)
-    const style = cellStyleOf(column)
-    const grid = gridClassOf(meta, narrowSole.value === column.id)
-    return {
-      type: meta.type ?? 'default',
-      grow: meta.grow ?? 1,
-      align: meta.align ?? 'start',
-      frozen: meta.frozen,
-      style,
-      cellClass: stackable
-        ? `${grid ? `${grid} ` : ''}${stackedClassOf(stackedField, o.headers.value, meta, style)}`
-        : grid,
-      stackedField,
-      stackedLabel: meta.stackedLabel ?? 'leading',
-      principal: Boolean(meta.principal),
-      divided: Boolean(meta.divided),
-      field: column.columnDef.accessorKey,
-      label: stackable ? stackedLabelOf(column) : undefined
-    }
-  }
   return {
     selectionFrozen,
     reorderHandleFrozen,
@@ -328,9 +280,13 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
     cellStyleOf,
     columnViews: computed<Map<string, DataTableColumnView>>((previous) => {
       const views = new Map(
-        o.headers.value.map((header) => [header.column.id, viewOf(header.column)])
+        o.headers.value.map(({ column }) => {
+          const sole = narrowSole.value === column.id
+          const style = cellStyleOf(column)
+          return [column.id, columnViewOf(column, style, sole, o.stackable(), o.headers.value)]
+        })
       )
-      return previous && sameViews(previous, views) ? previous : views
+      return previous && sameColumnViews(previous, views) ? previous : views
     }),
     narrowSummaryLines: computed(() => narrowSummaryLinesOf(o.headers.value)),
     stackedRowClass: computed(() =>
