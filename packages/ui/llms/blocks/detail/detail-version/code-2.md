@@ -1,4 +1,4 @@
-# DetailVersion code, page 2 of 3 (`detail/detail-version`)
+# DetailVersion code, page 2 of 5 (`detail/detail-version`)
 
 > Part of [the code of DetailVersion](code.md), the block on [DetailVersion](../detail-version.md).
 
@@ -6,19 +6,12 @@
 
 The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-version`.
 
-- `blocks/detail/detail-version/version-copy.ts`
-- `blocks/detail/detail-version/detail-version-lists.ts`
-- `blocks/detail/detail-version/parts/version-trail.vue`
-- `blocks/detail/detail-version/parts/version-tab-panel.vue`
-- `blocks/detail/detail-version/parts/record-drawer.vue`
-- `blocks/detail/detail-version/parts/device-groups-tab.vue`
-- `blocks/detail/detail-version/parts/cache-settings-tab.vue`
-- `blocks/detail/detail-version/parts/functions-instances-tab.vue`
-- `blocks/detail/detail-version/parts/source-files.vue`
-- `blocks/detail/detail-version/composables/use-record-list.ts`
-- `blocks/detail/detail-version/composables/use-version-settings.ts`
-- `blocks/detail/detail-version/parts/version-external-tab.vue`
-- `blocks/detail/detail-version/composables/use-version-navigation.ts`
-- `blocks/detail/detail-version/composables/use-version-description.ts`
-- `blocks/detail/detail-version/composables/use-version-tabs.ts`
-- `blocks/detail/detail-version/composables/use-viewed-version.ts`
+- `blocks/detail/detail-version/detail-version-cache.ts`
+- `blocks/detail/detail-version/detail-version-states.ts`
+- `blocks/detail/detail-version/azion-version.ts`
+- `blocks/detail/detail-version/parts/creating-wire.vue`
+- `blocks/detail/detail-version/parts/environment-switcher.vue`
+- `blocks/detail/detail-version/parts/revert-diff.vue`
+- `blocks/detail/detail-version/parts/settings-panel.vue`
+- `blocks/detail/detail-version/parts/version-bar.vue`
+- `blocks/detail/detail-version/parts/version-history.vue`

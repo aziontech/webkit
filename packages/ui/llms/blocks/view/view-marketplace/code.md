@@ -1,18 +1,6 @@
 # ViewMarketplace code (`view/view-marketplace`)
 
-> Every file of [ViewMarketplace](../view-marketplace.md), the block `get_block("view/view-marketplace")` returns.
+> Every file of [ViewMarketplace](../view-marketplace.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-marketplace`.
-
-- `blocks/view/view-marketplace/view-marketplace.vue` (`Default`)
-- `blocks/view/view-marketplace/sample.ts`
-- `blocks/view/view-marketplace/marketplace-copy.ts`
-- `blocks/view/view-marketplace/parts/configure-page.vue`
-- `blocks/view/view-marketplace/parts/integration-drawer.vue`
-- `blocks/view/view-marketplace/parts/integration-tiles-loading.vue`
-- `blocks/view/view-marketplace/parts/solution-page.vue`
-- `blocks/view/view-marketplace/parts/featured-integrations.vue`
-- `blocks/view/view-marketplace/use-view-marketplace.ts`
-- `blocks/view/view-marketplace/parts/waiting-room-usage.vue`
+- [Page 1](code-1.md): `view-marketplace.vue` (`Default`), `sample.ts`, `marketplace-copy.ts`, `parts/configure-page.vue`
+- [Page 2](code-2.md): `parts/integration-drawer.vue`, `parts/integration-tiles-loading.vue`, `parts/solution-page.vue`, `parts/featured-integrations.vue`, `use-view-marketplace.ts`, `parts/waiting-room-usage.vue`

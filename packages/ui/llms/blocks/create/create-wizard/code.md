@@ -1,20 +1,6 @@
 # CreateWizard code (`create/create-wizard`)
 
-> Every file of [CreateWizard](../create-wizard.md), the block `get_block("create/create-wizard")` returns.
+> Every file of [CreateWizard](../create-wizard.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-wizard`.
-
-- `blocks/create/create-wizard/create-wizard.vue` (`WhereItRuns`)
-- `blocks/create/create-wizard/sample.ts`
-- `blocks/create/create-wizard/lib/access-list.ts`
-- `blocks/create/create-wizard/lib/service-wizard.ts`
-- `blocks/create/create-wizard/lib/wizard-copy.ts`
-- `blocks/create/create-wizard/parts/discard-dialog.vue`
-- `blocks/create/create-wizard/parts/module-step.vue`
-- `blocks/create/create-wizard/parts/pipeline-step.vue`
-- `blocks/create/create-wizard/parts/policy-picker-step.vue`
-- `blocks/create/create-wizard/parts/review-step.vue`
-- `blocks/create/create-wizard/parts/wizard-frame.vue`
-- `blocks/create/create-wizard/types.ts`
+- [Page 1](code-1.md): `create-wizard.vue` (`WhereItRuns`), `sample.ts`, `lib/access-list.ts`, `lib/service-wizard.ts`
+- [Page 2](code-2.md): `lib/wizard-copy.ts`, `parts/discard-dialog.vue`, `parts/module-step.vue`, `parts/pipeline-step.vue`, `parts/policy-picker-step.vue`, `parts/review-step.vue`, `parts/wizard-frame.vue`, `types.ts`

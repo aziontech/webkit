@@ -1,26 +1,6 @@
 # AccountBilling code (`account/account-billing`)
 
-> Every file of [AccountBilling](../account-billing.md), the block `get_block("account/account-billing")` returns.
+> Every file of [AccountBilling](../account-billing.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-billing`.
-
-- `blocks/account/account-billing/account-billing.vue` (`Default`)
-- `blocks/account/account-billing/billing-card.ts`
-- `blocks/account/account-billing/billing-format.ts`
-- `blocks/account/account-billing/sample.ts`
-- `blocks/account/account-billing/sample-requests.ts`
-- `blocks/account/account-billing/billing-copy.ts`
-- `blocks/account/account-billing/parts/billing-card-drawer.vue`
-- `blocks/account/account-billing/parts/billing-drawer.vue`
-- `blocks/account/account-billing/parts/billing-header.vue`
-- `blocks/account/account-billing/parts/billing-information-drawer.vue`
-- `blocks/account/account-billing/parts/billing-invoices.vue`
-- `blocks/account/account-billing/parts/billing-payment-details.vue`
-- `blocks/account/account-billing/parts/billing-payment-methods.vue`
-- `blocks/account/account-billing/parts/billing-plan-cards.vue`
-- `blocks/account/account-billing/parts/billing-plan-upgrade.vue`
-- `blocks/account/account-billing/parts/billing-load-error.vue`
-- `blocks/account/account-billing/composables/use-billing-method-actions.ts`
-- `blocks/account/account-billing/composables/use-close-when-saved.ts`
+- [Page 1](code-1.md): `account-billing.vue` (`Default`), `billing-card.ts`, `billing-format.ts`, `sample.ts`, `sample-requests.ts`, `billing-copy.ts`, `parts/billing-card-drawer.vue`, `parts/billing-drawer.vue`, `parts/billing-header.vue`, `parts/billing-information-drawer.vue`
+- [Page 2](code-2.md): `parts/billing-invoices.vue`, `parts/billing-payment-details.vue`, `parts/billing-payment-methods.vue`, `parts/billing-plan-cards.vue`, `parts/billing-plan-upgrade.vue`, `parts/billing-load-error.vue`, `composables/use-billing-method-actions.ts`, `composables/use-close-when-saved.ts`

@@ -1,24 +1,7 @@
 # CreateDeployDrawer code (`create/create-deploy-drawer`)
 
-> Every file of [CreateDeployDrawer](../create-deploy-drawer.md), the block `get_block("create/create-deploy-drawer")` returns.
+> Every file of [CreateDeployDrawer](../create-deploy-drawer.md), on 3 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-deploy-drawer`.
-
-- `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` (`Service`)
-- `blocks/create/create-deploy-drawer/sample.ts`
-- `blocks/create/create-deploy-drawer/lib/deploy-drawer-copy.ts`
-- `blocks/create/create-deploy-drawer/composables/use-project-card-copy.ts`
-- `blocks/create/create-deploy-drawer/parts/build-item.vue`
-- `blocks/create/create-deploy-drawer/parts/deploy-leave-dialog.vue`
-- `blocks/create/create-deploy-drawer/parts/deploy-loading.vue`
-- `blocks/create/create-deploy-drawer/parts/deploy-resources-card.vue`
-- `blocks/create/create-deploy-drawer/parts/domain-group-item.vue`
-- `blocks/create/create-deploy-drawer/parts/environment-choices.vue`
-- `blocks/create/create-deploy-drawer/parts/impacted-projects.vue`
-- `blocks/create/create-deploy-drawer/parts/project-card.vue`
-- `blocks/create/create-deploy-drawer/parts/version-picker.vue`
-- `blocks/create/create-deploy-drawer/types.ts`
-- `blocks/create/create-deploy-drawer/parts/deploy-drawer-frame.vue`
-- `blocks/create/create-deploy-drawer/parts/project-media.vue`
+- [Page 1](code-1.md): `create-deploy-drawer.vue` (`Service`), `sample.ts`
+- [Page 2](code-2.md): `lib/deploy-drawer-copy.ts`, `composables/use-project-card-copy.ts`, `parts/build-item.vue`, `parts/deploy-leave-dialog.vue`, `parts/deploy-loading.vue`, `parts/deploy-resources-card.vue`, `parts/domain-group-item.vue`, `parts/environment-choices.vue`, `parts/impacted-projects.vue`, `parts/project-card.vue`, `parts/version-picker.vue`
+- [Page 3](code-3.md): `types.ts`, `parts/deploy-drawer-frame.vue`, `parts/project-media.vue`

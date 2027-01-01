@@ -29,4 +29,4 @@ The catalog is the Generative UI surface of a component (the `chat` value in the
 
 ## Hand it to a model
 
-A model reads the catalog through the MCP tool `get_generative_catalog`, which returns it in a compact form and explains how to write a tree, or from `catalog/generative.json` in the package. See [Chat and MCP](generative-ui-chat.md).
+A model reads the catalog through the MCP tool `get_generative_catalog`, which returns an index of the components and explains how to write a tree, then the props of the ones it names in `components`, or from `catalog/generative.json` in the package. See [Chat and MCP](generative-ui-chat.md).

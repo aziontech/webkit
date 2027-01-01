@@ -1,20 +1,6 @@
 # DetailTicket code (`detail/detail-ticket`)
 
-> Every file of [DetailTicket](../detail-ticket.md), the block `get_block("detail/detail-ticket")` returns.
+> Every file of [DetailTicket](../detail-ticket.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-ticket`.
-
-- `blocks/detail/detail-ticket/detail-ticket.vue` (`Default`)
-- `blocks/detail/detail-ticket/sample.ts`
-- `blocks/detail/detail-ticket/lib/ticket-fields.ts`
-- `blocks/detail/detail-ticket/parts/ticket-header-actions.vue`
-- `blocks/detail/detail-ticket/parts/ticket-conversation.vue`
-- `blocks/detail/detail-ticket/parts/ticket-message.vue`
-- `blocks/detail/detail-ticket/parts/ticket-composer.vue`
-- `blocks/detail/detail-ticket/parts/composer-footer.vue`
-- `blocks/detail/detail-ticket/parts/ticket-properties.vue`
-- `blocks/detail/detail-ticket/parts/ticket-requester.vue`
-- `blocks/detail/detail-ticket/parts/ticket-activity.vue`
-- `blocks/detail/detail-ticket/lib/ticket-copy.ts`
+- [Page 1](code-1.md): `detail-ticket.vue` (`Default`), `sample.ts`, `lib/ticket-fields.ts`, `parts/ticket-header-actions.vue`, `parts/ticket-conversation.vue`, `parts/ticket-message.vue`, `parts/ticket-composer.vue`
+- [Page 2](code-2.md): `parts/composer-footer.vue`, `parts/ticket-properties.vue`, `parts/ticket-requester.vue`, `parts/ticket-activity.vue`, `lib/ticket-copy.ts`

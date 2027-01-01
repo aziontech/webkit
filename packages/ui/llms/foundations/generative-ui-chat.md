@@ -46,7 +46,7 @@ The chat blocks bind TanStack AI's `useChat` output directly, so `messages` and 
 
 | Tool | What it does |
 | --- | --- |
-| `get_generative_catalog` | Returns the catalog in a compact form and explains how to write a tree |
+| `get_generative_catalog` | Returns the index and how to write a tree; with `components`, their props |
 | `validate_generative_tree` | Checks a tree against the catalog and lists each issue with its JSON path |
 | `render_ui` | Returns the MCP App `ui://azion-ui/generative-view`, which draws the tree it gets |
 

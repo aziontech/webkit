@@ -1,15 +1,6 @@
 # DashboardSwitcher code (`dashboard/dashboard-switcher`)
 
-> Every file of [DashboardSwitcher](../dashboard-switcher.md), the block `get_block("dashboard/dashboard-switcher")` returns.
+> Every file of [DashboardSwitcher](../dashboard-switcher.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add dashboard/dashboard-switcher`.
-
-- `blocks/dashboard/dashboard-switcher/dashboard-switcher.vue` (`Default`)
-- `blocks/dashboard/dashboard-switcher/sample.ts`
-- `blocks/dashboard/dashboard-switcher/switcher-copy.ts`
-- `blocks/dashboard/dashboard-switcher/use-dashboard-switcher.ts`
-- `blocks/dashboard/dashboard-switcher/parts/switcher-charts.vue`
-- `blocks/dashboard/dashboard-switcher/parts/switcher-controls.vue`
-- `blocks/dashboard/dashboard-switcher/parts/switcher-figures.vue`
+- [Page 1](code-1.md): `dashboard-switcher.vue` (`Default`), `sample.ts`, `switcher-copy.ts`, `use-dashboard-switcher.ts`, `parts/switcher-charts.vue`, `parts/switcher-controls.vue`
+- [Page 2](code-2.md): `parts/switcher-figures.vue`

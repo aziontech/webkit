@@ -1,15 +1,6 @@
 # CreateHub code (`create/create-hub`)
 
-> Every file of [CreateHub](../create-hub.md), the block `get_block("create/create-hub")` returns.
+> Every file of [CreateHub](../create-hub.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-hub`.
-
-- `blocks/create/create-hub/create-hub.vue` (`Default`)
-- `blocks/create/create-hub/sample.ts`
-- `blocks/create/create-hub/parts/repository-list.vue`
-- `blocks/create/create-hub/parts/template-gallery.vue`
-- `blocks/create/create-hub/types.ts`
-- `blocks/create/create-hub/hub-copy.ts`
-- `blocks/create/create-hub/repository-search.ts`
+- [Page 1](code-1.md): `create-hub.vue` (`Default`), `sample.ts`, `parts/repository-list.vue`, `parts/template-gallery.vue`, `types.ts`, `hub-copy.ts`
+- [Page 2](code-2.md): `repository-search.ts`

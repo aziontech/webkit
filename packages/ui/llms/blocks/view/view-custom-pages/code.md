@@ -1,15 +1,6 @@
 # ViewCustomPages code (`view/view-custom-pages`)
 
-> Every file of [ViewCustomPages](../view-custom-pages.md), the block `get_block("view/view-custom-pages")` returns.
+> Every file of [ViewCustomPages](../view-custom-pages.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-custom-pages`.
-
-- `blocks/view/view-custom-pages/view-custom-pages.vue` (`List`)
-- `blocks/view/view-custom-pages/sample.ts`
-- `blocks/view/view-custom-pages/lib/custom-page-resource.ts`
-- `blocks/view/view-custom-pages/lib/custom-pages-copy.ts`
-- `blocks/view/view-custom-pages/parts/custom-page-row-actions.vue`
-- `blocks/view/view-custom-pages/parts/custom-page-form.vue`
-- `blocks/view/view-custom-pages/parts/custom-page-entries-group.vue`
+- [Page 1](code-1.md): `view-custom-pages.vue` (`List`), `sample.ts`, `lib/custom-page-resource.ts`, `lib/custom-pages-copy.ts`, `parts/custom-page-row-actions.vue`, `parts/custom-page-form.vue`
+- [Page 2](code-2.md): `parts/custom-page-entries-group.vue`

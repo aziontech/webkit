@@ -1,22 +1,6 @@
 # DetailEnvironment code (`detail/detail-environment`)
 
-> Every file of [DetailEnvironment](../detail-environment.md), the block `get_block("detail/detail-environment")` returns.
+> Every file of [DetailEnvironment](../detail-environment.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-environment`.
-
-- `blocks/detail/detail-environment/detail-environment.vue` (`Default`)
-- `blocks/detail/detail-environment/composables/use-environment-draft.ts`
-- `blocks/detail/detail-environment/lib/environment-copy.ts`
-- `blocks/detail/detail-environment/lib/environment-vocabulary.ts`
-- `blocks/detail/detail-environment/parts/environment-danger-zone.vue`
-- `blocks/detail/detail-environment/parts/environment-deployments.vue`
-- `blocks/detail/detail-environment/parts/environment-domains.vue`
-- `blocks/detail/detail-environment/parts/environment-not-found.vue`
-- `blocks/detail/detail-environment/parts/environment-save-bar.vue`
-- `blocks/detail/detail-environment/parts/environment-settings-skeleton.vue`
-- `blocks/detail/detail-environment/parts/environment-settings.vue`
-- `blocks/detail/detail-environment/parts/environment-summary-card.vue`
-- `blocks/detail/detail-environment/parts/environment-tab-bar.vue`
-- `blocks/detail/detail-environment/sample.ts`
+- [Page 1](code-1.md): `detail-environment.vue` (`Default`), `composables/use-environment-draft.ts`, `lib/environment-copy.ts`, `lib/environment-vocabulary.ts`, `parts/environment-danger-zone.vue`, `parts/environment-deployments.vue`, `parts/environment-domains.vue`, `parts/environment-not-found.vue`, `parts/environment-save-bar.vue`, `parts/environment-settings-skeleton.vue`
+- [Page 2](code-2.md): `parts/environment-settings.vue`, `parts/environment-summary-card.vue`, `parts/environment-tab-bar.vue`, `sample.ts`

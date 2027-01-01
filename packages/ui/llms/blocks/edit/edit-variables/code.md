@@ -1,26 +1,7 @@
 # EditVariables code (`edit/edit-variables`)
 
-> Every file of [EditVariables](../edit-variables.md), the block `get_block("edit/edit-variables")` returns.
+> Every file of [EditVariables](../edit-variables.md), on 3 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add edit/edit-variables`.
-
-- `blocks/edit/edit-variables/edit-variables.vue` (`List`)
-- `blocks/edit/edit-variables/sample.ts`
-- `blocks/edit/edit-variables/lib/paste-report.ts`
-- `blocks/edit/edit-variables/lib/variables-format.ts`
-- `blocks/edit/edit-variables/lib/variables-rows.ts`
-- `blocks/edit/edit-variables/lib/network-list.ts`
-- `blocks/edit/edit-variables/lib/variables-copy.ts`
-- `blocks/edit/edit-variables/composables/use-variables-form.ts`
-- `blocks/edit/edit-variables/composables/use-variables-request.ts`
-- `blocks/edit/edit-variables/composables/use-network-list-form.ts`
-- `blocks/edit/edit-variables/parts/variables-list.vue`
-- `blocks/edit/edit-variables/parts/variables-drawer-form.vue`
-- `blocks/edit/edit-variables/parts/variables-entries.vue`
-- `blocks/edit/edit-variables/parts/variables-leave-dialog.vue`
-- `blocks/edit/edit-variables/parts/paste-panel.vue`
-- `blocks/edit/edit-variables/parts/env-paste-panel.vue`
-- `blocks/edit/edit-variables/parts/variables-env-entries.vue`
-- `blocks/edit/edit-variables/parts/network-list-fields.vue`
+- [Page 1](code-1.md): `edit-variables.vue` (`List`), `sample.ts`, `lib/paste-report.ts`, `lib/variables-format.ts`, `lib/variables-rows.ts`, `lib/network-list.ts`, `lib/variables-copy.ts`, `composables/use-variables-form.ts`, `composables/use-variables-request.ts`
+- [Page 2](code-2.md): `composables/use-network-list-form.ts`, `parts/variables-list.vue`, `parts/variables-drawer-form.vue`, `parts/variables-entries.vue`, `parts/variables-leave-dialog.vue`, `parts/paste-panel.vue`, `parts/env-paste-panel.vue`, `parts/variables-env-entries.vue`
+- [Page 3](code-3.md): `parts/network-list-fields.vue`

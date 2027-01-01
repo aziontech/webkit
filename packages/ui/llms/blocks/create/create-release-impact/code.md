@@ -1,18 +1,6 @@
 # CreateReleaseImpact code (`create/create-release-impact`)
 
-> Every file of [CreateReleaseImpact](../create-release-impact.md), the block `get_block("create/create-release-impact")` returns.
+> Every file of [CreateReleaseImpact](../create-release-impact.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-release-impact`.
-
-- `blocks/create/create-release-impact/create-release-impact.vue` (`Ready`)
-- `blocks/create/create-release-impact/sample.ts`
-- `blocks/create/create-release-impact/lib/release-impact.ts`
-- `blocks/create/create-release-impact/lib/release-impact-copy.ts`
-- `blocks/create/create-release-impact/parts/release-impact-panel.vue`
-- `blocks/create/create-release-impact/parts/release-resource-card.vue`
-- `blocks/create/create-release-impact/types.ts`
-- `blocks/create/create-release-impact/parts/outcome-actions.vue`
-- `blocks/create/create-release-impact/parts/resource-picker.vue`
-- `blocks/create/create-release-impact/composables/use-release-run.ts`
+- [Page 1](code-1.md): `create-release-impact.vue` (`Ready`), `sample.ts`, `lib/release-impact.ts`, `lib/release-impact-copy.ts`, `parts/release-impact-panel.vue`
+- [Page 2](code-2.md): `parts/release-resource-card.vue`, `types.ts`, `parts/outcome-actions.vue`, `parts/resource-picker.vue`, `composables/use-release-run.ts`

@@ -1,17 +1,6 @@
 # ViewConnectors code (`view/view-connectors`)
 
-> Every file of [ViewConnectors](../view-connectors.md), the block `get_block("view/view-connectors")` returns.
+> Every file of [ViewConnectors](../view-connectors.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-connectors`.
-
-- `blocks/view/view-connectors/view-connectors.vue` (`List`)
-- `blocks/view/view-connectors/sample.ts`
-- `blocks/view/view-connectors/lib/connectors-copy.ts`
-- `blocks/view/view-connectors/lib/connector-resource.ts`
-- `blocks/view/view-connectors/parts/connector-row-actions.vue`
-- `blocks/view/view-connectors/parts/connector-form.vue`
-- `blocks/view/view-connectors/parts/connector-general-group.vue`
-- `blocks/view/view-connectors/parts/connector-origin-group.vue`
-- `blocks/view/view-connectors/parts/connector-connection-group.vue`
+- [Page 1](code-1.md): `view-connectors.vue` (`List`), `sample.ts`, `lib/connectors-copy.ts`, `lib/connector-resource.ts`, `parts/connector-row-actions.vue`
+- [Page 2](code-2.md): `parts/connector-form.vue`, `parts/connector-general-group.vue`, `parts/connector-origin-group.vue`, `parts/connector-connection-group.vue`

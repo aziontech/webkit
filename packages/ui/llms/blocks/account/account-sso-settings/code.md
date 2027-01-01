@@ -1,19 +1,6 @@
 # AccountSsoSettings code (`account/account-sso-settings`)
 
-> Every file of [AccountSsoSettings](../account-sso-settings.md), the block `get_block("account/account-sso-settings")` returns.
+> Every file of [AccountSsoSettings](../account-sso-settings.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-sso-settings`.
-
-- `blocks/account/account-sso-settings/account-sso-settings.vue` (`Default`)
-- `blocks/account/account-sso-settings/lib/sso-form.ts`
-- `blocks/account/account-sso-settings/parts/sso-connection-card.vue`
-- `blocks/account/account-sso-settings/parts/sso-connection-drawer.vue`
-- `blocks/account/account-sso-settings/parts/sso-domain-card.vue`
-- `blocks/account/account-sso-settings/parts/sso-page-state.vue`
-- `blocks/account/account-sso-settings/parts/sso-policy-card.vue`
-- `blocks/account/account-sso-settings/parts/sso-recovery-card.vue`
-- `blocks/account/account-sso-settings/sample.ts`
-- `blocks/account/account-sso-settings/sample-requests.ts`
-- `blocks/account/account-sso-settings/sso-settings-copy.ts`
+- [Page 1](code-1.md): `account-sso-settings.vue` (`Default`), `lib/sso-form.ts`, `parts/sso-connection-card.vue`, `parts/sso-connection-drawer.vue`, `parts/sso-domain-card.vue`, `parts/sso-page-state.vue`
+- [Page 2](code-2.md): `parts/sso-policy-card.vue`, `parts/sso-recovery-card.vue`, `sample.ts`, `sample-requests.ts`, `sso-settings-copy.ts`

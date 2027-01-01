@@ -1,20 +1,6 @@
 # AccountUsers code (`account/account-users`)
 
-> Every file of [AccountUsers](../account-users.md), the block `get_block("account/account-users")` returns.
+> Every file of [AccountUsers](../account-users.md), on 2 pages; each page holds whole files.
 
-## Files
-
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-users`.
-
-- `blocks/account/account-users/account-users.vue` (`Default`)
-- `blocks/account/account-users/sample.ts`
-- `blocks/account/account-users/sample-requests.ts`
-- `blocks/account/account-users/account-users-format.ts`
-- `blocks/account/account-users/users-copy.ts`
-- `blocks/account/account-users/parts/invite-user-drawer.vue`
-- `blocks/account/account-users/parts/user-profile-dialog.vue`
-- `blocks/account/account-users/parts/user-role-drawer.vue`
-- `blocks/account/account-users/parts/user-role-field.vue`
-- `blocks/account/account-users/parts/users-table.vue`
-- `blocks/account/account-users/parts/users-load-error.vue`
-- `blocks/account/account-users/parts/users-leave-dialog.vue`
+- [Page 1](code-1.md): `account-users.vue` (`Default`), `sample.ts`, `sample-requests.ts`, `account-users-format.ts`, `users-copy.ts`, `parts/invite-user-drawer.vue`, `parts/user-profile-dialog.vue`, `parts/user-role-drawer.vue`, `parts/user-role-field.vue`
+- [Page 2](code-2.md): `parts/users-table.vue`, `parts/users-load-error.vue`, `parts/users-leave-dialog.vue`
