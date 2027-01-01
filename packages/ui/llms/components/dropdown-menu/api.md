@@ -31,7 +31,7 @@ Two-way values (`v-model:open`) are in [v-model](../dropdown-menu.md#v-model).
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type="checkbox"` / `type="switch"` / `type="radio"` options, which keep it open. Options inside a sub-menu emit on the same root event. |
+| `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type="checkbox"` / `type="switch"` / `type="radio"` options, which keep it open. Options inside a sub-menu emit on the same root event. A `click` listener on a `DropdownMenu.Item` runs after `select` on every activation, the keyboard and the shortcut included, and never on a disabled item. |
 | `retry` | `(event: MouseEvent)` | Fired by Try again in the failed state; load the actions again. |
 | `load-more` | `(event: MouseEvent)` | Fired by Load more while `moreRows` and not `loadingMore`; append the next actions to `items`. |
 

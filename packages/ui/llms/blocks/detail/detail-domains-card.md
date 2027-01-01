@@ -48,7 +48,7 @@ The Certificate cell is a small `OutcomeIcon` beside the certificate's name, nev
 
 ### E. Row actions — `ResourceActions` (required)
 
-`ResourceActions`, named after the record ("Actions for shop.example.com"), opens a menu placed `bottom-end`: Edit and, with `eventsHref`, View in Events in the first group, Delete alone in the last. A record the platform generated (the default domain) cannot be edited or deleted: its menu holds View in Events alone, and without `eventsHref` it has no menu.
+`ResourceActions`, named after the record ("Actions for shop.example.com"), opens a menu placed `bottom-end`: Edit and, with `logsHref` and `metricsHref`, View logs and View metrics in the first group, Delete alone in the last. A record the platform generated (the default domain) cannot be edited or deleted: its menu holds those two links alone, and with neither address it has no menu.
 
 ### F. Footer — `Button` (required)
 
@@ -72,7 +72,8 @@ The card takes its domains and the request's state through props and emits every
 | `loading` | `boolean` | The request is in flight: the table shows its loading state. |
 | `error` | `string` | Why the domains failed to load, shown with Try again in the table's failed state. |
 | `domainHref` | `(domain: DomainsCardDomain) => string` | The link of a domain's page; left out, the domain is text. |
-| `eventsHref` | `(domain) => string` | Builds the Events page filtered to a domain over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `logsHref` | `(domain) => string` | Builds the Events page filtered to a domain over the last 15 minutes; adds View logs to its … menu. Left out, the item is hidden. |
+| `metricsHref` | `(domain) => string` | Builds the Metrics page filtered to a domain; adds View metrics after View logs. Left out, the item is hidden. |
 | `labels` | `DomainsCardLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |

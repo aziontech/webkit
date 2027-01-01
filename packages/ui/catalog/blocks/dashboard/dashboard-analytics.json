@@ -27,7 +27,7 @@
   },
   {
    "name": "Metrics",
-   "summary": "Use for real-time metrics per product: product tabs, a custom range, a filter bar and View in Events.",
+   "summary": "Use for real-time metrics per product: product tabs, a custom range, a filter bar and View logs.",
    "file": "blocks/dashboard/dashboard-analytics/variants/metrics.vue"
   },
   {

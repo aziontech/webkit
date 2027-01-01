@@ -71,8 +71,8 @@
     allowing?: boolean
     /** Why the allowed rules were not created, shown at the top of the dialog. */
     allowError?: string
-    /** Address of the Events page filtered to this WAF; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this WAF; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: WafTuningLabels
   }
@@ -87,7 +87,7 @@
     defaultSearch: '',
     allowing: false,
     allowError: '',
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -239,8 +239,8 @@
               @click="allowOpen = true"
             />
             <WafActions
-              v-if="eventsHref"
-              :events-href="eventsHref"
+              v-if="logsHref"
+              :logs-href="logsHref"
               :labels="labels"
             />
           </div>

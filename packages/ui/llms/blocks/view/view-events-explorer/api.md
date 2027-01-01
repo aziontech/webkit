@@ -72,8 +72,8 @@ Variants Panel and PanelSide only; `parts/events-panel.vue` wraps the block.
 
 The explorer in a panel of the console, for a reader who came from a resource and wants its events beside it. The app renders it once in the `docked-panels` slot of `ConsoleLayout` (or `shell/shell-console`), outside the page, so the filters, the open event and the place in the log stay while the reader changes page. It opens at the bottom, floating; the reader pins it, moves it to the side, resizes it or takes it to full screen (`v-model:dock`, `v-model:full-screen`; store `dock`).
 
-- Every resource screen and every resource list row offers View in Events in its … menu (the rule is in `rules/azion-ui-navigation-levels.md`); Metrics keeps it as a button beside its Period. It is a link to the full Events page with the filter and `period=15m` in its query. On a desktop the app stops that link (a click listener on `document`, in the capture phase, that calls `preventDefault()`, so the console's router leaves it alone), sets `v-model:filters` to the same filter and opens the panel; below 1024 px, where there is no room for a panel, the link goes to the page.
-- The filter arrives as a token of the filter, such as `Workload = storefront`, which the reader can read and remove. A new View in Events replaces the filter; the panel keeps its place.
+- Every resource screen and every resource list row offers View logs in its … menu (the rule is in `rules/azion-ui-navigation-levels.md`); Metrics keeps it as a button beside its Period. It is a link to the full Events page with the filter and `period=15m` in its query. On a desktop the app stops that link (a click listener on `document`, in the capture phase, that calls `preventDefault()`, so the console's router leaves it alone), sets `v-model:filters` to the same filter and opens the panel; below 1024 px, where there is no room for a panel, the link goes to the page.
+- The filter arrives as a token of the filter, such as `Workload = storefront`, which the reader can read and remove. A new View logs replaces the filter; the panel keeps its place.
 - Open page, in the header, goes to the full Events page (`eventsHref`, with what narrows the log now: the filters, the period dragged on the chart, the exclusions and the search; the page reads them back). On the Events page itself the app hides the panel.
 - Pass `contained` to the block inside it. The fields panel starts closed, an open event stays in the panel (beside the log when there are 828 px, else over it, with Close and Escape back to its row), and under 480 px the log shows the event alone, with its facts folded. The chart shows from the start when the console leaves the panel 520 px, room for about five rows under it; in a lower window it starts hidden. With little height the numbers take one line. The panel keeps its own inner scroll.
 - Bind `v-model:chart-open` on the panel and pass the slot's `chartOpen` to the block: at the bottom, showing the chart makes the panel grow by its height, and hiding it gives that height back. The reader's own height wins, one for each state (`dock.sizes.bottom` without the chart, `dock.chartHeight` with it); store `dock` and the choice together.
@@ -148,7 +148,7 @@ It exposes `shown()` (whether the reader sees the panel, for `aria-expanded`) an
 
 Check what comes out of storage: it may be old or edited by hand. The panel reads a length that is not a number or an unknown side as its default; the app checks the rest, as above. Under 1024 px a pinned panel is hidden and its models stay as they are, so it is back when the window is wide or on the next visit; a floating one closes.
 
-The app opens the panel from every View in Events link with one listener:
+The app opens the panel from every View logs link with one listener:
 
 ```ts
 const openInPanel = (event: MouseEvent) => {
@@ -182,7 +182,7 @@ The block takes its events through props and emits every action; it fetches noth
 | Prop / model | Type | What it does |
 | --- | --- | --- |
 | `events` | `EventsExplorerEvent[]` | The events: `id`, `at`, `source`, `level`, `message`, optional `spans` (the `TraceSpan`s of the request, shown as its trace in the document) and one key per field. Pass `[]` for a workspace with no traffic. |
-| `fields` | `EventsExplorerField[]` | The fields, in order; the columns, the fields panel and the document follow them. Core fields stay shown, and the first columns are `host` and `status` when the fields have them, else the first two others, so every shown column keeps its minimum width at 1280 px with the fields panel open (Remote address and the rest are one click away in the fields panel); `time` and `sourceLabel` are derived from `at` and `source`. |
+| `fields` | `EventsExplorerField[]` | The fields, in order; the columns, the fields panel and the document follow them. Core fields stay shown, and the first columns are `host`, `status` and `remoteAddress` when the fields have them, else the first two others; each column keeps its minimum width, so on a small laptop with the fields panel open the table scrolls sideways; `time` and `sourceLabel` are derived from `at` and `source`. |
 | `categories` | `EventsExplorerFieldCategory[]` | The groups of the fields panel, in order. Left out with `fields` given, one group per `category` the fields name. |
 | `buckets` | `EventsExplorerBucket[]` | The volume chart bars, per level. Left out, the block counts them from the events in the period. |
 | `summary` | `EventsExplorerSummary` | Events, Errors and Avg request time. Left out, counted from the events that match. |
@@ -289,7 +289,7 @@ The time zones the Query variant's Time zone `Select` offers come from `lib/time
 - **Saved queries:** "Name the current query", Save, "Delete <name>"; empty "No saved queries yet. Name the current query to keep it."
 - **Tabs:** "New investigation", "Actions for <name>", Rename, Duplicate, "Close investigation"; limit "Up to 5 investigations stay open. Close one to start another."
 - **Chart button:** named Volume chart; its tooltip says what a press does, Hide the chart or Show the chart.
-- **Panel:** title "Events", link "Open page"; every entry to it reads "View in Events".
+- **Panel:** title "Events", link "Open page"; every entry to it reads "View logs".
 - **Document tools:** "Search in this event", "Filter by <field> <value>", "Exclude <field> <value>", "Copy the fields shown as JSON"; no match "No field matches “<text>”."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 

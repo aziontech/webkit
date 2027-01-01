@@ -25,8 +25,10 @@
     loading?: boolean
     /** Builds the address of an application's page; left out, the name is plain text. */
     applicationHref?: (application: CardViewApplication) => string
-    /** Builds the address of the Events page filtered to one application; left out, the row menu has no View in Events. */
-    eventsHref?: (application: CardViewApplication) => string
+    /** Builds the address of the Events page filtered to one application; left out, the row menu has no View logs. */
+    logsHref?: (application: CardViewApplication) => string
+    /** Builds the address of the Metrics page filtered to one application; left out, the row menu has no View metrics. */
+    metricsHref?: (application: CardViewApplication) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<CardCopy>
   }
@@ -34,7 +36,8 @@
   const props = withDefaults(defineProps<ApplicationCardsProps>(), {
     loading: false,
     applicationHref: undefined,
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -71,11 +74,12 @@
           :labels="labels"
         />
         <ApplicationActions
-          v-if="eventsHref"
+          v-if="logsHref || metricsHref"
           class="shrink-0"
           :name="item.name"
           :href="applicationHref?.(item)"
-          :events-href="eventsHref(item)"
+          :logs-href="logsHref?.(item)"
+          :metrics-href="metricsHref?.(item)"
           :labels="labels"
         />
       </div>

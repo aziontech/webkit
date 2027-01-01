@@ -220,7 +220,7 @@
      "names": ["PageTabs","detail-resource","edit-resource","edit-function","detail-dns-zone","detail-version","view-query-editor"],
      "text": "The … menu of a resource ends the tabs line and stays there on every tab, on a phone too. Before, it was only on Overview.",
      "who": "Apps with a resource page that has tabs.",
-     "todo": "Pass the resource's actions to `menu` and `menu-label` of PageTabs and drop your own … button. Copy the blocks again; the summary cards of detail-resource no longer take `events-href` or emit the menu events, the page does."
+     "todo": "Pass the resource's actions to `menu` and `menu-label` of PageTabs and drop your own … button. Copy the blocks again; the summary cards of detail-resource no longer take `logs-href` or emit the menu events, the page does."
     },
     {
      "type": "new",
@@ -231,10 +231,10 @@
     },
     {
      "type": "new",
-     "names": ["detail-resource","edit-resource","edit-function","detail-dns-zone","detail-deployment-logs","detail-invocations","detail-domains-card","view-table","view-card","view-connectors","view-custom-pages","view-network-lists","view-revocation-lists","view-file-browser","view-query-editor","view-rule-list","view-waf-tuning","dashboard-analytics"],
-     "text": "View in Events is in the … menu of every resource page and list row, always in the same place. It opens the last 15 minutes of what is on screen.",
+     "names": ["ResourceActions","PageTabs","detail-resource","edit-resource","edit-function","detail-dns-zone","detail-deployment-logs","detail-invocations","detail-domains-card","view-table","view-card","view-connectors","view-custom-pages","view-network-lists","view-revocation-lists","view-file-browser","view-query-editor","view-rule-list","view-waf-tuning","dashboard-home","dashboard-analytics"],
+     "text": "View logs and View metrics are in the … menu of a resource page and its list row, always in the same place. View logs opens the last 15 minutes of the resource in Real-Time Events, and View metrics opens it in Real-Time Metrics. A resource with no metrics of its own, such as a firewall or a bucket, shows View logs alone.",
      "who": "Apps with a page or a list of resources.",
-     "todo": "Copy the block again and pass `events-href`, with the filter and `period=15m` in its query; a list takes a function of the row. On the deployment menu, `events` replaces the values `logs` and `requests`."
+     "todo": "Copy the block again and pass `logs-href` and, where Metrics has the data, `metrics-href`, each with the filter in its query; a list takes a function of the row. Leave one out and its item is not drawn. The menu reports `logs` and `metrics`. Metrics emits `view-logs`."
     },
     {
      "type": "improved",
@@ -322,10 +322,31 @@
     },
     {
      "type": "improved",
+     "names": ["view-events-explorer"],
+     "text": "Events shows Remote address from the start, beside Host and Status. On a small laptop the table scrolls sideways.",
+     "who": "Apps with the Events page.",
+     "todo": "Nothing. Turn the column off in the fields panel if you do not want it."
+    },
+    {
+     "type": "improved",
      "names": ["DataTable","DataGrid","Resizable","AppLayout","Sidebar","ChartCard","DashboardGrid","BrowserFrame","FlowDiagram","Trace"],
      "text": "A click on any drag handle now opens a menu with the same steps, such as Wider or Move up. Size steps keep it open. Dragging and the arrow keys work as before. On touch, a resizable table column shows a button for it in its header. With a keyboard, Tab reaches one column's width button and the arrow keys the others.",
      "who": "People who cannot drag, or would rather click.",
      "todo": "Nothing for most apps. A handler of `reorder`, `column-move`, `column-resize`, `move`, `item-move`, `item-resize` or `resize-end` now also gets a click event, so widen the type if you wrote one."
+    },
+    {
+     "type": "improved",
+     "names": ["DataTable","ScrollArea"],
+     "text": "Pages with a table open and react faster. A change elsewhere on the page no longer makes the browser work through every row again, and a cell with your own content renders once when the table opens.",
+     "who": "Apps that show a table inside a page with a menu, a header or panels.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "improved",
+     "names": ["azion-ui add"],
+     "text": "A block and a demo flow now share one copy of each file, whichever you add first. Files you edited are kept. The flows of an app open inside one console shell, with one menu.",
+     "who": "Apps that copy blocks and demo flows.",
+     "todo": "Nothing. Use `--dest` when you want a second copy."
     },
     {
      "type": "improved",
@@ -353,6 +374,27 @@
      "names": ["Conversation"],
      "text": "When the chat gets wider or narrower, the text the person was reading stays where it was. This now holds in Safari too. Before, a long answer moved under them.",
      "who": "Apps where a chat changes width, such as a resizable panel or a phone turned on its side.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["azion-ui add flow"],
+     "text": "A copied flow now passes the type check of a standard Vite app. Two files used a list function that its settings do not include yet.",
+     "who": "Apps made with the standard Vite template that copy a demo flow.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["DropdownMenu","ContextMenu","Dialog","ConfirmDialog","Drawer"],
+     "text": "A click handler on a menu item now also runs from the keyboard and from its shortcut, and never on a disabled item. A menu item can be the trigger of a dialog or a drawer: it opens it, and focus goes back to the menu button when it closes. Before, that left a button with no name on the page for screen readers.",
+     "who": "Apps with a click handler on a menu item, or a dialog opened from one.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["Reduced motion"],
+     "text": "With \"reduce motion\" on, only elements that have a transition get the very short one; the others get none. Before, every element had one, and in Safari a script that set a size and read it right away got the old value.",
+     "who": "Apps used by people who turn animations off.",
      "todo": "Nothing."
     },
     {

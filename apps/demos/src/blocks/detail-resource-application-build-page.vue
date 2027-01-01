@@ -44,8 +44,10 @@
     disconnecting?: boolean
     /** Why the disconnect was refused, shown in the dialog, which stays open for another try. */
     disconnectError?: string
-    /** Address of the Events page filtered to this application; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this application; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this application; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -60,7 +62,8 @@
     deploying: false,
     disconnecting: false,
     disconnectError: '',
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -71,7 +74,7 @@
     save: [event: Event | undefined, settings: ApplicationBuildSettings]
     /** Deploy was pressed in the deploy drawer, with the source it names. */
     deploy: [event: MouseEvent, source: string]
-    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url`, `logs` or `metrics`. */
     'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** New version was pressed on the Versions tab. */
     'add-version': [event: MouseEvent]
@@ -84,10 +87,7 @@
 
   const tabs = computed(() => resourceTabsOf(copy.value))
   const menu = computed(() =>
-    resourceMenu(copy.value, {
-      addressed: Boolean(props.application.host),
-      eventsHref: props.eventsHref
-    })
+    resourceMenu(copy.value, { addressed: Boolean(props.application.host) })
   )
 
   const build = reactive<ApplicationBuildSettings>({
@@ -238,6 +238,8 @@
       :tabs="tabs"
       :dirty-tab="dirty ? 'build' : ''"
       :menu="menu"
+      :logs-href="logsHref"
+      :metrics-href="metricsHref"
       :menu-label="copy.applicationActions"
       @menu-select="(event, value) => emit('application-action', event, value)"
     >

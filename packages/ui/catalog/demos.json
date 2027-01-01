@@ -4223,7 +4223,7 @@
      },
      {
       "path": "/console/real-time-metrics",
-      "text": "Pick a product and a period. View in Events opens the log on the same source, in a panel on wide screens. Each card's menu has Copy query and Download CSV."
+      "text": "Pick a product and a period. View logs opens the log on the same source, in a panel on wide screens. Each card's menu has Copy query and Download CSV."
      },
      {
       "path": "/console/real-time-events",
@@ -4464,7 +4464,7 @@
      },
      {
       "path": "/console/workloads/:id",
-      "text": "Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions. View in Events, in the actions menu, opens the last 15 minutes of the workload in a panel under the page."
+      "text": "Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions. In the actions menu, View logs opens the last 15 minutes of the workload in a panel under the page, and View metrics opens its metrics."
      },
      {
       "path": "/console/workloads/:id/versions",

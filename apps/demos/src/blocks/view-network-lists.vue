@@ -69,8 +69,8 @@
     deleteError?: string
     /** Why creating a list is unavailable; set, Create network list stays focusable, disabled, with this text as its reason. */
     createDisabledReason?: string
-    /** Builds the address of the Events page filtered to one network list; left out, the row menu has no View in Events. */
-    eventsHref?: (list: NetworkList) => string
+    /** Builds the address of the Events page filtered to one network list; left out, the row menu has no View logs. */
+    logsHref?: (list: NetworkList) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ViewNetworkListsLabels
   }
@@ -83,7 +83,7 @@
     deleting: false,
     deleteError: '',
     createDisabledReason: '',
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -276,7 +276,7 @@
               <template #cell-actions="{ row }">
                 <NetworkListRowActions
                   :name="row.name"
-                  :events-href="eventsHref?.(row)"
+                  :logs-href="logsHref?.(row)"
                   :labels="labels"
                   @select="(event, value) => onRowAction(event, value, row)"
                 />

@@ -9,14 +9,17 @@
   export interface ViewTableRowActionsProps {
     /** The resource the menu acts on, read in the menu's accessible name. */
     name: string
-    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this resource; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this resource; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<TableCopy>
   }
 
   const props = withDefaults(defineProps<ViewTableRowActionsProps>(), {
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -38,7 +41,8 @@
   <ResourceActions
     :name="name"
     :items="items"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
+    :metrics-href="metricsHref"
     @select="(event, value) => emit('select', event, value)"
   />
 </template>

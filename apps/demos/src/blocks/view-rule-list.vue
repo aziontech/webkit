@@ -95,8 +95,10 @@
     showStatus?: boolean
     /** The list sits in a tab or a panel of fixed height: it scrolls in a `ScrollArea` that fills it. */
     scrollable?: boolean
-    /** Address of the Events page filtered to what runs the rules; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to what runs the rules; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to what runs the rules; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: RuleListLabels
   }
@@ -113,7 +115,8 @@
     saveError: '',
     readonly: false,
     readonlyReason: '',
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     showStatus: true,
     scrollable: false,
     labels: () => ({})
@@ -312,7 +315,7 @@
               target="_blank"
             />
             <div
-              v-if="!readonly || eventsHref"
+              v-if="!readonly || logsHref || metricsHref"
               class="flex min-w-0 items-center gap-(--spacing-sm)"
             >
               <Button
@@ -329,7 +332,8 @@
               <ResourceActions
                 :label="copy.pageActions"
                 size="medium"
-                :events-href="eventsHref"
+                :logs-href="logsHref"
+                :metrics-href="metricsHref"
               />
             </div>
           </template>

@@ -1568,9 +1568,10 @@
       ]
     },
     "resource-actions": {
-      "eventsHref": null,
       "items": null,
       "label": null,
+      "logsHref": null,
+      "metricsHref": null,
       "name": null,
       "size": [
         "medium",
@@ -4811,8 +4812,10 @@
         "form",
         "full"
       ],
+      "logsHref": null,
       "menu": null,
       "menuLabel": null,
+      "metricsHref": null,
       "modelValue": null
     },
     "stepper": {

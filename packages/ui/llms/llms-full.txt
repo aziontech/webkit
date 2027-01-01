@@ -5727,7 +5727,7 @@ What each part takes: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard
 
 The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it. The tile formats stay in the SFC; every string (tile labels and hints, card titles, period options, column headers, menus, toasts, empty states) is in `analytics-copy.ts`.
 
-Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`, `defaultSearch`, `eventsHref`, `labels`.
+Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`, `defaultSearch`, `logsHref`, `labels`.
 
 Event: `update:period`, `retry`.
 
@@ -5735,7 +5735,7 @@ Event: `update:period`, `retry`.
 
 Prop / model: `products`, `periods`, `data`, `filterProperties`, `customRange`, `loading`, `error`, `v-model:product`, `v-model:view`, `v-model:period`, `v-model:range`, `v-model:filters`.
 
-Event: `view-events`, `retry`.
+Event: `view-logs`, `retry`.
 
 **Overview landing (`parts/overview-page.vue`).** Its data type, `OverviewPageData`, is exported from `metrics-figures.ts`. It emits `refresh (event)` from the page heading and `retry (event)` from the error alert.
 
@@ -5798,7 +5798,7 @@ On the block page: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard/da
 - Loading: `loading`; every tile, chart and the table hold their place with a `Skeleton`; the grid does not reflow.
 - Refetching: `refetching`; the period reloads (a new period, a Refresh) over figures already shown: the tiles, charts and table keep their data and every chart holds its previous render at reduced opacity until the new…
 - Empty: `kpis` is `{}` and the series and rows are `[]`; no traffic in the period, tiles show a dash with no delta or trend, and each card keeps its box with an `EmptyState`.
-- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` with Custom range in the header, a filter bar with View in Events; each product shows four tiles and four area, line or st…
+- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` with Custom range in the header, a filter bar with View logs; each product shows four tiles and four area, line or stacked…
 - Expanded: `defaultExpanded="requests"`; the Requests over time card open in the large `Dialog`, with the Line or Bar choice and a 420px plot.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
@@ -7003,7 +7003,7 @@ A page body for `ConsoleLayout`, with no tabs: a status banner (success; danger 
 
 The page composes `parts/deployment-page.vue`. Its `target` prop (`DeploymentTarget`, exported from `parts/deployment-details-card.vue`) holds where the run went and what it was built from: the domain Visit opens, the service, resource and bucket links (`to`, an in-app route), the preset and the deployment settings with their fields (a value, or `enabled` for an on or off capability) and the other workloads that share them. The Deployment Settings band is `parts/deployment-settings-band.vue`: the setting name after the deploy glyph (`az az-deploy-pillar`), a Shared Tag and a warning Alert naming the other workloads when it is shared, and every field in a `KeyValueList`, a capability as a small `OutcomeIcon` (success for Enabled, neutral for Disabled) beside the word; reuse it wherever a deployment setting is summarised, so the band reads the same on every screen. It emits `redeploy` `(event)` from the banner's Redeploy and `select` `(event, value)` from the Deployment actions menu (`logs`, `requests`, `redeploy`); the app routes or toasts from there.
 
-The details card links every record it names: the page part takes them as `target` (the domain, the service, the resource, the preset, the bucket and the deployment setting with its fields, each link as `{ label, to }`) and `storageVersion`, each `to` an in-app route (`/services/1784675753`, `/resources/1784552864`, `/object-storage/web-app-assets`, `/settings/build-deployment`). With `eventsHref`, the deployment actions menu offers View in Events, the live requests of this deployment (its build log is already on the page). With no `target`, the card leaves out those facts and the settings band and Visit stays disabled; with no `storageVersion`, the bucket shows without its version, so the page never links to nothing. The actions menu (Logs, Requests, Redeploy) goes out as `select (event, value)`.
+The details card links every record it names: the page part takes them as `target` (the domain, the service, the resource, the preset, the bucket and the deployment setting with its fields, each link as `{ label, to }`) and `storageVersion`, each `to` an in-app route (`/services/1784675753`, `/resources/1784552864`, `/object-storage/web-app-assets`, `/settings/build-deployment`). With `logsHref`, the deployment actions menu offers View logs, the live requests of this deployment (its build log is already on the page). With no `target`, the card leaves out those facts and the settings band and Visit stays disabled; with no `storageVersion`, the bucket shows without its version, so the page never links to nothing. The actions menu (Logs, Requests, Redeploy) goes out as `select (event, value)`.
 
 ## Data
 
@@ -7123,7 +7123,7 @@ What each part takes: [blocks/detail/detail-dns-zone.md](blocks/detail/detail-dn
 
 The page takes the zone, its records and both requests' state through props and emits every action; it fetches nothing and fakes no save or refresh. `DnsZoneDetailZone`, `DnsZoneDetailRecord`, `DnsZoneDetailSettings` and `DnsZoneDetailProps` are exported from `detail-dns-zone.vue`, and `sample.ts` holds the sample zone, record and zone file the variants pass; the page never reads it. With no `zone`, the page says Zone not found; while `loading` or `error` is set, Main settings shows a `Skeleton` or the danger `Alert` in its place. The settings form keeps its own draft; `zone` is the baseline Discard returns to, and a new `zone` resets the form to it.
 
-Prop: `zone`, `records`, `loading`, `error`, `saving`, `importable`, `createDisabledReason`, `editDisabledReason`, `eventsHref`, `v-model:tab`, `labels`.
+Prop: `zone`, `records`, `loading`, `error`, `saving`, `importable`, `createDisabledReason`, `editDisabledReason`, `logsHref`, `metricsHref`, `v-model:tab`, `labels`.
 
 Event: `submit`, `discard`, `create`, `import`, `refresh`, `retry`, `row-action`.
 
@@ -7244,7 +7244,7 @@ What each part takes: [blocks/detail/detail-domains-card.md](blocks/detail/detai
 
 The card takes its domains and the request's state through props and emits every action; it fetches nothing. `DomainsCardDomain` and `DomainsCardProps` are exported from `detail-domains-card.vue`, and `sample.ts` holds the domains `variants/preview.vue` passes. The card never reads it: with `domains` left out it shows its empty state.
 
-Prop: `domains`, `loading`, `error`, `domainHref`, `eventsHref`, `labels`.
+Prop: `domains`, `loading`, `error`, `domainHref`, `logsHref`, `metricsHref`, `labels`.
 
 Event: `create`, `retry`, `row-action`.
 
@@ -7555,7 +7555,7 @@ What each part takes: [blocks/detail/detail-invocations.md](blocks/detail/detail
 
 The block takes the function and its recent invocations through props, owns the open invocation and the selected span as models, and emits its actions; it fetches nothing. `InvocationsFunction`, `InvocationsInvocation`, `InvocationsLog` and `InvocationsProps` are exported from `detail-invocations.vue`, and `sample.ts` holds the function and runs `variants/preview.vue` passes. The block never reads it: with either prop left out it shows its empty state.
 
-Prop / model: `functionDetail`, `invocations`, `v-model:invocation`, `v-model:span`, `loading`, `error`, `eventsHref`, `labels`.
+Prop / model: `functionDetail`, `invocations`, `v-model:invocation`, `v-model:span`, `loading`, `error`, `logsHref`, `metricsHref`, `labels`.
 
 Event: `replay`, `invocation-action`, `retry`.
 
@@ -7778,7 +7778,7 @@ The primary (ResourceOverview) takes the resource through a prop, owns the open 
 
 The parts of those screens report their controls instead of acting on their own: the service summary card takes `service` (required: ID, domains, custom domains, environments, author with photo, creation date, and `deploymentSetting`: its name, `href` (left out, the name is plain text), policies, canary, skew protection and the services it is `sharedWith`; left out, the card draws no Deployment Settings band, and the shared tag and warning show only when `sharedWith` names one) and emits `add-domain` and `add-environment`; the application Versions tab reads its states (`active`, `ready`, `draft`) from the catalog and emits `add-version`; the application tab panels, the application Build page and their variants emit `application-action (event, value)` (`copy-url`, `events`) and `add-version`; the first deploy cards emit `select`, which FirstDeploy reports as `resource-action` and `service-action (event, value, service)`; the Policy variant emits `policy-action` and `open-rules`; the production checklist card emits `expand` from its button and from every step; the resource versions table emits `refresh`, `open` and `deploy`; the resource Build page emits `save (event, settings)`, `deploy` and `connect`, and takes `saving` from the parent, counting the settings as saved when it turns false. The state band sentence is one catalog entry (`deployHint`, `buildHint`) with `{drop}`, `{command}` and `{branch}` placeholders, so a translation can move the command anywhere in the sentence.
 
-Prop / model: `resource`, `v-model:tab`, `loading`, `error`, `resourcesHref`, `tabHref`, `eventsHref`, `labels`.
+Prop / model: `resource`, `v-model:tab`, `loading`, `error`, `resourcesHref`, `tabHref`, `logsHref`, `metricsHref`, `labels`.
 
 The Versions, Build, Deployments and Settings tabs take their content from slots named after them. Left out, a tab shows the `EmptyState` with Open, linking to its route through `tabHref`, so the app either renders the tab in the page or sends the person to its own route, without editing the copy.
 
@@ -8405,7 +8405,7 @@ What each part takes: [blocks/edit/edit-function.md](blocks/edit/edit-function.m
 
 The block takes the saved service and the request states through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorValues`, `FunctionEditorSaveBarSlot` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the service and the test run the variants pass. With `service` left out and nothing loading or failed, the page shows the not-found empty state, never a sample. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue`, the JSON arguments editor, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `parts/function-load-state.vue` the load skeletons and failures, `composables/use-function-test-run.ts` the TestRun pane state and the Run test shortcut (it reads `running` from the app and calls `onRun`; it runs no test and no timer, so the app sets `running` and `saving` from its own requests). The pane takes the last run as `run` (`FunctionTestRun`: `id`, `request`, `result`, `details`, `spans`, `lines`) and says no test has run yet when it is left out; set the composable's `selectedSpan` to open the trace on a span, `lib/function-copy.ts` every string, and `lib/function-editor.ts` the Monaco loader, the tab and document lists and the arguments parser. `azion-ui add` copies them all.
 
-Prop: `service`, `defaultDraft`, `v-model:tab`, `v-model:document`, `loading`, `error`, `saving`, `saveError`, `notify`, `pageTabs`, `eventsHref`, `labels`.
+Prop: `service`, `defaultDraft`, `v-model:tab`, `v-model:document`, `loading`, `error`, `saving`, `saveError`, `notify`, `pageTabs`, `logsHref`, `metricsHref`, `labels`.
 
 Event: `submit`, `discard`, `retry`, `editor-ready`.
 
@@ -8527,7 +8527,7 @@ What each part takes: [blocks/edit/edit-resource.md](blocks/edit/edit-resource.m
 
 ProjectSettings takes the saved settings through props and emits the values on Save; it fetches nothing and saves nothing. `EditResourceProject` and `EditResourceProps` are exported from `edit-resource.vue`, and `sample.ts` holds the project the preview passes. With `resource` left out, an empty state takes the form's place ("No project to edit"), never a sample. StaleRecord passes `defaultDraft` and `stale`; a Danger zone goes in the `sections` slot; the other states are separate screens with their own fields. Those settings pages (`CacheSettingsPage`, `DeployableSettingsPage`, `PolicySettingsPage`, `ProtocolsPage`, `ResourceSettingsPage`, `WafSettingsPage`) keep the same contract: each takes its saved `record` (an empty state when left out), `loading` and `error`, and emits `submit` (`event`, `values`) on Save; it saves nothing itself. A new `record` resets the form, so a record that arrives late or a refetch after the save shows as it was saved. The form becomes the new baseline when `loading` turns off with no `error`; with an `error` it keeps the edits and raises a `toast` error, "The settings weren't saved.", with the reason and Try again. `ProtocolsPage` also takes the account's `trustedCas` and `revocationLists` (both empty when left out) and emits `upload-certificate` (`event`, `{ name, pem }`) from the Upload certificate drawer: the app stores the certificate, which stays picked and listed by its name until `trustedCas` holds it. `DeployableSettingsPage` carries the domains inside `record` (`record.domains`), so an added or removed domain makes the form dirty and goes out with `submit`; it also takes `deleting`, `pageTabs` and `showBreadcrumb` (false when the page that owns the tabs sets the breadcrumb and its environment), the account's `trustedCas` and `revocationLists`, the `linkedEnvironments` of the Deployment Settings table, and `environments` with `v-model:environment` for the switcher, which is hidden with no environments. It emits `delete`, `deploy`, `manage-deployment-settings` and `add-environment` (each `event`). `PolicySettingsPage` takes `projectName`, the project the policy belongs to; its row is hidden when it is left out. The deploys of CacheSettings and Protocols report through the package run store (`useAsyncRun`), so their toast outlives the page. The variant files stand in for the requests.
 
-Prop: `resource`, `defaultDraft`, `stale`, `loading`, `error`, `pageTabs`, `domain`, `eventsHref`, `labels`, `v-model:tab`.
+Prop: `resource`, `defaultDraft`, `stale`, `loading`, `error`, `pageTabs`, `domain`, `logsHref`, `metricsHref`, `labels`, `v-model:tab`.
 
 Event: `submit`, `resource-action`, `discard`.
 
@@ -11357,7 +11357,7 @@ What each part takes: [blocks/view/view-card.md](blocks/view/view-card.md).
 
 The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the applications the preview and the variants pass. With `applications` left out the list is empty, never a sample. The filter and the page live in the URL; the view, the appearance and the visible fields are saved per account in `localStorage`.
 
-Prop: `applications`, `loading`, `error`, `defaultText`, `applicationHref`, `deleting`, `deleteError`, `eventsHref`, `labels`.
+Prop: `applications`, `loading`, `error`, `defaultText`, `applicationHref`, `deleting`, `deleteError`, `logsHref`, `metricsHref`, `labels`.
 
 Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
 
@@ -11381,7 +11381,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 
 - Don't add a search `Input`, a filter popover or a row of `Select`s beside the `PropertyFilter`.
 - Don't make the whole card a link or a click target when it is also selectable; the checkbox selects it and the name is the link.
-- Don't put row-style action menus on every card for actions the bulk action already covers; the … menu holds View in Events and nothing the bulk action does.
+- Don't put row-style action menus on every card for actions the bulk action already covers; the … menu holds View logs and View metrics and nothing the bulk action does.
 - Don't vary a card's height or field order from one card to the next; every card shows the same fields in the same order, with a dash for a missing value.
 - Don't truncate the name in the header to fit a badge; the status lives in the fields.
 - Don't hide Delete when nothing is selected; disable it so its place in the row stays put.
@@ -11472,13 +11472,13 @@ What each part takes: [blocks/view/view-connectors.md](blocks/view/view-connecto
 
 The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; the page and the form never read it. With `connectors` left out the list is empty; the form in edit mode with no `connector` and nothing loading opens blank, so check that the connector exists before you render it. `lib/connector-resource.ts` holds `connectorResourceOf(copy)` and `connectorResource` (the definition, built from `lib/connectors-copy.ts`), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
 
-Prop: `connectors`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `eventsHref`, `labels`.
+Prop: `connectors`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `logsHref`, `labels`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
 The form, `parts/connector-form.vue`, takes:
 
-Prop: `mode`, `connector`, `connectorId`, `eventsHref`, `buckets`, `loading`, `error`, `saving`, `saveError`.
+Prop: `mode`, `connector`, `connectorId`, `logsHref`, `buckets`, `loading`, `error`, `saving`, `saveError`.
 
 The form emits `submit(event, values)` only once the values pass `connectorErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 
@@ -11589,7 +11589,7 @@ What each part takes: [blocks/view/view-custom-pages.md](blocks/view/view-custom
 
 The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; the page and the form never read it. With `customPages` left out the list is empty; the form in edit mode with no `customPage` and nothing loading opens blank, so check that the set exists before you render it. `lib/custom-page-resource.ts` holds `customPageResourceOf` (the resource, built from the copy), the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
 
-Prop: `customPages`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `eventsHref`, `labels`.
+Prop: `customPages`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `logsHref`, `labels`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
@@ -11862,7 +11862,7 @@ The block takes the open folder through props and emits every action; it fetches
 
 The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, the page says there are no buckets yet. After a confirmed delete the parent removes the row and closes the dialog by ending `deleting` with no `deleteError`.
 
-Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`, `creatingFolder`, `folderError`, `deleting`, `deleteError`, `eventsHref`, `labels`.
+Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`, `creatingFolder`, `folderError`, `deleting`, `deleteError`, `logsHref`, `labels`.
 
 Event: `open`, `download`, `delete`, `upload`, `create-folder`, `move`, `refresh`, `retry`, `cancel-transfer`, `retry-transfer`, `close-transfer`.
 
@@ -12123,7 +12123,7 @@ What each part takes: [blocks/view/view-network-lists.md](blocks/view/view-netwo
 
 `networkLists` takes `NetworkList` records (`id`, `name`, `type`, `entries`, `active`, `modifiedAt`, `modifiedBy`); left out, the page says No network lists yet. The block only emits; the app removes the row and ends `deleting`, which closes the dialog. `sample.ts` holds the lists the preview and the variants pass. The detail part takes one record as `list` and emits `delete` and `retry`. With no `list` and nothing loading or failed, it says Network list not found. It reads `loading`, `error`, `deleting` and `deleteError` as the page does.
 
-Prop: `networkLists`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `createDisabledReason`, `eventsHref`, `labels`.
+Prop: `networkLists`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `createDisabledReason`, `logsHref`, `labels`.
 
 Event: `create`, `delete`, `refresh`, `retry`, `row-action`.
 
@@ -12231,7 +12231,7 @@ What each part takes: [blocks/view/view-query-editor.md](blocks/view/view-query-
 
 The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the tables, the history, the statement and the templates the preview and the variants pass. With `tables` left out the page says No tables yet; with `history` left out, No queries yet; with `sql` left out the editor is blank; with `templates` left out the drawer says No templates yet.
 
-Prop: `name`, `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `templates`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`, `createTableDisabledReason`, `insertRowDisabledReason`, `importCsvDisabledReason`, `addColumnDisabledReason`, `deleting`, `deleteError`, `eventsHref`, `labels`.
+Prop: `name`, `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `templates`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`, `createTableDisabledReason`, `insertRowDisabledReason`, `importCsvDisabledReason`, `addColumnDisabledReason`, `deleting`, `deleteError`, `logsHref`, `labels`.
 
 Event: `run`, `refresh-tables`, `create-table`, `delete-table`, `refresh`, `retry`, `insert-row`, `import-csv`, `add-column`, `delete-rows`, `delete-query`, `download-results`.
 
@@ -12362,7 +12362,7 @@ What each part takes: [blocks/view/view-revocation-lists.md](blocks/view/view-re
 
 The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the preview and the variants pass; the block never reads it. With `revocationLists` and `fetch` left out the page says No revocation lists yet, and the detail part with no `list`, nothing loading and no `error` says Revocation list not found. Status is never a field of the record: the page computes it from `nextUpdate` and `now`. The relative times of the tables (Next update, Revoked) read the same clock through a `ConfigProvider` with that `now`, so a row never reads Current beside a next update in the past.
 
-Prop: `revocationLists`, `loading`, `error`, `defaultText`, `now`, `saving`, `saveError`, `deleting`, `deleteError`, `defaultPem`, `fetch`, `eventsHref`, `labels`.
+Prop: `revocationLists`, `loading`, `error`, `defaultText`, `now`, `saving`, `saveError`, `deleting`, `deleteError`, `defaultPem`, `fetch`, `logsHref`, `labels`.
 
 Model: `v-model:createOpen`, `v-model:replaceKey`.
 
@@ -12484,7 +12484,7 @@ What each part takes: [blocks/view/view-rule-list.md](blocks/view/view-rule-list
 
 The block takes its rules through props and emits every action; it fetches nothing. `RuleListRule`, `RuleListEdit` and `RuleListProps` are exported from `view-rule-list.vue`, and `sample.ts` holds the application and firewall rules the preview and the variants pass. With `rules` left out each phase says it has no rules. Moves and switches stay a local draft until Save. A new `rules` list (a rule edited or added elsewhere) updates the rows and keeps the unsaved moves and switches on top of it; a rule that was not there before lands where the list puts it and opens its phase.
 
-Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `readonly`, `readonlyReason`, `eventsHref`, `showStatus`, `scrollable`, `defaultEdits`, `defaultSearch`, `defaultReviewOpen`, `labels`.
+Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `readonly`, `readonlyReason`, `logsHref`, `metricsHref`, `showStatus`, `scrollable`, `defaultEdits`, `defaultSearch`, `defaultReviewOpen`, `labels`.
 
 Event: `edit`, `create`, `retry`, `save`.
 
@@ -12636,7 +12636,7 @@ What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the rows the preview passes. With `resources` and `fetch` left out the list is empty, never a sample. After a confirmed delete, the row stays until the app passes the list without it. The filter row is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu.
 
-Prop: `resources`, `title`, `description`, `noun`, `plural`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `eventsHref`, `labels`.
+Prop: `resources`, `title`, `description`, `noun`, `plural`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `logsHref`, `metricsHref`, `labels`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
@@ -12989,7 +12989,7 @@ What each part takes: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuni
 
 The block takes its matches through props and emits every action; it fetches nothing. `WafTuningMatch`, `WafTuningAllowPayload` and `WafTuningProps` are exported from `view-waf-tuning.vue`, and `sample.ts` holds the matches the preview and the variants pass. With `matches` left out the page says the rule set matched nothing. The allow dialog is the private part `parts/allow-dialog.vue`; it keeps the reason and its validation, and the page keeps the outcome.
 
-Prop: `matches`, `v-model:range`, `loading`, `error`, `defaultSelectedKeys`, `defaultOpen`, `defaultReason`, `allowing`, `allowError`, `defaultSearch`, `eventsHref`, `labels`.
+Prop: `matches`, `v-model:range`, `loading`, `error`, `defaultSelectedKeys`, `defaultOpen`, `defaultReason`, `allowing`, `allowError`, `defaultSearch`, `logsHref`, `labels`.
 
 Event: `refresh`, `retry`, `allow`, `update:range`.
 
@@ -13737,7 +13737,7 @@ The main icon-only action of a view, such as Add: `variant="primary"` at `size="
 
 # Resource Actions
 
-> The … menu of one resource (a zone, a connector, a deployment, a list), the same in its row and in its page header. It owns the parts every such menu repeats: the outlined ellipsis button and its accessible name, the View in Events link with its wording, icon and place, and the destructive actions in their own last group.
+> The … menu of one resource (a zone, a connector, a deployment, a list), the same in its row and in its page header. It owns the parts every such menu repeats: the outlined ellipsis button and its accessible name, the View logs and View metrics links with their wording, icon and place, and the destructive actions in their own last group.
 
 - Import: `import ResourceActions from '@aziontech/ui/resource-actions'`
 - Category: action · Surface: app · Structure: monolithic
@@ -13747,14 +13747,15 @@ The main icon-only action of a view, such as Add: `variant="primary"` at `size="
 
 - The actions of one record in a table row or a list row (a resource, a person, a token, a card): pass `name`, so the button reads "Actions for shop.example.com".
 - The actions of the resource a page is about, as the last heading action or in its summary card: pass `label` and `size="medium"`.
-- A resource whose requests appear in Real-Time Events: pass `events-href` and the menu ends its everyday actions with View in Events.
+- A resource whose requests appear in Real-Time Events: pass `logs-href` and the menu adds View logs after the everyday actions.
+- A resource Real-Time Metrics can filter by: pass `metrics-href` and the menu adds View metrics after View logs.
 
 ## Do
 
 - Pass the actions in the order they read. Mark a destructive one with `severity: 'danger'`; the menu moves it to the last group, so the order of the array does not matter for it.
-- Never write View in Events as an item: pass `eventsHref`, already filtered to the resource and to the last 15 minutes. Leave it out when the resource has no events.
+- Never write View logs or View metrics as an item: pass `logsHref`, already filtered to the resource and to the last 15 minutes, and `metricsHref`, filtered to the resource. Each one is independent: leave out the one the product has no data for.
 - Give every action an icon or none of them.
-- Handle every action in `select` by its `value`. View in Events is a link and also emits `select` with `events`.
+- Handle every action in `select` by its `value`. View logs and View metrics are links and also emit `select`, with `logs` and `metrics`.
 - Open a `confirm-dialog` from a destructive action; focus returns to the button when the dialog closes.
 - Give an unavailable action `disabled` and a `disabledReason` instead of leaving it out.
 - Pass a list of lists only when the everyday actions fall in groups a divider should part.
@@ -13775,7 +13776,8 @@ The main icon-only action of a view, such as Add: `variant="primary"` at `size="
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `items` | `DropdownMenuItemData[] \| DropdownMenuItemData[][]` | `[]` | The actions, in order, or a list of groups a divider parts; an action with `severity: 'danger'` moves to its own last group. |
-| `eventsHref` | `string` | `''` | Address of the Events page filtered to the resource; adds View in Events as the last everyday action. Empty leaves it out. |
+| `logsHref` | `string` | `''` | Address of the Events page filtered to the resource; adds View logs after the everyday actions. Empty leaves it out. |
+| `metricsHref` | `string` | `''` | Address of the Metrics page filtered to the resource; adds View metrics after View logs. Empty leaves it out. |
 | `name` | `string` | `''` | The resource's name, for the button's accessible name (`Actions for shop.example.com`). |
 | `label` | `string` | `''` | Accessible name and tooltip of the button, for a menu with no name beside it. Empty uses `name`, or the locale catalog (`Resource actions`). |
 | `size` | `'small' \| 'medium'` | `'small'` | Height of the button: small in a row, medium beside the actions of a page header. |
@@ -13784,13 +13786,13 @@ The main icon-only action of a view, such as Add: `variant="primary"` at `size="
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | An action was picked; `value` is the value of the item, `events` for View in Events. |
+| `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | An action was picked; `value` is the value of the item, `logs` for View logs and `metrics` for View metrics. |
 
 ## States
 
 - Visual states: hover, focus-visible and pressed on the button (from `icon-button`), open and closed on the menu (from `dropdown-menu`)
 - `data-state` on the root: `open` | `closed` (from `dropdown-menu`)
-- empty: with no `items` and no `eventsHref` it renders nothing
+- empty: with no `items`, no `logsHref` and no `metricsHref` it renders nothing
 - It has no loading or error state: the page draws the menu once the resource is known.
 
 ## Accessibility
@@ -13805,7 +13807,7 @@ The main icon-only action of a view, such as Add: `variant="primary"` at `size="
 
 ### Default
 
-The menu of a row: `name` names the button after the resource, `events-href` adds View in Events after the everyday actions, and the action with `severity: 'danger'` sits in its own last group.
+The menu of a row: `name` names the button after the resource, `logs-href` and `metrics-href` add View logs and View metrics after the everyday actions, and the action with `severity: 'danger'` sits in its own last group.
 
 ```vue
 <script setup>
@@ -13822,7 +13824,8 @@ The menu of a row: `name` names the button after the resource, `events-href` add
   <ResourceActions
     name="shop.example.com"
     :items="items"
-    events-href="/real-time-events?domain=shop.example.com&period=15m"
+    logs-href="/real-time-events?domain=shop.example.com&period=15m"
+    metrics-href="/real-time-metrics?product=applications&domain=shop.example.com"
   />
 </template>
 ```
@@ -35670,7 +35673,7 @@ Use it to give each row of a list its own actions without a visible button. Wrap
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type="checkbox"` / `type="switch"` / `type="radio"` options, which keep it open. Options inside a sub-menu emit on the same root event. |
+| `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type="checkbox"` / `type="switch"` / `type="radio"` options, which keep it open. Options inside a sub-menu emit on the same root event. A `click` listener on a `DropdownMenu.Item` runs after `select` on every activation, the keyboard and the shortcut included, and never on a disabled item. |
 | `retry` | `(event: MouseEvent)` | Fired by Try again in the failed state; load the actions again. |
 | `load-more` | `(event: MouseEvent)` | Fired by Load more while `moreRows` and not `loadingMore`; append the next actions to `items`. |
 
@@ -36181,7 +36184,7 @@ Use `active-key` on the root to mark the page you are on: "Pricing" carries `ari
 - Bind `v-model` to the route (or a ref) and render the section below from it. PageTabs renders only the tab list, so it takes no `Tabs.Content`: the page renders the active section itself from the `v-model` value.
 - Keep the labels to one word where possible.
 - Put only actions that apply to the whole resource in `actions`; page-level actions go in the `page-header`.
-- Pass the rest of the resource's actions to `menu`, the same list on every tab, and draw no second … menu for the resource in a tab. Leave out an action that opens a tab: the tab is on the same line.
+- Pass the rest of the resource's actions to `menu`, the same list on every tab, its logs and metrics to `logs-href` and `metrics-href`, and draw no second … menu for the resource in a tab. Leave out an action that opens a tab: the tab is on the same line.
 - Set `column` to the column the page body uses (`form` over a settings form, `data` over a list) so the tabs start where the content starts.
 - Place it at the full width of the page. Inside a padded page wrapper, wrap it in a `<div class="-mx-(--layout-boundary-inline)">` that pulls it out, or its row is inset twice.
 
@@ -36201,7 +36204,9 @@ Use `active-key` on the root to mark the page you are on: "Pricing" carries `ari
 | --- | --- | --- | --- |
 | `column` | `'full' \| 'data' \| 'form' \| 'focused'` | `'full'` | The page column the tab row lines up with: the full width, or the data, form or focused column below it. |
 | `align` | `'start' \| 'center'` | `'start'` | Where the tab triggers sit in the row: at the start edge, or centred. Passed to `Tabs.List`. |
-| `menu` | `DropdownMenuItemData[]` | `[]` | Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. Empty draws no menu. |
+| `menu` | `DropdownMenuItemData[]` | `[]` | Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. With no item, no `logsHref` and no `metricsHref`, no menu. |
+| `logsHref` | `string` | `''` | Address of the Events page filtered to the resource; adds View logs to the … menu. Empty leaves it out. |
+| `metricsHref` | `string` | `''` | Address of the Metrics page filtered to the resource; adds View metrics to the … menu. Empty leaves it out. |
 | `menuLabel` | `string` | `''` | Accessible name and tooltip of the … menu. Empty uses the locale catalog (`Resource actions`). |
 | `modelValue` | `TabsValue \| null` | `null` | Two-way value (`v-model`). |
 
@@ -36209,7 +36214,7 @@ Use `active-key` on the root to mark the page you are on: "Pricing" carries `ari
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `menu-select` | `[event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue]` | An action of the … menu was picked; `value` is the value of the item. |
+| `menu-select` | `[event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue]` | An action of the … menu was picked; `value` is the value of the item, `logs` for View logs and `metrics` for View metrics. |
 
 ## Slots
 
@@ -41404,7 +41409,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 1. **Data Stream**, `/console/data-stream`. Change what a stream collects, its template or its destination. Save checks the fields, and Discard puts the saved values back. Page: `src/pages/data-stream-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
 2. **Edge Pulse**, `/console/edge-pulse`. Read the real-user timings and their ratings. Pick another period to change every figure. Page: `src/pages/edge-pulse-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`dashboard/dashboard-health-score`](blocks/dashboard/dashboard-health-score.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
-3. **Real-Time Metrics**, `/console/real-time-metrics`. Pick a product and a period. View in Events opens the log on the same source, in a panel on wide screens. Each card's menu has Copy query and Download CSV. Page: `src/pages/real-time-metrics-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`dashboard/dashboard-analytics`](blocks/dashboard/dashboard-analytics.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
+3. **Real-Time Metrics**, `/console/real-time-metrics`. Pick a product and a period. View logs opens the log on the same source, in a panel on wide screens. Each card's menu has Copy query and Download CSV. Page: `src/pages/real-time-metrics-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`dashboard/dashboard-analytics`](blocks/dashboard/dashboard-analytics.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
 4. **Real-Time Events**, `/console/real-time-events`. The log opens on the last 15 minutes. Filter it, drag across the chart to select a span, or hide the chart. Open an event to read its fields and JSON. Download CSV saves the log. Page: `src/pages/real-time-events-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
 5. **Create purge**, `/console/real-time-purge`. Choose Cache key, URL or Wildcard, list what to evict, one per line, and select Purge. A toast says how many entries it started for, and the form clears for the next one. Page: `src/pages/real-time-purge-page.vue`. Blocks: [`create/create-page`](blocks/create/create-page.md).
 6. **Dashboards**, `/console/observe/dashboards`. Switch between the platform, security and business dashboards. Change the period, or the quarter on Executive summary, Spend and Project status. Page: `src/pages/observe-dashboards-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`dashboard/dashboard-switcher`](blocks/dashboard/dashboard-switcher.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
@@ -41701,7 +41706,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 ## Steps
 
 1. **Workloads**, `/console/workloads`. Filter the workloads and open one by its name. The row menu deploys, clones or deletes a workload, or opens its events; Delete asks to confirm. Page: `src/pages/workloads-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md), [`view/view-table`](blocks/view/view-table.md).
-2. **A workload**, `/console/workloads/:id`. Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions. View in Events, in the actions menu, opens the last 15 minutes of the workload in a panel under the page. Page: `src/pages/details-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
+2. **A workload**, `/console/workloads/:id`. Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions. In the actions menu, View logs opens the last 15 minutes of the workload in a panel under the page, and View metrics opens its metrics. Page: `src/pages/details-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
 3. **Workload versions**, `/console/workloads/:id/versions`. See every version, filter the list, and deploy a version from its row menu. Page: `src/pages/details-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
 4. **Workload build**, `/console/workloads/:id/build`. Connect a repository, then set its branches and the build command. The changes wait in a save bar until you save them. Page: `src/pages/details-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
 5. **Workload deployments**, `/console/workloads/:id/deployments`. See every deployment with its version and status, and open one to read its logs. Page: `src/pages/details-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](blocks/ai/ai-chat-drawer.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).

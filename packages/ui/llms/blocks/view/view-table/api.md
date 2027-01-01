@@ -40,7 +40,7 @@ Every cell is a preset from `@aziontech/ui/table`, so the list reads like every 
 
 ### H. Row actions — `ResourceActions` (required)
 
-`ResourceActions` (an ellipsis button named after the row, e.g. "Actions for resource-01") opens a menu: the everyday actions (Deploy, View details, Clone and, with `eventsHref`, View in Events) in one group, Delete alone in the last group. The root's `select` event hands the option value and the row to the page; Delete opens the confirmation below.
+`ResourceActions` (an ellipsis button named after the row, e.g. "Actions for resource-01") opens a menu: the everyday actions (Deploy, View details, Clone and, with `logsHref` and `metricsHref`, View logs and View metrics) in one group, Delete alone in the last group. The root's `select` event hands the option value and the row to the page; Delete opens the confirmation below.
 
 ### I. Delete confirmation — `ConfirmDialog` (required)
 
@@ -62,7 +62,7 @@ When `status` is `empty` on a list that renders no `state/state-first-use` (a li
 
 ### L. Deployments list — `PageHeader`, `CollectionControls`, `ListState`, `ConfirmDialog` (optional)
 
-The same page for the runs of a project, in `parts/deployments-page.vue` (heading, controls, states, the promote dialog) and `parts/deployments-table.vue` (columns and row menu), with the columns, properties and statuses of `lib/deployments.ts`. Its filter takes Version, Status, Project, Environment and Author. Version carries a Current `Tag` and never truncates: the tag wraps under it in a narrow column. The ID column starts hidden. Status is a `StatusIndicator`, with a spinner while Building and the run's duration beside it. The project is a `TableCellLink`, the environment a `TableCellCategory`, and the author an avatar with the relative time. With `eventsHref`, the row menu's everyday group ends with View in Events.
+The same page for the runs of a project, in `parts/deployments-page.vue` (heading, controls, states, the promote dialog) and `parts/deployments-table.vue` (columns and row menu), with the columns, properties and statuses of `lib/deployments.ts`. Its filter takes Version, Status, Project, Environment and Author. Version carries a Current `Tag` and never truncates: the tag wraps under it in a narrow column. The ID column starts hidden. Status is a `StatusIndicator`, with a spinner while Building and the run's duration beside it. The project is a `TableCellLink`, the environment a `TableCellCategory`, and the author an avatar with the relative time. With `logsHref`, the row menu's everyday group ends with View logs.
 
 A click on the row opens the deployment. The row menu holds View details, Redeploy and Promote to production, which is disabled with its reason unless the run is Ready and outside Production. Promote asks in a `ConfirmDialog`: it spins while `promoting`, shows `promoteError`, and closes when `promoting` ends with no error. The promoted run becomes Current, and the run that was Current in the project's Production loses the mark. Refresh, the first load, a failed load and no match behave as on the resource list; an account with no deployments shows its own empty state, with Documentation when `docsHref` is set.
 

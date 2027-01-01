@@ -93,8 +93,10 @@
     loading?: boolean
     /** Why the invocations could not load, shown in a danger alert with Try again. */
     error?: string
-    /** Address of the Events page filtered to this invocation; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this invocation; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this invocation; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: InvocationsLabels
   }
@@ -104,7 +106,8 @@
     invocations: () => [],
     loading: false,
     error: '',
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -245,7 +248,8 @@
             :severity="severity"
             :running="running"
             :facts="facts"
-            :events-href="eventsHref"
+            :logs-href="logsHref"
+            :metrics-href="metricsHref"
             :labels="labels"
             @replay="replay"
             @pick="pickRun"

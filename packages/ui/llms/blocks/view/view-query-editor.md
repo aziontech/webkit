@@ -77,7 +77,7 @@ The block takes its records through props and emits every action; it fetches not
 | `addColumnDisabledReason` | `string` | Why adding a column is unavailable; set, Add column stays focusable, disabled, with this text as its reason. |
 | `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
 | `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
-| `eventsHref` | `string` | The Events page filtered to this database over the last 15 minutes; shows View in Events in the … menu that ends the tabs line. Left out, the menu is hidden. |
+| `logsHref` | `string` | The Events page filtered to this database over the last 15 minutes; shows View logs in the … menu that ends the tabs line. Left out, the menu is hidden. |
 | `labels` | `QueryEditorLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |

@@ -705,6 +705,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-row-refocus.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-row-tab-order.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-rows.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-stacked.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-state.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-view.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-width.ts";
@@ -720,6 +721,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/column-meta.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/column-move.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/column-view-classes.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/column-view.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/data-table-classes.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/focus-row-at.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/measure-columns.ts";

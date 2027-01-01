@@ -8,11 +8,18 @@
    "doc": "The actions, in order, or a list of groups a divider parts; an action with `severity: 'danger'` moves to its own last group."
   },
   {
-   "name": "eventsHref",
+   "name": "logsHref",
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Address of the Events page filtered to the resource; adds View in Events as the last everyday action. Empty leaves it out."
+   "doc": "Address of the Events page filtered to the resource; adds View logs after the everyday actions. Empty leaves it out."
+  },
+  {
+   "name": "metricsHref",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Address of the Metrics page filtered to the resource; adds View metrics after View logs. Empty leaves it out."
   },
   {
    "name": "name",
@@ -40,12 +47,12 @@
   {
    "name": "select",
    "payload": "(event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue)",
-   "notes": "An action was picked; `value` is the value of the item, `events` for View in Events."
+   "notes": "An action was picked; `value` is the value of the item, `logs` for View logs and `metrics` for View metrics."
   }
  ],
- "purpose": "The … menu of one resource (a zone, a connector, a deployment, a list), the same in its row and in its page header. It owns the parts every such menu repeats: the outlined ellipsis button and its accessible name, the View in Events link with its wording, icon and place, and the destructive actions in their own last group. Built from `DropdownMenu`, `IconButton` and `Tooltip`.",
- "useWhen": ["The actions of one record in a table row or a list row (a resource, a person, a token, a card): pass `name`, so the button reads \"Actions for shop.example.com\".","The actions of the resource a page is about, as the last heading action or in its summary card: pass `label` and `size=\"medium\"`.","A resource whose requests appear in Real-Time Events: pass `events-href` and the menu ends its everyday actions with View in Events."],
+ "purpose": "The … menu of one resource (a zone, a connector, a deployment, a list), the same in its row and in its page header. It owns the parts every such menu repeats: the outlined ellipsis button and its accessible name, the View logs and View metrics links with their wording, icon and place, and the destructive actions in their own last group. Built from `DropdownMenu`, `IconButton` and `Tooltip`.",
+ "useWhen": ["The actions of one record in a table row or a list row (a resource, a person, a token, a card): pass `name`, so the button reads \"Actions for shop.example.com\".","The actions of the resource a page is about, as the last heading action or in its summary card: pass `label` and `size=\"medium\"`.","A resource whose requests appear in Real-Time Events: pass `logs-href` and the menu adds View logs after the everyday actions.","A resource Real-Time Metrics can filter by: pass `metrics-href` and the menu adds View metrics after View logs."],
  "avoidWhen": ["A page with tabs: pass the actions to the `menu` of `page-tabs`, which draws this menu at the end of the tabs line.","A menu with checkable items, sub-menus, a search or a label on every group: compose `dropdown-menu`.","One default action with alternatives: use `split-button`.","A chart's options or a conversation's actions: compose `dropdown-menu`; they are not resources."],
  "related": ["`dropdown-menu`: the menu it draws, with the same item data.","`page-tabs`: draws this menu for a resource with tabs.","`data-table`: draws this menu in its `action` column, through the `#cell-actions` slot.","`confirm-dialog`: what a destructive action opens before anything is removed."],
- "bestPractices": ["Pass the actions in the order they read. Mark a destructive one with `severity: 'danger'`; the menu moves it to the last group, so the order of the array does not matter for it.","Never write View in Events as an item: pass `eventsHref`, already filtered to the resource and to the last 15 minutes. Leave it out when the resource has no events.","Give every action an icon or none of them.","Handle every action in `select` by its `value`. View in Events is a link and also emits `select` with `events`.","Open a `confirm-dialog` from a destructive action; focus returns to the button when the dialog closes.","Give an unavailable action `disabled` and a `disabledReason` instead of leaving it out.","Pass a list of lists only when the everyday actions fall in groups a divider should part."]
+ "bestPractices": ["Pass the actions in the order they read. Mark a destructive one with `severity: 'danger'`; the menu moves it to the last group, so the order of the array does not matter for it.","Never write View logs or View metrics as an item: pass `logsHref`, already filtered to the resource and to the last 15 minutes, and `metricsHref`, filtered to the resource. Each one is independent: leave out the one the product has no data for.","Give every action an icon or none of them.","Handle every action in `select` by its `value`. View logs and View metrics are links and also emit `select`, with `logs` and `metrics`.","Open a `confirm-dialog` from a destructive action; focus returns to the button when the dialog closes.","Give an unavailable action `disabled` and a `disabledReason` instead of leaving it out.","Pass a list of lists only when the everyday actions fall in groups a divider should part."]
 }

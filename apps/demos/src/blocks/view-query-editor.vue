@@ -8,7 +8,7 @@
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, watch } from 'vue'
 
-  import { databaseMenu, QUERY_EDITOR_COPY, type QueryEditorCopy } from './view-query-editor.query-editor-copy'
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './view-query-editor.query-editor-copy'
   import type {
     QueryEditorHistoryEntry,
     QueryEditorResult,
@@ -88,8 +88,8 @@
     deleting?: boolean
     /** Why the delete was refused, shown in the dialog, which stays open for another try. */
     deleteError?: string
-    /** Address of the Events page filtered to this database; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this database; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: QueryEditorLabels
   }
@@ -115,7 +115,7 @@
     addColumnDisabledReason: '',
     deleting: false,
     deleteError: '',
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -139,7 +139,6 @@
   const editorSql = defineModel<string>('sql', { default: '' })
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
-  const menu = computed(() => databaseMenu(copy.value, props.eventsHref))
 
   const tabs = computed(() => [
     { value: 'tables', label: copy.value.tabTables },
@@ -244,7 +243,7 @@
     <h1 class="sr-only">{{ name || copy.fallbackName }}</h1>
     <PageTabs
       v-model="activeTab"
-      :menu="menu"
+      :logs-href="logsHref"
       :menu-label="copy.pageActions"
     >
       <Tabs.Trigger

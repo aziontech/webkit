@@ -10,5 +10,5 @@ Version 6.0 gives the library a new name, one word for each idea and the parts a
 
 - [Breaking](releases/6.0.0-breaking.md): 12 notes
 - [New](releases/6.0.0-new.md): 21 notes
-- [Improved](releases/6.0.0-improved.md): 16 notes
-- [Fixed](releases/6.0.0-fixed.md): 8 notes
+- [Improved](releases/6.0.0-improved.md): 19 notes
+- [Fixed](releases/6.0.0-fixed.md): 11 notes

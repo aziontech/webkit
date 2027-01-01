@@ -59,7 +59,8 @@ The block takes the saved service and the request states through props and emits
 | `saveError` | `string` | Why the save failed, shown in the danger `Alert` of the save bar. |
 | `notify` | `boolean` | Raises the saved toast, `true` by default; pass `false` when the page raises its own. |
 | `pageTabs` | `boolean` | Draws the tab bar and hidden `h1`, `true` by default; `false` renders the body alone in the app's tabs. |
-| `eventsHref` | `string` | The Events page filtered to this function; shows View in Events in the … menu that ends the tabs line. Left out, no menu. |
+| `logsHref` | `string` | The Events page filtered to this function; shows View logs in the … menu that ends the tabs line. With neither this nor `metricsHref`, no menu. |
+| `metricsHref` | `string` | The Metrics page of Functions filtered to this function; adds View metrics after View logs. Left out, the item is hidden. |
 | `labels` | `Partial<FunctionCopy>` | Copy that replaces the English defaults of `lib/function-copy.ts`, key by key. |
 
 | Event | Payload | When |

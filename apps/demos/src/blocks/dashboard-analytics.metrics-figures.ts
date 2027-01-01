@@ -32,7 +32,7 @@ export interface MetricsPageData {
 /** What the page loaded for the period on screen, across products. */
 export type OverviewPageData = Omit<MetricsPageData, 'breakdowns'>
 
-/** What View in Events carries, so the Events page opens on the same slice. */
+/** What View logs carries, so the Events page opens on the same slice. */
 export interface MetricsEventsFilters {
   /** Id of the product tab. */
   product: string

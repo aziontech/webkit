@@ -30,12 +30,12 @@
       bucketsHref: string
       /** A search or filter narrows the rows, so an empty table reads as no match. */
       filtered?: boolean
-      /** Builds the address of the Events page filtered to one bucket; left out, the row menu has no View in Events. */
-      eventsHref?: (bucket: StorageBucket) => string
+      /** Builds the address of the Events page filtered to one bucket; left out, the row menu has no View logs. */
+      logsHref?: (bucket: StorageBucket) => string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<BucketListCopy>
     }>(),
-    { filtered: false, eventsHref: undefined, labels: () => ({}) }
+    { filtered: false, logsHref: undefined, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -88,7 +88,7 @@
       <ResourceActions
         :name="row.name"
         :items="rowActions"
-        :events-href="eventsHref?.(row)"
+        :logs-href="logsHref?.(row)"
         @select="(event, value) => emit('action', event, { value, row })"
       />
     </template>

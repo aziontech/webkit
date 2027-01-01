@@ -67,8 +67,8 @@
     storageVersion?: DeploymentTargetLink
     /** Where the deployment went and what it was built from; left out, its facts, the settings band and the Visit link are left out. */
     target?: DeploymentTarget
-    /** Address of the Events page filtered to this deployment; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this deployment; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeploymentLogsCopy>
   }
@@ -77,7 +77,7 @@
     authorAvatar: '',
     storageVersion: undefined,
     target: undefined,
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -123,7 +123,7 @@
           :label="copy.deploymentActions"
           size="medium"
           :items="actions"
-          :events-href="eventsHref"
+          :logs-href="logsHref"
           @select="(event, value) => emit('select', event, value)"
         />
       </div>

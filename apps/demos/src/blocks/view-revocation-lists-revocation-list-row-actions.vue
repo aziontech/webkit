@@ -9,14 +9,14 @@
   export interface RevocationListRowActionsProps {
     /** The list the menu acts on, read in the menu's accessible name. */
     name: string
-    /** Address of the Events page filtered to this revocation list; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this revocation list; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<RevocationListsCopy>
   }
 
   const props = withDefaults(defineProps<RevocationListRowActionsProps>(), {
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -38,7 +38,7 @@
   <ResourceActions
     :name="name"
     :items="items"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
     @select="(event, value) => emit('select', event, value)"
   />
 </template>

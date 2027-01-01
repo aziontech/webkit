@@ -75,7 +75,8 @@ The block takes its records through props, or a `fetch` function in server mode,
 | `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `resources`: `useCollection` calls it with the filter, the sort, the page and an abort signal; Refresh, Try again and a finished delete call it again, and a rejection is read like `error`: with a `status` of 401 or 403 the permission state, of 404 or 410 the not-found state, anything else the failed state. |
 | `exportAll` | `(params) => Promise<TRow[]>` | Server mode: every matching row, for Download CSV; left out, Download writes the loaded page only. |
 | `filterableKeys` | `string[]` | Server mode: the properties the endpoint filters; a note names the others. |
-| `eventsHref` | `(row) => string` | Builds the Events page filtered to a row over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `logsHref` | `(row) => string` | Builds the Events page filtered to a row over the last 15 minutes; adds View logs to its … menu. Left out, the item is hidden. |
+| `metricsHref` | `(row) => string` | Builds the Metrics page filtered to a row; adds View metrics after View logs. Leave it out when Metrics cannot filter by that kind of resource. |
 | `labels` | `TableViewLabels` | Copy that replaces the catalog defaults, key by key. |
 
 | Event | Payload | When |

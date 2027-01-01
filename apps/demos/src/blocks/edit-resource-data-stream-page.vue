@@ -25,8 +25,8 @@
     loading?: boolean
     /** Why the destination refused the test record, shown on the first field of the chosen connector; the edits are kept. */
     error?: string
-    /** Address of the Events page filtered to this stream; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this stream; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -35,7 +35,7 @@
     stream: undefined,
     loading: false,
     error: '',
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -80,7 +80,7 @@
         <ResourceActions
           :label="copy.pageActions"
           size="medium"
-          :events-href="eventsHref"
+          :logs-href="logsHref"
         />
       </div>
 

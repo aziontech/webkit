@@ -9460,3 +9460,53 @@ Budget-raise: flow-diagram-root 22.7 KB → 22.75 KB (measured 22.71 KB): a copy
 Budget-raise: css-console 31.85 KB → 31.9 KB (measured 31.86 KB): the classes of the touch areas and the bar that follows its own width (A12-TOUCH-1, A12-HEADER-1).
 Budget-raise: confirm-dialog 36.65 KB → 39.2 KB (measured 39.2 KB): the alert that shows the warning and the refusal (A12-SAFE-3).
 Budget-raise: css-icons 17 KB → 17.05 KB (measured 17.00 KB, a few bytes over): glob 15 lists the icon files in alphabetical order, so the font codepoints are handed out in another order and compress slightly differently; the icons are the same (A12-DEP-1).
+Budget-raise: console-layout-root 119.8 KB → 119.95 KB (measured 119.93 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: data-table 80.8 KB → 81.1 KB (measured 81.10 KB): the widths are measured once and equal columns keep the rows (PERF-TABLE-1).
+Budget-raise: doc-page-header 46.1 KB → 46.2 KB (measured 46.20 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: console-application-scene 144.75 KB → 145.05 KB (measured 145.02 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: article-body-section 62.45 KB → 62.6 KB (measured 62.56 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: story-index-section 49.3 KB → 49.35 KB (measured 49.31 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: plan-comparison-section 50.4 KB → 50.45 KB (measured 50.41 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: cli-terminal-section 49.95 KB → 50 KB (measured 49.96 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: timeline 27.65 KB → 27.7 KB (measured 27.70 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: timeline-item 23.95 KB → 24.05 KB (measured 24.04 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: timestamp 23 KB → 23.1 KB (measured 23.07 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: tutorial-panel-hotspot 19.45 KB → 19.55 KB (measured 19.52 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: message-thread 40.05 KB → 40.1 KB (measured 40.10 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: message-thread-item 37.8 KB → 37.85 KB (measured 37.85 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: wizard 23 KB → 23.05 KB (measured 23.01 KB): the shared measuring of the scroll edges (PERF-TABLE-1).
+Budget-raise: wizard-root 22.35 KB → 22.4 KB (measured 22.37 KB): the shared measuring of the scroll edges (PERF-TABLE-1).
+Budget-raise: confirm-dialog 39.2 KB → 39.25 KB (measured 39.22 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: prompt-input-context-picker 25.7 KB → 25.8 KB (measured 25.79 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: prompt-input-access-picker 31.35 KB → 31.45 KB (measured 31.42 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: prompt-input-tools 29.05 KB → 29.2 KB (measured 29.20 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: sources 16.1 KB → 16.15 KB (measured 16.13 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: button-group 27.85 KB → 28.1 KB (measured 28.06 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: schema-form 84.75 KB → 84.8 KB (measured 84.79 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: overflow-count 20.7 KB → 20.75 KB (measured 20.75 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: table-cell-link 27.05 KB → 27.1 KB (measured 27.09 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: table-cell-tags 21.9 KB → 21.95 KB (measured 21.94 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: filter-menu 46.95 KB → 47 KB (measured 47.00 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: filter-menu-root 40.15 KB → 40.2 KB (measured 40.20 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: resource-actions 26.2 KB → 26.4 KB (measured 26.39 KB): View logs and View metrics built from one source (A13-LOGS-1), and a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: split-button 26.6 KB → 26.7 KB (measured 26.70 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: flow-diagram-bind 27.6 KB → 27.8 KB (measured 27.77 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: hint 15.2 KB → 15.3 KB (measured 15.26 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: context-menu 21.15 KB → 21.2 KB (measured 21.19 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: dropdown-menu 23.25 KB → 23.4 KB (measured 23.36 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: dropdown-menu-root 19.35 KB → 19.4 KB (measured 19.35 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: dropdown-menu-trigger 2.7 KB → 2.8 KB (measured 2.77 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: dropdown-menu-item 5.2 KB → 5.25 KB (measured 5.22 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: console-layout 120.4 KB → 120.55 KB (measured 120.55 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: breadcrumb 37.3 KB → 37.4 KB (measured 37.40 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: breadcrumb-root 37.3 KB → 37.4 KB (measured 37.36 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: sidebar-menu-filter 45.8 KB → 45.95 KB (measured 45.92 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: tabs 21 KB → 21.05 KB (measured 21.01 KB): the shared measuring of the scroll edges (PERF-TABLE-1).
+Budget-raise: dialog 26.5 KB → 26.55 KB (measured 26.54 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: dialog-trigger 2.3 KB → 2.4 KB (measured 2.38 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: drawer 27.05 KB → 27.15 KB (measured 27.13 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: drawer-trigger 2.3 KB → 2.4 KB (measured 2.38 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: popover 15.65 KB → 15.7 KB (measured 15.68 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: popover-trigger 2.7 KB → 2.75 KB (measured 2.73 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: shortcuts-dialog 32.05 KB → 32.15 KB (measured 32.12 KB): a menu item can open a dialog or a drawer from the shared trigger host, and its click listener runs from the keyboard (A13-MENU-1).
+Budget-raise: css-console 31.9 KB → 31.95 KB (measured 31.91 KB): classes of the tabs and table files it scans.

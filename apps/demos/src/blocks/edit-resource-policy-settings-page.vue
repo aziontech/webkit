@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, watch } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy, resourceMenu } from './edit-resource.resource-copy'
+  import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
   import { policyModules, policyTabs } from './edit-resource.resource-options'
   import { useSettingsDraft } from './edit-resource.use-settings-draft'
   import PolicyGroups, { type PolicySettingsRecord } from './edit-resource-policy-groups.vue'
@@ -19,8 +19,8 @@
     loading?: boolean
     /** Why the save failed; the edits are kept for a retry. */
     error?: string
-    /** Address of the Events page filtered to this policy; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this policy; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -31,7 +31,7 @@
     defaultDraft: () => ({}),
     loading: false,
     error: '',
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -88,7 +88,7 @@
     :tabs="policyTabs(copy)"
     :name="record.name || copy.settingsTitle"
     :empty="!props.record"
-    :menu="resourceMenu(copy, { eventsHref })"
+    :logs-href="logsHref"
     :menu-label="copy.policyActions"
     :title="copy.settingsTitle"
     :description="copy.policyDescription"

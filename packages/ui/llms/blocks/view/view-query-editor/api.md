@@ -6,7 +6,7 @@
 
 ### A. Page tabs — `PageTabs`, `Tabs` (required)
 
-`PageTabs` bound with `v-model` holds two `Tabs.Trigger`s, Tables and Editor. The tabs are the page's top level; each one swaps the side panel and the working pane together. With `eventsHref` the bar ends with the database's … menu, which holds View in Events (the `menu` of `PageTabs`), on both tabs.
+`PageTabs` bound with `v-model` holds two `Tabs.Trigger`s, Tables and Editor. The tabs are the page's top level; each one swaps the side panel and the working pane together. With `logsHref` the bar ends with the database's … menu, which holds View logs, on both tabs.
 
 ### B. Tables panel — `Sidebar`, `Tooltip`, `IconButton`, `Input`, `ResourceActions` (required)
 

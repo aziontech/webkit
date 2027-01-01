@@ -51,7 +51,7 @@ export function useEventsExplorerColumns(
   const { eventFields, coreFields, optionalFields, eventField } = source
 
   const defaultColumns = () => {
-    const known = ['host', 'status'].filter((id) => eventField(id))
+    const known = ['host', 'status', 'remoteAddress'].filter((id) => eventField(id))
     return known.length ? known : optionalFields.value.slice(0, 2).map((field) => field.id)
   }
 

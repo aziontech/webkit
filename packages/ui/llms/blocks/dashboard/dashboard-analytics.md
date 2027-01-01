@@ -74,7 +74,7 @@ The block takes its figures through props and emits its actions; it fetches noth
 | `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `refetching` | `boolean` | The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity. |
 | `defaultSearch` | `string` | The free-text filter token Top hosts opens with. |
-| `eventsHref` | `string` | The Events page for the period on screen; shows View in Events before the Period `Select`. Left out, it is hidden. |
+| `logsHref` | `string` | The Events page for the period on screen; shows View logs before the Period `Select`. Left out, it is hidden. |
 | `labels` | `AnalyticsDashboardLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
@@ -100,7 +100,7 @@ The block takes its figures through props and emits its actions; it fetches noth
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `view-events` | `(event, filters)` | View in Events; `filters` is a `MetricsEventsFilters` of the slice shown. |
+| `view-logs` | `(event, filters)` | View logs; `filters` is a `MetricsEventsFilters` of the slice shown. |
 | `retry` | `(event)` | Try again in the page's error alert. |
 
 **Overview landing (`parts/overview-page.vue`).** Its data type, `OverviewPageData`, is exported from `metrics-figures.ts`. It emits `refresh (event)` from the page heading and `retry (event)` from the error alert.
@@ -217,7 +217,7 @@ In full on the API page: [dashboard-analytics/api.md](dashboard-analytics/api.md
 - Loading: `loading`; every tile, chart and the table hold their place with a `Skeleton`; the grid does not reflow.
 - Refetching: `refetching`; the period reloads (a new period, a Refresh) over figures already shown: the tiles, charts and table keep their data and every chart holds its previous render at reduced opacity until the new figures arrive. Use `loading` only for the first response.
 - Empty: `kpis` is `{}` and the series and rows are `[]`; no traffic in the period, tiles show a dash with no delta or trend, and each card keeps its box with an `EmptyState`.
-- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` with Custom range in the header, a filter bar with View in Events; each product shows four tiles and four area, line or stacked bar cards, and products with sub-dashboards switch them with a `ToggleGroup`, adding breakdown table cards.
+- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` with Custom range in the header, a filter bar with View logs; each product shows four tiles and four area, line or stacked bar cards, and products with sub-dashboards switch them with a `ToggleGroup`, adding breakdown table cards.
 - Expanded: `defaultExpanded="requests"`; the Requests over time card open in the large `Dialog`, with the Line or Bar choice and a 420px plot.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.

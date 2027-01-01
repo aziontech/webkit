@@ -9,12 +9,12 @@
   import { sampleConsole } from './view-events-explorer.sample'
 
   const emit = defineEmits<{
-    /** View in Events was picked. */
-    events: [event: Event]
+    /** View logs was picked. */
+    logs: [event: Event]
   }>()
 
   const onSelect = (event: Event, value: DropdownMenuItemValue) => {
-    if (value === 'events') emit('events', event)
+    if (value === 'logs') emit('logs', event)
   }
 
   defineSlots<{

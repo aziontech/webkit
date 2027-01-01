@@ -10,15 +10,18 @@
     name: string
     /** The address of the application's page; empty hides View details. */
     href?: string
-    /** Address of the Events page filtered to this application; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this application; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this application; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<CardCopy>
   }
 
   const props = withDefaults(defineProps<ApplicationActionsProps>(), {
     href: '',
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -35,6 +38,7 @@
   <ResourceActions
     :name="name"
     :items="items"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
+    :metrics-href="metricsHref"
   />
 </template>

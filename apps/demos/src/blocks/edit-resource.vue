@@ -51,8 +51,10 @@
     pageTabs?: boolean
     /** The live address, without the scheme; empty leaves Copy URL out of the … menu. */
     domain?: string
-    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this resource; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this resource; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: EditResourceLabels
   }
@@ -68,14 +70,15 @@
     error: '',
     pageTabs: true,
     domain: '',
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: EditResourceProject]
     discard: [event: MouseEvent]
-    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url`, `logs` or `metrics`. */
     'resource-action': [
       event: globalThis.MouseEvent | globalThis.KeyboardEvent,
       value: DropdownMenuItemValue
@@ -99,9 +102,7 @@
     { value: 'settings', label: copy.value.tabSettings }
   ])
 
-  const menu = computed(() =>
-    resourceMenu(copy.value, { address: props.domain, eventsHref: props.eventsHref })
-  )
+  const menu = computed(() => resourceMenu(copy.value, { address: props.domain }))
 
   const copyOf = (project: EditResourceProject) =>
     JSON.parse(JSON.stringify(project)) as EditResourceProject
@@ -261,6 +262,8 @@
       <PageTabs
         v-model="activeTab"
         :menu="menu"
+        :logs-href="logsHref"
+        :metrics-href="metricsHref"
         :menu-label="copy.resourceActions"
         @menu-select="(event, value) => emit('resource-action', event, value)"
       >

@@ -8,12 +8,13 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "The … menu of one resource (a zone, a connector, a deployment, a list), the same in its row and in its page header. It owns the parts every such menu repeats: the outlined ellipsis button and its accessible name, the View in Events link with its wording, icon and place, and the destructive actions in their own last group. Built from `DropdownMenu`, `IconButton` and `Tooltip`.",
+ "purpose": "The … menu of one resource (a zone, a connector, a deployment, a list), the same in its row and in its page header. It owns the parts every such menu repeats: the outlined ellipsis button and its accessible name, the View logs and View metrics links with their wording, icon and place, and the destructive actions in their own last group. Built from `DropdownMenu`, `IconButton` and `Tooltip`.",
  "setup": null,
  "useWhen": [
   "The actions of one record in a table row or a list row (a resource, a person, a token, a card): pass `name`, so the button reads \"Actions for shop.example.com\".",
   "The actions of the resource a page is about, as the last heading action or in its summary card: pass `label` and `size=\"medium\"`.",
-  "A resource whose requests appear in Real-Time Events: pass `events-href` and the menu ends its everyday actions with View in Events."
+  "A resource whose requests appear in Real-Time Events: pass `logs-href` and the menu adds View logs after the everyday actions.",
+  "A resource Real-Time Metrics can filter by: pass `metrics-href` and the menu adds View metrics after View logs."
  ],
  "avoidWhen": [
   "A page with tabs: pass the actions to the `menu` of `page-tabs`, which draws this menu at the end of the tabs line.",
@@ -29,9 +30,9 @@
  ],
  "bestPractices": [
   "Pass the actions in the order they read. Mark a destructive one with `severity: 'danger'`; the menu moves it to the last group, so the order of the array does not matter for it.",
-  "Never write View in Events as an item: pass `eventsHref`, already filtered to the resource and to the last 15 minutes. Leave it out when the resource has no events.",
+  "Never write View logs or View metrics as an item: pass `logsHref`, already filtered to the resource and to the last 15 minutes, and `metricsHref`, filtered to the resource. Each one is independent: leave out the one the product has no data for.",
   "Give every action an icon or none of them.",
-  "Handle every action in `select` by its `value`. View in Events is a link and also emits `select` with `events`.",
+  "Handle every action in `select` by its `value`. View logs and View metrics are links and also emit `select`, with `logs` and `metrics`.",
   "Open a `confirm-dialog` from a destructive action; focus returns to the button when the dialog closes.",
   "Give an unavailable action `disabled` and a `disabledReason` instead of leaving it out.",
   "Pass a list of lists only when the everyday actions fall in groups a divider should part."
@@ -45,11 +46,18 @@
    "doc": "The actions, in order, or a list of groups a divider parts; an action with `severity: 'danger'` moves to its own last group."
   },
   {
-   "name": "eventsHref",
+   "name": "logsHref",
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Address of the Events page filtered to the resource; adds View in Events as the last everyday action. Empty leaves it out."
+   "doc": "Address of the Events page filtered to the resource; adds View logs after the everyday actions. Empty leaves it out."
+  },
+  {
+   "name": "metricsHref",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Address of the Metrics page filtered to the resource; adds View metrics after View logs. Empty leaves it out."
   },
   {
    "name": "name",
@@ -77,7 +85,7 @@
   {
    "name": "select",
    "payload": "(event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue)",
-   "notes": "An action was picked; `value` is the value of the item, `events` for View in Events."
+   "notes": "An action was picked; `value` is the value of the item, `logs` for View logs and `metrics` for View metrics."
   }
  ],
  "slots": [],
@@ -89,7 +97,7 @@
    "name": "Default",
    "title": "Default",
    "group": "Variants",
-   "summary": "The menu of a row: `name` names the button after the resource, `events-href` adds View in Events after the everyday actions, and the action with `severity: 'danger'` sits in its own last group.",
+   "summary": "The menu of a row: `name` names the button after the resource, `logs-href` and `metrics-href` add View logs and View metrics after the everyday actions, and the action with `severity: 'danger'` sits in its own last group.",
    "file": "examples/resource-actions/default.vue"
   },
   {

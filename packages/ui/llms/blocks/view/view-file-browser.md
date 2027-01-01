@@ -76,7 +76,7 @@ The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`,
 | `folderError` | `string` | Why the folder was not created; shown under the name when the request ends, and the drawer stays open. |
 | `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
 | `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
-| `eventsHref` | `string` | The Events page filtered to this bucket over the last 15 minutes; shows View in Events in the … menu that ends the heading actions. Left out, the menu is hidden. |
+| `logsHref` | `string` | The Events page filtered to this bucket over the last 15 minutes; shows View logs in the … menu that ends the heading actions. Left out, the menu is hidden. |
 | `labels` | `FileBrowserLabels` | Copy that replaces the English defaults of `lib/file-browser-copy.ts`, key by key. |
 
 | Event | Payload | When |

@@ -134,8 +134,10 @@
     exportAll?: (params: CollectionExportParams) => Promise<Row[]>
     /** Server mode: the filter properties the API can filter by; the others leave the filter and a note names them. Left out, every property filters. */
     filterableKeys?: string[]
-    /** Builds the address of the Events page filtered to one resource; left out, the row menu has no View in Events. */
-    eventsHref?: (row: TableViewRow) => string
+    /** Builds the address of the Events page filtered to one resource; left out, the row menu has no View logs. */
+    logsHref?: (row: TableViewRow) => string
+    /** Builds the address of the Metrics page filtered to one resource; left out, the row menu has no View metrics. */
+    metricsHref?: (row: TableViewRow) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: TableViewLabels
   }
@@ -160,7 +162,8 @@
     fetch: undefined,
     exportAll: undefined,
     filterableKeys: undefined,
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -409,7 +412,8 @@
                 <template #cell-actions="{ row }">
                   <ResourceRowActions
                     :name="row.name"
-                    :events-href="eventsHref?.(row)"
+                    :logs-href="logsHref?.(row)"
+                    :metrics-href="metricsHref?.(row)"
                     :labels="labels"
                     @select="(event, value) => onRowAction(event, value, row)"
                   />

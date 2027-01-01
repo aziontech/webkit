@@ -36,12 +36,12 @@
       loading: boolean
       /** A search or filter narrows the rows, so an empty table reads as no match. */
       filtered?: boolean
-      /** Builds the address of the Events page filtered to one deployment; left out, the row menu has no View in Events. */
-      eventsHref?: (deployment: Deployment) => string
+      /** Builds the address of the Events page filtered to one deployment; left out, the row menu has no View logs. */
+      logsHref?: (deployment: Deployment) => string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<TableCopy>
     }>(),
-    { filtered: false, eventsHref: undefined, labels: () => ({}) }
+    { filtered: false, logsHref: undefined, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -143,7 +143,7 @@
       <ResourceActions
         :name="row.version"
         :items="actionsOf(row)"
-        :events-href="eventsHref?.(row)"
+        :logs-href="logsHref?.(row)"
         @select="(event, value) => emit('action', event, { value, row })"
       />
     </template>

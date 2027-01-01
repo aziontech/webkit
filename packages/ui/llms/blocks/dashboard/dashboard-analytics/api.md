@@ -70,7 +70,7 @@ In the Metrics variant one page holds the dashboards of several products. A `Pag
 
 In the Metrics variant a product with more than one dashboard shows a medium `ToggleGroup` under the product tabs, named `<Product> dashboards`. Applications offers `Overview`, `Status codes` and `Request breakdown`; Firewall offers `Overview` and `Denied sources`. A dashboard picks which cards it shows and adds breakdown cards: a full-width `ChartCard` with a `PropertyFilter` and a paginated `DataTable` (five rows, sorted columns). The status breakdown's filter adds a `Status class` property (`2xx`, `3xx`, `4xx`, `5xx`) beside free text; a `ToggleGroup` never filters a table. Changing the product returns to its Overview; the period stays.
 
-In the Metrics variant a filter bar sits on the same row: a `PropertyFilter` (tokens, no free text) of the fields the page passes in `filterProperties` (for example Domain, Status class and Country), bound to `v-model:filters` (the PropertyFilter `v-model:query`), and a `View in Events` outline `Button` at the end that emits `view-events` with the product, dashboard, period, custom range and filter tokens on screen, so the page opens the Events explorer on the same slice. The Period `Select` ends with `Custom range` (`customRange`, on by default): choosing it shows an absolute-only `DateRangePicker` beside the Select, bound to `v-model:range`. Every card and tile keeps its `Hint`: the panel `hint` and the tile `description` the page passes; an empty one hides it.
+In the Metrics variant a filter bar sits on the same row: a `PropertyFilter` (tokens, no free text) of the fields the page passes in `filterProperties` (for example Domain, Status class and Country), bound to `v-model:filters` (the PropertyFilter `v-model:query`), and a `View logs` outline `Button` at the end that emits `view-logs` with the product, dashboard, period, custom range and filter tokens on screen, so the page opens the Events explorer on the same slice. The Period `Select` ends with `Custom range` (`customRange`, on by default): choosing it shows an absolute-only `DateRangePicker` beside the Select, bound to `v-model:range`. Every card and tile keeps its `Hint`: the panel `hint` and the tile `description` the page passes; an empty one hides it.
 
 ### P. Overview landing — `StatTile`, `ChartCard`, `IconButton`, `Tooltip` (optional)
 
@@ -107,7 +107,7 @@ When `error` is set, one danger `Alert` under the page heading says `Could not l
 - `Empty` — Use when the period has no traffic: the tiles read as dashes and each card says nothing was recorded.
 - `HostsNoMatch` — Use to check a Top hosts filter that matches nothing: the other cards keep their figures.
 - `Error` — Use when the period could not load: pass the message in `error`, and answer `retry`.
-- `Metrics` — Use for real-time metrics per product: product tabs, a custom range, a filter bar and View in Events.
+- `Metrics` — Use for real-time metrics per product: product tabs, a custom range, a filter bar and View logs.
 - `Expanded` — Use to open a card at full size from a link: pass its id in `default-expanded`.
 - `MetricsOverview` — Use as the landing page before the product metrics: tiles across products and a card linking to each one.
 - `Usage` — Use for what the projects consumed: this period over the previous one, a ranking and a table per project.

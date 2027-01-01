@@ -94,7 +94,7 @@ export interface UseViewCardReturn {
 export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): UseViewCardReturn {
   const fields = computed(() => fieldsOf(copy()))
   const properties = computed(() => propertiesOf(copy()))
-  const columns = computed(() => columnsOf(copy(), source().eventsHref !== undefined))
+  const columns = computed(() => columnsOf(copy(), !!source().logsHref || !!source().metricsHref))
   const items = computed<CardViewApplication[]>(() => source().applications ?? [])
 
   const blocked = computed(

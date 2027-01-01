@@ -31,8 +31,8 @@
     deleting?: boolean
     /** Why the delete was refused, shown in the dialog. */
     deleteError?: string
-    /** Address of the Events page filtered to this network list; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this network list; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<NetworkListsCopy>
   }
@@ -43,7 +43,7 @@
     error: '',
     deleting: false,
     deleteError: '',
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -88,7 +88,7 @@
           v-if="record"
           :label="copy.pageActions"
           size="medium"
-          :events-href="eventsHref"
+          :logs-href="logsHref"
         />
       </div>
 

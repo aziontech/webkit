@@ -54,8 +54,10 @@
     pageTabs?: boolean
     /** Sets the layout's breadcrumb with the environment switcher; false leaves it to the page that owns the tabs. */
     showBreadcrumb?: boolean
-    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this resource; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this resource; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -71,7 +73,8 @@
     deleting: false,
     pageTabs: true,
     showBreadcrumb: true,
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -82,7 +85,7 @@
     delete: [event: MouseEvent]
     /** Deploy in the tab bar. */
     deploy: [event: MouseEvent]
-    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url`, `logs` or `metrics`. */
     'resource-action': [
       event: globalThis.MouseEvent | globalThis.KeyboardEvent,
       value: DropdownMenuItemValue
@@ -102,10 +105,7 @@
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const tabs = computed(() => deployableTabs(copy.value))
   const menu = computed(() =>
-    resourceMenu(copy.value, {
-      address: record.value.domains[0]?.domain,
-      eventsHref: props.eventsHref
-    })
+    resourceMenu(copy.value, { address: record.value.domains[0]?.domain })
   )
   const nameId = useId()
   const formEl = ref<HTMLFormElement | null>(null)
@@ -208,6 +208,8 @@
       <PageTabs
         v-model="shownTab"
         :menu="menu"
+        :logs-href="logsHref"
+        :metrics-href="metricsHref"
         :menu-label="copy.resourceActions"
         @menu-select="(event, value) => emit('resource-action', event, value)"
       >

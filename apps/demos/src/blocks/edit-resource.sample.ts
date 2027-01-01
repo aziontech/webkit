@@ -236,5 +236,8 @@ export const sampleAccessList: ResourceSettingsRecord = {
   items: '192.0.2.10\n198.51.100.24\n203.0.113.7 #comment'
 }
 
-export const sampleEventsHref = (filter: string, name: string) =>
+export const sampleLogsHref = (filter: string, name: string) =>
   `/real-time-events?${new URLSearchParams({ [filter]: name, period: '15m' })}`
+
+export const sampleMetricsHref = (filter: string, name: string) =>
+  `/real-time-metrics?${new URLSearchParams({ product: 'applications', [filter]: name })}`

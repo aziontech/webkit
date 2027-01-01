@@ -1,6 +1,5 @@
 export const FUNCTION_COPY = {
   functionActions: 'Function actions',
-  viewInEvents: 'View in Events',
 
   tabCode: 'Code',
   tabSettings: 'Settings',

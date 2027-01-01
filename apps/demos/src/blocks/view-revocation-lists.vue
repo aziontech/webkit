@@ -130,8 +130,8 @@
     defaultPem?: string
     /** Server mode: loads one page for the filter, sort and page, in place of `revocationLists`. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<RevocationList>>
-    /** Builds the address of the Events page filtered to one revocation list; left out, the row menu has no View in Events. */
-    eventsHref?: (list: RevocationList) => string
+    /** Builds the address of the Events page filtered to one revocation list; left out, the row menu has no View logs. */
+    logsHref?: (list: RevocationList) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ViewRevocationListsLabels
   }
@@ -148,7 +148,7 @@
     deleteError: '',
     defaultPem: '',
     fetch: undefined,
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -388,7 +388,7 @@
                   <RevocationListRowActions
                     :name="row.name"
                     :data-row-key="row.id"
-                    :events-href="eventsHref?.(row)"
+                    :logs-href="logsHref?.(row)"
                     :labels="labels"
                     @select="(event, value) => onRowAction(event, value, row)"
                   />

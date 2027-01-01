@@ -60,7 +60,8 @@ The block takes its records through props and emits every action; it fetches not
 | `applicationHref` | `(application) => string` | Builds the address of an application's page; set, the name in every row and card is a link to it. |
 | `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
 | `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
-| `eventsHref` | `(application) => string` | Builds the Events page filtered to an application over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `logsHref` | `(application) => string` | Builds the Events page filtered to an application over the last 15 minutes; adds View logs to its … menu. Left out, the item is hidden. |
+| `metricsHref` | `(application) => string` | Builds the Metrics page filtered to an application; adds View metrics after View logs. Left out, the item is hidden. |
 | `labels` | `CardViewLabels` | Copy that replaces the English defaults, key by key. |
 
 Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
@@ -127,7 +128,7 @@ Then you may delete `sample.ts` with the variants: the page imports neither.
 
 - Don't add a search `Input`, a filter popover or a row of `Select`s beside the `PropertyFilter`.
 - Don't make the whole card a link or a click target when it is also selectable; the checkbox selects it and the name is the link.
-- Don't put row-style action menus on every card for actions the bulk action already covers; the … menu holds View in Events and nothing the bulk action does.
+- Don't put row-style action menus on every card for actions the bulk action already covers; the … menu holds View logs and View metrics and nothing the bulk action does.
 - Don't vary a card's height or field order from one card to the next; every card shows the same fields in the same order, with a dash for a missing value.
 - Don't truncate the name in the header to fit a badge; the status lives in the fields.
 - Don't hide Delete when nothing is selected; disable it so its place in the row stays put.

@@ -6,7 +6,7 @@
 
 ### A. Header — `PageHeader`, `Button`, `ResourceActions` (required)
 
-`PageHeader` at `size="small"` titled Rules, with a one-sentence description that says order is behavior and that an inactive rule keeps its place. Actions: outlined Documentation, then outlined Add rule, then, with `eventsHref`, the outlined … `ResourceActions` with View in Events.
+`PageHeader` at `size="small"` titled Rules, with a one-sentence description that says order is behavior and that an inactive rule keeps its place. Actions: outlined Documentation, then outlined Add rule, then, with `logsHref` or `metricsHref`, the outlined … `ResourceActions` with View logs and View metrics.
 
 ### B. Filter — `PropertyFilter`, `Alert` (required)
 
