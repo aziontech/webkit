@@ -287,8 +287,12 @@ const emitAccessibilityMedia = () =>
     '  *, *::before, *::after {',
     '    animation-duration: 0.01ms !important;',
     '    animation-iteration-count: 1 !important;',
-    '    transition-duration: 0.01ms !important;',
+    '    transition-duration: 0s !important;',
     '    scroll-behavior: auto !important;',
+    '  }',
+    '',
+    "  [class*='transition'], [class*='transition']::before, [class*='transition']::after {",
+    '    transition-duration: 0.01ms !important;',
     '  }',
     '}'
   ].join('\n')
