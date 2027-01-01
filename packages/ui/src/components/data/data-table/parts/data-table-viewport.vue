@@ -55,18 +55,14 @@
   const frameEl = ref<HTMLElement | null>(null)
   useFrozenEndCue(frameEl, overflowEnd)
   const headBox = ref<{ top: number; height: number }>({ top: 0, height: 0 })
-  watch(
-    [overflowEnd, overflowEndInset, stacked],
-    () => {
-      const frame = frameEl.value
-      const head = frame?.querySelector('thead')
-      if (!frame || !head || overflowEnd.value === 0 || stacked.value) return
-      const outer = frame.getBoundingClientRect()
-      const box = head.getBoundingClientRect()
-      headBox.value = { top: Math.round(box.top - outer.top), height: Math.round(box.height) }
-    },
-    { flush: 'post' }
-  )
+  watch([overflowEnd, overflowEndInset, stacked], () => {
+    const frame = frameEl.value
+    const head = frame?.querySelector('thead')
+    if (!frame || !head || overflowEnd.value === 0 || stacked.value) return
+    const outer = frame.getBoundingClientRect()
+    const box = head.getBoundingClientRect()
+    headBox.value = { top: Math.round(box.top - outer.top), height: Math.round(box.height) }
+  })
 
   const GRID_CLASS =
     'flex w-full flex-col outline-none data-[column-drag]:select-none data-[column-drag]:**:cursor-grabbing ' +

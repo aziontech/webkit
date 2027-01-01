@@ -1362,7 +1362,7 @@ Done (CS-1 to CS-5): the 49 gates run side by side (1,110 → 181 s), the TypeSc
 | # | Item | Status |
 | --- | --- | --- |
 | 7 | Measure the adaptive upload on a real deploy (concurrency limit of Azion storage), then a shared immutable `_app/` folder across versions and activation through the API instead of the CLI | Measured (2026-12-17, `v5-20261217023133`): 766 s for 4,811 files (233 MB), over the reported 633 s limit; next: the shared immutable `_app/` folder and activation through the API |
-| 10 | The DataTable docs page costs about 0.7 s of blocking time on the slower GitHub runner (BB-7): every DataTable lays out its cells on mount (container queries, column measuring), so each example mounts as a 100–200 ms task and opening the search restyles the whole page. Make the mount cheaper in the library | - |
+| 10 | The DataTable docs page costs about 0.7 s of blocking time on the slower GitHub runner (BB-7): every DataTable lays out its cells on mount (container queries, column measuring), so each example mounts as a 100–200 ms task and opening the search restyles the whole page. Make the mount cheaper in the library | Done (2027-01-01, PERF-TABLE-1): numbers in `DECISIONS.md` |
 
 ## Dependency holds and web platform review (owner, 2026-12-16)
 

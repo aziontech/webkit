@@ -1,13 +1,4 @@
-import {
-  getCurrentInstance,
-  type MaybeRefOrGetter,
-  onScopeDispose,
-  readonly,
-  type Ref,
-  ref,
-  toValue,
-  watch
-} from 'vue'
+import { type MaybeRefOrGetter, onScopeDispose, readonly, type Ref, ref, toValue, watch } from 'vue'
 
 import { watchBox } from '../lib/watch-box'
 
@@ -23,7 +14,6 @@ export interface UseScrollOverflowReturn {
 
 export function useScrollOverflow(options: UseScrollOverflowOptions): UseScrollOverflowReturn {
   const overflowing = ref(true)
-  const hydrating = getCurrentInstance()?.vnode.el
 
   let observedEl: globalThis.HTMLElement | null = null
   let stop: (() => void) | null = null
@@ -50,7 +40,7 @@ export function useScrollOverflow(options: UseScrollOverflowOptions): UseScrollO
       unobserve()
       if (el) {
         observedEl = el
-        stop = watchBox(el, measure, !hydrating)
+        stop = watchBox(el, measure)
       }
     },
     { flush: 'post', immediate: true }

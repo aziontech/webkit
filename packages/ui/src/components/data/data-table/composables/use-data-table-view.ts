@@ -2,7 +2,7 @@ import {
   type ComponentPublicInstance,
   computed,
   type ComputedRef,
-  onMounted,
+  readonly,
   type Ref,
   ref,
   shallowRef,
@@ -44,13 +44,18 @@ export interface DataTableViewHost extends DataTableHost {
 const useStacked = (host: DataTableViewHost): ComputedRef<boolean> => {
   const stackWidth = ref<number>(STACK_FALLBACK_WIDTH)
   const width = useDataTableWidth(host.rootEl)
-  onMounted(() => {
-    const el = host.rootEl.value
-    const token = el
-      ? Number.parseFloat(globalThis.getComputedStyle(el).getPropertyValue('--container-lg'))
-      : Number.NaN
-    if (Number.isFinite(token) && token > 0) stackWidth.value = token
-  })
+  watch(
+    () => host.props.stackable && width.value > 0,
+    (measured) => {
+      const el = host.rootEl.value
+      if (!el || !measured) return
+      const token = Number.parseFloat(
+        globalThis.getComputedStyle(el).getPropertyValue('--container-lg')
+      )
+      if (Number.isFinite(token) && token > 0) stackWidth.value = token
+    },
+    { flush: 'sync' }
+  )
   return computed(() => host.props.stackable && width.value > 0 && width.value < stackWidth.value)
 }
 
@@ -267,6 +272,7 @@ const assembleView = (host: DataTableViewHost, parts: ViewParts) => {
   return {
     testId: host.testId,
     slots: host.slots,
+    slotsVersion: readonly(host.slotsVersion),
     hasSlot: (name: string): boolean => host.slotsVersion.value >= 0 && Boolean(host.slots[name]),
     t: host.t,
     table: core.table,

@@ -73,6 +73,10 @@ export interface DataTableColumnView {
   stackedLabel: 'leading' | 'above' | 'hidden'
   principal: boolean
   divided: boolean
+  /** Record field the cells read. */
+  field: unknown
+  /** Label of the cells of a stackable table. */
+  label: string | undefined
 }
 
 /** The grip column of a reorderable table. */

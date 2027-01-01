@@ -271,7 +271,7 @@
         ? { '--table-viewport-height': view.viewportHeight.value }
         : undefined
     "
-    :class="ROOT_CLASS"
+    :class="[ROOT_CLASS, view.viewportHeight.value ? 'flex' : 'flow-root']"
   >
     <slot name="pagination" />
     <TableToolbarBand
@@ -292,6 +292,11 @@
       >
     </template>
     <DataTablePaginationOutlet :paging="core.paging" />
-    <slot name="footer" />
+    <div
+      v-if="$slots['footer']"
+      class="flex flex-col"
+    >
+      <slot name="footer" />
+    </div>
   </div>
 </template>

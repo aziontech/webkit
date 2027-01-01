@@ -51,7 +51,17 @@ export function holdsTabbable(root: globalThis.Element, { visible = false } = {}
 function observeTarget(target: () => globalThis.Element | null | undefined, measure: () => void) {
   let mutations: globalThis.MutationObserver | undefined
   let sizes: globalThis.ResizeObserver | undefined
+  let frame = 0
+  const schedule = () => {
+    if (frame) return
+    frame = globalThis.requestAnimationFrame(() => {
+      frame = 0
+      measure()
+    })
+  }
   const stop = () => {
+    globalThis.cancelAnimationFrame?.(frame)
+    frame = 0
     mutations?.disconnect()
     sizes?.disconnect()
     mutations = sizes = undefined
@@ -62,7 +72,7 @@ function observeTarget(target: () => globalThis.Element | null | undefined, meas
       stop()
       if (!el || typeof window === 'undefined') return
       if ('MutationObserver' in window) {
-        mutations = new MutationObserver(measure)
+        mutations = new MutationObserver(schedule)
         mutations.observe(el, {
           childList: true,
           subtree: true,
@@ -73,7 +83,7 @@ function observeTarget(target: () => globalThis.Element | null | undefined, meas
       if ('ResizeObserver' in window) {
         sizes = new ResizeObserver(measure)
         sizes.observe(el)
-      }
+      } else measure()
     },
     { immediate: true, flush: 'post' }
   )
@@ -94,11 +104,9 @@ export function useHoldsTabbable(
   const target = () => (toValue(active) ? toValue(element) : null)
   observeTarget(target, () => measure())
   onMounted(() => measure(false))
-  watch(
-    () => [toValue(element), toValue(active)],
-    () => measure(),
-    { flush: 'post' }
-  )
+  watch(target, (el) => {
+    if (!el) holds.value = false
+  })
 
   return readonly(holds)
 }

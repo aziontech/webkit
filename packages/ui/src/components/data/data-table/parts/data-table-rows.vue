@@ -17,12 +17,19 @@
 
   type DataTableCell = ReturnType<DataTableRow['getVisibleCells']>[number]
 
+  interface CellEntry {
+    id: string
+    column: DataTableCell['column']
+    value: unknown
+    scope: { row: DataTableRow['original']; value: unknown }
+  }
+
   interface RowEntry {
     row: DataTableRow
     canSelect: boolean
     canExpand: boolean
     expanded: boolean
-    cells: { id: string; column: DataTableCell['column']; value: unknown }[]
+    cells: CellEntry[]
   }
 
   const DATA_ROW_CLASS =
@@ -41,6 +48,7 @@
     testId,
     slots,
     hasSlot,
+    slotsVersion,
     t,
     props,
     treeActive,
@@ -82,15 +90,24 @@
     canMove
   } = reorder
 
+  const cellEntries = new WeakMap<DataTableCell, CellEntry>()
+  const entryOf = (cell: DataTableCell): CellEntry => {
+    const known = cellEntries.get(cell)
+    if (known) return known
+    const value = cell.getValue()
+    const scope = { row: cell.row.original, value }
+    const entry = { id: cell.id, column: cell.column, value, scope }
+    cellEntries.set(cell, entry)
+    return entry
+  }
+
   const rowEntries = computed<RowEntry[]>(() =>
     renderedRows.value.map((row) => ({
       row,
       canSelect: row.getCanSelect(),
       canExpand: row.getCanExpand(),
       expanded: row.getIsExpanded(),
-      cells: row
-        .getVisibleCells()
-        .map((cell) => ({ id: cell.id, column: cell.column, value: cell.getValue() }))
+      cells: row.getVisibleCells().map(entryOf)
     }))
   )
 
@@ -99,7 +116,7 @@
     () => !view.stacked.value && [...columnViews.value.values()].some((column) => column.divided)
   )
 
-  const isBlankLine = ({ column, value }: RowEntry['cells'][number]): boolean => {
+  const isBlankLine = ({ column, value }: CellEntry): boolean => {
     if (viewOf(column.id).stackedLabel !== 'hidden') return false
     const readsField = 'accessorKey' in column.columnDef && Boolean(column.columnDef.accessorKey)
     return value === '' || value === null || (value === undefined && readsField)
@@ -263,7 +280,8 @@
             v-if="hasSlot('cell-' + cell.column.id)"
             :slots="slots"
             :name="'cell-' + cell.column.id"
-            :scope="{ row: row.original, value: cell.value }"
+            :scope="cell.scope"
+            :version="slotsVersion"
           />
           <span
             v-else

@@ -10,7 +10,8 @@ import {
   isStackedField,
   metaOf,
   SELECTION_WIDTH,
-  shareFloorOf
+  shareFloorOf,
+  stackedLabelOf
 } from '../lib/column-meta'
 import {
   gridClassOf,
@@ -250,6 +251,28 @@ const widthStyleOf = (
   floorStyleOf(o, column, style)
 }
 
+const sameEntries = (a: object | undefined, b: object | undefined): boolean => {
+  const before = Object.entries(a ?? {})
+  const after = new Map(Object.entries(b ?? {}))
+  return before.length === after.size && before.every(([key, value]) => after.get(key) === value)
+}
+
+const sameView = (a: DataTableColumnView, b: DataTableColumnView | undefined): boolean =>
+  b !== undefined &&
+  sameEntries({ ...a, style: undefined }, { ...b, style: undefined }) &&
+  sameEntries(a.style, b.style)
+
+const sameViews = (
+  a: Map<string, DataTableColumnView>,
+  b: Map<string, DataTableColumnView>
+): boolean => {
+  const order = [...b.keys()]
+  return (
+    a.size === b.size &&
+    [...a].every(([id, view], i) => id === order[i] && sameView(view, b.get(id)))
+  )
+}
+
 export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayoutReturn {
   const { leftFrozen, startOf, endOf } = frozenOffsets(o)
   const selectionFrozen = computed(() => o.selectable() && leftFrozen.value.length > 0)
@@ -285,7 +308,9 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
       stackedField,
       stackedLabel: meta.stackedLabel ?? 'leading',
       principal: Boolean(meta.principal),
-      divided: Boolean(meta.divided)
+      divided: Boolean(meta.divided),
+      field: column.columnDef.accessorKey,
+      label: stackable ? stackedLabelOf(column) : undefined
     }
   }
   return {
@@ -301,9 +326,12 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
         selectionFrozen.value || o.columns().some((c) => c.frozen === 'start' || c.frozen === 'end')
     ),
     cellStyleOf,
-    columnViews: computed(
-      () => new Map(o.headers.value.map((header) => [header.column.id, viewOf(header.column)]))
-    ),
+    columnViews: computed<Map<string, DataTableColumnView>>((previous) => {
+      const views = new Map(
+        o.headers.value.map((header) => [header.column.id, viewOf(header.column)])
+      )
+      return previous && sameViews(previous, views) ? previous : views
+    }),
     narrowSummaryLines: computed(() => narrowSummaryLinesOf(o.headers.value)),
     stackedRowClass: computed(() =>
       o.stackable() ? stackedRowClassOf(o.headers.value) : undefined

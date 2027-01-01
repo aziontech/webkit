@@ -19,7 +19,10 @@ export type TableColumnMeta = Pick<
   | 'stackedLabel'
 > & { fitsContent?: boolean }
 
-export type ColumnLike = { id: string; columnDef: { meta?: unknown; header?: unknown } }
+export type ColumnLike = {
+  id: string
+  columnDef: { meta?: unknown; header?: unknown; accessorKey?: unknown }
+}
 
 export const SELECTION_WIDTH = 40
 

@@ -48,7 +48,7 @@
     inline: () => props.orientation !== 'vertical',
     block: () => props.orientation === 'both'
   })
-  const holdsTabbable = useHoldsTabbable(viewportEl)
+  const holdsTabbable = useHoldsTabbable(viewportEl, overflowing)
 
   const ROOT_CLASS =
     'relative min-h-0 min-w-0 [scrollbar-width:thin] [scrollbar-color:var(--border-muted)_transparent] ' +

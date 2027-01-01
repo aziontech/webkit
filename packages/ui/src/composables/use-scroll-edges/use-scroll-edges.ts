@@ -151,11 +151,19 @@ export function useScrollEdges(
     if (!frame) frame = requestAnimationFrame(measureColumns)
   }
 
+  const measureFirst = (): void => {
+    frame = 0
+    measureAll()
+    if (!frame) return
+    cancelAnimationFrame(frame)
+    measureColumns()
+  }
+
   onMounted(() => {
     void nextTick(() => {
-      measureAll()
       const el = toValue(scroller)
       if (el && options.columns) columnFocus.on(el)
+      frame = requestAnimationFrame(measureFirst)
       if (!el || typeof ResizeObserver === 'undefined') return
       observer = new ResizeObserver(measureAll)
       observer.observe(el)

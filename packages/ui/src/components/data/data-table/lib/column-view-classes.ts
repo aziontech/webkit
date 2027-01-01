@@ -98,5 +98,7 @@ export const EMPTY_VIEW: DataTableColumnView = {
   stackedField: false,
   stackedLabel: 'leading',
   principal: false,
-  divided: false
+  divided: false,
+  field: undefined,
+  label: undefined
 }

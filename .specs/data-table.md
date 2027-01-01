@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: ddf9c2de026ef2160f0cb5794a1733cba0488dc1c73d2bb50944819b8772863a
+checksum: 3ab64e0de764db78a5c83f9a8d1cf4bb8efe12557caa26c289de5eb7b30535a5
 created: 2026-11-15
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 ---
 
 # DataTable — Component Spec
@@ -247,6 +247,8 @@ Part: [DataTable: accessibility](data-table/accessibility.md), the keyboard map,
 - Bundle budget: the `data-table` entry in `.size-limit.json` (the engine, selection, virtual rows and CSV export; `DataTablePagination`, `DataTableLoadMore`, `DataTableEmpty` and `DataTableSkeleton` carry their own entries and stay out of a root-only table); a hand-composed `Table` does not include any of it.
 - Runtime budget: the `table-*` scenarios of `perf-budgets.json` (1k and 10k rows, virtual and lazy paths).
 - Heavy parts: `@tanstack/vue-table` (pure logic, no markup); rows window themselves in `virtual` mode, and lists over 200 rows mount in chunks of 50 as they near the viewport. No virtualization library.
+- Layout cost: the root is the `table` query container. It lays out as a block (`flow-root`), so a layout elsewhere on the page never restyles the rows; with a viewport height (`maxHeight`, `virtual`) or no rows it is a flex column, which Chromium restyles each time an outer flex box lays it out again. The `footer` slot sits in its own flex column.
+- Mount cost: the widths settle with one measure, and the slot content of a cell renders once: new widths, a sort or an equal `columns` array reuse it. Size reads wait for the next frame or the resize tick. Held by `data-table-render-cost.test.ts`.
 
 ## Examples
 
