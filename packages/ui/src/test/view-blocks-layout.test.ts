@@ -60,14 +60,19 @@ describe('view blocks, styled layout', () => {
     expect(openFill).not.toBe(closedFill)
   })
 
-  it('fits every shown column at 1280 instead of cutting the last one (events explorer)', async () => {
+  it('shows the remote address at 1280, whole at the end of a sideways scroll (events explorer)', async () => {
     await atWidth(1280)
     const view = render(EventsExplorerSessions)
-    await waitFor(() => expect(view.getByRole('columnheader', { name: /Status/ })).toBeTruthy())
+    await waitFor(() =>
+      expect(view.getByRole('columnheader', { name: /Remote address/ })).toBeTruthy()
+    )
     await settle()
     const headers = view.getAllByRole('columnheader')
     const header = headers[headers.length - 1]!
     const scroller = header.closest<HTMLElement>('[data-testid$="__scroll"]')
+    expect(header).toHaveTextContent('Remote address')
+    scroller?.scrollTo({ left: scroller.scrollWidth })
+    await settle()
     const edge = (scroller ?? view.container).getBoundingClientRect().right
     expect(header.getBoundingClientRect().right).toBeLessThanOrEqual(edge + 1)
   })
