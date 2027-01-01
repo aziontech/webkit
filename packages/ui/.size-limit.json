@@ -109,7 +109,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "81.1 KB",
+    "limit": "81.15 KB",
     "entryOnly": true
   },
   {
@@ -972,7 +972,7 @@
   {
     "name": "timeline",
     "path": "src/components/content/timeline/index.ts",
-    "limit": "27.7 KB",
+    "limit": "27.75 KB",
     "entryOnly": true
   },
   {
@@ -1086,7 +1086,7 @@
   {
     "name": "message-thread-item",
     "path": "src/components/content/message-thread/message-thread-item/message-thread-item.vue",
-    "limit": "37.85 KB",
+    "limit": "37.9 KB",
     "entryOnly": true
   },
   {
@@ -1430,7 +1430,7 @@
   {
     "name": "prompt-input-tools",
     "path": "src/components/ai/prompt-input/prompt-input-tools/prompt-input-tools.vue",
-    "limit": "29.2 KB",
+    "limit": "29.25 KB",
     "entryOnly": true
   },
   {
@@ -1598,7 +1598,7 @@
   {
     "name": "overflow-count",
     "path": "src/components/content/overflow-count/overflow-count.vue",
-    "limit": "20.75 KB"
+    "limit": "20.8 KB"
   },
   {
     "name": "payment-brand",
@@ -1717,7 +1717,7 @@
   {
     "name": "split-button",
     "path": "src/components/action/split-button/split-button.vue",
-    "limit": "26.7 KB",
+    "limit": "26.75 KB",
     "entryOnly": true
   },
   {

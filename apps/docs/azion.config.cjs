@@ -410,7 +410,7 @@ module.exports = {
                 type: 'add_response_header',
                 attributes: {
                   value:
-                    "Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+                    "Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; script-src 'self' 'sha256-5qui6dsHqjtYPem342rgdj7MIBJb/MBJ1Wx26Nf3BQA=' 'sha256-FqQreHKpqBCYypFkjb41rZWW2vulrFSSBH+VuJdyJYY=' 'sha256-HIbC0n58aG+I5dFRVGz/ElXCppYZi8LBX07h8lfl0Ds=' 'sha256-YE39XyVN0Yn7nOv/wRObcU00pS/uo1t/SxQAzeie4L0=' 'sha256-s2tJgR0LrAXmkwbLJZavuFI3lOMFxCmuhSQSD8fvx1E=' 'sha256-RdtEzNYV2UdDHZMTG2ZAb8EJASweceSuRwtAJ2VAjIo='; worker-src 'self' blob:"
                 }
               }
             ]
