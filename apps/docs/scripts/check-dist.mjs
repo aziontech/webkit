@@ -1,10 +1,12 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 import { sizeProblem } from '../../../scripts/lib/build-budgets.mjs'
 import { FIRST_PAINT_SHEET, FULL_SHEET } from './lib/first-paint.mjs'
+import { sitePolicy } from './serve.mjs'
 import { catalogPointerProblems, markdownLinkProblems } from './lib/markdown-links.mjs'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -79,6 +81,33 @@ function distMetrics(dist) {
   }
 }
 
+const AZION_CONFIG = join(APP, 'azion.config.cjs')
+const POLICY = 'Content-Security-Policy: '
+
+export function policyProblems(dist, { config = AZION_CONFIG, write = false } = {}) {
+  const pages = files(dist).filter((path) => path.endsWith('.html'))
+  const built = sitePolicy(pages.map((path) => readFileSync(path, 'utf8')))
+  const { applications } = createRequire(import.meta.url)(config)
+  const sent = applications[0].rules.response
+    .flatMap((rule) => rule.behaviors)
+    .map((behavior) => behavior.attributes?.value ?? '')
+    .find((value) => value.startsWith(POLICY))
+    ?.slice(POLICY.length)
+  if (sent === built) return []
+  if (write && sent) {
+    writeFileSync(
+      config,
+      readFileSync(config, 'utf8').replace(sent, () => built)
+    )
+    console.log('wrote the policy of this build in azion.config.cjs')
+    return []
+  }
+  return [
+    'azion.config.cjs: its Content-Security-Policy is not the one of this build, so the site would ' +
+      'block its own inline scripts; run `node scripts/check-dist.mjs --write-policy` and commit it'
+  ]
+}
+
 function distSizeProblems(metrics) {
   return Object.entries(metrics)
     .map(([key, value]) => sizeProblem(key, value))
@@ -103,6 +132,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const broken = [...markdownLinkProblems(docsDist), ...catalogPointerProblems(docsDist)]
     failed += broken.length
     for (const problem of broken) console.error(`[link] ${problem}`)
+    const policy = policyProblems(docsDist, { write: process.argv.includes('--write-policy') })
+    failed += policy.length
+    for (const problem of policy) console.error(`[policy] ${problem}`)
     const metrics = distMetrics(docsDist)
     const problems = distSizeProblems(metrics)
     failed += problems.length

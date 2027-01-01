@@ -45,13 +45,22 @@ export function widgetScriptHashes(root = EXAMPLES) {
 
 const WIDGET_HASHES = widgetScriptHashes()
 
-export function pagePolicy(html, widgetHashes = WIDGET_HASHES) {
-  const hashes = new Set()
-  for (const [, attributes, code] of html.matchAll(INLINE_SCRIPT)) {
-    if (/\bsrc\s*=/i.test(attributes) || DATA_BLOCK.test(attributes)) continue
-    hashes.add(scriptHash(code))
-  }
-  for (const hash of widgetHashes) hashes.add(hash)
+function inlineHashes(html) {
+  const hashes = []
+  for (const [, attributes, code] of html.matchAll(INLINE_SCRIPT))
+    if (!/\bsrc\s*=/i.test(attributes) && !DATA_BLOCK.test(attributes))
+      hashes.push(scriptHash(code))
+  return hashes
+}
+
+export const sitePolicy = (pages, widgetHashes = WIDGET_HASHES) =>
+  policyOf([...new Set([...pages].flatMap(inlineHashes))].sort(), widgetHashes)
+
+export const pagePolicy = (html, widgetHashes = WIDGET_HASHES) =>
+  policyOf(inlineHashes(html), widgetHashes)
+
+function policyOf(pageHashes, widgetHashes) {
+  const hashes = new Set([...pageHashes, ...widgetHashes])
   return [
     SECURITY_HEADERS['Content-Security-Policy'],
     `script-src 'self' ${[...hashes].join(' ')}`.trim(),

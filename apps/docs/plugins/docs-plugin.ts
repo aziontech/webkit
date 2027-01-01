@@ -96,11 +96,12 @@ const SITE_MARKDOWN = /^\/[a-z0-9][a-z0-9/._-]*\.(md|txt|json)$/
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
+const REDIRECT =
+  '{const{to,byHash}=document.currentScript.dataset;' +
+  'location.replace((JSON.parse(byHash)[location.hash]||to)+location.search+location.hash)}'
+
 export function redirectPage(to: string, byHash: Record<string, string> = {}): string {
   const href = escapeHtml(to)
-  const target = Object.keys(byHash).length
-    ? `(${JSON.stringify(byHash)}[location.hash] || ${JSON.stringify(to)})`
-    : JSON.stringify(to)
   return [
     '<!doctype html>',
     '<html lang="en">',
@@ -110,7 +111,7 @@ export function redirectPage(to: string, byHash: Record<string, string> = {}): s
     `<title>Moved to ${href}</title>`,
     `<link rel="canonical" href="${href}">`,
     `<meta http-equiv="refresh" content="0; url=${href}">`,
-    `<script>location.replace(${target} + location.search + location.hash)</script>`,
+    `<script data-to="${href}" data-by-hash="${escapeHtml(JSON.stringify(byHash))}">${REDIRECT}</script>`,
     '</head>',
     `<body><p>This page moved to <a href="${href}">${href}</a>.</p></body>`,
     '</html>',

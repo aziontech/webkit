@@ -120,6 +120,16 @@ export async function unfinishedVersions(storage) {
     .sort((a, b) => timeOf(b).localeCompare(timeOf(a)))
 }
 
+export async function versionsToClean(storage, live) {
+  const versions = await listVersions(storage)
+  const newest = versions[0]
+  if (!newest) return []
+  const abandoned = (await unfinishedVersions(storage)).filter(
+    (folder) => timeOf(folder) < timeOf(newest) && folder !== live
+  )
+  return [...expiredVersions(versions, [newest, live]), ...abandoned]
+}
+
 async function removeAll(storage, objects) {
   if (!objects.length) return
   if (storage.removeMany) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 
 const REPO = 'aziontech/webkit'
 const SOURCE = 'feat/webkit-ai-ready'
@@ -46,3 +46,10 @@ if (last === sha) {
   }
   console.log(`Started the night on ${sha.slice(0, 8)}`)
 }
+
+const cleaned = spawnSync(process.execPath, ['apps/docs/scripts/deploy.mjs', '--clean'], {
+  cwd: new URL('..', import.meta.url),
+  encoding: 'utf8'
+})
+console.log(`${cleaned.stdout}${cleaned.stderr}`.trim())
+if (cleaned.status !== 0) process.exitCode = 1

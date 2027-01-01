@@ -9,7 +9,6 @@ import { budget } from '../../../scripts/lib/build-budgets.mjs'
 import { azionCliProblem, BUILD_STAMP, DEPLOY_BRANCH, deployProblems } from './lib/deploy-guard.mjs'
 import { createStorage } from './lib/storage.mjs'
 import {
-  expiredVersions,
   listVersions,
   planVersion,
   publishVersion,
@@ -17,7 +16,8 @@ import {
   readVersion,
   removeVersion,
   unfinishedVersions,
-  versionId
+  versionId,
+  versionsToClean
 } from './lib/versions.mjs'
 
 const USAGE = `node scripts/deploy.mjs                    publish dist as a new version and switch to it
@@ -25,7 +25,8 @@ node scripts/deploy.mjs --dry-run           say what a deploy would upload, chan
 node scripts/deploy.mjs --dry-run --against <record.json>   the same, with no network
 node scripts/deploy.mjs --record <file>     write the list of files of dist, change nothing
 node scripts/deploy.mjs --list              list the versions in storage
-node scripts/deploy.mjs --activate <id>     switch to a version already in storage (rollback)`
+node scripts/deploy.mjs --activate <id>     switch to a version already in storage (rollback)
+node scripts/deploy.mjs --clean             remove the versions past the ten newest of each major`
 
 const APP = fileURLToPath(new URL('..', import.meta.url))
 const DIST = join(APP, 'dist')
@@ -42,6 +43,7 @@ const { values } = parseArgs({
     record: { type: 'string' },
     list: { type: 'boolean' },
     activate: { type: 'string' },
+    clean: { type: 'boolean' },
     help: { type: 'boolean' }
   }
 })
@@ -163,6 +165,16 @@ function rollback(id) {
   })
 }
 
+async function clean() {
+  const live = project.prefix
+  const old = await withStorage((storage) => versionsToClean(storage, live))
+  for (const id of old) {
+    await withStorage((storage) => removeVersion(storage, id), { write: true })
+    console.log(`removed ${id}`)
+  }
+  console.log(`${old.length} old version(s) removed, ${live} is live`)
+}
+
 async function deploy() {
   assertAzionCli()
   assertDeployable()
@@ -186,17 +198,6 @@ async function deploy() {
       )
       activate(id)
       console.log(`${id} is live, ${seconds()}`)
-      const expired = [
-        ...expiredVersions([id, ...versions], [id, versions[0]]),
-        ...unfinished.filter((folder) => folder !== id)
-      ]
-      await Promise.all(
-        expired.map(async (old) => {
-          await removeVersion(storage, old)
-          console.log(`removed ${old}`)
-        })
-      )
-      console.log(`done, ${seconds()}`)
     },
     { write: true }
   )
@@ -205,6 +206,7 @@ async function deploy() {
   const verdict = total > limit ? 'over the limit' : 'within the limit'
   console.log(`deploy took ${total.toFixed(0)} s, ${verdict} of ${limit} s (goal ${goal} s)`)
   console.log('commit azion.config.cjs and azion/azion.json now: they name the live version')
+  console.log('old versions go at night, or now with --clean')
 }
 
 if (values.help) console.log(USAGE)
@@ -213,5 +215,6 @@ else if (values.record)
 else if (values['dry-run']) await dryRun()
 else if (values.list)
   console.log((await withStorage(listVersions)).join('\n') || 'no version in storage yet')
+else if (values.clean) await clean()
 else if (values.activate) await rollback(values.activate)
 else await deploy()

@@ -203,7 +203,10 @@ capped at one per 768 MB. The first line of the build log says which it chose.
   `Referrer-Policy: strict-origin-when-cross-origin`, and on each HTML page a
   `Content-Security-Policy` of `frame-ancestors 'self'; object-src 'none'; base-uri 'self';
   script-src 'self'` plus the `sha256` hash of each inline script the page carries, and
-  `worker-src 'self' blob:` (`pagePolicy()` computes it from the page).
+  `worker-src 'self' blob:` (`pagePolicy()` computes it from the page). Azion sends one policy for
+  the whole site, with the hashes of every page: `check:dist` compares it with the build, and
+  `node scripts/check-dist.mjs --write-policy` writes it in `azion.config.cjs` after an inline
+  script changed.
 - The site expects to live at the domain root. To serve it under a path, set Vite's `base` in
   `vite.config.ts`.
 - Serve it compressed (brotli or gzip) over HTTP/2, as every CDN does by default (Azion's Edge
@@ -223,7 +226,9 @@ a storage folder of its own, named after the major of `@aziontech/ui` and the ti
    `/_app/` files of the version before are copied too, so a tab opened before the deploy still works.
 3. Check that the folder is complete and write its list of files.
 4. Switch the site to the new folder with `azion build` and `azion deploy --skip-build`.
-5. Remove the versions past the ten newest of each major.
+
+The versions past the ten newest of each major are not removed by a deploy, since storage takes about
+15 minutes for each: `scripts/start-nightly.mjs` removes them at night, or `--clean` does it now.
 
 A deploy that fails before step 4 leaves the site as it was. Readers only ever see the live version.
 
@@ -246,6 +251,7 @@ deploy reports its time against its budget and ends by reminding you to commit t
 | `node scripts/deploy.mjs --dry-run`       | Says what a deploy would upload and changes nothing.    |
 | `node scripts/deploy.mjs --list`          | Lists the versions in storage, newest first.            |
 | `node scripts/deploy.mjs --activate <id>` | Switches to a version already in storage: the rollback. |
+| `node scripts/deploy.mjs --clean`         | Removes the versions past the ten newest of each major. |
 
 A deploy and a rollback need **Azion CLI 4.28.0 or newer**: an older one (4.26.2) fails at step 4 with
 "Azion configuration not found". The script checks `azion --version` first and stops, with nothing

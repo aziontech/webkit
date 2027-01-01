@@ -16,7 +16,8 @@ import {
   readVersion,
   removeVersion,
   unfinishedVersions,
-  versionId
+  versionId,
+  versionsToClean
 } from '../scripts/lib/versions.mjs'
 
 const PAGE_SIZE = 3
@@ -199,6 +200,17 @@ test('each major keeps its ten newest versions, and never loses a protected one'
     ['v5-20270101000000']
   )
   assert.deepEqual(expired.sort(), ['v5-20270102000000', 'v6-20270101000000'])
+})
+
+test('the cleanup spares the live version and a deploy that is still running', async () => {
+  for (const day of Array.from({ length: 12 }, (_, n) => String(n + 1).padStart(2, '0')))
+    objects.set(`versions/v6-202701${day}000000.json`, { body: Buffer.from('{}'), type: '' })
+  for (const folder of ['v6-20270105120000', 'v6-20270201000000'])
+    objects.set(`${folder}/a.txt`, { body: Buffer.from('1'), type: '' })
+  assert.deepEqual(await versionsToClean(storage(), 'v6-20270101000000'), [
+    'v6-20270102000000',
+    'v6-20270105120000'
+  ])
 })
 
 test('removing a version leaves the others whole', async () => {

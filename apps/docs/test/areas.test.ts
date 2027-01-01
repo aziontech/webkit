@@ -158,10 +158,11 @@ test('the build writes a static forward for every old address', () => {
   const html = redirectPage('/brand/voice-and-tone')
   assert.match(html, /<meta http-equiv="refresh" content="0; url=\/brand\/voice-and-tone">/)
   assert.match(html, /<link rel="canonical" href="\/brand\/voice-and-tone">/)
-  assert.match(
-    html,
-    /location\.replace\("\/brand\/voice-and-tone" \+ location\.search \+ location\.hash\)/
+  assert.match(html, /<script data-to="\/brand\/voice-and-tone" data-by-hash="\{\}">/)
+  const scripts = ['/brand/voice-and-tone', '/releases'].map(
+    (to) => /<script[^>]*>(.*?)<\/script>/.exec(redirectPage(to, { '#a': to }))?.[1]
   )
+  assert.equal(scripts[0], scripts[1])
   assert.match(html, /<meta name="robots" content="noindex">/)
   assert.match(
     read('plugins/docs-plugin.ts'),
@@ -184,10 +185,7 @@ test('an address the client forwards by hash, or from the foundations, also has 
     html,
     /<meta http-equiv="refresh" content="0; url=\/marketing\/assets\/product-visuals">/
   )
-  assert.match(
-    html,
-    /location\.replace\(\(\{"#brand":"\/brand\/logo",[^)]*\}\[location\.hash\] \|\| "\/marketing\/assets\/product-visuals"\) \+ location\.search \+ location\.hash\)/
-  )
+  assert.ok(html.includes('data-by-hash="{&#34;#brand&#34;:&#34;/brand/logo&#34;,'))
 })
 
 test('each address belongs to the area its content is about', () => {
