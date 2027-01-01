@@ -74,7 +74,7 @@
   })
 
   const emit = defineEmits<{
-    'view-events': [event: MouseEvent, filters: MetricsEventsFilters]
+    'view-logs': [event: MouseEvent, filters: MetricsEventsFilters]
     retry: [event: MouseEvent]
   }>()
 
@@ -158,8 +158,8 @@
     activeIndex.value = null
   }
 
-  const viewEvents = (event: MouseEvent) =>
-    emit('view-events', event, {
+  const viewLogs = (event: MouseEvent) =>
+    emit('view-logs', event, {
       product: currentProduct.value.id,
       view: view.value,
       period: period.value,
@@ -273,13 +273,13 @@
           class="min-w-0 flex-1 basis-(--container-2xs)"
         />
         <Button
-          :label="copy.viewInEvents"
+          :label="copy.viewLogs"
           variant="outline"
           size="medium"
           icon="az az-real-time-events"
           class="ms-auto"
-          data-testid="metrics-page__view-events"
-          @click="viewEvents"
+          data-testid="metrics-page__view-logs"
+          @click="viewLogs"
         />
       </div>
 

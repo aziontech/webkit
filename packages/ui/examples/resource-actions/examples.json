@@ -5,7 +5,7 @@
     {
       "name": "Default",
       "group": "Variants",
-      "summary": "The menu of a row: `name` names the button after the resource, `events-href` adds View in Events after the everyday actions, and the action with `severity: 'danger'` sits in its own last group.",
+      "summary": "The menu of a row: `name` names the button after the resource, `logs-href` and `metrics-href` add View logs and View metrics after the everyday actions, and the action with `severity: 'danger'` sits in its own last group.",
       "file": "default.vue"
     },
     {

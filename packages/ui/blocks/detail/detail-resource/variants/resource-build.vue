@@ -6,7 +6,7 @@
   import { buildRepository, buildToken, sampleResource } from '../sample'
 
   const emit = defineEmits<{
-    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url`, `logs` or `metrics`. */
     'resource-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** Deploy was pressed in the page header. */
     deploy: [event: MouseEvent]
@@ -44,14 +44,16 @@
     clearTimeout(disconnectTimer)
   })
 
-  const eventsHref = `/real-time-events?${new URLSearchParams({ workload: sampleResource.name, period: '15m' })}`
+  const logsHref = `/real-time-events?${new URLSearchParams({ workload: sampleResource.name, period: '15m' })}`
+  const metricsHref = `/real-time-metrics?${new URLSearchParams({ product: 'applications', workload: sampleResource.name })}`
 </script>
 
 <template>
   <ResourceBuildPage
     :name="sampleResource.name"
     :domain="sampleResource.domain"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
+    :metrics-href="metricsHref"
     :framework="sampleResource.framework"
     :repository="buildRepository"
     :token="buildToken"

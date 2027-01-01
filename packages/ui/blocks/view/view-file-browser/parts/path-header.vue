@@ -15,15 +15,15 @@
     crumbs: FileBrowserCrumb[]
     /** Add to files is unavailable, while the folder could not load. */
     disabled?: boolean
-    /** Address of the Events page filtered to this bucket; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this bucket; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<FileBrowserCopy>
   }
 
   const props = withDefaults(defineProps<PathHeaderProps>(), {
     disabled: false,
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -72,7 +72,7 @@
       <ResourceActions
         :label="copy.pageActions"
         size="medium"
-        :events-href="eventsHref"
+        :logs-href="logsHref"
       />
     </div>
   </header>

@@ -64,7 +64,7 @@
   <ViewRuleList
     subject="firewall"
     :rules="listed"
-    :events-href="eventsOf('firewall', 'production-policy')"
+    :logs-href="eventsOf('firewall', 'production-policy')"
     :loading="loading"
     :error="error"
     :saving="orderRequest.loading.value"

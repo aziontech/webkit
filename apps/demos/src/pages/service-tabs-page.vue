@@ -33,7 +33,7 @@
   import DeployableAddDomainDrawer from '../blocks/edit-resource-deployable-add-domain-drawer.vue'
   import DeployableSettingsPage from '../blocks/edit-resource-deployable-settings-page.vue'
   import { useMockRequest } from '../lib/mock-request'
-  import { eventsOf } from '../lib/observe'
+  import { eventsOf, metricsOf } from '../lib/observe'
   import { copyResourceUrl } from '../lib/resource-actions'
   import { deploymentRows, deploymentSeverity } from '../lib/resource-tabs'
   import {
@@ -97,8 +97,7 @@
   const menu = computed(() =>
     resourceMenu(RESOURCE_COPY, {
       addressed: generated.value.length > 0,
-      items: [{ value: 'manage-domains', label: RESOURCE_COPY.manageDomains, icon: 'az az-globe' }],
-      eventsHref: eventsOf('serviceName', props.service.name)
+      items: [{ value: 'manage-domains', label: RESOURCE_COPY.manageDomains, icon: 'az az-globe' }]
     })
   )
   const custom = computed(() => domainNames(props.service, false))
@@ -263,6 +262,8 @@
       :heading="service.name"
       :tabs="TAB_ITEMS"
       :menu="menu"
+      :logs-href="eventsOf('serviceName', service.name)"
+      :metrics-href="metricsOf('serviceName', service.name)"
       :menu-label="RESOURCE_COPY.serviceActions"
       @menu-select="onServiceAction"
     >

@@ -10,12 +10,12 @@
     name: string
     /** The menu items, from the resource definition; destructive ones go last, in their own group. */
     actions: ResourceRowAction[]
-    /** Address of the Events page filtered to this custom page; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this custom page; left out, View logs is hidden. */
+    logsHref?: string
   }
 
   const props = withDefaults(defineProps<ViewCustomPagesRowActionsProps>(), {
-    eventsHref: undefined
+    logsHref: undefined
   })
 
   const emit = defineEmits<{
@@ -43,7 +43,7 @@
   <ResourceActions
     :name="name"
     :items="items"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
     @select="(event, value) => emit('select', event, value)"
   />
 </template>

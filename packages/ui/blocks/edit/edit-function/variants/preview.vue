@@ -2,12 +2,14 @@
   import EditFunction from '../edit-function.vue'
   import { sampleService } from '../sample'
 
-  const eventsHref = `/real-time-events?${new URLSearchParams({ function: sampleService.name, period: '15m' })}`
+  const logsHref = `/real-time-events?${new URLSearchParams({ function: sampleService.name, period: '15m' })}`
+  const metricsHref = `/real-time-metrics?${new URLSearchParams({ product: 'functions', function: sampleService.name })}`
 </script>
 
 <template>
   <EditFunction
     :service="sampleService"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
+    :metrics-href="metricsHref"
   />
 </template>

@@ -143,8 +143,8 @@ Find `DataTable`, `Table` and their parts through the `azion-ui` MCP (`suggest_c
 - A changed-at cell is a relative time, never a raw absolute date.
 - Cut-off text shows its full value in the table's own tooltip: no `title` or extra `Tooltip` for it.
 - The row menu is named after its row, with destructive options in their own last group.
-- A row that is a resource with traffic ends its everyday options with `View in Events`, a link to its
-  events of the last 15 minutes ([navigation levels](../../rules/azion-ui-navigation-levels.md)).
+- A row that is a resource with traffic ends its everyday options with `View logs`, its events of the
+  last 15 minutes, and `View metrics` when Real-Time Metrics can filter by it ([navigation levels](../../rules/azion-ui-navigation-levels.md)).
 - An interactive control in a non-action cell uses `@click.stop` when the table has `@row-click`.
 
 ### Refresh

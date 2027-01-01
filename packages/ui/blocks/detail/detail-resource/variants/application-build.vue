@@ -13,7 +13,7 @@
   } from '../sample'
 
   const emit = defineEmits<{
-    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url`, `logs` or `metrics`. */
     'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** New version was pressed on the Versions tab. */
     'add-version': [event: MouseEvent]
@@ -62,13 +62,15 @@
     toast.dismiss(RUN_TOAST)
   })
 
-  const eventsHref = `/real-time-events?${new URLSearchParams({ application: buildApplication.name, period: '15m' })}`
+  const logsHref = `/real-time-events?${new URLSearchParams({ application: buildApplication.name, period: '15m' })}`
+  const metricsHref = `/real-time-metrics?${new URLSearchParams({ product: 'applications', application: buildApplication.name })}`
 </script>
 
 <template>
   <ApplicationBuildPage
     :application="buildApplication"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
+    :metrics-href="metricsHref"
     :versions="buildApplicationVersions"
     :deployments="buildApplicationDeployments"
     :token="buildToken"

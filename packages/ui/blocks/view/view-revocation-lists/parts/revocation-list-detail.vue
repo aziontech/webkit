@@ -46,8 +46,8 @@
     deleteError?: string
     /** The list pasted when the replace drawer opens, for a preview. */
     defaultPem?: string
-    /** Address of the Events page filtered to this revocation list; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this revocation list; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<RevocationListsCopy>
   }
@@ -62,7 +62,7 @@
     deleting: false,
     deleteError: '',
     defaultPem: '',
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -139,7 +139,7 @@
               v-if="record"
               :label="copy.pageActions"
               size="medium"
-              :events-href="eventsHref"
+              :logs-href="logsHref"
             />
           </div>
         </template>

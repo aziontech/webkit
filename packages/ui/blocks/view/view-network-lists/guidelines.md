@@ -43,7 +43,7 @@ Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Active 
 
 ### G. Row actions — `ResourceActions` (required)
 
-`parts/network-list-row-actions.vue`: an ellipsis `ResourceActions` named after the row, with View details, Clone and, with `eventsHref`, View in Events in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
+`parts/network-list-row-actions.vue`: an ellipsis `ResourceActions` named after the row, with View details, Clone and, with `logsHref`, View logs in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
 
 ### H. Delete confirmation — `ConfirmDialog` (required)
 
@@ -74,7 +74,7 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 | `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
 | `deleteError` | `string` | Why the delete was refused, shown in the dialog in place of the warning. |
 | `createDisabledReason` | `string` | Why creating a list is unavailable; set, Create network list stays focusable, disabled, with this text as its reason. |
-| `eventsHref` | `(list) => string` | Builds the Events page filtered to a network list over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `logsHref` | `(list) => string` | Builds the Events page filtered to a network list over the last 15 minutes; adds View logs to its … menu. Left out, the item is hidden. |
 | `labels` | `ViewNetworkListsLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |

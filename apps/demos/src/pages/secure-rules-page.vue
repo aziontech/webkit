@@ -3,7 +3,7 @@
   import { useRouter } from 'vue-router'
 
   import RuleList, { type RuleListPhase, type RuleListRule } from '../blocks/view-rule-list.vue'
-  import { eventsOf } from '../lib/observe'
+  import { eventsOf, metricsOf } from '../lib/observe'
   import { commitSecureRules, secureRules } from '../lib/secure-rules'
 
   const router = useRouter()
@@ -40,7 +40,8 @@
 <template>
   <RuleList
     :rules="secureRules"
-    :events-href="eventsOf('application', 'acme-store')"
+    :logs-href="eventsOf('application', 'acme-store')"
+    :metrics-href="metricsOf('application', 'acme-store')"
     :loading="loading"
     :saving="saving"
     @create="onCreate"

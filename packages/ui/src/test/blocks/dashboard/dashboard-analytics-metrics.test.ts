@@ -80,10 +80,10 @@ describe('dashboard/dashboard-analytics Metrics', () => {
     expect(view.container.textContent).not.toContain('Data transferred')
   })
 
-  it('emits view-events with the product, period and filter tokens on screen', async () => {
+  it('emits view-logs with the product, period and filter tokens on screen', async () => {
     const view = render(MetricsPage, { props: { ...metricsSample, period: '1h' } })
-    await fireEvent.click(view.getByTestId('metrics-page__view-events'))
-    const [event, filters] = view.emitted<unknown[]>('view-events')![0]!
+    await fireEvent.click(view.getByTestId('metrics-page__view-logs'))
+    const [event, filters] = view.emitted<unknown[]>('view-logs')![0]!
     expect(event).toBeInstanceOf(MouseEvent)
     expect(filters).toEqual({
       product: 'applications',
@@ -164,13 +164,13 @@ describe('dashboard/dashboard-analytics Metrics', () => {
     const view = render(MetricsPage, {
       props: {
         ...metricsSample,
-        labels: { viewInEvents: 'Abrir em Events', realTimeMetrics: 'Métricas' }
+        labels: { viewLogs: 'Abrir logs', realTimeMetrics: 'Métricas' }
       }
     })
     expect(
       view.container.querySelector('[data-block="dashboard/dashboard-analytics"]')
     ).toBeTruthy()
-    expect(view.getByTestId('metrics-page__view-events').textContent).toContain('Abrir em Events')
+    expect(view.getByTestId('metrics-page__view-logs').textContent).toContain('Abrir logs')
     expect(view.container.textContent).toContain('Métricas')
   })
 

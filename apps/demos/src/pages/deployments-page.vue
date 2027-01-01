@@ -44,7 +44,7 @@
   <TableViewDeploymentsPage
     docs-href="https://example.com/docs/deployments"
     :deployments="deployments"
-    :events-href="(row) => eventsOf('deployment', row.id)"
+    :logs-href="(row) => eventsOf('deployment', row.id)"
     :loading="loading"
     :error="error"
     :promoting="promoting.loading.value"

@@ -10,13 +10,12 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
-  import { eventsMenuItem, RESOURCE_COPY } from '../blocks/detail-resource.resource-copy'
   import SummaryFact from '../blocks/detail-resource-summary-fact.vue'
   import SummaryFacts from '../blocks/detail-resource-summary-facts.vue'
   import SummaryStateBand from '../blocks/detail-resource-summary-state-band.vue'
   import SummarySubjectBand from '../blocks/detail-resource-summary-subject-band.vue'
   import type { DomainRecord, DomainStatus } from '../lib/domains'
-  import { eventsOf } from '../lib/observe'
+  import { eventsOf, metricsOf } from '../lib/observe'
   import { avatarOf } from '../lib/people'
 
   export interface DomainSummaryCardProps {
@@ -24,7 +23,7 @@
     record: DomainRecord
   }
 
-  const props = defineProps<DomainSummaryCardProps>()
+  defineProps<DomainSummaryCardProps>()
 
   const emit = defineEmits<{
     action: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
@@ -45,8 +44,14 @@
       { value: 'copy-domain', label: 'Copy domain', icon: 'az az-copy' },
       { value: 'copy-id', label: 'Copy domain ID', icon: 'az az-copy' }
     ],
-    eventsMenuItem(RESOURCE_COPY, eventsOf('host', props.record.domain)),
-    [{ value: 'delete', label: 'Delete domain', icon: 'az az-trash' }]
+    [
+      {
+        value: 'delete',
+        label: 'Delete domain',
+        icon: 'az az-trash',
+        severity: 'danger' as const
+      }
+    ]
   ])
 </script>
 
@@ -61,6 +66,8 @@
         :visit="record.status === 'Active' ? `https://${record.domain}` : ''"
         actions-label="Domain actions"
         :menu="menu"
+        :logs-href="eventsOf('host', record.domain)"
+        :metrics-href="metricsOf('host', record.domain)"
         @select="(event, value) => emit('action', event, value)"
       />
 

@@ -46,7 +46,7 @@
     settingsOf
   } from '../lib/application-tabs'
   import { useMockRequest, useMockSave } from '../lib/mock-request'
-  import { eventsOf } from '../lib/observe'
+  import { eventsOf, metricsOf } from '../lib/observe'
   import { addDeployment } from '../lib/products'
   import { copyResourceUrl } from '../lib/resource-actions'
   import {
@@ -85,12 +85,7 @@
   const router = useRouter()
   const tab = useTabRoute('application', TABS)
   const tabs = resourceTabsOf(RESOURCE_COPY)
-  const menu = computed(() =>
-    resourceMenu(RESOURCE_COPY, {
-      addressed: true,
-      eventsHref: eventsOf('application', props.application.name)
-    })
-  )
+  const menu = resourceMenu(RESOURCE_COPY, { addressed: true })
 
   const project = computed(() => applicationProject(props.application))
   const overview = computed<ApplicationOverviewApplication>(() => {
@@ -217,6 +212,8 @@
       :heading="application.name"
       :tabs="tabs"
       :menu="menu"
+      :logs-href="eventsOf('application', application.name)"
+      :metrics-href="metricsOf('application', application.name)"
       :menu-label="RESOURCE_COPY.applicationActions"
       @menu-select="onApplicationAction"
     >

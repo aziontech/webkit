@@ -16,7 +16,7 @@
     {
       "name": "WithMenu",
       "group": "Content",
-      "summary": "Use `menu` for the other actions of the resource: one … menu at the end of the tabs line, the same on every tab. On a phone it keeps its place and the `actions` move under it.",
+      "summary": "Use `menu` for the other actions of the resource, with `logs-href` and `metrics-href` for View logs and View metrics: one … menu at the end of the tabs line, the same on every tab. On a phone it keeps its place and the `actions` move under it.",
       "file": "with-menu.vue"
     },
     {

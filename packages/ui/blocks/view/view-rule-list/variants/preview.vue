@@ -23,7 +23,8 @@
 <template>
   <ViewRuleList
     :rules="rules"
-    events-href="/real-time-events?application=acme-store&period=15m"
+    logs-href="/real-time-events?application=acme-store&period=15m"
+    metrics-href="/real-time-metrics?product=applications&application=acme-store"
     :saving="saving"
     @save="onSave"
   />

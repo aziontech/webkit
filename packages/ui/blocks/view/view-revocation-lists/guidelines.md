@@ -45,7 +45,7 @@ Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Current
 
 ### G. Row actions — `ResourceActions` (required)
 
-`parts/revocation-list-row-actions.vue`: an ellipsis `ResourceActions` named after the row, with View details, Replace, Download and, with `eventsHref`, View in Events in one group and Delete alone in the last. Replace opens the drawer for that row (the `replaceKey` model); Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
+`parts/revocation-list-row-actions.vue`: an ellipsis `ResourceActions` named after the row, with View details, Replace, Download and, with `logsHref`, View logs in one group and Delete alone in the last. Replace opens the drawer for that row (the `replaceKey` model); Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
 
 ### H. Create and Replace drawer — `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `Textarea`, `Kbd` (required)
 
@@ -84,7 +84,7 @@ The block takes its records through props and emits every action; it calls no AP
 | `deleteError` | `string` | Why the delete was refused. |
 | `defaultPem` | `string` | The PEM the drawer opens with. |
 | `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Try again and a finished create, replace or delete call it again. |
-| `eventsHref` | `(list) => string` | Builds the Events page filtered to a revocation list over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `logsHref` | `(list) => string` | Builds the Events page filtered to a revocation list over the last 15 minutes; adds View logs to its … menu. Left out, the item is hidden. |
 | `labels` | `ViewRevocationListsLabels` | Copy that replaces the English defaults of `lib/revocation-lists-copy.ts`, key by key; the detail part takes the same prop. |
 
 | Model                | Type             | What it holds                                    |

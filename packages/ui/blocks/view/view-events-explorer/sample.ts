@@ -393,7 +393,7 @@ export const sampleConsole = {
   title: 'storefront',
   description: 'Workload, Production',
   actionsLabel: 'Workload actions',
-  actions: [{ value: 'events', label: 'View in Events', icon: 'az az-real-time-events' }],
+  actions: [{ value: 'logs', label: 'View logs', icon: 'az az-real-time-events' }],
   detailsLabel: 'Workload details',
   facts: [
     { label: 'Domains', value: 'www.example.com, shop.example.com' },

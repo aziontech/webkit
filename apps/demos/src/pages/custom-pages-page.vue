@@ -64,7 +64,7 @@
 <template>
   <ViewCustomPages
     :custom-pages="rows"
-    :events-href="(customPage) => eventsOf('customPage', customPage.name)"
+    :logs-href="(customPage) => eventsOf('customPage', customPage.name)"
     :loading="loading"
     :error="error"
     :deleting="deleting"

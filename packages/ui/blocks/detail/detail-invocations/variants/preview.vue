@@ -2,13 +2,15 @@
   import DetailInvocations from '../detail-invocations.vue'
   import { sampleFunction, sampleInvocations } from '../sample'
 
-  const eventsHref = `/real-time-events?${new URLSearchParams({ function: sampleFunction.name, period: '15m' })}`
+  const logsHref = `/real-time-events?${new URLSearchParams({ function: sampleFunction.name, period: '15m' })}`
+  const metricsHref = `/real-time-metrics?${new URLSearchParams({ product: 'functions', function: sampleFunction.name })}`
 </script>
 
 <template>
   <DetailInvocations
     :function-detail="sampleFunction"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
+    :metrics-href="metricsHref"
     :invocations="sampleInvocations"
   />
 </template>

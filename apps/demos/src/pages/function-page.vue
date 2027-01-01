@@ -18,7 +18,7 @@
     functions,
     saveFunction
   } from '../lib/functions'
-  import { eventsOf } from '../lib/observe'
+  import { eventsOf, metricsOf } from '../lib/observe'
 
   type FunctionTab = 'overview' | 'code' | 'settings'
 
@@ -50,17 +50,14 @@
     }
   })
 
-  const menu = computed(() =>
-    resourceMenu(RESOURCE_COPY, {
-      items: [
-        { value: 'copy-id', label: 'Copy function ID', icon: 'az az-copy' },
-        { value: 'invocations', label: 'Invocations', icon: 'az az-wave-pulse' },
-        { value: 'source', label: 'Source files', icon: 'az az-folder' },
-        { value: 'get-started', label: 'Deploy from the CLI', icon: 'az az-terminal' }
-      ],
-      eventsHref: eventsOf('function', record.value?.name ?? name.value)
-    })
-  )
+  const menu = resourceMenu(RESOURCE_COPY, {
+    items: [
+      { value: 'copy-id', label: 'Copy function ID', icon: 'az az-copy' },
+      { value: 'invocations', label: 'Invocations', icon: 'az az-wave-pulse' },
+      { value: 'source', label: 'Source files', icon: 'az az-folder' },
+      { value: 'get-started', label: 'Deploy from the CLI', icon: 'az az-terminal' }
+    ]
+  })
 
   const onFunctionAction = async (_event: Event, value: unknown) => {
     if (value === 'invocations') void router.push(`${base.value}/invocations`)
@@ -122,6 +119,8 @@
       :tabs="TABS"
       :dirty-tab="dirtyTab"
       :menu="menu"
+      :logs-href="eventsOf('function', record.name)"
+      :metrics-href="metricsOf('function', record.name)"
       menu-label="Function actions"
       @menu-select="onFunctionAction"
       @update:model-value="onTab"

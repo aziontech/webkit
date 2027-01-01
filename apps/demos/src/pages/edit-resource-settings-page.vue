@@ -11,7 +11,7 @@
     type EditResourceTab
   } from '../blocks/edit-resource.vue'
   import { useSettledLeave } from '../lib/leave'
-  import { resourceEvents } from '../lib/observe'
+  import { resourceEvents, resourceMetrics } from '../lib/observe'
   import { copyResourceUrl } from '../lib/resource-actions'
   import { findProjectRecord } from '../lib/resource-tabs'
   import { ensureResource, findResource, updateResource } from '../lib/store'
@@ -78,7 +78,8 @@
     :resource="project"
     :loading="saving"
     :domain="record.deployed ? record.domain : ''"
-    :events-href="resourceEvents(path, record.name)"
+    :logs-href="resourceEvents(path, record.name)"
+    :metrics-href="resourceMetrics(path, record.name)"
     @resource-action="onResourceAction"
     @submit="onSubmit"
   />

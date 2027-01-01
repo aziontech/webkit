@@ -136,7 +136,7 @@
   <DeploymentPage
     v-if="page"
     v-bind="page"
-    :events-href="eventsOf('deployment', deployment?.id ?? '')"
+    :logs-href="eventsOf('deployment', deployment?.id ?? '')"
     @redeploy="onRedeploy"
     @select="onSelect"
   />

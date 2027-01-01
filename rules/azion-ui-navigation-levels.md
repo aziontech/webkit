@@ -37,23 +37,29 @@ A group title separates the siblings of one level. It never stands for the child
 live in that row's drill level (or, for a few, expanded in place under it), and the level opens with
 the row's own page.
 
-## A resource and its events
+## A resource, its logs and its metrics
 
 Every resource that serves traffic (workload, application, service, function and its invocations,
 firewall, WAF, network list, revocation list, connector, custom page, domain, DNS zone, bucket,
-database, data stream, deployment) offers its events the same way, on its page and on its row in
-every list.
+database, data stream, deployment) offers its logs the same way, on its page and on its row in every
+list. A resource Real-Time Metrics can filter by offers its metrics next to them.
 
 | Part | Always |
 | --- | --- |
 | Where | the … menu. On a page with tabs, the `menu` of `PageTabs` with every action of the resource: it ends the tabs line, the same on every tab and on a phone, so no tab draws a second one and no item repeats a tab. On a page without tabs, `ResourceActions` at `size="medium"` in the summary card, or as the last heading action, at the end of the row on a phone too. In a list, `ResourceActions` with the row's `name` |
-| Place in the menu | the last everyday item, right before the destructive group |
-| Item | `ResourceActions` adds it from `events-href`, in its place; in the `menu` of `PageTabs` it is written: `value: 'events'`, icon `az az-real-time-events`, label `View in Events`, a link (`href`), not an event |
-| Opens | Events filtered to that resource, over the last 15 minutes (`?workload=storefront&period=15m`) |
+| Place in the menu | after the everyday actions, View logs then View metrics, right before the destructive group |
+| Item | pass `logs-href` and `metrics-href` to `ResourceActions` or `PageTabs`, which add the links with their label, icon and place. Never write one as an item |
+| View logs opens | Real-Time Events filtered to that resource, over the last 15 minutes (`/real-time-events?workload=storefront&period=15m`) |
+| View metrics opens | Real-Time Metrics on the product that holds its data, filtered to that resource (`/real-time-metrics?product=applications&workload=storefront`) |
+| Without the data | leave the address out and the item is not drawn. With neither address and no other action there is no menu |
 
-Metrics is a view of many resources and has no … menu: it keeps `View in Events` as a button beside
+Metrics has data for a workload, an application, a service, a domain, a function and its invocations,
+and a DNS zone. It cannot filter by a firewall, WAF, network list, revocation list, connector, custom
+page, bucket, database, data stream or deployment, so those offer View logs alone.
+
+Metrics is a view of many resources and has no … menu: it keeps `View logs` as a button beside
 its Period, with the period on screen. Account pages, members, tokens, versions and the parts of a
-resource (a DNS record, a file, a table) have no events of their own and do not offer it.
+resource (a DNS record, a file, a table) have no logs or metrics of their own and offer neither.
 
 ## Do
 
@@ -97,8 +103,10 @@ resource (a DNS record, a file, a table) have no events of their own and do not 
   component. The groups read as peers of the row, and the reader cannot tell which row owns them.
 - Do not make the arrow the only way to open a row's children.
 - Do not use the header as a sidebar level, or the sidebar as a third level under it.
-- Do not show `View in Events` as a button on a resource page or a tab row, give it another name or
-  icon, or open it with no filter.
+- Do not show `View logs` or `View metrics` as a button on a resource page or a tab row, give it
+  another name or icon, or open it with no filter.
+- Do not offer `View metrics` on a resource Real-Time Metrics cannot filter by: the page would show
+  the whole account.
 - Do not add rail rows that route into one resource, not even as shortcuts into a default resource.
   The rail opens the resource list; the resource's own pages are its tabs.
 - Do not set an active row by hand (`activeKey`, a hard-coded `aria-current`) on a page whose route

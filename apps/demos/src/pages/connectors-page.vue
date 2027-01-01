@@ -64,7 +64,7 @@
 <template>
   <ViewConnectors
     :connectors="rows"
-    :events-href="(connector) => eventsOf('connector', connector.name)"
+    :logs-href="(connector) => eventsOf('connector', connector.name)"
     :loading="loading"
     :error="error"
     :deleting="deleting"

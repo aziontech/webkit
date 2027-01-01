@@ -20,7 +20,7 @@
   import { useTopologyStaging } from '../use-topology-staging'
 
   const emit = defineEmits<{
-    /** An item of the … menu on the tabs line was picked, `copy-url`, `manage-domains` or `events`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url`, `manage-domains`, `logs` or `metrics`. */
     'service-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
@@ -32,8 +32,7 @@
 
   const menu = resourceMenu(copy, {
     addressed: true,
-    items: [{ value: 'manage-domains', label: copy.manageDomains, icon: 'az az-globe' }],
-    eventsHref: '/real-time-events?service=service-01&period=15m'
+    items: [{ value: 'manage-domains', label: copy.manageDomains, icon: 'az az-globe' }]
   })
 
   const activeTab = ref('overview')
@@ -74,6 +73,8 @@
       heading="service-01"
       :tabs="tabs"
       :menu="menu"
+      logs-href="/real-time-events?service=service-01&period=15m"
+      metrics-href="/real-time-metrics?product=applications&service=service-01"
       :menu-label="copy.serviceActions"
       @menu-select="(event, value) => emit('service-action', event, value)"
     >

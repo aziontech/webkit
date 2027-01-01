@@ -2,16 +2,13 @@
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { nextTick, reactive, ref, watch } from 'vue'
 
-  import { RESOURCE_COPY, resourceMenu } from '../lib/resource-copy'
+  import { RESOURCE_COPY } from '../lib/resource-copy'
   import { policyModules, policyTabs } from '../lib/resource-options'
   import PolicyGroups from '../parts/policy-groups.vue'
   import SettingsTabPage from '../parts/settings-tab-page.vue'
-  import { sampleEventsHref, samplePolicy, samplePolicyProjectName } from '../sample'
+  import { sampleLogsHref, samplePolicy, samplePolicyProjectName } from '../sample'
 
   const groupsEl = ref<InstanceType<typeof PolicyGroups> | null>(null)
-  const menu = resourceMenu(RESOURCE_COPY, {
-    eventsHref: sampleEventsHref('firewall', samplePolicy.name)
-  })
   const activeTab = ref('main-settings')
 
   const form = reactive({ ...structuredClone(samplePolicy), debugRules: true })
@@ -57,7 +54,7 @@
     v-model:tab="activeTab"
     :tabs="policyTabs(RESOURCE_COPY)"
     :name="samplePolicy.name"
-    :menu="menu"
+    :logs-href="sampleLogsHref('firewall', samplePolicy.name)"
     :menu-label="RESOURCE_COPY.policyActions"
     title="Settings"
     description="Core configuration for this policy."

@@ -25,7 +25,7 @@
         label="Network list actions"
         size="medium"
         :items="items"
-        events-href="/real-time-events?network_list=blocked-countries&period=15m"
+        logs-href="/real-time-events?network_list=blocked-countries&period=15m"
       />
     </template>
   </PageHeader>

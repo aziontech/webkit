@@ -3,11 +3,11 @@ name: page-tabs
 category: navigation
 structure: monolithic
 status: implemented
-checksum: 5c3f6ecba9d10591c810331cc6ce2dd31eb16144a16fa89b5477b4a4b4d5d660
-spec_version: 15
+checksum: 8e8d53b35eae9ab8475655d4d6dfc591986c00c6661bce38ec2d14d37d16bb9d
+spec_version: 16
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 ---
 
 # PageTabs — Component Spec
@@ -33,14 +33,14 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 - `tabs`: the tablist it renders; pass one `Tabs.Trigger` per section in the default slot.
 - `page-header`: the page heading under the strip.
 - `tag` and `button`: the usual content of the `actions` slot.
-- `resource-actions`: the … menu it draws from `menu`, and the same menu for a page with no tabs.
+- `resource-actions`: the … menu it draws from `menu`, `logsHref` and `metricsHref`, and the same menu for a page with no tabs.
 
 ## Best practices
 
 - Bind `v-model` to the route (or a ref) and render the section below from it. PageTabs renders only the tab list, so it takes no `Tabs.Content`: the page renders the active section itself from the `v-model` value.
 - Keep the labels to one word where possible.
 - Put only actions that apply to the whole resource in `actions`; page-level actions go in the `page-header`.
-- Pass the rest of the resource's actions to `menu`, the same list on every tab, and draw no second … menu for the resource in a tab. Leave out an action that opens a tab: the tab is on the same line.
+- Pass the rest of the resource's actions to `menu`, the same list on every tab, its logs and metrics to `logs-href` and `metrics-href`, and draw no second … menu for the resource in a tab. Leave out an action that opens a tab: the tab is on the same line.
 - Set `column` to the column the page body uses (`form` over a settings form, `data` over a list) so the tabs start where the content starts.
 - Place it at the full width of the page. Inside a padded page wrapper, wrap it in a `<div class="-mx-(--layout-boundary-inline)">` that pulls it out, or its row is inset twice.
 
@@ -84,7 +84,9 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 | -------- | ----------------------------------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------- |
 | `column` | `'full' \| 'data' \| 'form' \| 'focused'` | `'full'` | false    | The page column the tab row lines up with: the full width, or the data, form or focused column below it. |
 | `align`  | `'start' \| 'center'`                     | `'start'` | false    | Where the tab triggers sit in the row: at the start edge, or centred. Passed to `Tabs.List`. |
-| `menu` | `DropdownMenuItemData[]` | `[]` | false    | Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. Empty draws no menu. |
+| `menu` | `DropdownMenuItemData[]` | `[]` | false    | Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. With no item, no `logsHref` and no `metricsHref`, no menu. |
+| `logsHref` | `string` | `''` | false    | Address of the Events page filtered to the resource; adds View logs to the … menu. Empty leaves it out. |
+| `metricsHref` | `string` | `''` | false    | Address of the Metrics page filtered to the resource; adds View metrics to the … menu. Empty leaves it out. |
 | `menuLabel` | `string` | `''` | false    | Accessible name and tooltip of the … menu. Empty uses the locale catalog (`Resource actions`). |
 
 ## v-model
@@ -95,7 +97,7 @@ The second-level navigation strip of a resource detail page: a full-bleed bar ru
 
 | Event         | Payload                                                                | Notes |
 | ------------- | ---------------------------------------------------------------------- | ------------------------------------- |
-| `menu-select` | `[event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue]`   | An action of the … menu was picked; `value` is the value of the item. |
+| `menu-select` | `[event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue]`   | An action of the … menu was picked; `value` is the value of the item, `logs` for View logs and `metrics` for View metrics. |
 
 ## Slots
 
@@ -137,7 +139,7 @@ _none_
 
 ## Internationalization
 
-The tab labels and the actions come from the consumer's slots, and the words of the menu from `menu`.
+The tab labels and the actions come from the consumer's slots, and the words of the actions from `menu`. `ResourceActions` owns the words of View logs and View metrics.
 
 | Key             | English source   | Override prop |
 | --------------- | ---------------- | ------------- |
@@ -163,13 +165,13 @@ The tab labels and the actions come from the consumer's slots, and the words of 
 
 - Bundle budget: the `page-tabs` entry in `.size-limit.json` (it carries `tabs`).
 - Runtime budget: none: static strip.
-- Heavy parts: the … menu loads on demand, only when `menu` has items; its square is held from the first render, so the line never moves.
+- Heavy parts: the … menu loads on demand, only when it has an item or a link; its square is held from the first render, so the line never moves.
 
 ## Examples
 
 - Default: the detail-page strip.
 - WithActions: the strip with a Tag and Deploy; justified because the actions region is the part `tabs` does not have.
-- WithMenu: the strip with Deploy and the … menu of the resource; justified because the menu keeps its place on a phone while the actions wrap.
+- WithMenu: the strip with Deploy and the … menu of the resource, View logs and View metrics included; justified because the menu keeps its place on a phone while the actions wrap.
 - FormColumn: the strip over a settings form with `column="form"`; justified because `column` changes where the tab row starts.
 
 ## Constraints — DO NOT

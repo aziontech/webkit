@@ -15,8 +15,10 @@
     name: string
     /** The live address, without the scheme; empty leaves Copy URL out of the menu. */
     domain?: string
-    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this resource; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this resource; left out, View metrics is hidden. */
+    metricsHref?: string
     /** The stored build settings the form starts from; left out, the defaults of a new resource. */
     settings?: ResourceBuildSettings
     /** The connected repository, owner and name. */
@@ -41,7 +43,8 @@
 
   const props = withDefaults(defineProps<ResourceBuildPageProps>(), {
     domain: '',
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     settings: undefined,
     repository: '',
     framework: '',
@@ -73,9 +76,7 @@
     }
   })
   const tabs = computed(() => resourceTabsOf(copy.value))
-  const menu = computed(() =>
-    resourceMenu(copy.value, { addressed: Boolean(props.domain), eventsHref: props.eventsHref })
-  )
+  const menu = computed(() => resourceMenu(copy.value, { addressed: Boolean(props.domain) }))
   const tabLabel = computed(
     () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
   )
@@ -91,6 +92,8 @@
       :heading="name"
       :tabs="tabs"
       :menu="menu"
+      :logs-href="logsHref"
+      :metrics-href="metricsHref"
       :menu-label="copy.resourceActions"
       @menu-select="(event, value) => emit('resource-action', event, value)"
     />

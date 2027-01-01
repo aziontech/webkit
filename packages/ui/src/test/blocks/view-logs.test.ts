@@ -88,7 +88,8 @@ import ViewTable from '../../../blocks/view/view-table/view-table.vue'
 import { sampleMatches } from '../../../blocks/view/view-waf-tuning/sample'
 import ViewWafTuning from '../../../blocks/view/view-waf-tuning/view-waf-tuning.vue'
 
-const eventsHref = '/real-time-events?resource=storefront&period=15m'
+const logsHref = '/real-time-events?resource=storefront&period=15m'
+const metricsHref = '/real-time-metrics?product=applications&workload=storefront'
 const now = new Date(sampleReferenceTime)
 
 type Case = [name: string, block: object, props: Record<string, unknown>]
@@ -203,78 +204,105 @@ const LISTS: Case[] = [
   ['DNS zones on Home', SummaryZones, { zones: sampleSummaryZones }]
 ]
 
-const PREVIEWS: [name: string, block: object, menu: string, href: string][] = [
+const PREVIEWS: [
+  name: string,
+  block: object,
+  menu: string,
+  href: string,
+  metrics: string | null
+][] = [
   [
     'the tabs of an application',
     ApplicationTabs,
     'Application actions',
-    '/real-time-events?application='
+    '/real-time-events?application=',
+    '/real-time-metrics?product=applications&application='
   ],
   [
     'the versions of a resource',
     ResourceVersions,
     'Resource actions',
-    '/real-time-events?workload=analytics-app'
+    '/real-time-events?workload=analytics-app',
+    '/real-time-metrics?product=applications&workload=analytics-app'
   ],
   [
     'an application in the console shell',
     DetailPage,
     'Application actions',
-    '/real-time-events?application=azion-site'
+    '/real-time-events?application=azion-site',
+    '/real-time-metrics?product=applications&application=azion-site'
   ],
   [
     'a service with its topology',
     ServiceOverview,
     'Service actions',
-    '/real-time-events?service=service-01'
+    '/real-time-events?service=service-01',
+    '/real-time-metrics?product=applications&service=service-01'
   ],
-  ['a policy', Policy, 'Policy actions', '/real-time-events?firewall=web-app']
+  ['a policy', Policy, 'Policy actions', '/real-time-events?firewall=web-app', null]
 ]
 
 const TABBED: [...Case, menu: string][] = [
-  ['a resource', DetailResource, { resource: sampleResource, eventsHref }, 'Resource actions'],
+  ['a resource', DetailResource, { resource: sampleResource, logsHref }, 'Resource actions'],
   [
     'an application',
     ApplicationBuildPage,
-    { application: buildApplication, eventsHref },
+    { application: buildApplication, logsHref },
     'Application actions'
   ],
   ['a service', ServiceOverview, {}, 'Service actions'],
-  ['a DNS zone', DetailDnsZone, { zone: sampleZone, eventsHref }, 'Zone actions'],
+  ['a DNS zone', DetailDnsZone, { zone: sampleZone, logsHref }, 'Zone actions'],
   [
     'a database',
     ViewQueryEditor,
-    { name: sampleDatabaseName, tables: sampleTables, eventsHref },
+    { name: sampleDatabaseName, tables: sampleTables, logsHref },
     'Database actions'
   ],
-  ['a function', EditFunction, { service: sampleFunctionService, eventsHref }, 'Function actions']
+  ['a function', EditFunction, { service: sampleFunctionService, logsHref }, 'Function actions']
 ]
 
-const item = () => screen.getByRole('menuitem', { name: 'View in Events' })
+const WITH_METRICS = [
+  'a resource',
+  'an application',
+  'a service that waits for its first deploy',
+  'an invocation of a function',
+  'a DNS zone',
+  'the rules of an application',
+  'the settings tab of a resource',
+  'the settings tab of a service',
+  'the editor of a function',
+  'resources',
+  'applications',
+  'domains',
+  'DNS zones on Home'
+]
+const offersMetrics = ([name]: [string, ...unknown[]]) => WITH_METRICS.includes(name)
 
-async function open(trigger: HTMLElement) {
+const item = (name = 'View logs') => screen.getByRole('menuitem', { name })
+
+async function open(trigger: HTMLElement, name?: string) {
   await userEvent.click(trigger)
-  await waitFor(() => expect(item()).toBeVisible())
+  await waitFor(() => expect(item(name)).toBeVisible())
 }
 
 function expectStandardItem() {
   expect(item().querySelector('.az-real-time-events')).not.toBeNull()
   const items = screen.getAllByRole('menuitem')
   for (const after of items.slice(items.indexOf(item()) + 1))
-    expect(after).toHaveAccessibleName(/^(Delete|Remove)/)
+    expect(after).toHaveAccessibleName(/^(View metrics|Delete|Remove)/)
 }
 
-describe('View in Events', () => {
+describe('View logs', () => {
   beforeEach(() => page.viewport(1280, 800))
   afterEach(() => page.viewport(414, 896))
 
   it.each(PAGES)(
     'is in the actions menu of %s, and nowhere else',
     async (_, block, props, menu) => {
-      render(block, { props: { ...props, eventsHref } })
-      expect(screen.queryByText('View in Events')).toBeNull()
+      render(block, { props: { ...props, logsHref } })
+      expect(screen.queryByText('View logs')).toBeNull()
       await open(await screen.findByRole('button', { name: menu }))
-      expect(item()).toHaveAttribute('href', eventsHref)
+      expect(item()).toHaveAttribute('href', logsHref)
       expectStandardItem()
     }
   )
@@ -285,20 +313,50 @@ describe('View in Events', () => {
     if (!trigger) return
     await userEvent.click(trigger)
     await screen.findByRole('menu')
-    expect(screen.queryByRole('menuitem', { name: 'View in Events' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'View logs' })).toBeNull()
   })
 
   it.each(LISTS)('is in the row menu of the list of %s', async (_, block, props) => {
-    render(block, { props: { ...props, eventsHref: () => eventsHref } })
+    render(block, { props: { ...props, logsHref: () => logsHref } })
     const [trigger] = await screen.findAllByRole('button', { name: /^Actions for / })
     await open(trigger!)
-    expect(item()).toHaveAttribute('href', eventsHref)
+    expect(item()).toHaveAttribute('href', logsHref)
     expectStandardItem()
   })
 
-  it.each(PREVIEWS)('is in the actions menu of %s', async (_, block, menu, href) => {
+  it.each(PAGES.filter(offersMetrics))(
+    'sits before View metrics in the menu of %s, and each is there alone',
+    async (_, block, props, menu) => {
+      const view = render(block, { props: { ...props, logsHref, metricsHref } })
+      await open(await screen.findByRole('button', { name: menu }))
+      expect(item('View metrics')).toHaveAttribute('href', metricsHref)
+      expect(item('View metrics').querySelector('.az-real-time-metrics')).not.toBeNull()
+      const names = screen.getAllByRole('menuitem').map((entry) => entry.textContent?.trim())
+      expect(names.indexOf('View metrics')).toBe(names.indexOf('View logs') + 1)
+      view.unmount()
+      render(block, { props: { ...props, metricsHref } })
+      await open(await screen.findByRole('button', { name: menu }), 'View metrics')
+      expect(screen.queryByRole('menuitem', { name: 'View logs' })).toBeNull()
+    }
+  )
+
+  it.each(LISTS.filter(offersMetrics))(
+    'has View metrics in the row menu of the list of %s, with no logs needed',
+    async (_, block, props) => {
+      render(block, { props: { ...props, metricsHref: () => metricsHref } })
+      const [trigger] = await screen.findAllByRole('button', { name: /^Actions for / })
+      await open(trigger!, 'View metrics')
+      expect(item('View metrics')).toHaveAttribute('href', metricsHref)
+      expect(screen.queryByRole('menuitem', { name: 'View logs' })).toBeNull()
+    }
+  )
+
+  it.each(PREVIEWS)('is in the actions menu of %s', async (_, block, menu, href, metrics) => {
     render(block)
     await open((await screen.findAllByRole('button', { name: menu }))[0]!)
+    expect(
+      screen.queryByRole('menuitem', { name: 'View metrics' })?.getAttribute('href') ?? null
+    ).toEqual(metrics && expect.stringContaining(metrics))
     expect(item().getAttribute('href')).toContain(href)
     expect(item().getAttribute('href')).toMatch(/&period=15m$/)
     expectStandardItem()
@@ -356,7 +414,7 @@ describe('View in Events', () => {
   })
 
   it('stays a button beside the period of the metrics, which are not one resource', () => {
-    render(DashboardAnalytics, { props: { eventsHref } })
-    expect(screen.getByRole('link', { name: 'View in Events' })).toHaveAttribute('href', eventsHref)
+    render(DashboardAnalytics, { props: { logsHref } })
+    expect(screen.getByRole('link', { name: 'View logs' })).toHaveAttribute('href', logsHref)
   })
 })

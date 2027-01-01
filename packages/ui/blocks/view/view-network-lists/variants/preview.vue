@@ -19,14 +19,14 @@
 
   onScopeDispose(() => clearTimeout(timer))
 
-  const eventsHref = (list: { name: string }) =>
+  const logsHref = (list: { name: string }) =>
     `/real-time-events?${new URLSearchParams({ networkList: list.name, period: '15m' })}`
 </script>
 
 <template>
   <ViewNetworkLists
     :network-lists="lists"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
     :deleting="deleting"
     @delete="onDelete"
   />

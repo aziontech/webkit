@@ -26,7 +26,7 @@ A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions,
 
 ### B. Summary subject band — `Card`, `TableCellLink`, `Button` (required)
 
-`Card :padded="false"` opens the tab. Its first band holds the resource glyph and its primary link, the live address as a `TableCellLink`, which opens it in a new tab and names it in its tooltip, then a secondary Visit `Button` that opens the same address in a new tab (`href`, `target="_blank"`; hidden while the band is narrower than `md`, where the address link does the same, unless it is disabled with a reason). The resource's … menu is not here: it ends the tabs line, the same on every tab (`resourceMenu()` in `resource-copy.ts` passed as the `menu` of `parts/resource-tab-bar.vue`): Copy URL, the items of that kind of resource (Manage domains), then View in Events (`eventsHref`).
+`Card :padded="false"` opens the tab. Its first band holds the resource glyph and its primary link, the live address as a `TableCellLink`, which opens it in a new tab and names it in its tooltip, then a secondary Visit `Button` that opens the same address in a new tab (`href`, `target="_blank"`; hidden while the band is narrower than `md`, where the address link does the same, unless it is disabled with a reason). The resource's … menu is not here: it ends the tabs line, the same on every tab (`resourceMenu()` in `resource-copy.ts` passed as the `menu` of `parts/resource-tab-bar.vue`): Copy URL, the items of that kind of resource (Manage domains), then View logs (`logsHref`) and View metrics (`metricsHref`), which `PageTabs` adds.
 
 ### C. Summary facts band — `TableCellLink`, `Tag`, `StatusIndicator`, `Avatar` (required)
 
@@ -37,7 +37,7 @@ A grid of label and value pairs; below `sm` two short facts share a row, a long 
 `parts/resource-summary-card.vue` is the card of an application-shaped resource (deployment, domain, source, framework). Every other resource builds its own summary card from the same three bands, so every detail page reads the same:
 
 1. `Card :padded="false"`.
-2. `parts/summary-subject-band.vue`: the resource glyph (`az az-functions`, `az az-domains`), the primary link (`label`, `href`, `destination`), `visit` when the resource has an address, and, only on a page with no tabs, the actions menu (`actions-label`, `menu`). Delete and the other resource actions go in the menu, in their own group; they never sit in a `PageHeader` above the card.
+2. `parts/summary-subject-band.vue`: the resource glyph (`az az-functions`, `az az-domains`), the primary link (`label`, `href`, `destination`), `visit` when the resource has an address, and, only on a page with no tabs, the actions menu (`actions-label`, `menu`, `logs-href`, `metrics-href`). Delete and the other resource actions go in the menu, in their own group; they never sit in a `PageHeader` above the card.
 3. `parts/summary-facts.vue` with one `parts/summary-fact.vue` per fact, each `class="lg:col-span-2"` so six facts fill two rows of three: Status as a `StatusIndicator`, the resource's own facts, then the time facts. **Created** reads relative time, `by`, the author and the author's `Avatar` (or `parts/summary-modified.vue`), **Last modified** reads relative time from `useLocale().formatRelativeTime`. An ID gets a `CopyButton`; a fact that opens another resource is a `TableCellLink`; a missing value is the fact's `empty` word (None, Not attached).
 4. `parts/summary-state-band.vue`: the one sentence on what the resource does now or what to do next (a warning, such as no certificate, goes here, not in an `Alert` above the card), and the documentation link (`docs`).
 
@@ -89,7 +89,8 @@ The parts of those screens report their controls instead of acting on their own:
 | `error` | `ResourceErrorInput` | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access, with the request ID; 404: Could not find, with View resources; anything else: Could not load with Try again. |
 | `resourcesHref` | `string` | The address of the resource list, for View resources on the not-found state (default `/resources`). |
 | `tabHref` | `(tab: ResourceDetailTab) => string` | Builds the address the Open link of a tab with no slot content leads to. Left out, it is `/resources/<name>/<tab>`. |
-| `eventsHref` | `string` | The Events page filtered to this resource (`/real-time-events?workload=web-app&period=15m`); adds View in Events to the … menu on the tabs line. Pass `period=15m` with the filter. Left out, the item is hidden. |
+| `logsHref` | `string` | The Events page filtered to this resource (`/real-time-events?workload=web-app&period=15m`); adds View logs to the … menu on the tabs line. Pass `period=15m` with the filter. Left out, the item is hidden. |
+| `metricsHref` | `string` | The Metrics page filtered to this resource (`/real-time-metrics?product=applications&workload=web-app`); adds View metrics after View logs. Leave it out for a resource Metrics cannot filter by, such as a firewall: the item is hidden. |
 | `labels` | `ResourceDetailLabels` | Copy that replaces the English defaults, key by key. |
 
 The Versions, Build, Deployments and Settings tabs take their content from slots named after them. Left out, a tab shows the `EmptyState` with Open, linking to its route through `tabHref`, so the app either renders the tab in the page or sends the person to its own route, without editing the copy.
@@ -103,7 +104,7 @@ The Versions, Build, Deployments and Settings tabs take their content from slots
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `resource-action` | `(event, value)` | Copy URL (`copy-url`) or View in Events (`events`) in the menu. |
+| `resource-action` | `(event, value)` | Copy URL (`copy-url`) in the menu; View logs (`logs`) and View metrics (`metrics`) follow their links. |
 | `connect-repository` | `(event)` | Connect Git repository under Source. |
 | `retry` | `(event)` | Try again in the error state. |
 
@@ -213,7 +214,7 @@ List each fact the app has no value for in `unavailable`: it reads Not available
 - **Tabs:** one or two nouns, e.g. "Overview", "Versions", "Build", "Deployments", "Settings".
 - **Fact labels:** a short noun, sentence case, no colon, e.g. "Deployment", "Domains", "Status", "Created", "Source", "Framework".
 - **Created:** relative time and author, e.g. "2 weeks ago by John Smith".
-- **Actions:** a verb, e.g. "Visit", "Deploy", "Redeploy"; menu options "Copy URL", "View in Events".
+- **Actions:** a verb, e.g. "Visit", "Deploy", "Redeploy"; menu options "Copy URL", "View logs", "View metrics".
 - **Link tooltips:** say where the link goes, e.g. "Open analytics-app-z1x2c3.example.com in a new tab".
 - **State band:** one sentence on the next step, e.g. "To deploy to Production, drop your project anywhere on this page, connect Git, or run platform deploy via the CLI."
 - **Failure banner:** what failed and what still serves, without an em dash, e.g. "A rule with the same behavior is already bound to this service, so the manifest was refused."

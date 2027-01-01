@@ -84,7 +84,7 @@
 <template>
   <ViewRevocationLists
     :revocation-lists="listed"
-    :events-href="(list) => eventsOf('revocationList', list.name)"
+    :logs-href="(list) => eventsOf('revocationList', list.name)"
     :now="now"
     :loading="loading"
     :error="error"

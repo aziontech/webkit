@@ -42,7 +42,7 @@ The row ends with the two preference controls `CollectionControls` draws with `p
 
 ### E. Path header — `Breadcrumb`, `SplitButton` (required)
 
-The page opens on its header row: a `Breadcrumb` of the folder path, named `aria-label="Folder path"` so its landmark never shares the name of the layout's own breadcrumb, that starts at the storage name (each crumb jumps back to that depth), and the primary medium Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned with it at the inline end, where a list page puts its create action. With `eventsHref` an outlined … menu with View in Events follows it. While the row is narrower than `--container-md` the breadcrumb takes its own row above the button, so the current folder is never cut to a few letters. It is the page's only primary action; while the folder could not load it is disabled.
+The page opens on its header row: a `Breadcrumb` of the folder path, named `aria-label="Folder path"` so its landmark never shares the name of the layout's own breadcrumb, that starts at the storage name (each crumb jumps back to that depth), and the primary medium Add to files `SplitButton` (Upload file, Upload folder, New folder) aligned with it at the inline end, where a list page puts its create action. With `logsHref` an outlined … menu with View logs follows it. While the row is narrower than `--container-md` the breadcrumb takes its own row above the button, so the current folder is never cut to a few letters. It is the page's only primary action; while the folder could not load it is disabled.
 
 ### F. Cell recipes — `TableCellTime`, `FileSize` (optional)
 
@@ -80,7 +80,7 @@ With `movable`, `selectable` with `v-model:selected-keys` adds the checkbox colu
 
 ### M. Bucket list — `PageHeader`, `CollectionControls`, `Card`, `DataTable`, `TableCellLink`, `FileSize`, `TableCellTime`, `ConfirmDialog` (optional)
 
-The Buckets part is the Object Storage list page, the same shape as `view/view-table`: a medium `PageHeader` with Documentation and Create bucket, the `CollectionControls` row (a `PropertyFilter` over Name and Region, Refresh, Download CSV, the column preferences) on one `useCollection` with the filter, the sort and the page in the URL, then a flush `Card` with a borderless `DataTable`. Columns: Name, a `TableCellLink` to `bucketsHref` plus the bucket name with the bucket glyph and the tooltip `Open <name> in Object Storage`; Size, a muted `FileSize` sorted on bytes; Region; Created, a `TableCellTime` sorted on the timestamp. The row menu holds Open and, with `eventsHref`, View in Events, then Delete in its own group, which opens a `ConfirmDialog` with a warning `Alert` and the bucket name as its typed confirmation phrase. A filter with no match shows No matching buckets with Clear filters in the table; an account with no buckets keeps the heading and the controls row, and a flush `Card` holds a medium `EmptyState` with the only Create bucket.
+The Buckets part is the Object Storage list page, the same shape as `view/view-table`: a medium `PageHeader` with Documentation and Create bucket, the `CollectionControls` row (a `PropertyFilter` over Name and Region, Refresh, Download CSV, the column preferences) on one `useCollection` with the filter, the sort and the page in the URL, then a flush `Card` with a borderless `DataTable`. Columns: Name, a `TableCellLink` to `bucketsHref` plus the bucket name with the bucket glyph and the tooltip `Open <name> in Object Storage`; Size, a muted `FileSize` sorted on bytes; Region; Created, a `TableCellTime` sorted on the timestamp. The row menu holds Open and, with `logsHref`, View logs, then Delete in its own group, which opens a `ConfirmDialog` with a warning `Alert` and the bucket name as its typed confirmation phrase. A filter with no match shows No matching buckets with Clear filters in the table; an account with no buckets keeps the heading and the controls row, and a flush `Card` holds a medium `EmptyState` with the only Create bucket.
 
 ## Data
 
@@ -106,7 +106,7 @@ The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`,
 | `folderError` | `string` | Why the folder was not created; shown under the name when the request ends, and the drawer stays open. |
 | `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
 | `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
-| `eventsHref` | `string` | The Events page filtered to this bucket over the last 15 minutes; shows View in Events in the … menu that ends the heading actions. Left out, the menu is hidden. |
+| `logsHref` | `string` | The Events page filtered to this bucket over the last 15 minutes; shows View logs in the … menu that ends the heading actions. Left out, the menu is hidden. |
 | `labels` | `FileBrowserLabels` | Copy that replaces the English defaults of `lib/file-browser-copy.ts`, key by key. |
 
 | Event | Payload | When |

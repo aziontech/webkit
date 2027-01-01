@@ -99,8 +99,8 @@
     saving?: boolean
     /** Why the last save failed, shown under the title with Try again; the values stay. */
     saveError?: string
-    /** Address of the Events page filtered to this connector; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this connector; left out, View logs is hidden. */
+    logsHref?: string
     /** Replaces any string of the form's copy, key by key. */
     labels?: Partial<ConnectorsCopy>
   }
@@ -109,7 +109,7 @@
     mode: 'edit',
     connector: undefined,
     connectorId: '',
-    eventsHref: undefined,
+    logsHref: undefined,
     buckets: () => [],
     loading: false,
     error: '',
@@ -219,7 +219,7 @@
           v-if="!creating && !unread && !loading && !error"
           :label="copy.pageActions"
           size="medium"
-          :events-href="eventsHref"
+          :logs-href="logsHref"
         />
       </div>
       <div

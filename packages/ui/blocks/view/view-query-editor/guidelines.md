@@ -22,7 +22,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Page tabs — `PageTabs`, `Tabs` (required)
 
-`PageTabs` bound with `v-model` holds two `Tabs.Trigger`s, Tables and Editor. The tabs are the page's top level; each one swaps the side panel and the working pane together. With `eventsHref` the bar ends with the database's … menu, which holds View in Events (the `menu` of `PageTabs`), on both tabs.
+`PageTabs` bound with `v-model` holds two `Tabs.Trigger`s, Tables and Editor. The tabs are the page's top level; each one swaps the side panel and the working pane together. With `logsHref` the bar ends with the database's … menu, which holds View logs, on both tabs.
 
 ### B. Tables panel — `Sidebar`, `Tooltip`, `IconButton`, `Input`, `ResourceActions` (required)
 
@@ -109,7 +109,7 @@ The block takes its records through props and emits every action; it fetches not
 | `addColumnDisabledReason` | `string` | Why adding a column is unavailable; set, Add column stays focusable, disabled, with this text as its reason. |
 | `deleting` | `boolean` | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. |
 | `deleteError` | `string` | Why the delete was refused, shown in the dialog, which stays open for another try. |
-| `eventsHref` | `string` | The Events page filtered to this database over the last 15 minutes; shows View in Events in the … menu that ends the tabs line. Left out, the menu is hidden. |
+| `logsHref` | `string` | The Events page filtered to this database over the last 15 minutes; shows View logs in the … menu that ends the tabs line. Left out, the menu is hidden. |
 | `labels` | `QueryEditorLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |

@@ -116,25 +116,43 @@ describe('PageTabs', () => {
   })
 
   it('draws the actions of the resource in one named menu and reports the pick', async () => {
-    const menu = [
-      { value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' },
-      { value: 'events', label: 'View in Events', href: '#events' }
-    ]
+    const menu = [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }]
     const view = render(PageTabs, {
       props: { menu, menuLabel: 'Resource actions' },
       slots: { default: () => h(TabsTrigger, { value: 'overview', label: 'Overview' }) }
     })
     await userEvent.click(await view.findByRole('button', { name: 'Resource actions' }))
-    expect(await screen.findByRole('menuitem', { name: 'View in Events' })).toHaveAttribute(
-      'href',
-      '#events'
-    )
+    expect(await screen.findAllByRole('menuitem')).toHaveLength(1)
     await userEvent.click(screen.getByRole('menuitem', { name: 'Copy URL' }))
     const [event, value] = view.emitted<unknown[]>('menu-select')?.[0] ?? []
     expect(event).toBeInstanceOf(Event)
     expect(value).toBe('copy-url')
     await view.rerender({ menu: [] })
     expect(view.queryByTestId('page-tabs__menu')).toBeNull()
+  })
+
+  it.each([
+    [{ logsHref: '#logs' }, [['View logs', '#logs']]],
+    [{ metricsHref: '#metrics' }, [['View metrics', '#metrics']]],
+    [
+      { logsHref: '#logs', metricsHref: '#metrics' },
+      [
+        ['View logs', '#logs'],
+        ['View metrics', '#metrics']
+      ]
+    ]
+  ])('adds the links of the resource to the menu from %o', async (props, links) => {
+    const view = render(PageTabs, {
+      props,
+      slots: { default: () => h(TabsTrigger, { value: 'overview', label: 'Overview' }) }
+    })
+    await userEvent.click(await view.findByRole('button', { name: 'Resource actions' }))
+    await screen.findByRole('menu')
+    expect(
+      screen
+        .getAllByRole('menuitem')
+        .map((item) => [item.textContent?.trim(), item.getAttribute('href')])
+    ).toEqual(links)
   })
 
   it.each([

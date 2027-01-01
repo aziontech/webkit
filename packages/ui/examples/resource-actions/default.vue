@@ -12,6 +12,7 @@
   <ResourceActions
     name="shop.example.com"
     :items="items"
-    events-href="/real-time-events?domain=shop.example.com&period=15m"
+    logs-href="/real-time-events?domain=shop.example.com&period=15m"
+    metrics-href="/real-time-metrics?product=applications&domain=shop.example.com"
   />
 </template>

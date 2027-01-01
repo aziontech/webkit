@@ -1350,7 +1350,8 @@ export const es: Messages = {
   resourceActions: {
     label: 'Acciones del recurso',
     labelFor: 'Acciones de {name}',
-    viewInEvents: 'Ver en Events'
+    viewLogs: 'Ver logs',
+    viewMetrics: 'Ver métricas'
   },
   resizable: {
     handle: 'Redimensionar panel',

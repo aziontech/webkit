@@ -207,7 +207,7 @@ describe('view/view-events-explorer panel', () => {
     await new Promise((resolve) => setTimeout(resolve, 100))
     expect(screen.queryByRole('dialog')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: /actions/i }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'View in Events' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'View logs' }))
     expect(await screen.findByRole('dialog', { name: 'Events' })).toBeVisible()
   })
 

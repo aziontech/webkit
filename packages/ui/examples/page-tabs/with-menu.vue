@@ -10,15 +10,7 @@
     { value: 'deployments', label: 'Deployments' },
     { value: 'settings', label: 'Settings' }
   ]
-  const menu = [
-    { value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' },
-    {
-      value: 'events',
-      label: 'View in Events',
-      icon: 'az az-real-time-events',
-      href: '#events'
-    }
-  ]
+  const menu = [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }]
 </script>
 
 <template>
@@ -26,6 +18,8 @@
     v-model="activeTab"
     :menu="menu"
     menu-label="Resource actions"
+    logs-href="/real-time-events?workload=storefront&period=15m"
+    metrics-href="/real-time-metrics?product=applications&workload=storefront"
   >
     <Tabs.Trigger
       v-for="tab in tabs"

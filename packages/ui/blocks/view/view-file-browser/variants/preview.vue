@@ -21,14 +21,14 @@
 
   onScopeDispose(() => clearTimeout(timer))
 
-  const eventsHref = `/real-time-events?${new URLSearchParams({ bucket: sampleStorageName, period: '15m' })}`
+  const logsHref = `/real-time-events?${new URLSearchParams({ bucket: sampleStorageName, period: '15m' })}`
 </script>
 
 <template>
   <ViewFileBrowser
     v-model:path="path"
     :storage-name="sampleStorageName"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
     :entries="entries"
     :destinations="sampleDestinations"
     :deleting="deleting"

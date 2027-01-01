@@ -113,8 +113,8 @@
     deleting?: boolean
     /** Why the delete was refused, shown in the dialog, which stays open for another try. */
     deleteError?: string
-    /** Address of the Events page filtered to this bucket; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this bucket; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: FileBrowserLabels
   }
@@ -134,7 +134,7 @@
     folderError: '',
     deleting: false,
     deleteError: '',
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -287,7 +287,7 @@
         :root-name="rootName"
         :crumbs="pathCrumbs"
         :disabled="!!error"
-        :events-href="eventsHref"
+        :logs-href="logsHref"
         :labels="labels"
         @navigate="onCrumb"
         @add="openUpload()"

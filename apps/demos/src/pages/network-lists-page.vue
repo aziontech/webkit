@@ -49,7 +49,7 @@
 <template>
   <NetworkLists
     :network-lists="lists"
-    :events-href="(list) => eventsOf('networkList', list.name)"
+    :logs-href="(list) => eventsOf('networkList', list.name)"
     :loading="loading"
     :error="error"
     :deleting="deleting"

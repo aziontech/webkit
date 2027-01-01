@@ -12,22 +12,18 @@
   import SummaryModified from '../parts/summary-modified.vue'
   import SummaryStateBand from '../parts/summary-state-band.vue'
   import SummarySubjectBand from '../parts/summary-subject-band.vue'
-  import { eventsMenuItem, RESOURCE_COPY } from '../resource-copy'
   import { ethanBrooks, policyModules, sampleNow } from '../sample'
 
   const emit = defineEmits<{
     /** Rules was pressed. */
     'open-rules': [event: MouseEvent]
-    /** An item of the policy actions menu was picked, `copy-id` or `settings`. */
+    /** An item of the policy actions menu was picked, `copy-id`, `settings` or `logs`. */
     'policy-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
   const menu = [
     [{ value: 'copy-id', label: 'Copy ID', icon: 'az az-copy' }],
-    [
-      { value: 'settings', label: 'Settings', icon: 'az az-settings' },
-      ...eventsMenuItem(RESOURCE_COPY, '/real-time-events?firewall=web-app&period=15m')
-    ]
+    [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
   ]
 </script>
 
@@ -45,6 +41,7 @@
           destination="Resources"
           actions-label="Policy actions"
           :menu="menu"
+          logs-href="/real-time-events?firewall=web-app&period=15m"
           @select="(event, value) => emit('policy-action', event, value)"
         >
           <template #actions>

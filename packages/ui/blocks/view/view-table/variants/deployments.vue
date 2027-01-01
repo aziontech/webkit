@@ -59,7 +59,7 @@
     window.location.assign(`/deployments/${row.id}`)
   }
 
-  const eventsHref = (row: { id: string }) =>
+  const logsHref = (row: { id: string }) =>
     `/real-time-events?${new URLSearchParams({ deployment: row.id, period: '15m' })}`
 </script>
 
@@ -67,7 +67,7 @@
   <DeploymentsPage
     docs-href="https://example.com/docs/deployments"
     :deployments="deployments"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
     :loading="loading"
     :promoting="promoting"
     @refresh="refresh"

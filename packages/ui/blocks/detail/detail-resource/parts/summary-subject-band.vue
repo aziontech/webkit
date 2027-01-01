@@ -17,6 +17,8 @@
     icon: string
     /** Where the item goes; set, it is a link. */
     href?: string
+    /** A destructive item, which the menu puts in its own last group. */
+    severity?: 'danger'
   }
 
   export interface SummarySubjectBandProps {
@@ -36,6 +38,10 @@
     actionsLabel?: string
     /** The groups of the actions menu, on a page with no tabs; with tabs the menu is on the tabs line and this stays empty. */
     menu?: SummaryMenuItem[][]
+    /** Address of the Events page filtered to the resource; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to the resource; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -48,6 +54,8 @@
     visitDisabledReason: '',
     actionsLabel: '',
     menu: () => [],
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -111,6 +119,8 @@
         :label="actionsLabel"
         size="medium"
         :items="menu"
+        :logs-href="logsHref"
+        :metrics-href="metricsHref"
         @select="(event, value) => emit('select', event, value)"
       />
     </div>

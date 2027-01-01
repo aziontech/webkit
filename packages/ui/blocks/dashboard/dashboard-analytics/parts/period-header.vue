@@ -32,8 +32,8 @@
     refetching?: boolean
     /** Adds Custom range to the Select; choosing it shows a DateRangePicker bound to v-model:range. */
     customRange?: boolean
-    /** Address of the Events page for the same slice; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page for the same slice; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<AnalyticsCopy>
   }
@@ -42,7 +42,7 @@
     refreshable: false,
     refetching: false,
     customRange: false,
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -89,12 +89,12 @@
         {{ copy.updating }}
       </span>
       <Button
-        v-if="eventsHref"
-        :label="copy.viewInEvents"
+        v-if="logsHref"
+        :label="copy.viewLogs"
         variant="outline"
         size="medium"
         icon="az az-real-time-events"
-        :href="eventsHref"
+        :href="logsHref"
       />
       <div class="shrink-0">
         <Select

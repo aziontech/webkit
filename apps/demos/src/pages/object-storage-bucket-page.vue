@@ -155,7 +155,7 @@
     v-model:path="path"
     v-model:selected-keys="selectedKeys"
     :storage-name="bucket.name"
-    :events-href="eventsOf('bucket', bucket.name)"
+    :logs-href="eventsOf('bucket', bucket.name)"
     :entries="entries"
     :destinations="destinations"
     :loading="loading"

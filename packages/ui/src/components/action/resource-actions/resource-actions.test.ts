@@ -16,7 +16,8 @@ import ResourceActions from './resource-actions.vue'
 const EDIT = { value: 'edit', label: 'Edit', icon: 'az az-pencil' }
 const COPY = { value: 'copy', label: 'Copy ID' }
 const DELETE = { value: 'delete', label: 'Delete', severity: 'danger' as const }
-const EVENTS = '/real-time-events?domain=shop.example.com&period=15m'
+const LOGS = '/real-time-events?domain=shop.example.com&period=15m'
+const METRICS = '/real-time-metrics?product=applications&domain=shop.example.com'
 
 const panel = () => document.querySelector<HTMLElement>('[role="menu"]')
 
@@ -31,44 +32,64 @@ const open = async (view: ReturnType<typeof render>) => {
 }
 
 describe('ResourceActions', () => {
-  it('ends the everyday actions with View in Events and gives danger its own last group', async () => {
+  it('adds View logs and View metrics after the everyday actions and gives danger its own last group', async () => {
     const view = render(ResourceActions, {
-      props: { name: 'shop.example.com', items: [DELETE, EDIT, COPY], eventsHref: EVENTS }
+      props: {
+        name: 'shop.example.com',
+        items: [DELETE, EDIT, COPY],
+        logsHref: LOGS,
+        metricsHref: METRICS
+      }
     })
     await open(view)
-    expect(groups()).toEqual([['Edit', 'Copy ID', 'View in Events'], ['Delete']])
-    const events = view.getByRole('menuitem', { name: 'View in Events' })
-    expect(events).toHaveAttribute('href', EVENTS)
-    expect(events.querySelector('.az-real-time-events')).not.toBeNull()
+    expect(groups()).toEqual([['Edit', 'Copy ID', 'View logs', 'View metrics'], ['Delete']])
+    const logs = view.getByRole('menuitem', { name: 'View logs' })
+    expect(logs).toHaveAttribute('href', LOGS)
+    expect(logs.querySelector('.az-real-time-events')).not.toBeNull()
+    const metrics = view.getByRole('menuitem', { name: 'View metrics' })
+    expect(metrics).toHaveAttribute('href', METRICS)
+    expect(metrics.querySelector('.az-real-time-metrics')).not.toBeNull()
   })
 
-  it('leaves View in Events out with no address', async () => {
+  it.each([
+    [{ logsHref: LOGS }, 'View logs', 'logs'],
+    [{ metricsHref: METRICS }, 'View metrics', 'metrics']
+  ])('draws only the link of %o and reports its value', async (props, name, value) => {
+    const onSelect = vi.fn()
+    const view = render(ResourceActions, { props: { ...props, onSelect } })
+    await open(view)
+    expect(groups()).toEqual([[name]])
+    await userEvent.click(view.getByRole('menuitem', { name }))
+    expect(onSelect.mock.calls[0]?.[1]).toBe(value)
+  })
+
+  it('leaves both links out with no address', async () => {
     const view = render(ResourceActions, { props: { items: [EDIT, DELETE] } })
     await open(view)
     expect(groups()).toEqual([['Edit'], ['Delete']])
   })
 
-  it('draws View in Events in a group of its own when every action is destructive', async () => {
-    const view = render(ResourceActions, { props: { items: [DELETE], eventsHref: EVENTS } })
+  it('draws View logs in a group of its own when every action is destructive', async () => {
+    const view = render(ResourceActions, { props: { items: [DELETE], logsHref: LOGS } })
     await open(view)
-    expect(groups()).toEqual([['View in Events'], ['Delete']])
+    expect(groups()).toEqual([['View logs'], ['Delete']])
   })
 
-  it('keeps the groups of a list of lists and adds View in Events to the last everyday one', async () => {
+  it('keeps the groups of a list of lists and adds View logs to the last everyday one', async () => {
     const view = render(ResourceActions, {
-      props: { items: [[EDIT], [COPY, DELETE]], eventsHref: EVENTS }
+      props: { items: [[EDIT], [COPY, DELETE]], logsHref: LOGS }
     })
     await open(view)
-    expect(groups()).toEqual([['Edit'], ['Copy ID', 'View in Events'], ['Delete']])
+    expect(groups()).toEqual([['Edit'], ['Copy ID', 'View logs'], ['Delete']])
   })
 
   it('never changes the items it is given', async () => {
     const items = [EDIT, DELETE]
-    const view = render(ResourceActions, { props: { items, eventsHref: EVENTS } })
-    await view.rerender({ eventsHref: `${EVENTS}&status=500` })
+    const view = render(ResourceActions, { props: { items, logsHref: LOGS } })
+    await view.rerender({ logsHref: `${LOGS}&status=500` })
     await open(view)
     expect(items).toEqual([EDIT, DELETE])
-    expect(groups()).toEqual([['Edit', 'View in Events'], ['Delete']])
+    expect(groups()).toEqual([['Edit', 'View logs'], ['Delete']])
   })
 
   it('renders nothing with no action and no address', () => {
@@ -127,20 +148,24 @@ describe('ResourceActions', () => {
   })
 
   it.each([
-    ['en', 'Actions for shop', 'View in Events'],
-    ['pt-BR', 'Ações de shop', 'Ver no Events'],
-    ['es', 'Acciones de shop', 'Ver en Events']
-  ])('speaks %s', async (locale, name, events) => {
+    ['en', 'Actions for shop', 'View logs', 'View metrics'],
+    ['pt-BR', 'Ações de shop', 'Ver logs', 'Ver métricas'],
+    ['es', 'Acciones de shop', 'Ver logs', 'Ver métricas']
+  ])('speaks %s', async (locale, name, logs, metrics) => {
     const view = render({
       render: () =>
         h(
           ConfigProvider,
           { locale, catalogs: LOCALES },
-          { default: () => h(ResourceActions, { name: 'shop', eventsHref: EVENTS }) }
+          {
+            default: () =>
+              h(ResourceActions, { name: 'shop', logsHref: LOGS, metricsHref: METRICS })
+          }
         )
     })
     await userEvent.click(await view.findByRole('button', { name }))
-    expect(await view.findByRole('menuitem', { name: events })).toBeVisible()
+    expect(await view.findByRole('menuitem', { name: logs })).toBeVisible()
+    expect(view.getByRole('menuitem', { name: metrics })).toBeVisible()
   })
 
   it('sets data-state on the root with the menu', async () => {

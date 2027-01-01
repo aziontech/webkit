@@ -46,7 +46,7 @@
     :mode="creating ? 'create' : 'edit'"
     :custom-page="values"
     :custom-page-id="creating ? '' : id"
-    :events-href="eventsOf('customPage', values?.name ?? id)"
+    :logs-href="eventsOf('customPage', values?.name ?? id)"
     :connectors="connectorOptions"
     :saving="saving"
     @submit="onSubmit"

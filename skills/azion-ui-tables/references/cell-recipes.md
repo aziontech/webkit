@@ -206,8 +206,8 @@ the end edge, named after what it copies (`resource="workload"` → `Copy worklo
 The trailing `type: 'action'` column renders `ResourceActions` (`@aziontech/ui/resource-actions`): an
 outlined ellipsis trigger named `Actions for <row name>` (so a screen reader's button list tells the
 rows apart) opening the menu of `items`. An item with `severity: 'danger'` moves to its own last group.
-A row whose requests appear in Real-Time Events passes `events-href`, and View in Events ends the
-everyday actions. Give the column a visually hidden header (`#header-actions` →
+A row whose requests appear in Real-Time Events passes `logs-href`, and one Real-Time Metrics can
+filter by passes `metrics-href`: View logs and View metrics end the everyday actions. Give the column a visually hidden header (`#header-actions` →
 `<span class="sr-only">Actions</span>`).
 
 ```vue list-page.vue

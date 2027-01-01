@@ -11,7 +11,7 @@ const panel = (page: Page, id: string) => page.getByTestId(id)
 const actions = (page: Page) => page.getByRole('button', { name: 'Resource actions' })
 const viewEvents = async (page: Page) => {
   await actions(page).click()
-  await page.getByRole('menuitem', { name: 'View in Events' }).click()
+  await page.getByRole('menuitem', { name: 'View logs' }).click()
 }
 const agent = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Agent' })
 const chip = (page: Page) => panel(page, EVENTS).getByText('Workload = resource-01')
@@ -51,9 +51,7 @@ test.describe('docked panels of the console', () => {
     await expect(panel(page, CHAT)).toHaveCount(0)
   })
 
-  test('View in Events opens the filtered log at the bottom and takes the focus', async ({
-    page
-  }) => {
+  test('View logs opens the filtered log at the bottom and takes the focus', async ({ page }) => {
     const errors = watchErrors(page)
     await page.goto(`${DEMOS}${WORKLOAD}`)
     await viewEvents(page)
@@ -254,7 +252,7 @@ test.describe('docked panels of the console', () => {
     await page.goto(`${DEMOS}${WORKLOAD}/deployments`)
     await page.locator('tbody a[href*="/console/deployments/"]').first().click()
     await page.getByRole('button', { name: 'Deployment actions' }).click()
-    await page.getByRole('menuitem', { name: 'View in Events' }).click()
+    await page.getByRole('menuitem', { name: 'View logs' }).click()
     const events = panel(page, EVENTS)
     await expect(events).toBeVisible()
     await page.waitForTimeout(400)

@@ -10,7 +10,7 @@
   import { type ResourceVersionRow, resourceVersions, sampleNow, sampleResource } from '../sample'
 
   const emit = defineEmits<{
-    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url`, `logs` or `metrics`. */
     'resource-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** New version was pressed. */
     'add-version': [event: MouseEvent]
@@ -19,10 +19,9 @@
   }>()
 
   const tabs = resourceTabsOf(RESOURCE_COPY)
-  const menu = resourceMenu(RESOURCE_COPY, {
-    addressed: true,
-    eventsHref: `/real-time-events?${new URLSearchParams({ workload: sampleResource.name, period: '15m' })}`
-  })
+  const menu = resourceMenu(RESOURCE_COPY, { addressed: true })
+  const logsHref = `/real-time-events?${new URLSearchParams({ workload: sampleResource.name, period: '15m' })}`
+  const metricsHref = `/real-time-metrics?${new URLSearchParams({ product: 'applications', workload: sampleResource.name })}`
   const activeTab = ref('versions')
   const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
 
@@ -50,6 +49,8 @@
         :heading="sampleResource.name"
         :tabs="tabs"
         :menu="menu"
+        :logs-href="logsHref"
+        :metrics-href="metricsHref"
         :menu-label="RESOURCE_COPY.resourceActions"
         @menu-select="(event, value) => emit('resource-action', event, value)"
       />

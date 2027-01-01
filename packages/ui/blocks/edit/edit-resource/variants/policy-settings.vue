@@ -2,7 +2,7 @@
   import { onScopeDispose, ref } from 'vue'
 
   import PolicySettingsPage from '../parts/policy-settings-page.vue'
-  import { sampleEventsHref, samplePolicy, samplePolicyProjectName } from '../sample'
+  import { sampleLogsHref, samplePolicy, samplePolicyProjectName } from '../sample'
 
   const loading = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -22,7 +22,7 @@
   <PolicySettingsPage
     :record="samplePolicy"
     :project-name="samplePolicyProjectName"
-    :events-href="sampleEventsHref('firewall', samplePolicy.name)"
+    :logs-href="sampleLogsHref('firewall', samplePolicy.name)"
     :loading="loading"
     @submit="onSubmit"
   />

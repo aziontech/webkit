@@ -46,7 +46,7 @@
 <template>
   <BucketList
     :buckets="rows"
-    :events-href="(bucket) => eventsOf('bucket', bucket.name)"
+    :logs-href="(bucket) => eventsOf('bucket', bucket.name)"
     :loading="loading"
     :error="error"
     :deleting="deleting"

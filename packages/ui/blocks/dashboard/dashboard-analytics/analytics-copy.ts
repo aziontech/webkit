@@ -82,7 +82,7 @@ export const ANALYTICS_COPY = {
   overview: 'Overview',
   statusClassFilter: 'Status class',
   domain: 'Domain',
-  viewInEvents: 'View in Events',
+  viewLogs: 'View logs',
   customRange: 'Custom range',
   filterProductMetrics: (product: string) => `Filter ${product} metrics`,
   filterMetricsPlaceholder: 'Filter by domain, status or country',

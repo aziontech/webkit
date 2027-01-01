@@ -25,8 +25,10 @@
   export interface ResourceActionsProps {
     /** The actions, in order, or a list of groups a divider parts; an action with `severity: 'danger'` moves to its own last group. */
     items?: DropdownMenuItemData[] | DropdownMenuItemData[][]
-    /** Address of the Events page filtered to the resource; adds View in Events as the last everyday action. Empty leaves it out. */
-    eventsHref?: string
+    /** Address of the Events page filtered to the resource; adds View logs after the everyday actions. Empty leaves it out. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to the resource; adds View metrics after View logs. Empty leaves it out. */
+    metricsHref?: string
     /** The resource's name, for the button's accessible name (`Actions for shop.example.com`). */
     name?: string
     /** Accessible name and tooltip of the button, for a menu with no name beside it. Empty uses `name`, or the locale catalog (`Resource actions`). */
@@ -37,14 +39,15 @@
 
   const props = withDefaults(defineProps<ResourceActionsProps>(), {
     items: () => [],
-    eventsHref: '',
+    logsHref: '',
+    metricsHref: '',
     name: '',
     label: '',
     size: 'small'
   })
 
   const emit = defineEmits<{
-    /** An action was picked; `value` is the value of the item, `events` for View in Events. */
+    /** An action was picked; `value` is the value of the item, `logs` for View logs and `metrics` for View metrics. */
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
@@ -66,14 +69,20 @@
   const groups = computed(() =>
     actionGroups(
       props.items,
-      props.eventsHref
-        ? {
-            value: 'events',
-            label: t('resourceActions.viewInEvents'),
-            icon: 'az az-real-time-events',
-            href: props.eventsHref
-          }
-        : undefined
+      [
+        {
+          value: 'logs',
+          label: t('resourceActions.viewLogs'),
+          icon: 'az az-real-time-events',
+          href: props.logsHref
+        },
+        {
+          value: 'metrics',
+          label: t('resourceActions.viewMetrics'),
+          icon: 'az az-real-time-metrics',
+          href: props.metricsHref
+        }
+      ].filter((link) => link.href)
     )
   )
 </script>

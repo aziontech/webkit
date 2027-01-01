@@ -22,7 +22,7 @@
 <template>
   <DataStreamPage
     :stream="dataStream"
-    :events-href="eventsOf('stream', dataStream?.name ?? '')"
+    :logs-href="eventsOf('stream', dataStream?.name ?? '')"
     :loading="saving"
     @submit="onSubmit"
   />

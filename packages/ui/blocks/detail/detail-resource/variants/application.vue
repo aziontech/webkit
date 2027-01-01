@@ -28,7 +28,7 @@
   })
 
   const emit = defineEmits<{
-    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url`, `logs` or `metrics`. */
     'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
     /** New version was pressed on the Versions tab. */
     'add-version': [event: MouseEvent]
@@ -37,11 +37,14 @@
   const current = computed(() => props.application ?? sampleApplication)
 
   const tabs = resourceTabsOf(RESOURCE_COPY)
-  const menu = computed(() =>
-    resourceMenu(RESOURCE_COPY, {
-      addressed: true,
-      eventsHref: `/real-time-events?${new URLSearchParams({ application: current.value.name, period: '15m' })}`
-    })
+  const menu = resourceMenu(RESOURCE_COPY, { addressed: true })
+  const logsHref = computed(
+    () =>
+      `/real-time-events?${new URLSearchParams({ application: current.value.name, period: '15m' })}`
+  )
+  const metricsHref = computed(
+    () =>
+      `/real-time-metrics?${new URLSearchParams({ product: 'applications', application: current.value.name })}`
   )
   const activeTab = ref('overview')
   const expanded = ref(['firewall'])
@@ -83,6 +86,8 @@
       :heading="current.name"
       :tabs="tabs"
       :menu="menu"
+      :logs-href="logsHref"
+      :metrics-href="metricsHref"
       :menu-label="RESOURCE_COPY.applicationActions"
       @menu-select="(event, value) => emit('application-action', event, value)"
     >

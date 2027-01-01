@@ -20,7 +20,7 @@
   import ResourceVersionsTab from '../blocks/detail-resource-resource-versions-tab.vue'
   import { rememberOpened } from '../lib/home'
   import { useMockRequest, useMockSave } from '../lib/mock-request'
-  import { resourceEvents } from '../lib/observe'
+  import { resourceEvents, resourceMetrics } from '../lib/observe'
   import { avatarOf } from '../lib/people'
   import { copyResourceUrl } from '../lib/resource-actions'
   import {
@@ -73,7 +73,8 @@
     }
   })
 
-  const eventsHref = computed(() => resourceEvents(props.path, props.record.name))
+  const logsHref = computed(() => resourceEvents(props.path, props.record.name))
+  const metricsHref = computed(() => resourceMetrics(props.path, props.record.name))
 
   const openSettings = () => {
     ensureResource(props.record)
@@ -138,7 +139,8 @@
   <ResourceDetail
     v-model:tab="activeTab"
     :resource="resource"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
+    :metrics-href="metricsHref"
     :tab-href="(value) => `${path}/${value}`"
     @resource-action="onResourceAction"
     @connect-repository="activeTab = 'build'"

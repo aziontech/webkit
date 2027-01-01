@@ -78,8 +78,8 @@
     saving?: boolean
     /** Why the last save failed, shown under the title with Try again; the values stay. */
     saveError?: string
-    /** Address of the Events page filtered to this custom page; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this custom page; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<CustomPagesCopy>
   }
@@ -93,7 +93,7 @@
     error: '',
     saving: false,
     saveError: '',
-    eventsHref: undefined,
+    logsHref: undefined,
     labels: () => ({})
   })
 
@@ -194,7 +194,7 @@
           v-if="!creating && !unread && !loading && !error"
           :label="copy.pageActions"
           size="medium"
-          :events-href="eventsHref"
+          :logs-href="logsHref"
         />
       </div>
       <div

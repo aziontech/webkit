@@ -33,7 +33,7 @@ Name is a `TableCellLink` to `/connectors/:id`. Type prints the definition's lab
 
 ### E. Row menu and delete — `ResourceActions`, `ConfirmDialog` (required)
 
-`parts/connector-row-actions.vue` draws the definition's `rowActions` (Edit, Clone and, with `eventsHref`, View in Events, then Delete alone in the last group, in danger). Delete opens a `ConfirmDialog` with the warning `Alert`, the definition's sentence of consequence and the connector name as the confirmation phrase; while `deleting` the dialog stays open, and a `deleteError` replaces the warning.
+`parts/connector-row-actions.vue` draws the definition's `rowActions` (Edit, Clone and, with `logsHref`, View logs, then Delete alone in the last group, in danger). Delete opens a `ConfirmDialog` with the warning `Alert`, the definition's sentence of consequence and the connector name as the confirmation phrase; while `deleting` the dialog stays open, and a `deleteError` replaces the warning.
 
 ### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 
@@ -72,7 +72,7 @@ The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `V
 | `deleting` | `boolean` | The delete is in flight; the dialog stays open and Delete spins. |
 | `deleteError` | `string` | Why the delete was refused; the dialog stays open and the row stays. |
 | `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `connectors`: the server filters, sorts and pages; Refresh calls it again. |
-| `eventsHref` | `(connector) => string` | Builds the Events page filtered to a connector over the last 15 minutes; adds View in Events to its … menu. Left out, the item is hidden. |
+| `logsHref` | `(connector) => string` | Builds the Events page filtered to a connector over the last 15 minutes; adds View logs to its … menu. Left out, the item is hidden. |
 | `labels` | `ViewConnectorsLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
@@ -90,7 +90,7 @@ The form, `parts/connector-form.vue`, takes:
 | `mode` | `'create' \| 'edit'` | The create page or the settings page. |
 | `connector` | `ViewConnectorsFormValues` | The saved connector (edit) or the starting values (create). A new value resets the form. |
 | `connectorId` | `string` | The ID shown beside the title. |
-| `eventsHref` | `string` | The Events page filtered to this connector; shows View in Events in the … menu that ends the heading. |
+| `logsHref` | `string` | The Events page filtered to this connector; shows View logs in the … menu that ends the heading. |
 | `buckets` | `string[]` | The account's buckets, for an Object Storage connector. |
 | `loading` | `boolean` | The connector is loading: skeleton bands. |
 | `error` | `string` | Why it could not load: a danger `Alert` with Try again. |

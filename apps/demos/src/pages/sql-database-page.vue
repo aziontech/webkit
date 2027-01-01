@@ -89,7 +89,7 @@
     v-model:table="sqlOpenTable"
     v-model:sql="sqlDraft"
     :name="sampleDatabaseName"
-    :events-href="eventsOf('database', sampleDatabaseName)"
+    :logs-href="eventsOf('database', sampleDatabaseName)"
     :tables="listed"
     :history="sqlHistory"
     :templates="sampleTemplates"

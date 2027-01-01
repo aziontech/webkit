@@ -23,7 +23,7 @@ Filter the workloads and open one by its name. The row menu deploys, clones or d
 
 ### /console/workloads/:id
 
-Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions. View in Events, in the actions menu, opens the last 15 minutes of the workload in a panel under the page.
+Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions. In the actions menu, View logs opens the last 15 minutes of the workload in a panel under the page, and View metrics opens its metrics.
 
 ### /console/workloads/:id/versions
 

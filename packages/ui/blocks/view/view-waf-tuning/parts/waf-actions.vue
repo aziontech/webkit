@@ -6,7 +6,7 @@
 
   export interface WafActionsProps {
     /** Address of the Events page filtered to this WAF. */
-    eventsHref: string
+    logsHref: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<WafTuningCopy>
   }
@@ -20,6 +20,6 @@
   <ResourceActions
     :label="copy.pageActions"
     size="medium"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
   />
 </template>

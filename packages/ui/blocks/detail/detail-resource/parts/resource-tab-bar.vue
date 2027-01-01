@@ -11,12 +11,16 @@
       tabs: { value: string; label: string }[]
       /** The tab that holds unsaved changes; empty when none does. */
       dirtyTab?: string
-      /** The actions of the resource, the … menu at the end of the tabs line; empty draws no menu. */
+      /** The actions of the resource, the … menu at the end of the tabs line; with no item and no address, no menu. */
       menu?: DropdownMenuItemData[]
+      /** Address of the Events page filtered to the resource; left out, View logs is hidden. */
+      logsHref?: string
+      /** Address of the Metrics page filtered to the resource; left out, View metrics is hidden. */
+      metricsHref?: string
       /** The accessible name and tooltip of the … menu. */
       menuLabel?: string
     }>(),
-    { dirtyTab: '', menu: () => [], menuLabel: '' }
+    { dirtyTab: '', menu: () => [], logsHref: undefined, metricsHref: undefined, menuLabel: '' }
   )
 
   const emit = defineEmits<{
@@ -35,6 +39,8 @@
     <PageTabs
       v-model="model"
       :menu="menu"
+      :logs-href="logsHref"
+      :metrics-href="metricsHref"
       :menu-label="menuLabel"
       @menu-select="(event, value) => emit('menu-select', event, value)"
     >

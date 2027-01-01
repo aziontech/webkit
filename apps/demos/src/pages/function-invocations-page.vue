@@ -10,7 +10,7 @@
   import { useDemoState } from '../lib/demo-state'
   import { findFunction, invocationsOf, replayInvocation } from '../lib/functions'
   import { useMockRequest, useMockSave } from '../lib/mock-request'
-  import { eventsOf } from '../lib/observe'
+  import { eventsOf, metricsOf } from '../lib/observe'
 
   const route = useRoute()
   const router = useRouter()
@@ -53,7 +53,8 @@
     v-model:invocation="selected"
     :function-detail="functionDetail"
     :invocations="invocations"
-    :events-href="eventsOf('function', name)"
+    :logs-href="eventsOf('function', name)"
+    :metrics-href="metricsOf('function', name)"
     :loading="loading"
     :error="error"
     @retry="refresh(clear)"

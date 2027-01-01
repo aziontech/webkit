@@ -4,13 +4,13 @@
 
   const now = new Date(sampleReferenceTime)
 
-  const eventsHref = `/real-time-events?${new URLSearchParams({ revocationList: sampleRevocationListDetail.name, period: '15m' })}`
+  const logsHref = `/real-time-events?${new URLSearchParams({ revocationList: sampleRevocationListDetail.name, period: '15m' })}`
 </script>
 
 <template>
   <RevocationListDetail
     :list="sampleRevocationListDetail"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
     :now="now"
   />
 </template>

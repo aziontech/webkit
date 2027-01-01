@@ -84,14 +84,15 @@ ProjectSettings takes the saved settings through props and emits the values on S
 | `error` | `string` | Why the save failed, the description of the error toast with Try again; the edits stay. |
 | `pageTabs` | `boolean` | Draws the resource's own tab bar and hidden `h1`; `false` renders the body alone inside the app's tabs. `true` by default. |
 | `domain` | `string` | The live address; adds Copy URL to the … menu that ends the tabs line on every tab. |
-| `eventsHref` | `string` | The Events page filtered to this resource; adds View in Events to that menu. Empty of both, no menu. |
+| `logsHref` | `string` | The Events page filtered to this resource; adds View logs to that menu. With no `domain`, `logsHref` or `metricsHref`, no menu. |
+| `metricsHref` | `string` | The Metrics page filtered to this resource; adds View metrics after View logs. Leave it out for a policy, a WAF or a data stream, which Metrics cannot filter by. |
 | `labels` | `EditResourceLabels` | Copy that replaces the English defaults of every settings page, key by key. |
 | `v-model:tab` | `EditResourceTab` | The active page tab, `settings` by default; bind it to the route and open the overview page for any other tab. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `submit` | `(event, values)` | Save with a valid Name; `values` is the whole settings. |
-| `resource-action` | `(event, value)` | Copy URL (`copy-url`) or View in Events (`events`) in the … menu. |
+| `resource-action` | `(event, value)` | Copy URL (`copy-url`) in the … menu; View logs (`logs`) and View metrics (`metrics`) follow their links. |
 | `discard` | `(event)` | Discard; the form is already back on the saved values. |
 
 | Slot       | What it holds                                                                  |

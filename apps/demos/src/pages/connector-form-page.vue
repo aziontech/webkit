@@ -46,7 +46,7 @@
     :connector="values"
     :connector-id="creating ? '' : id"
     :buckets="bucketNames"
-    :events-href="eventsOf('connector', values?.name ?? id)"
+    :logs-href="eventsOf('connector', values?.name ?? id)"
     :saving="saving"
     @submit="onSubmit"
     @cancel="leave('/console/connectors')"

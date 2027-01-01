@@ -6,7 +6,6 @@ export const RESOURCE_COPY = {
   ...RESOURCE_OPTIONS_COPY,
 
   pageActions: 'Data Stream actions',
-  viewInEvents: 'View in Events',
   copyUrl: 'Copy URL',
   resourceActions: 'Resource actions',
   policyActions: 'Policy actions',
@@ -499,17 +498,6 @@ export type ResourceCopy = typeof RESOURCE_COPY
 
 export const resourceMenu = (
   copy: ResourceCopy,
-  { address = '', eventsHref = '' }: { address?: string; eventsHref?: string }
-): DropdownMenuItemData[] => [
-  ...(address ? [{ value: 'copy-url', label: copy.copyUrl, icon: 'az az-copy' }] : []),
-  ...(eventsHref
-    ? [
-        {
-          value: 'events',
-          label: copy.viewInEvents,
-          icon: 'az az-real-time-events',
-          href: eventsHref
-        }
-      ]
-    : [])
-]
+  { address = '' }: { address?: string } = {}
+): DropdownMenuItemData[] =>
+  address ? [{ value: 'copy-url', label: copy.copyUrl, icon: 'az az-copy' }] : []

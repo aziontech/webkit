@@ -65,7 +65,7 @@
   <RevocationListDetailPage
     v-if="list"
     :list="list"
-    :events-href="eventsOf('revocationList', list.name)"
+    :logs-href="eventsOf('revocationList', list.name)"
     :now="now"
     :saving="saving"
     :deleting="deleting"

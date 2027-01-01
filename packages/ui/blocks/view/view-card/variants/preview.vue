@@ -20,14 +20,17 @@
 
   onScopeDispose(() => clearTimeout(timer))
 
-  const eventsHref = (application: { name: string }) =>
+  const logsHref = (application: { name: string }) =>
     `/real-time-events?${new URLSearchParams({ application: application.name, period: '15m' })}`
+  const metricsHref = (application: { name: string }) =>
+    `/real-time-metrics?${new URLSearchParams({ product: 'applications', application: application.name })}`
 </script>
 
 <template>
   <ViewCard
     :applications="applications"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
+    :metrics-href="metricsHref"
     :deleting="deleting"
     @delete="onDelete"
   />

@@ -40,8 +40,10 @@
     error?: string
     /** The link of a domain's page; left out, the domain is text. */
     domainHref?: (domain: DomainsCardDomain) => string
-    /** Builds the address of the Events page filtered to one domain; left out, the row menu has no View in Events. */
-    eventsHref?: (domain: DomainsCardDomain) => string
+    /** Builds the address of the Events page filtered to one domain; left out, the row menu has no View logs. */
+    logsHref?: (domain: DomainsCardDomain) => string
+    /** Builds the address of the Metrics page filtered to one domain; left out, the row menu has no View metrics. */
+    metricsHref?: (domain: DomainsCardDomain) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DomainsCardLabels
   }
@@ -51,7 +53,8 @@
     loading: false,
     error: '',
     domainHref: undefined,
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -137,7 +140,8 @@
             <ResourceActions
               :name="row.domain"
               :items="row.generated ? [] : rowActions"
-              :events-href="eventsHref?.(row)"
+              :logs-href="logsHref?.(row)"
+              :metrics-href="metricsHref?.(row)"
               @select="(event, value) => emit('row-action', event, { value, domain: row })"
             />
           </template>

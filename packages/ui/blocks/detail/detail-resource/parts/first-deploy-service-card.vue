@@ -5,7 +5,7 @@
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
-  import { eventsMenuItem, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import type { FirstDeployService } from '../resource-types'
   import SummaryCreated from './summary-created.vue'
   import SummaryFact from './summary-fact.vue'
@@ -15,19 +15,22 @@
   export interface FirstDeployServiceCardProps {
     /** The service the card sums up. */
     service: FirstDeployService
-    /** Address of the Events page filtered to this service; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this service; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this service; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<FirstDeployServiceCardProps>(), {
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    /** An item of the actions menu was picked, `copy-url` or `settings`. */
+    /** An item of the actions menu was picked, `copy-url`, `settings`, `logs` or `metrics`. */
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
@@ -49,10 +52,7 @@
 
   const menu = computed(() => [
     [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
-    [
-      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' },
-      ...eventsMenuItem(copy.value, props.eventsHref)
-    ]
+    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
   ])
 </script>
 
@@ -67,6 +67,8 @@
         :visit-disabled-reason="visitDisabledReason"
         :actions-label="copy.serviceActions"
         :menu="menu"
+        :logs-href="logsHref"
+        :metrics-href="metricsHref"
         :labels="labels"
         @select="(event, value) => emit('select', event, value)"
       />

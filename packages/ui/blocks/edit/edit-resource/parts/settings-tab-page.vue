@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import type { DropdownMenuItemData } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import PageTabs from '@aziontech/ui/page-tabs'
   import Tabs from '@aziontech/ui/tabs'
@@ -33,8 +32,8 @@
     pageTabs?: boolean
     /** The leave guard; set, a tab change while dirty asks first and the leave dialog renders. */
     guard?: SettingsLeaveDialogProps['guard'] & { confirmLeave: () => Promise<boolean> }
-    /** The actions of the resource, the … menu at the end of the tabs line; empty draws no menu. */
-    menu?: DropdownMenuItemData[]
+    /** Address of the Events page filtered to the resource; left out, the tabs line has no … menu. */
+    logsHref?: string
     /** The accessible name and tooltip of the … menu. */
     menuLabel?: string
     /** Copy that replaces the English defaults, key by key. */
@@ -48,7 +47,7 @@
     dirtyTab: '',
     pageTabs: true,
     guard: undefined,
-    menu: () => [],
+    logsHref: undefined,
     menuLabel: '',
     labels: () => ({})
   })
@@ -98,7 +97,7 @@
     >
       <PageTabs
         v-model="shownTab"
-        :menu="menu"
+        :logs-href="logsHref"
         :menu-label="menuLabel"
       >
         <Tabs.Trigger

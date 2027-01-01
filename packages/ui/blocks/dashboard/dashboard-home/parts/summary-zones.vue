@@ -19,14 +19,17 @@
   export interface SummaryZonesProps {
     /** The resources changed last. */
     zones: SummaryZone[]
-    /** Builds the address of the Events page filtered to one zone; left out, the row menu has no View in Events. */
-    eventsHref?: (zone: SummaryZone) => string
+    /** Builds the address of the Events page filtered to one zone; left out, the row menu has no View logs. */
+    logsHref?: (zone: SummaryZone) => string
+    /** Builds the address of the Metrics page filtered to one zone; left out, the row menu has no View metrics. */
+    metricsHref?: (zone: SummaryZone) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HomeCopy>
   }
 
   const props = withDefaults(defineProps<SummaryZonesProps>(), {
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -120,7 +123,8 @@
             <ResourceActions
               :name="row.name"
               :items="rowActions"
-              :events-href="eventsHref?.(row)"
+              :logs-href="logsHref?.(row)"
+              :metrics-href="metricsHref?.(row)"
               @select="(event, value) => onZoneAction(event, value, row)"
             />
           </template>

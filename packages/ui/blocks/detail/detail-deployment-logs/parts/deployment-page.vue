@@ -44,8 +44,8 @@
     steps?: LogViewerStep[]
     /** The run waits for a runner, so the empty log shows its loading state. */
     queued?: boolean
-    /** Address of the Events page filtered to this deployment; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this deployment; left out, View logs is hidden. */
+    logsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeploymentLogsCopy>
   }
@@ -57,7 +57,7 @@
     duration: '',
     storageVersion: undefined,
     target: undefined,
-    eventsHref: undefined,
+    logsHref: undefined,
     steps: () => [],
     queued: false,
     labels: () => ({})
@@ -111,7 +111,7 @@
         :trigger="trigger"
         :storage-version="storageVersion"
         :target="target"
-        :events-href="eventsHref"
+        :logs-href="logsHref"
         :labels="labels"
         @select="(event, value) => emit('select', event, value)"
       />

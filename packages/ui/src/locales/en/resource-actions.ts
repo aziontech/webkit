@@ -1,5 +1,6 @@
 export const resourceActions = {
   label: 'Resource actions',
   labelFor: 'Actions for {name}',
-  viewInEvents: 'View in Events'
+  viewLogs: 'View logs',
+  viewMetrics: 'View metrics'
 } as const

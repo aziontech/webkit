@@ -19,14 +19,14 @@
 
   onScopeDispose(() => clearTimeout(timer))
 
-  const eventsHref = (connector: { name: string }) =>
+  const logsHref = (connector: { name: string }) =>
     `/real-time-events?${new URLSearchParams({ connector: connector.name, period: '15m' })}`
 </script>
 
 <template>
   <ViewConnectors
     :connectors="connectors"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
     :deleting="deleting"
     @delete="onDelete"
   />

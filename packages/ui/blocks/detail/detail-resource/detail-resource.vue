@@ -74,8 +74,10 @@
     resourcesHref?: string
     /** Builds the address a tab with no slot content links to. Left out, the tab links to its route under the resources list (`/resources/web-app/versions`). */
     tabHref?: (tab: ResourceDetailTab) => string
-    /** Address of the Events page filtered to this resource; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this resource; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this resource; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ResourceDetailLabels
   }
@@ -86,12 +88,13 @@
     error: '',
     resourcesHref: '/resources',
     tabHref: undefined,
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    /** An item of the … menu on the tabs line was picked, `copy-url` or `events`. */
+    /** An item of the … menu on the tabs line was picked, `copy-url`, `logs` or `metrics`. */
     'resource-action': [
       event: globalThis.MouseEvent | globalThis.KeyboardEvent,
       value: DropdownMenuItemValue
@@ -129,8 +132,7 @@
       addressed:
         Boolean(domain && deploymentId) &&
         !unavailable.includes('deployment') &&
-        !unavailable.includes('domains'),
-      eventsHref: props.eventsHref
+        !unavailable.includes('domains')
     })
   })
 
@@ -168,6 +170,8 @@
         :heading="resource.name"
         :tabs="resourceTabs"
         :menu="menu"
+        :logs-href="logsHref"
+        :metrics-href="metricsHref"
         :menu-label="copy.resourceActions"
         @menu-select="(event, value) => emit('resource-action', event, value)"
       />

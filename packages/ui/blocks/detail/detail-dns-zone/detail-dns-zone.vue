@@ -88,8 +88,10 @@
     createDisabledReason?: string
     /** Why editing a record is unavailable; set, the row menu Edit is disabled with this text as its reason. */
     editDisabledReason?: string
-    /** Address of the Events page filtered to this zone; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this zone; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this zone; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DnsZoneDetailLabels
   }
@@ -103,7 +105,8 @@
     importable: false,
     createDisabledReason: '',
     editDisabledReason: '',
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -123,19 +126,6 @@
   const activeTab = defineModel<DnsZoneDetailTab>('tab', { default: 'main-settings' })
 
   const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
-
-  const menu = computed(() =>
-    props.eventsHref
-      ? [
-          {
-            value: 'events',
-            label: copy.value.viewInEvents,
-            icon: 'az az-real-time-events',
-            href: props.eventsHref
-          }
-        ]
-      : []
-  )
 
   const EMPTY_ZONE: DnsZoneDetailZone = {
     name: '',
@@ -272,7 +262,8 @@
     >
       <PageTabs
         v-model="activeTab"
-        :menu="menu"
+        :logs-href="logsHref"
+        :metrics-href="metricsHref"
         :menu-label="copy.pageActions"
       >
         <Tabs.Trigger

@@ -54,14 +54,14 @@
 
   onScopeDispose(() => clearTimeout(timer))
 
-  const eventsHref = `/real-time-events?${new URLSearchParams({ database: sampleDatabaseName, period: '15m' })}`
+  const logsHref = `/real-time-events?${new URLSearchParams({ database: sampleDatabaseName, period: '15m' })}`
 </script>
 
 <template>
   <ViewQueryEditor
     v-model:sql="sql"
     :name="sampleDatabaseName"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
     :tables="tables"
     :history="history"
     :templates="sampleTemplates"

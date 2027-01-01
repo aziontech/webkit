@@ -32,14 +32,17 @@
     running: boolean
     /** The started, completed, duration and location facts. */
     facts: { label: string; value: string }[]
-    /** Address of the Events page filtered to this invocation; left out, View in Events is hidden. */
-    eventsHref?: string
+    /** Address of the Events page filtered to this invocation; left out, View logs is hidden. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to this invocation; left out, View metrics is hidden. */
+    metricsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<InvocationsCopy>
   }
 
   const props = withDefaults(defineProps<InvocationSummaryCardProps>(), {
-    eventsHref: undefined,
+    logsHref: undefined,
+    metricsHref: undefined,
     labels: () => ({})
   })
 
@@ -154,7 +157,8 @@
             :label="copy.actions"
             size="medium"
             :items="actions"
-            :events-href="eventsHref"
+            :logs-href="logsHref"
+            :metrics-href="metricsHref"
             @select="(event, value) => emit('invocation-action', event, value)"
           />
         </div>

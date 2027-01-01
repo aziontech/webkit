@@ -43,7 +43,7 @@
   <NetworkListDetail
     v-if="list"
     :list="loading || error ? undefined : list"
-    :events-href="eventsOf('networkList', list.name)"
+    :logs-href="eventsOf('networkList', list.name)"
     :loading="loading"
     :error="error"
     @retry="refresh(clear)"

@@ -25,7 +25,6 @@ export const RESOURCE_COPY = {
   visitAfterFirstDeploy: 'Available once the first deploy finishes',
   visitAfterActive: 'Available once the service is active',
   documentation: 'Documentation',
-  viewInEvents: 'View in Events',
   documentationNewTab: 'Documentation (opens in a new tab)',
 
   addressUnavailable: 'Address not available',
@@ -290,17 +289,12 @@ export const resourceTabsOf = (
   { value: 'settings', label: copy.tabSettings }
 ]
 
-export const eventsMenuItem = (copy: ResourceCopy, href?: string) =>
-  href ? [{ value: 'events', label: copy.viewInEvents, icon: 'az az-real-time-events', href }] : []
-
 /** What the … menu of a resource holds. */
 export interface ResourceMenuParts {
   /** The resource has an address, so the menu copies it. */
   addressed?: boolean
   /** The items only this kind of resource has. */
   items?: DropdownMenuItemData[]
-  /** Address of the Events page filtered to the resource; left out, View in Events is hidden. */
-  eventsHref?: string
 }
 
 export const resourceMenu = (
@@ -308,8 +302,7 @@ export const resourceMenu = (
   parts: ResourceMenuParts
 ): DropdownMenuItemData[] => [
   ...(parts.addressed ? [{ value: 'copy-url', label: copy.copyUrl, icon: 'az az-copy' }] : []),
-  ...(parts.items ?? []),
-  ...eventsMenuItem(copy, parts.eventsHref)
+  ...(parts.items ?? [])
 ]
 
 /** One run of a hint sentence: plain text, or the slot a placeholder marks. */

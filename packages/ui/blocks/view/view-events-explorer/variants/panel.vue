@@ -25,7 +25,7 @@
 <template>
   <SampleConsole
     data-block="view/view-events-explorer"
-    @events="panel?.toggle()"
+    @logs="panel?.toggle()"
   >
     <EventsPanel
       ref="panel"

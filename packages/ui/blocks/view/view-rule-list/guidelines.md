@@ -20,7 +20,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Header — `PageHeader`, `Button`, `ResourceActions` (required)
 
-`PageHeader` at `size="small"` titled Rules, with a one-sentence description that says order is behavior and that an inactive rule keeps its place. Actions: outlined Documentation, then outlined Add rule, then, with `eventsHref`, the outlined … `ResourceActions` with View in Events.
+`PageHeader` at `size="small"` titled Rules, with a one-sentence description that says order is behavior and that an inactive rule keeps its place. Actions: outlined Documentation, then outlined Add rule, then, with `logsHref` or `metricsHref`, the outlined … `ResourceActions` with View logs and View metrics.
 
 ### B. Filter — `PropertyFilter`, `Alert` (required)
 
@@ -80,7 +80,8 @@ The block takes its rules through props and emits every action; it fetches nothi
 | `saveError` | `string` | Why the save failed, shown at the top of the review dialog; Save reads Save again. |
 | `readonly` | `boolean` | The rules belong to a version that cannot change: Read-only tag and notice, no reorder, switch, edit or add. |
 | `readonlyReason` | `string` | Why the rules cannot change, shown in the read-only notice. Empty uses a generic line. |
-| `eventsHref` | `string` | The Events page filtered to this application or firewall; shows View in Events in the … menu that ends the heading. Left out, the menu is hidden. |
+| `logsHref` | `string` | The Events page filtered to this application or firewall; shows View logs in the … menu that ends the heading. With neither this nor `metricsHref`, no menu. |
+| `metricsHref` | `string` | The Metrics page filtered to this application; adds View metrics after View logs. Leave it out for a firewall, which Metrics cannot filter by. |
 | `showStatus` | `boolean` | Whether the rules carry a status the user can switch (default `true`); `false` drops the Status column. |
 | `scrollable` | `boolean` | The list sits in a tab or a panel of fixed height and scrolls in a `ScrollArea` that fills it. |
 | `defaultEdits` | `RuleListEdit[]` | Unsaved moves and switches the list opens with. |

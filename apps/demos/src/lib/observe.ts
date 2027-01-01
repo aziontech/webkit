@@ -1,6 +1,6 @@
 import type { DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
 import type { FilterMenuValue as EventFilterValue } from '@aziontech/ui/filter-menu'
-import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
+import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/property-filter'
 import { computed, reactive, readonly, type Ref, ref, watch } from 'vue'
 import type { LocationQuery, LocationQueryRaw } from 'vue-router'
 
@@ -356,13 +356,47 @@ export const eventsAddress = (narrowing: EventsNarrowing) =>
 export const eventsOf = (subject: EventSubject, name: string) =>
   `/console/real-time-events?${new URLSearchParams({ [subject]: name, period: defaultPeriod })}`
 
-const pathSubjects: Record<string, EventSubject> = {
-  workloads: 'workload',
-  projects: 'project'
-}
+const isProject = (path: string) => path.startsWith('/console/projects/')
 
 export const resourceEvents = (path: string, name: string) =>
-  eventsOf(pathSubjects[path.split('/')[2] ?? ''] ?? 'resource', name)
+  eventsOf(isProject(path) ? 'project' : 'workload', name)
+
+const metricSubjects = {
+  workload: 'applications',
+  application: 'applications',
+  serviceName: 'applications',
+  host: 'applications',
+  function: 'functions',
+  zone: 'dns'
+} as const satisfies Partial<Record<EventSubject, string>>
+
+export type MetricSubject = keyof typeof metricSubjects
+
+export const metricsOf = (subject: MetricSubject, name: string) =>
+  `/console/real-time-metrics?${new URLSearchParams({ product: metricSubjects[subject], [subject]: name })}`
+
+export const resourceMetrics = (path: string, name: string) =>
+  isProject(path) ? undefined : metricsOf('workload', name)
+
+export const metricsProperties = (product: string): FilteringProperty[] =>
+  Object.entries(metricSubjects).flatMap(([key, owner]) =>
+    owner === product
+      ? [
+          {
+            key,
+            label: logFields.find((field) => field.id === key)?.label ?? key,
+            operators: ['=']
+          }
+        ]
+      : []
+  )
+
+export const metricsFilters = (product: string, query: LocationQueryRaw): PropertyFilterQuery => ({
+  tokens: metricsProperties(product).flatMap(({ key }) =>
+    textsOf(query[key]).map((value) => ({ propertyKey: key, operator: '=' as const, value }))
+  ),
+  operation: 'and'
+})
 
 export const withoutEventFilters = (query: LocationQuery): LocationQuery =>
   Object.fromEntries(
@@ -379,7 +413,16 @@ const productSources: Record<string, string> = {
   firewall: 'security'
 }
 
-export const metricsEventsQuery = (product: string, period: string): Record<string, string> => ({
+export const metricsEventsQuery = (
+  product: string,
+  period: string,
+  filters?: PropertyFilterQuery
+): Record<string, string> => ({
   period: ['15m', '1h', '6h'].includes(period) ? period : '24h',
-  ...(productSources[product] ? { source: productSources[product] } : {})
+  ...(productSources[product] ? { source: productSources[product] } : {}),
+  ...Object.fromEntries(
+    (filters?.tokens ?? []).flatMap((token) =>
+      token.propertyKey ? [[token.propertyKey, token.value]] : []
+    )
+  )
 })

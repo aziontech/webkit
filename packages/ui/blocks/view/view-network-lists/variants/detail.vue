@@ -3,12 +3,12 @@
   import { sampleNetworkLists } from '../sample'
 
   const list = sampleNetworkLists[0]
-  const eventsHref = `/real-time-events?${new URLSearchParams({ networkList: list?.name ?? '', period: '15m' })}`
+  const logsHref = `/real-time-events?${new URLSearchParams({ networkList: list?.name ?? '', period: '15m' })}`
 </script>
 
 <template>
   <NetworkListDetail
     :list="list"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
   />
 </template>

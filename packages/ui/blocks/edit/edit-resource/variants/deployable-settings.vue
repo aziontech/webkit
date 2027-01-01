@@ -7,8 +7,9 @@
     sampleDeployableRecord,
     sampleDeployableRevocationLists,
     sampleDeployableTrustedCas,
-    sampleEventsHref,
-    sampleLinkedEnvironments
+    sampleLinkedEnvironments,
+    sampleLogsHref,
+    sampleMetricsHref
   } from '../sample'
 
   const loading = ref(false)
@@ -43,7 +44,8 @@
     :linked-environments="sampleLinkedEnvironments"
     :trusted-cas="sampleDeployableTrustedCas"
     :revocation-lists="sampleDeployableRevocationLists"
-    :events-href="sampleEventsHref('workload', sampleDeployableRecord.name)"
+    :logs-href="sampleLogsHref('workload', sampleDeployableRecord.name)"
+    :metrics-href="sampleMetricsHref('workload', sampleDeployableRecord.name)"
     :loading="loading"
     :deleting="deleting"
     @submit="onSubmit"

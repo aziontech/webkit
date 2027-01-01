@@ -6,6 +6,6 @@
 <template>
   <ViewWafTuning
     :matches="sampleMatches"
-    events-href="/real-time-events?waf=production-waf&period=15m"
+    logs-href="/real-time-events?waf=production-waf&period=15m"
   />
 </template>

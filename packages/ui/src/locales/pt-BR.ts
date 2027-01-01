@@ -1349,7 +1349,8 @@ export const ptBR: Messages = {
   resourceActions: {
     label: 'Ações do recurso',
     labelFor: 'Ações de {name}',
-    viewInEvents: 'Ver no Events'
+    viewLogs: 'Ver logs',
+    viewMetrics: 'Ver métricas'
   },
   resizable: {
     handle: 'Redimensionar painel',

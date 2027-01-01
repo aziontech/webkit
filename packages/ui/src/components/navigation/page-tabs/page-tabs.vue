@@ -20,8 +20,12 @@
     column?: PageTabsColumn
     /** Where the tab triggers sit in the row: at the start edge, or centred. Passed to Tabs.List. */
     align?: TabsListAlign
-    /** Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. Empty draws no menu. */
+    /** Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. With no item, no `logsHref` and no `metricsHref`, no menu. */
     menu?: DropdownMenuItemData[]
+    /** Address of the Events page filtered to the resource; adds View logs to the … menu. Empty leaves it out. */
+    logsHref?: string
+    /** Address of the Metrics page filtered to the resource; adds View metrics to the … menu. Empty leaves it out. */
+    metricsHref?: string
     /** Accessible name and tooltip of the … menu. Empty uses the locale catalog (`Resource actions`). */
     menuLabel?: string
   }
@@ -30,11 +34,13 @@
     column: 'full',
     align: 'start',
     menu: () => [],
+    logsHref: '',
+    metricsHref: '',
     menuLabel: ''
   })
 
   const emit = defineEmits<{
-    /** An action of the … menu was picked; `value` is the value of the item. */
+    /** An action of the … menu was picked; `value` is the value of the item, `logs` for View logs and `metrics` for View metrics. */
     'menu-select': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
 
@@ -94,12 +100,14 @@
         <slot name="actions" />
       </div>
       <div
-        v-if="menu.length"
+        v-if="menu.length || logsHref || metricsHref"
         :data-testid="`${testId}__menu`"
         class="flex size-(--height-control-md) shrink-0 items-center justify-center"
       >
         <ResourceActions
           :items="menu"
+          :logs-href="logsHref"
+          :metrics-href="metricsHref"
           :label="menuLabel"
           size="medium"
           :data-testid="`${testId}__dropdown`"

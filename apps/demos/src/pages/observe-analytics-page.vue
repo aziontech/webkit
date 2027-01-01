@@ -26,7 +26,7 @@
     hosts: [],
     changes: { requests: null, statusCodes: null }
   }
-  const eventsHref = computed(
+  const logsHref = computed(
     () =>
       `/console/real-time-events?${new URLSearchParams(metricsEventsQuery('applications', shown.value))}`
   )
@@ -42,7 +42,7 @@
     :loading="loading"
     :refetching="refetching"
     :error="error"
-    :events-href="eventsHref"
+    :logs-href="logsHref"
     @retry="refresh(clear)"
   />
 </template>

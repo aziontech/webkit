@@ -23,7 +23,7 @@
   <ViewWafTuning
     v-model:range="range"
     :matches="matches"
-    :events-href="eventsOf('waf', 'production-waf')"
+    :logs-href="eventsOf('waf', 'production-waf')"
     :loading="loading"
     :allowing="allowing"
     @refresh="refresh()"
