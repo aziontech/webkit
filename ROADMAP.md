@@ -1352,7 +1352,7 @@ The four stages, their limits and rules are in [`contributing/docs/CI.md`](./con
 | # | Step | State |
 | --- | --- | --- |
 | 2 | New pull request tests: one image per example, hover, focus and open images, one shared contract test (class, attributes, `data-testid`), time zones on the date components, an installable preview version | Contract test and time zones done 2026-12-25; the image tests are written and wait for their first baselines; the preview version needs an admin for pkg.pr.new |
-| 4 | Night: older versions (Vue, TypeScript, Node, browsers of the last two years), npm, yarn and bun, NVDA on six components, speed and memory against the last release | Versions, package managers and every image are in `nightly.yml` (2026-12-27); open: the browsers of the last two years, NVDA, and speed and memory, which need a published `@aziontech/ui` to compare with |
+| 4 | Night: older versions (Vue, TypeScript, Node, browsers of the last two years), npm, yarn and bun, NVDA on six components, speed and memory against the last release | Versions, package managers and every image are in `nightly.yml` (2026-12-27); open: NVDA, and the browsers of the last two years, which the owner left for later (2027-01-01), and speed and memory, which need a published `@aziontech/ui` to compare with |
 | 5 | Release: a passed night on the same commit, and the console and the site built with it | Open; needs read access to both repositories |
 
 ## CI speed (owner, 2026-12-16)
@@ -1387,18 +1387,7 @@ F16 is on `feat/webkit-ai-ready` and live as `v5-20261219044748` (DECISIONS F16-
 
 | # | Item | Owner |
 | --- | --- | --- |
-| 1 | Sign the unsigned commits of the F15 and F16 lanes before the work goes into `main` (F16-17, git-workflow § Signed commits) | Owner |
-| 3 | The docs deploy took 1,289 s on 2026-12-28 against its 633 s limit (reported only, the network sets it). The site is live after 636 s; the rest removes the oldest version from storage, and sending those deletes in parallel did not shorten it | Follow-up |
-
-## Open after the 2026-12-16 batch (2026-12-17)
-
-The batch is on `feat/webkit-ai-ready` and live as `v5-20261217023133`. These wait on the owner:
-
-| # | Item | Status |
-| --- | --- | --- |
-| 2 | Size raises of the batch: about 70 overlay entries at about +3 KB gzip each (the top layer), about 40 others (largest `steps-list-section` 4.6 → 9.55 KB); each named in `size-budgets-v6.md` | Owner question |
-| 3 | `scrollbar-gutter: stable` sits on the docs pages only (`html:not([data-frame])`), not in the theme as OD-1216-6 said: in the theme it left a blank strip in example frames and console shells. `usePageScrollLock` still keeps modals from shifting the page | Owner question |
-| 4 | Events explorer default columns drop Remote address, so every shown column fits at 1280 px; it stays one click away in the fields panel | Owner question |
+| 1 | Sign the unsigned commits of the F15 and F16 lanes before the work goes into `main` (F16-17, git-workflow § Signed commits) | Owner: later (A13-SIGN-1) |
 
 ## Role prompts follow-ups (2026-12-17)
 
@@ -1409,15 +1398,6 @@ The build and contributor prompts, the flow routes, the block content slots and 
 | 2 | Every flow `add flow` copies brings its own console shell route and page: share one shell route across the flows of an app | Open |
 | 3 | Files several blocks share are still copied through their imports, once per block: copy each one once and point every block at it | Open |
 | 5 | At the 6.0 merge into `main`, change `DEPLOY_BRANCH` in `apps/docs/scripts/lib/deploy-guard.mjs` to `main`, or every docs deploy is refused | Open: with M2.11 |
-
-## Component gallery follow-ups (2026-12-17)
-
-The gallery page and the example standard are on every component (F12-GAL-1 to F12-GAL-3) and on `feat/webkit-ai-ready`. What is left:
-
-| # | Item | Status |
-| --- | --- | --- |
-| 8 | While a chart refetches, its marks (bars, arcs, map areas) dim to 60% opacity, below the Lc 30 mark target, as on the other charts; the text keeps full contrast since 2026-12-18. Keep the 60% dim or hold marks to the target: owner decision | Owner question |
-| 10 | Marketing › Website keeps a "Docs site pieces" row (the `doc-*` components) since OD-1217-10: keep it in the Website section or move it elsewhere | Owner question |
 
 ## Coming soon pages (2026-12-17)
 
@@ -1443,13 +1423,6 @@ split point (no page over its target, site `/llms.txt` measured too, 16.4k packa
 repository file, and the docs `dist` holds 9,105 files (BB-9). Since LEAN-20 every page keeps its standard
 sections (States and Accessibility everywhere; v-model, Right-to-left, Responsive and Internationalization on
 component pages): twelve sources were tightened to fit, each checked against the old text. Nothing open.
-
-## Open after the CI repair batch (BB-11, 2026-12-19)
-
-| # | Item | Owner |
-| --- | --- | --- |
-| 1 | The theme's reduced-motion rule gives every element a 0.01 ms transition, so in Safari a script that sets a size and reads it at once gets the old value (it stopped the Conversation short of its end; fixed there only). Limit the rule to elements that define a transition | Owner question |
-| 3 | `CI.md` EXT9 says a newly locked version is at least 7 days old and that `minimumReleaseAge` is set; it is not, so pnpm's default applies. Set 7 days or correct the row | Owner question |
 
 ## Writing practices for every skill (owner, 2026-12-21)
 
