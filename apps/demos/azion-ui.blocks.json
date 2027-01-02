@@ -8352,7 +8352,7 @@
             "./composables/use-investigation-sessions": "./view-events-explorer.use-investigation-sessions",
             "./lib/event-query": "./view-events-explorer.event-query"
           },
-          "checksum": "sha256:e7a539b148094c3410b9bd10fcb8a8500a03d5cb307a3eaafb4e40d5d6420f8f"
+          "checksum": "sha256:8398ac29968f03836258b1bab260cccef77a555a88cd40fbf4f7e8d9d17e29ce"
         },
         {
           "path": "src/blocks/view-events-explorer.time-zones.ts",
@@ -8390,7 +8390,7 @@
             "../lib/event-log": "./view-events-explorer.event-log",
             "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:ea2e4216eb7c6de06b592db6f5f10ea47eefdfe0f3c0bdd1f562488c4e9ccb5d"
+          "checksum": "sha256:384775c287a8d210786c07496345e8ff3af4b66d440774f242fecacc7b6e67a1"
         },
         {
           "path": "src/blocks/view-events-explorer.use-events-explorer-document.ts",

@@ -32,7 +32,7 @@ export interface EventsExplorerColumnSource {
 
 const customCellFields = ['status', 'time']
 
-const firstShown = ['remoteAddress', 'host', 'geolocCountryName', 'requestTime']
+const firstShown = ['remoteAddress', 'host', 'requestTime', 'geolocCountryName']
 
 const frozenWidths: Record<string, number> = { time: 96, status: 64 }
 
@@ -103,7 +103,7 @@ export function useEventsExplorerColumns(
     {
       id: 'detail',
       header: '',
-      width: compactLog.value ? 36 : 52,
+      width: compactLog.value ? 44 : 52,
       align: 'center',
       hideable: false,
       resizable: false,
