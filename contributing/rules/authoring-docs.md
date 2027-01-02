@@ -127,6 +127,17 @@ Every component has one lean page (decision LEAN-1), rendered twice from the sam
 - **Every page carries one short tag-class line** next to Import (decision LEAN-2): classes on the tag are layout utilities only (margin, flex and grid placement, width, order, self-alignment) and the look comes from props; a style seam says it accepts any class. `llms-full.txt` states the long rule once.
 - **The HTML page keeps only** the header (title, the first sentence of the purpose, Copy for AI, "View full docs as Markdown"), the examples gallery, the API (props, events, slots, assets, sub-components, schema mapping) and the filtered States. The guidance lives in the Markdown the header links.
 
+## The wording changes only on request
+
+The text people write for a component, a block or a guide (purpose, When to use, Do, Don't, guidance) is
+written once and stays (decision AITEXT-1). A change to a screen does not reword it.
+
+- **Do:** when a change makes a sentence false, correct that fact (a name, a value, a behaviour) and leave the words around it.
+- **Do:** let what comes from the code follow the code: API tables, names, examples, sizes.
+- **Do:** rewrite a text only when the owner asks for that text. Then load `azion-docs-writer` (its `reference` sub-skill), `azion-brand-voice` and `messaging-positioning` from `azioncorp/azion-ai-toolkit` and follow them. With no access to them, stop and ask.
+- **Don't:** copy text from that toolkit into this repository; it is private and this one is public.
+- **Don't:** use the text already here as the model for a rewrite, or reword a page because you are in the file.
+
 ## The site Markdown tree mirrors the package
 
 The site serves its Markdown at the root, in the same layout as the package's `llms/` folder, with no `/llms/` prefix anywhere (decision LEAN-5): `/llms.txt`, `/llms-full.txt`, `/llms-full-site.txt`, `/catalog.json`, `/components/<name>.md` and `.json`, `/blocks/<group>/<id>.md`, `/foundations/<slug>.md`, `/composables/<name>.md`, the index pages `/blocks.md` and `/components.md` and, when an index is over its target, its group pages `/components-<group>.md` and `/blocks-<group>.md` that `llms.txt` links per group, the split pages (`/components/<name>/examples.md` and `api.md`, `/blocks/<group>/<id>/code.md`, `code-<n>.md` and `api.md`, `/foundations/<slug>/<topic>.md`), plus the site-only `/brand/<page>.md` and `/content/<page>.md`. The site also mirrors the package's `catalog/` folder at `/catalog/` (JSON only), so every `docsFile`, `examplesFile`, `valuesFile` and `file` pointer in `/catalog.json` resolves (decision LEAN-10). Because the layout mirrors the package, every relative link in the package Markdown resolves on the site unchanged; an old `/llms/…` URL no longer exists. The one exception is `/llms.txt`: the package file links the shipped skills and the catalog one level up (`../skills/<skill>/SKILL.md`, `../catalog.json`), and the site serves it with those links at their site paths (`/skills/<skill>/SKILL.md`, `/catalog.json`) and its Brand and content section appended; the library's inline build writes the same text, and `apps/docs/test/llms-pages.test.ts` holds the two equal. The one live host is `https://design.azion.run`, kept in one constant in `build-llms.mjs` and the MCP server (decision LEAN-6).

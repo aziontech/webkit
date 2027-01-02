@@ -82,7 +82,6 @@
     "parts/document-panel.vue",
     "parts/document-field-search.vue",
     "parts/event-document.vue",
-    "parts/event-lines.vue",
     "parts/events-panel.vue",
     "parts/sample-console.vue",
     "parts/events-table.vue",
@@ -150,7 +149,7 @@
     },
     {
       "name": "PanelSide",
-      "summary": "Use to check the panel at the side: the rows take two lines and an open event covers the log.",
+      "summary": "Use to check the panel at the side: each event keeps one line that slides sideways and an open event covers the log.",
       "file": "variants/panel-side.vue",
       "visual": true
     }

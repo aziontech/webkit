@@ -14,7 +14,6 @@ import {
   type WritableComputedRef
 } from 'vue'
 
-import { eventSourcesOf } from '../lib/event-log'
 import {
   filtersFromQuery,
   type QueryEntry,
@@ -112,12 +111,11 @@ const appliedMatcher =
   (
     appliedQuery: Ref<PropertyFilterQuery>,
     properties: ComputedRef<FilteringProperty[]>,
-    fields: () => EventsExplorerField[],
-    copy: () => EventsExplorerCopy
+    fields: () => EventsExplorerField[]
   ) =>
   (event: EventsExplorerEvent) =>
     matchesQuery(
-      { ...event, sourceLabel: eventSourcesOf(copy())[event.source] ?? event.source },
+      event,
       appliedQuery.value,
       properties.value,
       fields().map((field) => field.id)
@@ -138,7 +136,7 @@ export function useEventQuery(
 ): UseEventQueryReturn {
   const events = () => toValue(options.events)
   const fields = () => toValue(options.fields)
-  const queryProperties = computed(() => queryPropertiesOf(copy(), events(), fields()))
+  const queryProperties = computed(() => queryPropertiesOf(events(), fields()))
   const initialQuery = options.initialQuery ?? NO_QUERY
   const queryText = ref(queryToText(initialQuery))
   const appliedQuery = ref<PropertyFilterQuery>(initialQuery)
@@ -152,7 +150,7 @@ export function useEventQuery(
 
   const submitQuery = (_event: KeyboardEvent, payload: PropertyFilterSubmit) => applyQuery(payload)
 
-  const matchesAppliedQuery = appliedMatcher(appliedQuery, queryProperties, fields, copy)
+  const matchesAppliedQuery = appliedMatcher(appliedQuery, queryProperties, fields)
 
   const runQuery = (entry: QueryEntry) => {
     queryText.value = entry.text

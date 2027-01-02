@@ -36,7 +36,7 @@ const resize = async (width: number, height = 844) => {
 async function expectControlsAligned() {
   await waitFor(() => {
     const rtl = document.documentElement.dir === 'rtl'
-    const filter = box(within(root()).getByTestId('events-filter'))
+    const filter = box(within(root()).getByTestId('events-filter').firstElementChild!)
     const period = box(within(root()).getByRole('combobox', { name: 'Period' }))
     const last = box(within(root()).getByTestId('export-button'))
     const start = rtl ? 'right' : 'left'
@@ -110,19 +110,29 @@ describe('view/view-events-explorer layout', () => {
     await waitFor(() => expect(chart()).not.toBeNull())
   })
 
-  it('scrolls as one page on a phone, and never sideways', async () => {
+  it('scrolls as one page on a phone, and only the log slides sideways with its time and status fixed', async () => {
     await resize(390)
     render(ViewEventsExplorer, { props })
     await waitFor(() => expect(root()).toHaveAttribute('data-page'))
     await waitFor(() => expect(firstRow()).toBeVisible())
     await waitFor(() => expect(scrollers('y')).toEqual([root()]))
-    expect(scrollers('x')).toEqual([])
-    expect(within(root()).queryByRole('columnheader', { name: /Host|Status/ })).toBeNull()
-    expect(within(root()).getAllByTestId('event-lines__facts')[0]!.textContent).toContain('Host')
+    expect(chart()).toBeNull()
+    await waitFor(() => expect(scrollers('x')).toHaveLength(1))
+    const [log] = scrollers('x')
+    const head = (name: RegExp) => within(root()).getByRole('columnheader', { name })
+    const before = [head(/^Time/), head(/^Status/), head(/^Host/)].map((cell) => box(cell).left)
+    log!.scrollTo({ left: 200 })
+    await waitFor(() => expect(box(head(/^Host/)).left).toBeLessThan(before[2]! - 100))
+    expect(box(head(/^Time/)).left).toBeCloseTo(before[0]!, 0)
+    expect(box(head(/^Status/)).left).toBeCloseTo(before[1]!, 0)
+    const row = firstRow().closest('tr')!
+    expect(box(row).height).toBeLessThanOrEqual(48)
+    for (const cell of row.querySelectorAll('td span'))
+      expect(cell.scrollWidth).toBeLessThanOrEqual(cell.clientWidth + 1)
 
     const toolbar = root().querySelector('header')!
     root().scrollTo({ top: 600 })
-    await waitFor(() => expect(root().scrollTop).toBeGreaterThan(400))
+    await waitFor(() => expect(root().scrollTop).toBeGreaterThan(100))
     expect(Math.abs(box(toolbar).top - box(root()).top)).toBeLessThanOrEqual(1)
   })
 

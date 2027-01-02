@@ -5,9 +5,9 @@ import {
   defaultPeriod,
   eventBuckets,
   eventSummary,
-  levelColors,
-  levelOrder,
-  periodRange
+  periodRange,
+  statusClassesIn,
+  statusColors
 } from '../lib/event-log'
 import type { EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type {
@@ -27,7 +27,7 @@ export interface UseEventsExplorerVolumeReturn {
   errorShareLabel: ComputedRef<string>
   /** Start of each bar. */
   volumeLabels: ComputedRef<Date[]>
-  /** One stacked series per level. */
+  /** One stacked series per group of status. */
   volumeSeries: ComputedRef<ChartSeries[]>
   /** Name of the chart, with its summary and how to use it. */
   chartLabel: ComputedRef<string>
@@ -106,11 +106,11 @@ export function useEventsExplorerVolume(
   const volumeLabels = computed(() => buckets.value.map((bucket) => bucket.at))
 
   const volumeSeries = computed<ChartSeries[]>(() =>
-    levelOrder.map((level) => ({
-      name: level,
-      id: level,
-      color: levelColors[level] ?? 'other',
-      values: buckets.value.map((bucket) => bucket.levels[level] ?? 0)
+    statusClassesIn(buckets.value).map((group) => ({
+      name: group === 'none' ? copy().noStatus : group,
+      id: group,
+      color: statusColors[group],
+      values: buckets.value.map((bucket) => bucket.statuses[group] ?? 0)
     }))
   )
 

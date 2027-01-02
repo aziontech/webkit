@@ -17,6 +17,8 @@
     customPeriodLabel: string
     /** IANA time zone the times are written in. */
     timeZone: string
+    /** The controls share one line with little width: short labels. */
+    narrow?: boolean
     /** A request is in flight. */
     loading: boolean
     /** Download CSV is not available yet. */
@@ -29,6 +31,7 @@
 
   const props = withDefaults(defineProps<EventsToolbarProps>(), {
     disabled: false,
+    narrow: false,
     labels: () => ({})
   })
 
@@ -65,32 +68,45 @@
     }
   })
 
+  const ONE_LINE_CLASS =
+    'contents! [&>:first-child]:flex-1 [&>:first-child]:basis-0 [&>[role=group]]:order-last [&>[role=group]]:basis-full'
+
   const zoneId = useId()
 
+  const shortLabels = computed<Record<string, string>>(() => ({
+    '15m': copy.value.period15mShort,
+    '1h': copy.value.period1hShort,
+    '6h': copy.value.period6hShort,
+    '24h': copy.value.period24hShort,
+    custom: copy.value.periodCustomShort
+  }))
+
   const periodLabel = (value: string) =>
-    periodOptions.value.find((option) => option.value === value)?.label ?? ''
+    (props.narrow && shortLabels.value[value]) ||
+    (periodOptions.value.find((option) => option.value === value)?.label ?? '')
 </script>
 
 <template>
   <header class="@container/events-toolbar">
     <div
-      class="flex min-w-0 flex-col gap-x-(--layout-group-gap) gap-y-(--spacing-xs) @3xl/events-toolbar:flex-row @3xl/events-toolbar:items-start"
+      :data-narrow="narrow || null"
+      class="flex min-w-0 items-start gap-(--spacing-xs) data-narrow:flex-wrap @3xl/events-toolbar:gap-(--layout-group-gap)"
     >
-      <div class="flex min-w-0 @3xl/events-toolbar:flex-1">
+      <div :class="narrow ? 'contents' : 'flex min-w-0 flex-1'">
         <PropertyFilter
           v-model:query="query"
           :properties="properties"
           :show-clear="false"
           :show-operations="false"
           :disabled="disabled"
-          :placeholder="copy.filterPlaceholder"
+          :placeholder="narrow ? copy.filterPlaceholderShort : copy.filterPlaceholder"
           :aria-label="copy.filterAriaLabel"
-          class="w-full"
+          :class="narrow ? ONE_LINE_CLASS : 'w-full'"
           data-testid="events-filter"
         />
       </div>
-      <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-        <div class="min-w-0 flex-1 @3xl/events-toolbar:w-44 @3xl/events-toolbar:flex-none">
+      <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+        <div :class="narrow ? 'w-26' : 'w-44'">
           <Select
             v-model="period"
             :options="periodOptions"
@@ -101,7 +117,10 @@
             data-testid="events-period"
           >
             <Select.Trigger :aria-describedby="zoneId">
-              <template #leading>
+              <template
+                v-if="!narrow"
+                #leading
+              >
                 <i
                   class="az az-calendar text-(--text-muted)"
                   aria-hidden="true"

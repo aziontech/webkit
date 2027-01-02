@@ -6,6 +6,7 @@
   import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { computed, onMounted, ref, watch } from 'vue'
 
+  import { holdsValue, sameValue } from '../lib/event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type {
     EventsExplorerDocumentField,
@@ -81,19 +82,19 @@
   const shownFieldsJson = (fields: EventsExplorerDocumentField[]) =>
     JSON.stringify(Object.fromEntries(shownRows(fields).map((row) => [row.id, row.raw])), null, 2)
 
-  const isIncluded = (id: string, value: AppliedValue) => (filters.value[id] ?? []).includes(value)
+  const isIncluded = (id: string, value: AppliedValue) => holdsValue(filters.value[id] ?? [], value)
 
   const isExcluded = (id: string, value: AppliedValue) =>
-    (exclusions.value[id] ?? []).includes(value)
+    holdsValue(exclusions.value[id] ?? [], value)
 
   const without = (list: AppliedValue[] = [], value: AppliedValue) =>
-    list.filter((item) => item !== value)
+    list.filter((item) => !sameValue(item, value))
 
   const includeValue = (id: string, value: AppliedValue) => {
     const current = filters.value[id] ?? []
     filters.value = {
       ...filters.value,
-      [id]: current.includes(value) ? without(current, value) : [...current, value]
+      [id]: holdsValue(current, value) ? without(current, value) : [...current, value]
     }
     exclusions.value = { ...exclusions.value, [id]: without(exclusions.value[id], value) }
   }
@@ -102,7 +103,7 @@
     const current = exclusions.value[id] ?? []
     exclusions.value = {
       ...exclusions.value,
-      [id]: current.includes(value) ? without(current, value) : [...current, value]
+      [id]: holdsValue(current, value) ? without(current, value) : [...current, value]
     }
     filters.value = { ...filters.value, [id]: without(filters.value[id], value) }
   }

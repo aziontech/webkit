@@ -5,10 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import ViewCard from '../../blocks/view/view-card/variants/preview.vue'
+import { sampleEvents, sampleNow } from '../../blocks/view/view-events-explorer/sample'
 import EventsExplorerEventDocument from '../../blocks/view/view-events-explorer/variants/event-document.vue'
 import ViewEventsExplorer from '../../blocks/view/view-events-explorer/variants/preview.vue'
 import EventsExplorerQuery from '../../blocks/view/view-events-explorer/variants/query.vue'
 import EventsExplorerSessions from '../../blocks/view/view-events-explorer/variants/sessions.vue'
+import EventsExplorer from '../../blocks/view/view-events-explorer/view-events-explorer.vue'
 import FileBrowserInsideAFolder from '../../blocks/view/view-file-browser/variants/inside-a-folder.vue'
 import FileBrowserUploading from '../../blocks/view/view-file-browser/variants/uploading.vue'
 import MarketplaceSolutionPage from '../../blocks/view/view-marketplace/variants/solution-page.vue'
@@ -60,17 +62,17 @@ describe('view blocks, styled layout', () => {
     expect(openFill).not.toBe(closedFill)
   })
 
-  it('shows the remote address at 1280, whole at the end of a sideways scroll (events explorer)', async () => {
+  it('shows the request time at 1280, whole at the end of a sideways scroll (events explorer)', async () => {
     await atWidth(1280)
     const view = render(EventsExplorerSessions)
     await waitFor(() =>
-      expect(view.getByRole('columnheader', { name: /Remote address/ })).toBeTruthy()
+      expect(view.getByRole('columnheader', { name: /^Request time/ })).toBeTruthy()
     )
     await settle()
     const headers = view.getAllByRole('columnheader')
     const header = headers[headers.length - 1]!
     const scroller = header.closest<HTMLElement>('[data-testid$="__viewport"]')
-    expect(header).toBe(view.getByRole('columnheader', { name: /Remote address/ }))
+    expect(header).toBe(view.getByRole('columnheader', { name: /^Request time/ }))
     scroller?.scrollTo({ left: scroller.scrollWidth })
     await settle()
     const edge = (scroller ?? view.container).getBoundingClientRect().right
@@ -103,12 +105,19 @@ describe('view blocks, styled layout', () => {
     expect(getComputedStyle(errors).color).toBe(danger)
   })
 
-  it('cuts a long event message at its end in right-to-left (events explorer)', async () => {
+  it('cuts a long path at its end in right-to-left (events explorer)', async () => {
     await atWidth(1280)
     document.documentElement.dir = 'rtl'
-    const view = render(ViewEventsExplorer)
+    const view = render(EventsExplorer, {
+      props: {
+        now: sampleNow,
+        events: sampleEvents
+          .slice(0, 5)
+          .map((event) => ({ ...event, requestUri: `/reports/${'monthly-'.repeat(40)}.pdf` }))
+      }
+    })
     await settle()
-    const messages = view.getAllByText(/^Blocked SQL injection attempt/)
+    const messages = view.getAllByText(/^\/reports\/monthly/)
     const cut = messages.filter(clipped)
     expect(cut.length).toBeGreaterThan(0)
     for (const message of cut) {

@@ -101,12 +101,6 @@ export const openIncidents: HealthScoreIncident[] = sampleIncidents.map((inciden
 const incidentLabel = (incident: HealthScoreIncident) =>
   `${incident.name}: ${incident.cause.toLowerCase()}`
 
-const incidentMessages: Record<string, string> = {
-  'incident-03': 'Packet loss above 5% on the call media path',
-  'incident-02': 'Round trip above 400 ms from travel networks',
-  'incident-01': 'The origin took over 2 s to answer a file request'
-}
-
 const incidentHosts: Record<string, string> = {
   'incident-03': 'calls.example.com',
   'incident-02': 'app.example.com',
@@ -115,17 +109,15 @@ const incidentHosts: Record<string, string> = {
 
 const incidentEventCount = 8
 const incidentStep = 23 * 60 * 1000
-const requests = sampleEvents.filter((event) => event.source === 'http')
 
 const incidentEvents: EventsExplorerEvent[] = sampleIncidents.flatMap((incident, position) =>
-  requests
+  sampleEvents
     .slice(position * incidentEventCount, (position + 1) * incidentEventCount)
     .map((event, index) => ({
       ...event,
       id: `${incident.id}-${index + 1}`,
       at: new Date(new Date(incident.opened).getTime() + index * incidentStep),
-      level: incident.band.severity === 'danger' ? 'Error' : 'Warning',
-      message: incidentMessages[incident.id] ?? incidentLabel(incident),
+      status: 504,
       host: incidentHosts[incident.id],
       incident: incidentLabel(incident),
       spans: undefined
@@ -143,17 +135,17 @@ export const logFields: EventsExplorerField[] = [
   { id: 'resource', label: 'Resource', category: 'identifiers', minWidth: 144 },
   { id: 'project', label: 'Project', category: 'identifiers', minWidth: 144 },
   { id: 'deployment', label: 'Deployment', category: 'identifiers', minWidth: 144, mono: true },
-  { id: 'function', label: 'Function', category: 'services', minWidth: 144, mono: true },
+  { id: 'function', label: 'Function', category: 'identifiers', minWidth: 144, mono: true },
   { id: 'firewall', label: 'Firewall', category: 'security', minWidth: 144 },
-  { id: 'connector', label: 'Connector', category: 'services', minWidth: 144 },
+  { id: 'connector', label: 'Connector', category: 'identifiers', minWidth: 144 },
   { id: 'zone', label: 'DNS zone', category: 'request', minWidth: 144 },
   { id: 'networkList', label: 'Network list', category: 'security', minWidth: 144 },
   { id: 'waf', label: 'WAF', category: 'security', minWidth: 144 },
   { id: 'revocationList', label: 'Revocation list', category: 'security', minWidth: 144 },
   { id: 'customPage', label: 'Custom page', category: 'response', minWidth: 144 },
-  { id: 'bucket', label: 'Bucket', category: 'services', minWidth: 144, mono: true },
-  { id: 'database', label: 'Database', category: 'services', minWidth: 144, mono: true },
-  { id: 'stream', label: 'Data stream', category: 'services', minWidth: 144 },
+  { id: 'bucket', label: 'Bucket', category: 'identifiers', minWidth: 144, mono: true },
+  { id: 'database', label: 'Database', category: 'identifiers', minWidth: 144, mono: true },
+  { id: 'stream', label: 'Data stream', category: 'identifiers', minWidth: 144 },
   { id: 'incident', label: 'Incident', category: 'identifiers', minWidth: 200 }
 ]
 
@@ -198,21 +190,22 @@ const subjects = reactive<Record<EventSubject, string>>({
   stream: ''
 })
 
-const guarded = (event: EventsExplorerEvent) => ['security', 'access'].includes(event.source)
-const requested = (event: EventsExplorerEvent) => event.source === 'http'
+const guarded = (event: EventsExplorerEvent) => event.wafBlock === '1'
 
 const reached: Partial<
   Record<EventSubject, (event: EventsExplorerEvent, index: number) => boolean>
 > = {
-  connector: requested,
+  connector: (_event, index) => index % 3 < 2,
+  function: (_event, index) => index % 3 < 2,
+  serviceName: (_event, index) => index % 3 < 2,
   firewall: guarded,
   networkList: guarded,
   waf: guarded,
-  host: (event, index) => requested(event) && index % 3 < 2,
-  revocationList: (event, index) => requested(event) && index % 2 === 0,
+  host: (_event, index) => index % 3 < 2,
+  revocationList: (_event, index) => index % 2 === 0,
   customPage: (event) => Number(event.status) >= 400,
-  bucket: (event, index) => requested(event) && index % 3 < 2,
-  database: (event) => event.source === 'services',
+  bucket: (_event, index) => index % 3 < 2,
+  database: (_event, index) => index % 3 < 2,
   stream: (_event, index) => index % 2 === 0
 }
 
@@ -224,36 +217,20 @@ const subjectsOf = (event: EventsExplorerEvent, index: number) =>
   )
 
 const withSubjects = (event: EventsExplorerEvent, index: number): EventsExplorerEvent => {
-  const { workload, application, resource, project, deployment } = subjects
-  const { zone } = subjects
-  const called = String(event.serviceName ?? '')
-  if (zone && event.source === 'http' && index % 5 === 0)
-    return {
-      id: event.id,
-      at: event.at,
-      source: 'DNS',
-      level: 'Info',
-      message: `Answered an ${index % 2 ? 'A' : 'AAAA'} query for www.${zone}`,
-      zone,
-      country: event.country,
-      remoteAddress: event.remoteAddress
-    }
+  const { workload, application, resource, project, deployment, zone } = subjects
   const served = index % 3 < 2
-  const next: EventsExplorerEvent = {
+  return {
     ...event,
     ...(served ? { workload, application, resource, project } : {}),
     ...(served && deployment ? { deployment } : {}),
-    ...(served && !called && subjects.serviceName ? { serviceName: subjects.serviceName } : {}),
+    ...(zone && index % 5 === 0 ? { zone, host: `www.${zone}` } : {}),
     ...subjectsOf(event, index)
   }
-  if (!called) return next
-  const name = served && subjects.function ? subjects.function : called
-  return { ...next, function: name, message: event.message.replace(called, name) }
 }
 
 export const logEvents = computed(() => recordedEvents.map(withSubjects))
 
-const eventFilterKeys = ['period', 'level', 'source', ...logFields.map((field) => field.id)]
+const eventFilterKeys = ['period', ...logFields.map((field) => field.id)]
 
 const incidentValue = (value: string) => {
   const incident = sampleIncidents.find((entry) => entry.id === value)
@@ -407,19 +384,13 @@ export const withoutEventFilters = (query: LocationQuery): LocationQuery =>
     )
   )
 
-const productSources: Record<string, string> = {
-  applications: 'http',
-  functions: 'services',
-  firewall: 'security'
-}
-
 export const metricsEventsQuery = (
   product: string,
   period: string,
   filters?: PropertyFilterQuery
 ): Record<string, string> => ({
   period: ['15m', '1h', '6h'].includes(period) ? period : '24h',
-  ...(productSources[product] ? { source: productSources[product] } : {}),
+  ...(product === 'firewall' ? { wafBlock: '1' } : {}),
   ...Object.fromEntries(
     (filters?.tokens ?? []).flatMap((token) =>
       token.propertyKey ? [[token.propertyKey, token.value]] : []

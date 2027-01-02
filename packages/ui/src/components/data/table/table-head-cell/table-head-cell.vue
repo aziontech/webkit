@@ -158,7 +158,7 @@
     'data-[principal]:max-w-[max(var(--size-48),50cqi)] ' +
     'data-[type=checkbox]:w-10 data-[type=checkbox]:flex-none data-[type=checkbox]:justify-center data-[type=checkbox]:px-0 data-[type=action]:ms-auto data-[type=action]:w-10 ' +
     'data-[type=action]:flex-none data-[type=action]:justify-center data-[type=action]:px-0 ' +
-    'data-[frozen=start]:sticky data-[frozen=start]:start-0 data-[frozen=end]:sticky data-[frozen=end]:end-0 data-[frozen]:z-10 data-[frozen]:bg-[var(--table-row-bg,var(--bg-surface))] ' +
+    'data-[frozen=start]:sticky data-[frozen=start]:start-0 data-[frozen=end]:sticky data-[frozen=end]:end-0 data-[frozen]:z-40 data-[frozen]:bg-[var(--table-row-bg,var(--bg-surface))] ' +
     'data-[frozen]:shadow-[0_var(--border-width-default)_0_0_var(--border-default)] ' +
     'data-[frozen=start]:after:pointer-events-none data-[frozen=start]:after:absolute data-[frozen=start]:after:inset-y-0 data-[frozen=start]:after:-end-6 data-[frozen=start]:after:w-6 ' +
     "data-[frozen=start]:after:content-[''] " +

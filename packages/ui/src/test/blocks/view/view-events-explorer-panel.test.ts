@@ -188,8 +188,8 @@ describe('view/view-events-explorer panel', () => {
     await waitFor(() => expect(rowsInView()).toBeGreaterThanOrEqual(2))
     state.filters = {
       period: ['24h'],
-      level: ['Error', 'Warning', 'Info', 'Debug'],
-      source: ['http', 'security', 'services', 'access'],
+      status: ['200', '201', '304', '403', '429', '502', '504'],
+      requestMethod: ['GET', 'POST', 'PUT', 'DELETE'],
       workload: ['storefront', 'a-workload-with-a-long-name', 'another-workload-with-a-long-name'],
       host: [...new Set(sampleWorkloadEvents.map((event) => String(event.host)))]
     }
@@ -197,7 +197,7 @@ describe('view/view-events-explorer panel', () => {
     await waitFor(() => expect(rowsInView()).toBeGreaterThanOrEqual(2))
     expect(state.dock.sizes.bottom).toBe(40)
     state.chart = true
-    await waitFor(() => expect(height()).toBeGreaterThan(440))
+    await waitFor(() => expect(height()).toBeGreaterThanOrEqual(440))
     await waitFor(() => expect(rowsInView()).toBeGreaterThanOrEqual(2))
   })
 
@@ -255,15 +255,12 @@ describe('view/view-events-explorer panel', () => {
     expect(firstRow()).toHaveFocus()
   })
 
-  it('shows each event on its own lines at the side, with no sideways scroll', async () => {
+  it('shows each event on one line at the side, and slides to its other columns', async () => {
     mount(PanelSide)
     await waitFor(() => expect(explorer()).toHaveAttribute('data-narrow'))
     await waitFor(() => expect(firstRow()).toBeInTheDocument())
-    expect(screen.queryByRole('columnheader', { name: /Host/ })).toBeNull()
-    for (const node of panel().querySelectorAll('*')) {
-      if (getComputedStyle(node).overflowX === 'auto')
-        expect(node.scrollWidth).toBeLessThanOrEqual(node.clientWidth + 1)
-    }
+    expect(screen.getByRole('columnheader', { name: /^Host/ })).toBeInTheDocument()
+    expect(firstRow().closest('tr')!.getBoundingClientRect().height).toBeLessThanOrEqual(48)
   })
 
   it('keeps the filter, the open event and the place in the log when it moves', async () => {

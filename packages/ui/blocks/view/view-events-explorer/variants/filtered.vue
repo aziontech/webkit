@@ -6,8 +6,7 @@
 
   const filters = ref<EventsExplorerFilters>({
     period: ['15m'],
-    source: ['security', 'access'],
-    level: ['Error']
+    status: [502, 504]
   })
 </script>
 

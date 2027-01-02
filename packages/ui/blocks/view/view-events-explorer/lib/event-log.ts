@@ -5,14 +5,14 @@ import type { TagSeverity } from '@aziontech/ui/tag'
 import type {
   EventsExplorerBucket,
   EventsExplorerEvent,
-  EventsExplorerEventLevel,
   EventsExplorerField,
+  EventsExplorerStatusClass,
   EventsExplorerSummary
 } from '../view-events-explorer.vue'
 import type { EventsExplorerCopy } from './events-explorer-copy'
 
-/** An event as the log shows it, with its written time and source. */
-export type EventRow = EventsExplorerEvent & { time: string; sourceLabel: string }
+/** An event as the log shows it, with its written time and its heading, the method and path. */
+export type EventRow = EventsExplorerEvent & { time: string; heading: string }
 
 /** One value of a filter field. */
 export interface FilterOption {
@@ -40,43 +40,41 @@ export interface FilterField {
   match: (event: EventRow, values: FilterMenuValue[]) => boolean
 }
 
-export const eventSourcesOf = (copy: EventsExplorerCopy): Record<string, string> => ({
-  http: copy.sourceHttp,
-  security: copy.sourceSecurity,
-  services: copy.sourceServices,
-  access: copy.sourceAccess
-})
-
-export const eventSourceOptionsOf = (copy: EventsExplorerCopy) =>
-  Object.entries(eventSourcesOf(copy)).map(([value, label]) => ({ value, label }))
-
-export const eventCoreFieldsOf = (copy: EventsExplorerCopy): EventsExplorerField[] => [
+export const eventDefaultFieldsOf = (copy: EventsExplorerCopy): EventsExplorerField[] => [
   { id: 'time', label: copy.timeField, core: true, minWidth: 152, mono: true },
-  { id: 'level', label: copy.levelField, core: true, minWidth: 96 },
-  { id: 'sourceLabel', label: copy.sourceField, core: true, minWidth: 128 },
-  { id: 'message', label: copy.eventField, core: true, principal: true, grow: 3 }
+  { id: 'status', label: copy.statusField, core: true, align: 'end', minWidth: 72, mono: true },
+  { id: 'remoteAddress', label: copy.addressField, minWidth: 168, mono: true },
+  { id: 'requestMethod', label: copy.methodField, core: true, minWidth: 88, mono: true },
+  {
+    id: 'requestUri',
+    label: copy.pathField,
+    core: true,
+    principal: true,
+    minWidth: 200,
+    mono: true
+  },
+  { id: 'host', label: copy.hostField, minWidth: 176, mono: true }
 ]
 
-const eventLevels: Record<EventsExplorerEventLevel, TagSeverity> = {
-  Error: 'danger',
-  Warning: 'warning',
-  Info: 'info',
-  Debug: 'neutral'
+const statusClasses: EventsExplorerStatusClass[] = ['5xx', '4xx', '3xx', '2xx', 'none']
+
+export const statusClassOf = (status: unknown): EventsExplorerStatusClass => {
+  const code = Number(status)
+  return statusClasses.find((group) => Number(group[0]) === Math.floor(code / 100)) ?? 'none'
 }
 
-export const eventLevelSeverity = (level: EventsExplorerEventLevel) =>
-  eventLevels[level] ?? 'neutral'
-
-export const levelOrder = Object.keys(eventLevels) as EventsExplorerEventLevel[]
-
-export const eventLevelOptions = levelOrder.map((value) => ({ value, label: value }))
-
-export const levelColors: Record<EventsExplorerEventLevel, ChartColor> = {
-  Error: 'severity-critical',
-  Warning: 'severity-medium',
-  Info: 'severity-low',
-  Debug: 'severity-info'
+export const statusColors: Record<EventsExplorerStatusClass, ChartColor> = {
+  '5xx': 'severity-critical',
+  '4xx': 'severity-medium',
+  '3xx': 'severity-info',
+  '2xx': 'severity-low',
+  none: 'other'
 }
+
+export const statusClassesIn = (buckets: EventsExplorerBucket[]) =>
+  statusClasses.filter(
+    (group) => group !== 'none' || buckets.some((bucket) => bucket.statuses.none)
+  )
 
 export const eventPeriodsOf = (copy: EventsExplorerCopy): FilterOption[] => [
   { value: '15m', label: copy.period15m },
@@ -136,6 +134,11 @@ export const matchPeriod = (date: Date, values: FilterMenuValue[], now: Date) =>
 
 const isBlank = (value: unknown) => value === undefined || value === null || value === ''
 
+export const sameValue = (a: unknown, b: unknown) => a === b || String(a) === String(b)
+
+export const holdsValue = (values: readonly unknown[], value: unknown) =>
+  values.some((held) => sameValue(held, value))
+
 export const hasEventValue = (event: EventsExplorerEvent, id: string) => !isBlank(event[id])
 
 export const searchEvents = (list: EventRow[], term: string, fields: EventsExplorerField[]) => {
@@ -187,11 +190,11 @@ export const eventBuckets = (
   const span = Math.max(1, end - start)
   const bars = bucketCountFor(span / 60000)
   const width = span / bars
-  const result = Array.from({ length: bars }, (_, index) => ({
+  const result = Array.from({ length: bars }, (_, index): EventsExplorerBucket => ({
     at: new Date(start + index * width),
     end: new Date(start + (index + 1) * width),
     total: 0,
-    levels: Object.fromEntries(levelOrder.map((level) => [level, 0]))
+    statuses: {}
   }))
   for (const event of list) {
     if (!isDate(event.at)) continue
@@ -200,29 +203,27 @@ export const eventBuckets = (
     const bucket = result[Math.min(bars - 1, Math.floor(offset / width))]
     if (!bucket) continue
     bucket.total += 1
-    const count = bucket.levels[event.level]
-    if (count !== undefined) bucket.levels[event.level] = count + 1
+    const group = statusClassOf(event.status)
+    bucket.statuses[group] = (bucket.statuses[group] ?? 0) + 1
   }
   return result
 }
 
 export const eventSummary = (list: EventRow[]): EventsExplorerSummary => {
-  const errors = list.filter((event) => event.level === 'Error').length
+  const errors = list.filter((event) => statusClassOf(event.status) === '5xx').length
   const times = list
-    .map((event) => event.requestTimeMs)
+    .map((event) => event.requestTime)
     .filter((value): value is number => typeof value === 'number')
   return {
     total: list.length,
     errors,
     avgRequestTimeMs: times.length
-      ? Math.round(times.reduce((sum, value) => sum + value, 0) / times.length)
+      ? Math.round((times.reduce((sum, value) => sum + value, 0) / times.length) * 1000)
       : null
   }
 }
 
-const unfilterableFields = new Set(['time', 'sourceLabel'])
-
-export const canFilterField = (field: EventsExplorerField) => !unfilterableFields.has(field.id)
+export const canFilterField = (field: EventsExplorerField) => field.id !== 'time'
 
 export const formatFieldValue = (
   field: EventsExplorerField | undefined,
@@ -231,12 +232,22 @@ export const formatFieldValue = (
 ) => {
   if (isBlank(value)) return '—'
   if (typeof value !== 'number' || !field?.format) return String(value)
-  return field.format === 'number' ? formatNumber(value) : `${value} ms`
+  return field.format === 'number'
+    ? formatNumber(value)
+    : `${formatNumber(Math.round(value * 1000))} ms`
 }
 
-export const statusSeverity = (status: unknown) => {
-  if (typeof status !== 'number') return null
-  if (status >= 500) return 'danger'
-  if (status >= 400) return 'warning'
-  return 'success'
+const statusSeverities: Record<EventsExplorerStatusClass, TagSeverity> = {
+  '5xx': 'danger',
+  '4xx': 'warning',
+  '3xx': 'neutral',
+  '2xx': 'success',
+  none: 'neutral'
+}
+
+export const statusSeverity = (status: unknown) => statusSeverities[statusClassOf(status)]
+
+export const eventHeadingOf = (event: EventsExplorerEvent, fields: EventsExplorerField[]) => {
+  const principal = fields.find((field) => field.principal)?.id ?? 'requestUri'
+  return [event.requestMethod, event[principal]].filter((part) => !isBlank(part)).join(' ')
 }

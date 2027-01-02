@@ -1,15 +1,13 @@
-import type { FilterMenuValue } from '@aziontech/ui/filter-menu'
 import { computed, type ComputedRef, type Ref, watch } from 'vue'
 
 import {
-  eventCoreFieldsOf,
-  eventLevelOptions,
+  eventDefaultFieldsOf,
+  eventHeadingOf,
   eventPeriodsOf,
   type EventRow,
-  eventSourceOptionsOf,
-  eventSourcesOf,
   fieldValueCounts,
   type FilterField,
+  holdsValue,
   matchPeriod,
   searchEvents
 } from '../lib/event-log'
@@ -60,7 +58,7 @@ export interface UseEventsExplorerLogReturn {
 }
 
 const fieldsOf = (props: EventsExplorerProps, copy: () => EventsExplorerCopy) => {
-  const eventFields = computed(() => props.fields ?? eventCoreFieldsOf(copy()))
+  const eventFields = computed(() => props.fields ?? eventDefaultFieldsOf(copy()))
   const eventFieldCategories = computed<EventsExplorerFieldCategory[]>(() => {
     if (props.categories) return props.categories
     const ids = [...new Set(eventFields.value.map((field) => field.category ?? ''))].filter(Boolean)
@@ -84,20 +82,6 @@ const baseFilterFieldsOf = (
     options: eventPeriodsOf(copy),
     formatValue: format.formatPeriod,
     match: (event, values) => matchPeriod(event.at, values, nowDate.value)
-  },
-  {
-    label: copy.sourceField,
-    id: 'source',
-    kind: 'options',
-    options: eventSourceOptionsOf(copy),
-    match: (event, values) => values.includes(event.source)
-  },
-  {
-    label: copy.levelField,
-    id: 'level',
-    kind: 'options',
-    options: eventLevelOptions,
-    match: (event, values) => values.includes(event.level)
   }
 ]
 
@@ -110,7 +94,7 @@ const filterFieldsOf = (
   copy: () => EventsExplorerCopy
 ) => {
   const baseFilterFields = computed(() => baseFilterFieldsOf(nowDate, format, copy()))
-  const baseFilterIds = new Set(['period', 'source', 'level'])
+  const baseFilterIds = new Set(['period'])
 
   const activeFieldIds = computed(() =>
     Object.keys(filters.value).filter(
@@ -130,7 +114,7 @@ const filterFieldsOf = (
           value,
           label: format.formatEventValue(field, value)
         })),
-        match: (event: EventRow, values: readonly unknown[]) => values.includes(event[id])
+        match: (event: EventRow, values: readonly unknown[]) => holdsValue(values, event[id])
       }
     })
   ])
@@ -140,19 +124,18 @@ const filterFieldsOf = (
 
 const rowsOf = (
   props: EventsExplorerProps,
-  format: UseEventsExplorerFormatReturn,
-  copy: () => EventsExplorerCopy
+  eventFields: ComputedRef<EventsExplorerField[]>,
+  format: UseEventsExplorerFormatReturn
 ) => {
   const serverMode = computed(() => props.total !== undefined)
   const sourceEvents = computed<EventsExplorerEvent[]>(() => props.events ?? [])
-  const eventRows = computed<EventRow[]>(() => {
-    const sources = eventSourcesOf(copy())
-    return sourceEvents.value.map((event) => ({
+  const eventRows = computed<EventRow[]>(() =>
+    sourceEvents.value.map((event) => ({
       ...event,
       time: format.formatEventTime(event.at),
-      sourceLabel: sources[event.source] ?? event.source
+      heading: eventHeadingOf(event, eventFields.value)
     }))
-  })
+  )
   return { serverMode, sourceEvents, eventRows }
 }
 
@@ -168,7 +151,7 @@ export function useEventsExplorerLog(
   const fields = fieldsOf(props, copy)
   const { eventFields, eventField } = fields
 
-  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format, copy)
+  const { serverMode, sourceEvents, eventRows } = rowsOf(props, eventFields, format)
 
   const { filterFields } = filterFieldsOf(filters, eventRows, eventField, nowDate, format, copy)
 
@@ -183,9 +166,7 @@ export function useEventsExplorerLog(
     eventRows.value.filter(
       (event) =>
         passesFilters(event) &&
-        Object.entries(exclusions.value).every(
-          ([id, values]) => !values.includes(event[id] as FilterMenuValue)
-        ) &&
+        Object.entries(exclusions.value).every(([id, values]) => !holdsValue(values, event[id])) &&
         (!props.match || props.match(event))
     )
   )

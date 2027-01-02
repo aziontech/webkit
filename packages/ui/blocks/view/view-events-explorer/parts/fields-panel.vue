@@ -9,7 +9,13 @@
   import { computed, ref, watch } from 'vue'
 
   import { useFieldRowFocus } from '../composables/use-field-row-focus'
-  import { canFilterField, countFieldValues, type EventRow } from '../lib/event-log'
+  import {
+    canFilterField,
+    countFieldValues,
+    type EventRow,
+    holdsValue,
+    sameValue
+  } from '../lib/event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type {
     EventsExplorerField,
@@ -128,8 +134,8 @@
 
   const toggleFieldValue = (id: string, value: FilterMenuValue) => {
     const current = filters.value[id] ?? []
-    const next = current.includes(value)
-      ? current.filter((applied) => applied !== value)
+    const next = holdsValue(current, value)
+      ? current.filter((applied) => !sameValue(applied, value))
       : [...current, value]
     filters.value = { ...filters.value, [id]: next }
   }

@@ -1,7 +1,7 @@
 import '../../reflow.css'
 
 import { cleanup, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
 import ConnectorsPreview from '../../../../blocks/view/view-connectors/variants/preview.vue'
@@ -141,21 +141,8 @@ describe('view blocks — column widths', () => {
     const after = headers(loaded.container).filter((cell) => cell.text)
     for (const cell of before) {
       const match = after.find((other) => other.text === cell.text)
-      if (match && !match.text.startsWith('Event')) expect(match.width).toBe(cell.width)
+      if (match && !match.text.startsWith('Path')) expect(match.width).toBe(cell.width)
     }
-  })
-
-  it('view/view-events-explorer lets the source wrap instead of cutting it on a phone', async () => {
-    await page.viewport(390, 844)
-    const view = render(EventsExplorerPreview)
-    await settle()
-    const sources = await vi.waitFor(() => {
-      const found = [...view.container.querySelectorAll<HTMLElement>('td .text-body-xs')]
-      expect(found.length).toBeGreaterThan(0)
-      return found
-    })
-    for (const source of sources)
-      expect(source.scrollWidth).toBeLessThanOrEqual(source.clientWidth + 1)
   })
 
   it('view/view-waf-tuning cuts no header while loading and end-aligns the hits', async () => {

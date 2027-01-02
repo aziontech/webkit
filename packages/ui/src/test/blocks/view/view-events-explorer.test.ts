@@ -34,20 +34,19 @@ useToastRegion()
 
 const now = new Date(Date.UTC(2026, 10, 1, 12))
 
-const record = (id: string, message: string, extra: Record<string, unknown> = {}) =>
+const record = (id: string, requestUri: string, extra: Record<string, unknown> = {}) =>
   ({
     id,
     at: new Date(now.getTime() - 5 * 60_000),
-    source: 'http',
-    level: 'Error',
-    message,
+    status: 502,
+    requestUri,
     host: 'store.example.com',
     ...extra
   }) as EventsExplorerEvent
 
 describe('view/view-events-explorer block', () => {
   it('pages with the pagination footer by default and only loads more with paging more', async () => {
-    const events = Array.from({ length: 30 }, (_, index) => record(`e-${index}`, `Event ${index}`))
+    const events = Array.from({ length: 30 }, (_, index) => record(`e-${index}`, `/page-${index}`))
     const paged = render(ViewEventsExplorer, { props: { events, now, moreRows: true } })
     await waitFor(() => expect(paged.queryByTestId('data-table-pagination')).not.toBeNull())
     expect(paged.queryByRole('button', { name: 'Load more' })).toBeNull()
@@ -64,13 +63,14 @@ describe('view/view-events-explorer block', () => {
     const at = new Date(now.getTime() - 60_000)
     const view = render(ViewEventsExplorer, {
       props: {
-        events: [record('e-1', 'Event 1')],
+        events: [record('e-1', '/page-1')],
         now,
+        chartOpen: true,
         summary: { total: 24960, errors: 12480, avgRequestTimeMs: null },
-        buckets: [{ at, end: now, total: 24960, levels: { Error: 24960 } }]
+        buckets: [{ at, end: now, total: 24960, statuses: { '5xx': 24960 } }]
       }
     })
-    await waitFor(() => expect(view.getByText('12,480 errors, 50.0% of events')).toBeTruthy())
+    await waitFor(() => expect(view.getByText('12,480 5xx errors, 50.0% of events')).toBeTruthy())
     expect(view.container.innerHTML).toContain('with 24,960 events.')
   })
 
@@ -101,21 +101,21 @@ describe('view/view-events-explorer block', () => {
     await waitFor(() => expect(zone.textContent).toContain('UTC−03:00, Sao Paulo'))
   })
 
-  it('names the level colours of the volume chart in a legend, not only in the tooltip', async () => {
+  it('names the status colours of the volume chart in a legend, not only in the tooltip', async () => {
     const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
     const legend = await waitFor(() => view.getByTestId('chart-legend'))
     const names = within(legend)
       .getAllByRole('button')
       .map((item) => item.textContent?.trim())
-    expect(names).toEqual(expect.arrayContaining(['Error', 'Warning', 'Info']))
+    expect(names).toEqual(['5xx', '4xx', '3xx', '2xx'])
   })
 
-  it('names each open button from the message and time the reader sees, not the event id', async () => {
+  it('names each open button from the path and time the reader sees, not the event id', async () => {
     const view = render(ViewEventsExplorer, {
-      props: { now, events: [record('ev-acme', 'Acme checkout failed')] }
+      props: { now, events: [record('ev-acme', '/acme/checkout')] }
     })
     const open = await waitFor(() =>
-      view.getByRole('button', { name: /^Open event: Acme checkout failed, / })
+      view.getByRole('button', { name: /^Open event: \/acme\/checkout, / })
     )
     expect(open.getAttribute('aria-label')).not.toContain('ev-acme')
     expect(open.getAttribute('aria-label')).toMatch(/\d{2}:\d{2}:\d{2}$/)
@@ -138,14 +138,12 @@ describe('view/view-events-explorer block', () => {
       props: {
         now,
         events: [
-          record('ev-trace', 'Origin slow', { requestId: 'req-1', spans }),
-          record('ev-plain', 'Rule matched', { at: new Date(now.getTime() - 6 * 60_000) })
+          record('ev-trace', '/slow', { requestId: 'req-1', spans }),
+          record('ev-plain', '/plain', { at: new Date(now.getTime() - 6 * 60_000) })
         ]
       }
     })
-    const open = await waitFor(() =>
-      view.getByRole('button', { name: /^Open event: Origin slow, / })
-    )
+    const open = await waitFor(() => view.getByRole('button', { name: /^Open event: \/slow, / }))
     await fireEvent.click(open)
     const [trace] = await waitFor(() =>
       view.getAllByRole('treegrid', { name: 'Trace of request req-1' })
@@ -155,23 +153,23 @@ describe('view/view-events-explorer block', () => {
       'request',
       'origin'
     ])
-    await fireEvent.click(view.getByRole('button', { name: /^Open event: Rule matched, / }))
+    await fireEvent.click(view.getByRole('button', { name: /^Open event: \/plain, / }))
     await waitFor(() => expect(view.queryAllByRole('treegrid')).toHaveLength(0))
   })
 
   it('shows the applied fields as tokens of the PropertyFilter (Filtered)', async () => {
     const view = render(EventsExplorerFiltered)
     const tokens = view.getAllByTestId('events-filter__token').map((token) => token.textContent)
-    expect(tokens.some((text) => text?.includes('Source'))).toBe(true)
-    expect(tokens.some((text) => text?.includes('Level'))).toBe(true)
+    expect(tokens.some((text) => text?.includes('502'))).toBe(true)
+    expect(tokens.some((text) => text?.includes('504'))).toBe(true)
   })
 
   it('renders the events it is given instead of the sample, and No events yet for none', async () => {
     const view = render(ViewEventsExplorer, {
-      props: { now, events: [record('ev-acme', 'Acme checkout failed')] }
+      props: { now, events: [record('ev-acme', '/acme/checkout')] }
     })
-    await waitFor(() => expect(view.container.textContent).toContain('Acme checkout failed'))
-    expect(view.container.textContent).not.toContain('Delivered from cache')
+    await waitFor(() => expect(view.container.textContent).toContain('/acme/checkout'))
+    expect(view.container.textContent).not.toContain('/assets/app.js')
     expect(view.getAllByRole('button', { name: /^Open event: / })).toHaveLength(1)
     view.unmount()
     const empty = render(EventsExplorerEmpty)
@@ -203,32 +201,32 @@ describe('view/view-events-explorer block', () => {
     onTestFinished(() => page.viewport(414, 896))
     const fields: EventsExplorerField[] = [
       { id: 'time', label: 'Time', core: true },
-      { id: 'level', label: 'Level', core: true },
-      { id: 'message', label: 'Event', core: true, principal: true },
+      { id: 'status', label: 'Status', core: true },
+      { id: 'requestUri', label: 'Path', core: true, principal: true },
       { id: 'zone', label: 'DNS zone', category: 'dns' }
     ]
     const view = render(ViewEventsExplorer, {
-      props: { now, fields, events: [record('ev-1', 'Zone answered', { zone: 'example.org' })] }
+      props: { now, fields, events: [record('ev-1', '/zone', { zone: 'example.org' })] }
     })
-    await waitFor(() => expect(view.container.textContent).toContain('Zone answered'))
+    await waitFor(() => expect(view.container.textContent).toContain('/zone'))
     const headers = Array.from(view.container.querySelectorAll('th')).map(
       (th) => th.textContent?.trim() ?? ''
     )
-    expect(headers.some((text) => text.includes('Event'))).toBe(true)
-    expect(headers.some((text) => text.includes('Source'))).toBe(false)
+    expect(headers.some((text) => text.includes('Path'))).toBe(true)
+    expect(headers.some((text) => text.includes('Host'))).toBe(false)
     expect(headers.some((text) => text.includes('DNS zone'))).toBe(true)
     expect(view.container.textContent).toContain('example.org')
   })
 
   it('shows the events of a server page as given, without filtering them again', async () => {
-    const old = record('ev-old', 'Matched on the server', {
+    const old = record('ev-old', '/matched-on-the-server', {
       at: new Date(now.getTime() - 3 * 86_400_000),
-      level: 'Info'
+      status: 200
     })
     const view = render(ViewEventsExplorer, {
-      props: { now, total: 120, events: [old], filters: { period: ['15m'], level: ['Error'] } }
+      props: { now, total: 120, events: [old], filters: { period: ['15m'], status: [502] } }
     })
-    await waitFor(() => expect(view.container.textContent).toContain('Matched on the server'))
+    await waitFor(() => expect(view.container.textContent).toContain('/matched-on-the-server'))
   })
 
   it('never counts 0 values while the events load or after they fail to load', async () => {
@@ -252,7 +250,7 @@ describe('view/view-events-explorer block', () => {
     try {
       const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
       const trigger = await waitFor(() =>
-        view.getByRole('button', { name: /^Filter by Level, \d+ values$/ })
+        view.getByRole('button', { name: /^Filter by Status, \d+ values$/ })
       )
       const count = within(trigger).getByTestId('field-row__count')
       expect(count.classList.contains('min-h-6')).toBe(true)
@@ -277,7 +275,7 @@ describe('view/view-events-explorer block', () => {
     failed.unmount()
     const view = render(ViewEventsExplorer, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
-    expect(view.container.textContent).not.toContain('Delivered from cache')
+    expect(view.container.textContent).not.toContain('/assets/app.js')
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
@@ -306,18 +304,18 @@ describe('view/view-events-explorer block', () => {
 
   it('loads the sample only when no events are given', async () => {
     const view = render(ViewEventsExplorer, { props: viewEventsExplorerProps })
-    await waitFor(() => expect(view.container.textContent).toContain('Delivered from cache'))
+    await waitFor(() => expect(view.container.textContent).toContain('/assets/app.js'))
   })
 
   it('emits refresh, select and the filter model instead of faking them', async () => {
-    const given = record('ev-acme', 'Acme checkout failed')
+    const given = record('ev-acme', '/acme/checkout')
     const view = render(ViewEventsExplorer, { props: { now, events: [given] } })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted('refresh')).toHaveLength(1)
     await browserUser.type(view.getByRole('combobox', { name: 'Filter events' }), 'checkout{Enter}')
     await waitFor(() => expect(view.emitted('update:search')?.at(-1)).toEqual(['checkout']))
     const open = await waitFor(() =>
-      view.getByRole('button', { name: /^Open event: Acme checkout failed, / })
+      view.getByRole('button', { name: /^Open event: \/acme\/checkout, / })
     )
     await fireEvent.click(open)
     const selected = view.emitted('select') as [MouseEvent, EventsExplorerEvent][]
@@ -331,7 +329,7 @@ describe('view/view-events-explorer block', () => {
     const search = () =>
       view
         .queryAllByTestId('events-filter__token')
-        .filter((token) => token.textContent?.includes('blocked'))
+        .filter((token) => token.textContent?.includes('WAF block'))
     expect(search()).toHaveLength(0)
     const security = view.getByTestId('session-tab-s3')
     await fireEvent.click(security)
@@ -378,15 +376,22 @@ describe('view/view-events-explorer block', () => {
     )
   })
 
-  it('folds Time, Level and Source into the Event cell when the explorer is narrow (Query, EventDocument)', async () => {
+  it('keeps every column of the wide log when the explorer is narrow (Query, EventDocument)', async () => {
     for (const variant of [EventsExplorerQuery, EventsExplorerEventDocument]) {
       const view = render(variant)
-      await waitFor(() =>
-        expect(view.queryByRole('columnheader', { name: /^Event/ })).not.toBeNull()
-      )
-      expect(view.queryByRole('columnheader', { name: /^Level/ })).toBeNull()
+      for (const name of [/^Time/, /^Status/, /^Remote address/, /^Method/, /^Path/, /^Host/])
+        await waitFor(() => expect(view.queryByRole('columnheader', { name })).not.toBeNull())
       view.unmount()
     }
+  })
+
+  it('groups an event with no status apart in the chart, never as an error', async () => {
+    const view = render(ViewEventsExplorer, {
+      props: { now, chartOpen: true, events: [record('ev-1', '/one', { status: undefined })] }
+    })
+    const legend = await waitFor(() => view.getByTestId('chart-legend'))
+    expect(within(legend).getByRole('button', { name: /No status/ })).toBeTruthy()
+    expect(view.getByText('0 5xx errors, 0.0% of events')).toBeTruthy()
   })
 
   it('opens the event drawer on a phone without focusing a search field', async () => {
@@ -410,7 +415,7 @@ describe('view/view-events-explorer block', () => {
     const opens = await waitFor(() => view.getAllByRole('button', { name: /^Open event: / }))
     const rows = opens.map((button) => button.closest<HTMLElement>('tr')!)
     for (const row of rows) {
-      expect(row.textContent).toContain('Error')
+      expect(row.textContent).toMatch(/50[24]/)
       expect(row.textContent).toContain('api.example.com')
     }
   })
@@ -500,10 +505,10 @@ const catchCsv = () => {
 describe('view/view-events-explorer log and filters (A9-B06)', () => {
   const fields: EventsExplorerField[] = [
     { id: 'time', label: 'Time', core: true },
-    { id: 'level', label: 'Level', core: true },
-    { id: 'message', label: 'Event', core: true, principal: true },
+    { id: 'status', label: 'Status', core: true },
+    { id: 'requestUri', label: 'Path', core: true, principal: true },
     { id: 'host', label: 'Host', category: 'request' },
-    { id: 'path', label: 'Path', category: 'request' },
+    { id: 'scheme', label: 'Scheme', category: 'request' },
     { id: 'region', label: 'Region', category: 'other' },
     { id: 'zone', label: 'Zone', category: 'other' }
   ]
@@ -518,8 +523,8 @@ describe('view/view-events-explorer log and filters (A9-B06)', () => {
     await page.viewport(1600, 900)
     const csv = catchCsv()
     const events = [
-      record('b', 'Second', { at: new Date(Date.UTC(2026, 11, 1, 0, 10)) }),
-      record('a', 'First', { at: new Date(Date.UTC(2026, 10, 30, 23, 50)) })
+      record('b', '/second', { at: new Date(Date.UTC(2026, 11, 1, 0, 10)) }),
+      record('a', '/first', { at: new Date(Date.UTC(2026, 10, 30, 23, 50)) })
     ]
     const view = render(ViewEventsExplorer, {
       props: {
@@ -539,32 +544,29 @@ describe('view/view-events-explorer log and filters (A9-B06)', () => {
     for (let step = 0; step < 2 && isAscending() !== 'ascending'; step += 1)
       await fireEvent.click(within(timeHead()).getByRole('button', { name: /^Sort by/ }))
     expect(isAscending()).toBe('ascending')
-    expect(openNames(view).map((name) => name.includes('First'))).toEqual([true, false])
+    expect(openNames(view).map((name) => name.includes('/first'))).toEqual([true, false])
     await fireEvent.click(view.getByRole('button', { name: 'Download CSV' }))
     const [header, first, second] = (await csv()).replace('\uFEFF', '').split('\r\n')
-    expect(header).toMatch(/^Time,Level,Event/)
-    expect(first).toMatch(/^"Nov 30, 23:50:00",Error,First/)
-    expect(second).toMatch(/^"Dec 0?1, 00:10:00",Error,Second/)
+    expect(header).toMatch(/^Time,Status,Path/)
+    expect(first).toMatch(/^"Nov 30, 23:50:00",502,\/first/)
+    expect(second).toMatch(/^"Dec 0?1, 00:10:00",502,\/second/)
   })
 
   it('keeps an event that holds every searched word in any field (A9-B06-3)', async () => {
     const view = render(ViewEventsExplorer, {
       props: {
-        events: [
-          record('a', 'Blocked SQL injection attempt on /api/session'),
-          record('b', 'Blocked crawler')
-        ],
+        events: [record('a', '/api/session?user=ana'), record('b', '/api/orders')],
         fields,
         categories,
         now,
-        search: 'blocked session store.example.com'
+        search: 'session ana store.example.com'
       }
     })
     await waitFor(() => expect(openNames(view)).toHaveLength(1))
     expect(openNames(view)[0]).toContain('/api/session')
   })
 
-  it.each(['level = Error AND host : kubernetes', 'host : kubernetes'])(
+  it.each(['status >= 500 AND host : kubernetes', 'host : kubernetes'])(
     'clears the whole typed query with Clear filters: %s (A9-B06-10)',
     async (text) => {
       const view = render(EventsExplorerQuery)
@@ -580,7 +582,7 @@ describe('view/view-events-explorer log and filters (A9-B06)', () => {
   )
 
   it('offers no Clear filters when match rejects nothing (A9-B06-10)', async () => {
-    const events = [record('old', 'Old', { at: new Date(now.getTime() - 5 * 86_400_000) })]
+    const events = [record('old', '/old', { at: new Date(now.getTime() - 5 * 86_400_000) })]
     const view = render(ViewEventsExplorer, {
       props: { events, fields, categories, now, match: () => true }
     })
@@ -591,7 +593,7 @@ describe('view/view-events-explorer log and filters (A9-B06)', () => {
   it('keeps the keyboard focus in the fields panel when a field changes list (A9-B06-14)', async () => {
     await page.viewport(1600, 900)
     const view = render(ViewEventsExplorer, {
-      props: { events: [record('a', 'First')], fields, categories, now }
+      props: { events: [record('a', '/first')], fields, categories, now }
     })
     const checkbox = (name: string) => view.getByRole('checkbox', { name }) as HTMLInputElement
     await waitFor(() => expect(checkbox('Host').checked).toBe(true))

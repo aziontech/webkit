@@ -277,7 +277,7 @@ test.describe('docked panels of the console', () => {
     await page.evaluate(() => {
       localStorage.setItem(
         'azion-ui-demos:panel-events-filters',
-        JSON.stringify({ period: ['24h'], level: ['Error', 'Warning'] })
+        JSON.stringify({ period: ['24h'], status: ['502', '504'] })
       )
       localStorage.setItem(
         'azion-ui-demos:panel-events',
@@ -286,8 +286,8 @@ test.describe('docked panels of the console', () => {
     })
     await page.reload()
     const events = panel(page, EVENTS)
-    await expect(events.getByText('Level = Error')).toBeVisible()
-    await expect(events.getByText('Level = Warning')).toBeVisible()
+    await expect(events.getByText('Status = 502')).toBeVisible()
+    await expect(events.getByText('Status = 504')).toBeVisible()
     await expect(events.getByRole('button', { name: /^Open event:/ }).first()).toBeVisible()
   })
 
@@ -317,7 +317,7 @@ test.describe('docked panels of the console', () => {
     await expect(chat).toHaveAttribute('data-full-screen', 'true')
     await chat.getByRole('textbox', { name: 'Prompt' }).evaluate((prompt) => {
       const link = document.createElement('a')
-      link.href = '/console/real-time-events?workload=resource-01&level=Error&level=Warning'
+      link.href = '/console/real-time-events?workload=resource-01&status=502&status=504'
       link.textContent = 'See the events'
       prompt.closest('form, [data-slot="prompt-input"]')!.before(link)
     })
@@ -325,8 +325,8 @@ test.describe('docked panels of the console', () => {
     const events = panel(page, EVENTS)
     await expect(events).toBeVisible()
     await expect(events).toBeFocused()
-    await expect(events.getByText('Level = Error')).toBeVisible()
-    await expect(events.getByText('Level = Warning')).toBeVisible()
+    await expect(events.getByText('Status = 502')).toBeVisible()
+    await expect(events.getByText('Status = 504')).toBeVisible()
     await expect(chat).toBeVisible()
     await expect(chat).not.toHaveAttribute('data-full-screen')
     await expect(page.locator('main').first()).toBeVisible()
@@ -345,7 +345,7 @@ test.describe('docked panels of the console', () => {
     await page.goto(`${DEMOS}/console`)
     const narrowing = {
       period: ['2026-11-10T09:00:00.000Z/2026-11-10T11:00:00.000Z'],
-      'not.level': ['Info'],
+      'not.status': ['200'],
       search: ['get']
     }
     await page.evaluate((stored) => {
@@ -357,7 +357,7 @@ test.describe('docked panels of the console', () => {
     }, narrowing)
     await page.reload()
     const events = panel(page, EVENTS)
-    await expect(events.getByText('Level != Info')).toBeVisible()
+    await expect(events.getByText('Status != 200')).toBeVisible()
     const box = (await events.getByTestId('chart').boundingBox())!
     await page.mouse.move(box.x + box.width * 0.3, box.y + 40)
     await page.mouse.down()
@@ -369,8 +369,8 @@ test.describe('docked panels of the console', () => {
     const facts = events.locator('dl').first()
     const found = await facts.innerText()
     await link.click()
-    await expect(page).toHaveURL(/period=2026.*not\.level=Info.*search=get/)
-    await expect(page.getByText('Level != Info')).toBeVisible()
+    await expect(page).toHaveURL(/period=2026.*not\.status=200.*search=get/)
+    await expect(page.getByText('Status != 200')).toBeVisible()
     await expect(page.locator('[data-block="view/view-events-explorer"] dl').first()).toHaveText(
       found,
       { useInnerText: true }

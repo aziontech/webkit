@@ -12,13 +12,15 @@
   export interface LogSummaryProps {
     /** Skeletons hold the numbers and the chart. */
     loading: boolean
-    /** There is no height to spare: the numbers take one line, and the chart starts hidden. */
+    /** There is no room to spare: the numbers take one line. */
     short?: boolean
+    /** The chart starts hidden, one press away. */
+    folded?: boolean
     /** The numbers above the chart. */
     summary: EventsExplorerSummary
     /** The share of errors, as the Errors number reads it out. */
     errorShareLabel: string
-    /** One stacked series per level. */
+    /** One stacked series per group of status. */
     series: ChartSeries[]
     /** Start of each bar. */
     periods: Date[]
@@ -32,10 +34,11 @@
 
   const props = withDefaults(defineProps<LogSummaryProps>(), {
     short: false,
+    folded: false,
     labels: () => ({})
   })
 
-  /** The reader shows or hides the chart; while unset it follows the height there is. */
+  /** The reader shows or hides the chart; while unset it follows the room there is. */
   const chartOpen = defineModel<boolean>('chartOpen', { default: undefined as never })
 
   const emit = defineEmits<{
@@ -51,7 +54,7 @@
   const { formatNumber } = useLocale()
 
   const chartId = useId()
-  const chartShown = computed<boolean>(() => chartOpen.value ?? !props.short)
+  const chartShown = computed<boolean>(() => chartOpen.value ?? !props.folded)
   const toggleHint = computed(() =>
     chartShown.value ? copy.value.hideChart : copy.value.showChart
   )
@@ -106,7 +109,9 @@
           </dd>
         </div>
         <div :class="FACT_CLASS">
-          <dt class="text-label-sm text-(--text-muted)">{{ copy.avgRequestTime }}</dt>
+          <dt class="text-label-sm text-(--text-muted)">
+            {{ short ? copy.avgRequestTimeShort : copy.avgRequestTime }}
+          </dt>
           <dd
             class="m-0 text-heading-xs tabular-nums group-data-short/summary:text-label-md text-(--text-default)"
           >

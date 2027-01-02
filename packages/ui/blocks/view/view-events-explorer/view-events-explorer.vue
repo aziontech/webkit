@@ -29,8 +29,8 @@
   import FieldsToggle from './parts/fields-toggle.vue'
   import LogSummary from './parts/log-summary.vue'
 
-  /** Severity of an event; it colors the level tag and stacks the volume chart. */
-  export type EventsExplorerEventLevel = 'Error' | 'Warning' | 'Info' | 'Debug'
+  /** Group of an event by its status, the stacks of the volume chart; none for an event with no status. */
+  export type EventsExplorerStatusClass = '5xx' | '4xx' | '3xx' | '2xx' | 'none'
 
   /** One event of the log. */
   export interface EventsExplorerEvent {
@@ -38,24 +38,18 @@
     id: string
     /** When the event happened; the Time column, the period filter and the chart read it. */
     at: Date
-    /** Source key: http, security, services or access (any other key shows as written). */
-    source: string
-    /** Severity of the event. */
-    level: EventsExplorerEventLevel
-    /** One-line description, the Event column and the heading of the document. */
-    message: string
     /** Spans of the request the event records; when set, the document shows its trace. */
     spans?: TraceSpan[]
-    /** Every other value, keyed by the id of a field in fields. */
+    /** Every other value, keyed by the id of a field in fields: the field names of the events API. */
     [field: string]: unknown
   }
 
-  /** How a field value is written: a locale number, or a number of milliseconds. */
-  export type EventsExplorerFieldFormat = 'number' | 'milliseconds'
+  /** How a field value is written: a locale number, or seconds written as milliseconds. */
+  export type EventsExplorerFieldFormat = 'number' | 'seconds'
 
   /** One field of the events: a table column, a row of the fields panel and a key of the document. */
   export interface EventsExplorerField {
-    /** Key of the value on each event; time and sourceLabel are derived from at and source. */
+    /** Key of the value on each event; time is derived from at. */
     id: string
     /** Column header and fields panel label. */
     label: string
@@ -93,15 +87,15 @@
     end: Date
     /** Events in the bar. */
     total: number
-    /** Events in the bar per level. */
-    levels: Record<string, number>
+    /** Events in the bar per group of status. */
+    statuses: Partial<Record<EventsExplorerStatusClass, number>>
   }
 
   /** The numbers above the chart. */
   export interface EventsExplorerSummary {
     /** Events that match. */
     total: number
-    /** Of them, events at the Error level. */
+    /** Of them, events answered with a 5xx status. */
     errors: number
     /** Mean request time in milliseconds, or null when no event has one. */
     avgRequestTimeMs: number | null
@@ -133,7 +127,7 @@
   export interface EventsExplorerProps {
     /** The events. Filtered, searched and paged in the browser unless total is set. Left out or empty, the log says there are no events yet. */
     events?: EventsExplorerEvent[]
-    /** The fields of the events, in order; the columns, the fields panel and the document follow them. Left out, the fields every event has: time, level, source and event. */
+    /** The fields of the events, in order; the columns, the fields panel and the document follow them. Left out, the main facts of a request: time, status, remote address, method, path and host. */
     fields?: EventsExplorerField[]
     /** The categories of the fields panel, in order. Left out, derived from the fields. */
     categories?: EventsExplorerFieldCategory[]
@@ -198,7 +192,7 @@
   const page = defineModel<number>('page', { default: 1 })
   const pageSize = defineModel<number>('pageSize', { default: 25 })
   const selectedKey = defineModel<string>('selectedKey', { default: '' })
-  /** The volume chart is shown; while unset it shows wherever there is height for it. */
+  /** The volume chart is shown; while unset it shows wherever there is room for it, so a phone starts without it. */
   const chartOpen = defineModel<boolean>('chartOpen', { default: undefined as never })
   const exclusions = defineModel<EventsExplorerFilters>('exclusions', {
     default: () => ({})
@@ -229,8 +223,7 @@
     { filters, exclusions, search },
     eventFields,
     log.sourceEvents,
-    format,
-    readCopy
+    format
   )
   const customPeriodLabel = computed(() => {
     const [period] = filters.value.period ?? []
@@ -255,8 +248,8 @@
   const compactLog = computed(() => !isWide.value)
   useLogPageScroll({ rootEl, explorerEl, isPage, page })
 
-  const { shownColumns, toggleColumn, columns, genericColumns, foldedFields, shownFields } =
-    useEventsExplorerColumns(log, compactLog, isNarrow)
+  const { shownColumns, toggleColumn, columns, genericColumns, shownFields } =
+    useEventsExplorerColumns(log, compactLog)
 
   const selection = useEventsExplorerSelection(selectedKey, matchedEvents, isWide, (event, row) =>
     emit('select', event, log.sourceEvents.value.find((record) => record.id === row.id) ?? row)
@@ -303,6 +296,7 @@
           v-model:filters="filters"
           v-model:query="filterQuery"
           :properties="filterProperties"
+          :narrow="isNarrow"
           :custom-period-label="customPeriodLabel"
           :time-zone="timeZone"
           :loading="loading"
@@ -378,7 +372,8 @@
               <LogSummary
                 v-model:chart-open="chartOpen"
                 :loading="loading"
-                :short="isShort"
+                :short="isShort || isNarrow"
+                :folded="isShort || isPage"
                 :summary="volume.summary.value"
                 :error-share-label="volume.errorShareLabel.value"
                 :series="volume.volumeSeries.value"
@@ -406,7 +401,6 @@
                 :events="matchedEvents"
                 :columns="columns"
                 :generic-columns="genericColumns"
-                :folded-fields="foldedFields"
                 :shown-fields="shownFields"
                 :grow="isPage"
                 :status-field="log.eventField('status')"

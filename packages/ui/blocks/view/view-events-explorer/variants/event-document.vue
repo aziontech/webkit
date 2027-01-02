@@ -9,7 +9,7 @@
   const exclusions = ref<EventsExplorerFilters>({ host: ['legacy.example.com'] })
   const selectedKey = ref(
     sampleEvents.find(
-      (event) => event.level === 'Error' && !exclusions.value.host?.includes(String(event.host))
+      (event) => Number(event.status) >= 500 && !exclusions.value.host?.includes(String(event.host))
     )?.id ?? ''
   )
 </script>
