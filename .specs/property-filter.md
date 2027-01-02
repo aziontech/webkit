@@ -3,11 +3,11 @@ name: property-filter
 category: data
 structure: monolithic
 status: implemented
-spec_version: 17
+spec_version: 18
 template: 2
-checksum: 06fc8a837d99ed84ad9a7a81357f4756478169c2478028e2374f51cb08cb16fa
+checksum: 699406279a991e37f741e0d7aec015e1f9933e25c07394299b1052d89895e44e
 created: 2026-11-11
-last_updated: 2026-12-30
+last_updated: 2027-01-02
 ---
 
 # PropertyFilter — Component Spec
@@ -163,6 +163,7 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `value` | `{ property: FilteringProperty, operator: PropertyFilterOperator, apply: (value: string) => void }` | Tokens mode. Rendered under the field, in a named `group`, once the typed text has a property marked `customValue` and an operator; `apply` adds the token and returns focus to the field. |
+| `actions` | — | Controls of the same collection (a period, a refresh, a download) on the line of the field, after it and aligned to its top. They keep their own width and the field takes the rest; the tokens, the error and the value editor keep the full width under both. |
 
 ## States
 
@@ -225,6 +226,7 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 - Focus after a removal: removing a token moves focus to the remove button now at its place (or the last one); removing the last token and Clear filters return focus to the field with the suggestions closed.
 - `grouped`: each group is a `group` named `Filter group <n>`; its Match all / Match any toggle is named `Combine filters in group <n>`; Add group is a button that returns focus to the field.
 - `value` slot: its wrapper is a `group` named `Value of <property>`; the editor inside owns its own keyboard.
+- `actions` slot: the controls come after the field and before the tokens in the focus order, as they are drawn; each one names itself.
 - ARIA: the field is a `combobox` (`aria-autocomplete="list"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`); the suggestions are a named `listbox` of `option`s with `aria-selected` on the active one; the tokens sit in a named `group`; each token's remove button is named `Remove <token>`; the match count is plain text, and each new count is spoken through the page's one live region (`useAnnouncer`, `propertyFilter.matches`) instead of a `status` region of its own (`CODE_QUALITY.md` § 3.8).
 - Option targets are 32 px high (44 px on `pointer: coarse`).
 - Contrast ≥4.5:1 from the semantic text tokens.
@@ -295,6 +297,7 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 - WithCollection: bound to `useCollection` and a `Table`; justified because the binding is the main use.
 - QueryMode: `mode="query"` with a match count; justified because the mode changes the whole interaction.
 - ManyFilters: eight tokens in one narrow field; justified because the strip only scrolls when the tokens outgrow the field.
+- WithActions: two icon buttons in the `actions` slot over two tokens; justified because the slot changes the layout of the field's line and no other example shows it.
 - Disabled: applied tokens shown read-only; justified because `disabled` locks every control and the state must be visible.
 - Groups: `grouped` with two groups bound to `useCollection`; justified because nested and / or is a separate interaction (Add group, per-group toggle).
 - AsyncValues: `loadValues` with counts, the loading row and an error, plus a `customValue` date property in the `value` slot; justified because neither the async states nor the slot are reachable from another example.

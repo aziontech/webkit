@@ -896,6 +896,26 @@ describe('PropertyFilter', () => {
     })
   })
 
+  it('puts the actions after the field and before the tokens', () => {
+    const view = render(PropertyFilter, {
+      props: {
+        properties: [{ key: 'status', label: 'Status' }],
+        query: {
+          operation: 'and' as const,
+          tokens: [{ propertyKey: 'status', operator: '=' as const, value: 'Active' }]
+        }
+      },
+      slots: { actions: '<button type="button">Refresh</button>' }
+    })
+    const order = [
+      view.getByRole('combobox'),
+      view.getByRole('button', { name: 'Refresh' }),
+      view.getByRole('button', { name: /^Remove/ })
+    ]
+    for (const [index, element] of order.slice(1).entries())
+      expect(order[index]!.compareDocumentPosition(element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
   describe('showOperations', () => {
     const query = {
       operation: 'and' as const,

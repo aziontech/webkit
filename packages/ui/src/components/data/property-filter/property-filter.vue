@@ -102,6 +102,8 @@
       operator: PropertyFilterOperator
       apply: (value: string) => void
     }): unknown
+    /** Controls on the line of the field, after it; the tokens keep the full width under both. */
+    actions?(): unknown
   }>()
 
   const attrs = useAttrs()
@@ -257,49 +259,52 @@
     :data-disabled="disabled || null"
     class="@container/property-filter flex w-full min-w-0 flex-col gap-(--spacing-xs)"
   >
-    <div
-      ref="fieldEl"
-      :data-mode="mode"
-      class="w-full min-w-0"
-    >
-      <Input
-        :model-value="isQuery ? queryText : draft"
-        role="combobox"
-        aria-autocomplete="list"
-        autocomplete="off"
-        :spellcheck="false"
-        :aria-expanded="expanded"
-        :aria-controls="listId"
-        :aria-activedescendant="activeId"
-        :aria-label="
-          ariaLabel || (isQuery ? t('propertyFilter.queryLabel') : t('propertyFilter.label'))
-        "
-        :aria-describedby="describedBy"
-        :aria-keyshortcuts="keys"
-        :placeholder="
-          placeholder ||
-          (isQuery ? t('propertyFilter.queryPlaceholder') : t('propertyFilter.placeholder'))
-        "
-        :disabled="disabled"
-        :invalid="showError"
-        :monospace="isQuery"
-        :data-testid="`${testId}__input`"
-        size="medium"
-        @update:model-value="onInput"
-        @keydown="onKeydown"
-        @input="syncCaret"
-        @keyup="syncCaret"
-        @click="syncCaret"
-        @focus="open = true"
-        @blur="onBlur"
+    <div class="flex w-full min-w-0 items-start gap-(--spacing-xs)">
+      <div
+        ref="fieldEl"
+        :data-mode="mode"
+        class="min-w-0 flex-1"
       >
-        <template #leading>
-          <i
-            class="az az-filter"
-            aria-hidden="true"
-          />
-        </template>
-      </Input>
+        <Input
+          :model-value="isQuery ? queryText : draft"
+          role="combobox"
+          aria-autocomplete="list"
+          autocomplete="off"
+          :spellcheck="false"
+          :aria-expanded="expanded"
+          :aria-controls="listId"
+          :aria-activedescendant="activeId"
+          :aria-label="
+            ariaLabel || (isQuery ? t('propertyFilter.queryLabel') : t('propertyFilter.label'))
+          "
+          :aria-describedby="describedBy"
+          :aria-keyshortcuts="keys"
+          :placeholder="
+            placeholder ||
+            (isQuery ? t('propertyFilter.queryPlaceholder') : t('propertyFilter.placeholder'))
+          "
+          :disabled="disabled"
+          :invalid="showError"
+          :monospace="isQuery"
+          :data-testid="`${testId}__input`"
+          size="medium"
+          @update:model-value="onInput"
+          @keydown="onKeydown"
+          @input="syncCaret"
+          @keyup="syncCaret"
+          @click="syncCaret"
+          @focus="open = true"
+          @blur="onBlur"
+        >
+          <template #leading>
+            <i
+              class="az az-filter"
+              aria-hidden="true"
+            />
+          </template>
+        </Input>
+      </div>
+      <slot name="actions" />
     </div>
     <PropertyFilterSuggestions
       :anchor="fieldEl"

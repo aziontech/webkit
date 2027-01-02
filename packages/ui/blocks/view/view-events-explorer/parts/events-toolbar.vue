@@ -68,9 +68,6 @@
     }
   })
 
-  const ONE_LINE_CLASS =
-    'contents! [&>:first-child]:flex-1 [&>:first-child]:basis-0 [&>[role=group]]:order-last [&>[role=group]]:basis-full'
-
   const zoneId = useId()
 
   const shortLabels = computed<Record<string, string>>(() => ({
@@ -88,92 +85,87 @@
 
 <template>
   <header class="@container/events-toolbar">
-    <div
-      :data-narrow="narrow || null"
-      class="flex min-w-0 items-start gap-(--spacing-xs) data-narrow:flex-wrap @3xl/events-toolbar:gap-(--layout-group-gap)"
+    <PropertyFilter
+      v-model:query="query"
+      :properties="properties"
+      :show-clear="false"
+      :show-operations="false"
+      :disabled="disabled"
+      :placeholder="narrow ? copy.filterPlaceholderShort : copy.filterPlaceholder"
+      :aria-label="copy.filterAriaLabel"
+      data-testid="events-filter"
     >
-      <div :class="narrow ? 'contents' : 'flex min-w-0 flex-1'">
-        <PropertyFilter
-          v-model:query="query"
-          :properties="properties"
-          :show-clear="false"
-          :show-operations="false"
-          :disabled="disabled"
-          :placeholder="narrow ? copy.filterPlaceholderShort : copy.filterPlaceholder"
-          :aria-label="copy.filterAriaLabel"
-          :class="narrow ? ONE_LINE_CLASS : 'w-full'"
-          data-testid="events-filter"
-        />
-      </div>
-      <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-        <div :class="narrow ? 'w-26' : 'w-44'">
-          <Select
-            v-model="period"
-            :options="periodOptions"
-            :display-value="periodLabel"
-            size="medium"
-            :disabled="disabled"
-            :aria-label="copy.periodField"
-            data-testid="events-period"
+      <template #actions>
+        <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+          <div :class="narrow ? 'w-26' : 'w-44'">
+            <Select
+              v-model="period"
+              :options="periodOptions"
+              :display-value="periodLabel"
+              size="medium"
+              :disabled="disabled"
+              :aria-label="copy.periodField"
+              data-testid="events-period"
+            >
+              <Select.Trigger :aria-describedby="zoneId">
+                <template
+                  v-if="!narrow"
+                  #leading
+                >
+                  <i
+                    class="az az-calendar text-(--text-muted)"
+                    aria-hidden="true"
+                  />
+                </template>
+              </Select.Trigger>
+              <Select.Content>
+                <template #footer>
+                  <p class="m-0 text-body-xs text-(--text-muted)">{{ copy.timesIn(timeZone) }}</p>
+                </template>
+              </Select.Content>
+            </Select>
+          </div>
+          <span
+            :id="zoneId"
+            class="sr-only text-label-sm items-center gap-(--spacing-2xs) whitespace-nowrap text-(--text-muted) @lg/events-toolbar:not-sr-only @lg/events-toolbar:inline-flex"
+            data-testid="events-time-zone"
           >
-            <Select.Trigger :aria-describedby="zoneId">
-              <template
-                v-if="!narrow"
-                #leading
-              >
-                <i
-                  class="az az-calendar text-(--text-muted)"
-                  aria-hidden="true"
-                />
-              </template>
-            </Select.Trigger>
-            <Select.Content>
-              <template #footer>
-                <p class="m-0 text-body-xs text-(--text-muted)">{{ copy.timesIn(timeZone) }}</p>
-              </template>
-            </Select.Content>
-          </Select>
+            <i
+              class="az az-globe"
+              aria-hidden="true"
+            />
+            {{ copy.timesIn(timeZone) }}
+          </span>
+          <Tooltip
+            :content="copy.refresh"
+            class="shrink-0"
+          >
+            <IconButton
+              icon="az az-refresh"
+              variant="outline"
+              size="medium"
+              :loading="loading"
+              :aria-label="copy.refresh"
+              data-testid="refresh-button"
+              @click="(event: MouseEvent) => emit('refresh', event)"
+            />
+          </Tooltip>
+          <Tooltip
+            :content="copy.downloadCsv"
+            class="shrink-0"
+          >
+            <IconButton
+              icon="az az-download"
+              variant="outline"
+              size="medium"
+              :disabled="exportDisabled"
+              :aria-label="copy.downloadCsv"
+              data-testid="export-button"
+              @click="(event: MouseEvent) => emit('export', event)"
+            />
+          </Tooltip>
         </div>
-        <span
-          :id="zoneId"
-          class="sr-only text-label-sm items-center gap-(--spacing-2xs) whitespace-nowrap text-(--text-muted) @lg/events-toolbar:not-sr-only @lg/events-toolbar:inline-flex"
-          data-testid="events-time-zone"
-        >
-          <i
-            class="az az-globe"
-            aria-hidden="true"
-          />
-          {{ copy.timesIn(timeZone) }}
-        </span>
-        <Tooltip
-          :content="copy.refresh"
-          class="shrink-0"
-        >
-          <IconButton
-            icon="az az-refresh"
-            variant="outline"
-            size="medium"
-            :loading="loading"
-            :aria-label="copy.refresh"
-            data-testid="refresh-button"
-            @click="(event: MouseEvent) => emit('refresh', event)"
-          />
-        </Tooltip>
-        <Tooltip
-          :content="copy.downloadCsv"
-          class="shrink-0"
-        >
-          <IconButton
-            icon="az az-download"
-            variant="outline"
-            size="medium"
-            :disabled="exportDisabled"
-            :aria-label="copy.downloadCsv"
-            data-testid="export-button"
-            @click="(event: MouseEvent) => emit('export', event)"
-          />
-        </Tooltip>
-      </div>
-    </div>
+      </template>
+    </PropertyFilter>
   </header>
 </template>
