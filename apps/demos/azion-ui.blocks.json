@@ -8326,7 +8326,7 @@
             "../view-events-explorer.vue": "./view-events-explorer.vue",
             "./events-explorer-copy": "./view-events-explorer.events-explorer-copy"
           },
-          "checksum": "sha256:999ea11e3bd4441319f59d5cea4a0039830f3757472e5f56e612e852bec72ae9"
+          "checksum": "sha256:8459c4f740ce80213709d90645f8377e6e5ec2a34c217afed9b25087761c9c57"
         },
         {
           "path": "src/blocks/view-events-explorer.event-query.ts",
