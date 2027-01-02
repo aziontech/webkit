@@ -51,6 +51,14 @@ const NOT_A_STATE = new Map([
     'Editable or Read-only is the mode of the page, not the version state'
   ],
   [
+    'blocks/view/view-events-explorer/parts/event-document.vue',
+    'the HTTP status code of a request, a result'
+  ],
+  [
+    'src/blocks/view-events-explorer-parts-event-document.vue',
+    'the demo copy of the event document: an HTTP status code is a result'
+  ],
+  [
     'src/blocks/create-deploy-success.vue',
     'the demo copy of create-deploy-success: Created or Bound is a result'
   ],

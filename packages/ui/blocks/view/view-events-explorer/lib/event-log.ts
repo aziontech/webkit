@@ -58,7 +58,7 @@ export const eventDefaultFieldsOf = (copy: EventsExplorerCopy): EventsExplorerFi
 
 const statusClasses: EventsExplorerStatusClass[] = ['5xx', '4xx', '3xx', '2xx', 'none']
 
-export const statusClassOf = (status: unknown): EventsExplorerStatusClass => {
+const statusClassOf = (status: unknown): EventsExplorerStatusClass => {
   const code = Number(status)
   return statusClasses.find((group) => Number(group[0]) === Math.floor(code / 100)) ?? 'none'
 }
