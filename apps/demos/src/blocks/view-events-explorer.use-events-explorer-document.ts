@@ -28,18 +28,14 @@ export interface UseEventsExplorerDocumentReturn {
 }
 
 const summaryPriority = [
-  'host',
-  'requestMethod',
-  'requestUri',
-  'status',
-  'serviceName',
-  'serviceDurationMs',
-  'ruleName',
-  'requestTimeMs',
   'remoteAddress',
-  'country',
-  'cacheStatus',
-  'resourceId'
+  'geolocCountryName',
+  'host',
+  'requestTime',
+  'upstreamCacheStatus',
+  'wafAttackFamily',
+  'bytesSent',
+  'configurationId'
 ]
 
 const summaryLimit = 6

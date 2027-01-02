@@ -33,3 +33,4 @@ Two-way values (`v-model:query`, `v-model:text`) are in [v-model](../property-fi
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `value` | { property: FilteringProperty, operator: PropertyFilterOperator, apply: (value: string) => void } | Tokens mode. Rendered under the field, in a named `group`, once the typed text has a property marked `customValue` and an operator; `apply` adds the token and returns focus to the field. |
+| `actions` | — | Controls of the same collection (a period, a refresh, a download) on the line of the field, after it and aligned to its top. They keep their own width and the field takes the rest; the tokens, the error and the value editor keep the full width under both. |

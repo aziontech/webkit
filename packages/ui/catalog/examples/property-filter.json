@@ -21,6 +21,13 @@
    "file": "examples/property-filter/many-filters.vue"
   },
   {
+   "name": "WithActions",
+   "title": "With actions",
+   "group": "Behavior",
+   "summary": "Use the `actions` slot for controls of the same list, such as Refresh and Download. They sit on the line of the field at every width, and the tokens keep the full width under both.",
+   "file": "examples/property-filter/with-actions.vue"
+  },
+  {
    "name": "QueryMode",
    "title": "Query mode",
    "group": "Behavior",

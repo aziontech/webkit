@@ -4,8 +4,7 @@ import type {
   PropertyFilterToken
 } from '@aziontech/ui/property-filter'
 
-import { eventLevelOptions, eventSourceOptionsOf } from './view-events-explorer.event-log'
-import type { EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
+import { canFilterField } from './view-events-explorer.event-log'
 import type {
   EventsExplorerEvent,
   EventsExplorerField,
@@ -44,29 +43,29 @@ const valueCounts = (list: EventsExplorerEvent[], id: string) => {
     .sort((a, b) => b.count - a.count)
 }
 
-const valueFields = ['host', 'requestMethod', 'cacheStatus', 'country', 'ruleName', 'serviceName']
+const valueFields = [
+  'host',
+  'requestMethod',
+  'upstreamCacheStatus',
+  'geolocCountryName',
+  'wafAttackFamily'
+]
 
 export const queryPropertiesOf = (
-  copy: EventsExplorerCopy,
   events: EventsExplorerEvent[],
   fields: EventsExplorerField[]
-): FilteringProperty[] => [
-  { key: 'level', label: copy.levelField, options: eventLevelOptions },
-  { key: 'source', label: copy.sourceField, options: eventSourceOptionsOf(copy) },
-  ...fields
-    .filter((field) => !field.core)
-    .map((field): FilteringProperty => {
-      if (field.align === 'end') return { key: field.id, label: field.label, type: 'number' }
-      if (!valueFields.includes(field.id)) return { key: field.id, label: field.label }
-      return {
-        key: field.id,
-        label: field.label,
-        options: valueCounts(events, field.id).map(({ value }) => ({
-          value: String(value)
-        }))
-      }
-    })
-]
+): FilteringProperty[] =>
+  fields.filter(canFilterField).map((field): FilteringProperty => {
+    if (field.align === 'end') return { key: field.id, label: field.label, type: 'number' }
+    if (!valueFields.includes(field.id)) return { key: field.id, label: field.label }
+    return {
+      key: field.id,
+      label: field.label,
+      options: valueCounts(events, field.id).map(({ value }) => ({
+        value: String(value)
+      }))
+    }
+  })
 
 const quoteValue = (value: string) =>
   /[\s"'=!:^<>]/.test(value) ? `"${value.replaceAll('"', '')}"` : value

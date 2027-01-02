@@ -5,7 +5,6 @@ import type { QueryEntry, SavedQuery } from './view-events-explorer.event-query'
 import type { InvestigationSession } from './view-events-explorer.use-investigation-sessions'
 import type {
   EventsExplorerEvent,
-  EventsExplorerEventLevel,
   EventsExplorerField,
   EventsExplorerFieldCategory
 } from './view-events-explorer.vue'
@@ -20,27 +19,26 @@ export const sampleCategories: EventsExplorerFieldCategory[] = [
   { id: 'geolocation', label: 'Geolocation' },
   { id: 'client', label: 'Client' },
   { id: 'security', label: 'Security' },
-  { id: 'services', label: 'Services' },
   { id: 'identifiers', label: 'Identifiers' }
 ]
 
 export const sampleFields: EventsExplorerField[] = [
   { id: 'time', label: 'Time', core: true, minWidth: 152, mono: true },
-  { id: 'level', label: 'Level', core: true, minWidth: 96 },
-  { id: 'sourceLabel', label: 'Source', core: true, minWidth: 128 },
-  { id: 'message', label: 'Event', core: true, principal: true, grow: 3 },
+  { id: 'status', label: 'Status', core: true, align: 'end', minWidth: 72, mono: true },
+  { id: 'remoteAddress', label: 'Remote address', category: 'client', minWidth: 168, mono: true },
+  { id: 'requestMethod', label: 'Method', core: true, minWidth: 88, mono: true },
+  { id: 'requestUri', label: 'Path', core: true, principal: true, minWidth: 200, mono: true },
   { id: 'host', label: 'Host', category: 'request', minWidth: 176, mono: true },
-  { id: 'requestMethod', label: 'Method', category: 'request', minWidth: 96, mono: true },
-  { id: 'requestUri', label: 'Path', category: 'request', grow: 2, mono: true },
-  { id: 'status', label: 'Status', category: 'response', align: 'end', minWidth: 96, mono: true },
+  { id: 'geolocCountryName', label: 'Country', category: 'geolocation', minWidth: 104 },
   {
-    id: 'requestTimeMs',
+    id: 'requestTime',
     label: 'Request time',
     category: 'performance',
     align: 'end',
     minWidth: 136,
-    format: 'milliseconds'
+    format: 'seconds'
   },
+  { id: 'scheme', label: 'Scheme', category: 'request', minWidth: 96, mono: true },
   {
     id: 'bytesSent',
     label: 'Bytes sent',
@@ -49,34 +47,31 @@ export const sampleFields: EventsExplorerField[] = [
     minWidth: 128,
     format: 'number'
   },
-  { id: 'cacheStatus', label: 'Cache status', category: 'cache', minWidth: 136, mono: true },
-  { id: 'country', label: 'Country', category: 'geolocation', minWidth: 104 },
-  { id: 'remoteAddress', label: 'Remote address', category: 'client', minWidth: 152, mono: true },
-  { id: 'ruleName', label: 'Rule', category: 'security', minWidth: 80 },
-  { id: 'serviceName', label: 'Service', category: 'services', minWidth: 104, mono: true },
   {
-    id: 'serviceDurationMs',
-    label: 'Service duration',
-    category: 'services',
-    align: 'end',
-    minWidth: 160,
-    format: 'milliseconds'
+    id: 'upstreamCacheStatus',
+    label: 'Cache status',
+    category: 'cache',
+    minWidth: 136,
+    mono: true
   },
+  { id: 'httpUserAgent', label: 'User agent', category: 'client', minWidth: 200, mono: true },
+  { id: 'wafBlock', label: 'WAF block', category: 'security', minWidth: 112, mono: true },
+  { id: 'wafAttackFamily', label: 'WAF family', category: 'security', minWidth: 120, mono: true },
   { id: 'requestId', label: 'Request ID', category: 'identifiers', minWidth: 120, mono: true },
-  { id: 'resourceId', label: 'Resource ID', category: 'identifiers', minWidth: 128, mono: true },
-  { id: 'userAgent', label: 'User agent', category: 'client', grow: 3, mono: true }
+  {
+    id: 'configurationId',
+    label: 'Configuration ID',
+    category: 'identifiers',
+    minWidth: 152,
+    mono: true
+  }
 ]
 
 interface EventTemplate {
-  source: string
-  level: EventsExplorerEventLevel
-  message: string
-  requestMethod?: string
-  requestUri?: string
-  status?: number
-  ruleName?: string
-  serviceName?: string
-  serviceDurationMs?: number
+  requestMethod: string
+  requestUri: string
+  status: number
+  wafAttackFamily?: string
 }
 
 const minutesAgo = (minutes: number) => new Date(sampleNow.getTime() - minutes * 60 * 1000)
@@ -92,7 +87,7 @@ const addresses = [
   '203.0.113.9',
   '198.51.100.12',
   '192.0.2.3',
-  '198.51.100.55',
+  '2001:db8::8a2e:7334',
   '203.0.113.18',
   '192.0.2.21',
   '203.0.113.42'
@@ -105,74 +100,17 @@ const agents = [
   'Health-Check/1.0'
 ]
 const cacheStatuses = ['HIT', 'MISS', 'BYPASS', 'EXPIRED']
-const resources = ['res-3f9a21', 'res-77c40b', 'res-91de55']
+const configurations = ['1766086951', '1766087120', '1766091304']
 
 const eventTemplates: [EventTemplate, ...EventTemplate[]] = [
-  {
-    source: 'security',
-    level: 'Error',
-    message: 'Blocked SQL injection attempt on /api/session',
-    requestMethod: 'POST',
-    requestUri: '/api/session',
-    status: 403,
-    ruleName: 'SQL Injection: rule 942100'
-  },
-  {
-    source: 'http',
-    level: 'Warning',
-    message: 'Origin responded 502 after 3 retries',
-    requestMethod: 'GET',
-    requestUri: '/checkout/cart',
-    status: 502
-  },
-  {
-    source: 'services',
-    level: 'Info',
-    message: 'auth-handler completed in 12ms',
-    serviceName: 'auth-handler',
-    serviceDurationMs: 12
-  },
-  {
-    source: 'access',
-    level: 'Warning',
-    message: 'Rate limit reached for a single address',
-    requestMethod: 'GET',
-    requestUri: '/api/search',
-    status: 429,
-    ruleName: 'Rate Limit: 100 rpm'
-  },
-  {
-    source: 'services',
-    level: 'Debug',
-    message: 'geo-router resolved region south-america',
-    serviceName: 'geo-router',
-    serviceDurationMs: 4
-  },
-  {
-    source: 'http',
-    level: 'Info',
-    message: 'Delivered from cache',
-    requestMethod: 'GET',
-    requestUri: '/assets/app.js',
-    status: 200
-  },
-  {
-    source: 'access',
-    level: 'Error',
-    message: 'IP list “Known scrapers” denied the request',
-    requestMethod: 'GET',
-    requestUri: '/products',
-    status: 403,
-    ruleName: 'IP list: Known scrapers'
-  },
-  {
-    source: 'http',
-    level: 'Error',
-    message: 'Origin timed out after 30s',
-    requestMethod: 'GET',
-    requestUri: '/reports/monthly.pdf',
-    status: 504
-  }
+  { requestMethod: 'POST', requestUri: '/api/session', status: 403, wafAttackFamily: 'SQL' },
+  { requestMethod: 'GET', requestUri: '/checkout/cart', status: 502 },
+  { requestMethod: 'GET', requestUri: '/assets/app.js', status: 200 },
+  { requestMethod: 'GET', requestUri: '/api/search?q=shoes', status: 429 },
+  { requestMethod: 'POST', requestUri: '/api/orders', status: 201 },
+  { requestMethod: 'GET', requestUri: '/assets/styles.css', status: 304 },
+  { requestMethod: 'GET', requestUri: '/products', status: 200 },
+  { requestMethod: 'GET', requestUri: '/reports/monthly.pdf', status: 504 }
 ]
 
 const shareOf = (total: number) => (fraction: number) => Math.max(1, Math.round(total * fraction))
@@ -326,8 +264,8 @@ const seedWindowMinutes = 1436
 
 const ageFraction = (u: number) => (4 - Math.sqrt(16 - 15 * u)) / 3
 
-const calmTemplates = eventTemplates.filter((template) => template.level !== 'Error')
-const errorTemplates = eventTemplates.filter((template) => template.level === 'Error')
+const calmTemplates = eventTemplates.filter((template) => template.status < 500)
+const errorTemplates = eventTemplates.filter((template) => template.status >= 500)
 const rotation = [...calmTemplates, ...calmTemplates, ...errorTemplates]
 
 const seedEvents = (): EventsExplorerEvent[] => {
@@ -336,43 +274,35 @@ const seedEvents = (): EventsExplorerEvent[] => {
     const template = rotation[index % rotation.length] ?? eventTemplates[0]
     const progress = (index + pick(100) / 100) / eventCount
     const at = minutesAgo(0.2 + seedWindowMinutes * ageFraction(progress))
-    const requestScoped = template.source !== 'services'
     return {
       id: `ev-${String(index + 1).padStart(3, '0')}`,
       at,
-      source: template.source,
-      level: template.level,
-      message: template.message,
-      host: requestScoped ? hosts[pick(hosts.length)] : undefined,
+      status: template.status,
+      remoteAddress: addresses[pick(addresses.length)],
       requestMethod: template.requestMethod,
       requestUri: template.requestUri,
-      status: template.status,
-      requestTimeMs: requestScoped ? 40 + pick(960) : undefined,
-      bytesSent: requestScoped ? 512 + pick(180000) : undefined,
-      cacheStatus: requestScoped ? cacheStatuses[pick(cacheStatuses.length)] : undefined,
-      country: countries[pick(countries.length)],
-      remoteAddress: addresses[pick(addresses.length)],
-      ruleName: template.ruleName,
-      serviceName: template.serviceName,
-      serviceDurationMs: template.serviceDurationMs,
+      host: hosts[pick(hosts.length)],
+      geolocCountryName: countries[pick(countries.length)],
+      requestTime: (40 + pick(960)) / 1000,
+      scheme: 'https',
+      bytesSent: 512 + pick(180000),
+      upstreamCacheStatus: cacheStatuses[pick(cacheStatuses.length)],
+      httpUserAgent: agents[pick(agents.length)],
+      wafBlock: template.wafAttackFamily ? '1' : '0',
+      wafAttackFamily: template.wafAttackFamily,
       requestId: `${(pick(0xffffff) + 0x100000).toString(16)}-${(pick(0xffff) + 0x1000).toString(16)}`,
-      resourceId: resources[pick(resources.length)],
-      userAgent: requestScoped ? agents[pick(agents.length)] : undefined
+      configurationId: configurations[pick(configurations.length)]
     }
-  }).map((event) =>
-    event.source === 'http' && typeof event.requestTimeMs === 'number'
-      ? {
-          ...event,
-          spans: requestSpans(
-            String(event.requestMethod),
-            String(event.requestUri),
-            event.requestTimeMs,
-            String(event.cacheStatus),
-            Number(event.status)
-          )
-        }
-      : event
-  )
+  }).map((event) => ({
+    ...event,
+    spans: requestSpans(
+      event.requestMethod,
+      event.requestUri,
+      event.requestTime * 1000,
+      String(event.upstreamCacheStatus),
+      event.status
+    )
+  }))
 }
 
 export const sampleEvents: EventsExplorerEvent[] = seedEvents()
@@ -403,7 +333,7 @@ export const sampleConsole = {
 
 export const sampleQuery: PropertyFilterQuery = {
   tokens: [
-    { propertyKey: 'level', operator: '=', value: 'Error' },
+    { propertyKey: 'status', operator: '>=', value: '500' },
     { propertyKey: 'host', operator: '=', value: 'api.example.com' }
   ],
   operation: 'and'
@@ -415,11 +345,11 @@ export const sampleRecentQueries = (): QueryEntry[] => [
     query: { tokens: [{ propertyKey: 'status', operator: '>=', value: '500' }], operation: 'and' }
   },
   {
-    text: 'source = security AND level = Warning',
+    text: 'wafBlock = 1 AND requestMethod = POST',
     query: {
       tokens: [
-        { propertyKey: 'source', operator: '=', value: 'security' },
-        { propertyKey: 'level', operator: '=', value: 'Warning' }
+        { propertyKey: 'wafBlock', operator: '=', value: '1' },
+        { propertyKey: 'requestMethod', operator: '=', value: 'POST' }
       ],
       operation: 'and'
     }
@@ -436,10 +366,10 @@ export const sampleSavedQueries = (): SavedQuery[] => [
   {
     id: 'q2',
     name: 'Cache misses on the API',
-    text: 'cacheStatus = MISS AND host = api.example.com',
+    text: 'upstreamCacheStatus = MISS AND host = api.example.com',
     query: {
       tokens: [
-        { propertyKey: 'cacheStatus', operator: '=', value: 'MISS' },
+        { propertyKey: 'upstreamCacheStatus', operator: '=', value: 'MISS' },
         { propertyKey: 'host', operator: '=', value: 'api.example.com' }
       ],
       operation: 'and'
@@ -452,13 +382,13 @@ export const sampleInvestigations: InvestigationSession[] = [
   {
     id: 's2',
     name: 'API errors',
-    filters: { period: ['6h'], level: ['Error'], host: ['api.example.com'] },
+    filters: { period: ['6h'], status: [502, 504], host: ['api.example.com'] },
     search: ''
   },
   {
     id: 's3',
     name: 'Security blocks',
-    filters: { period: ['1h'], source: ['security'] },
-    search: 'blocked'
+    filters: { period: ['1h'], wafBlock: ['1'] },
+    search: ''
   }
 ]

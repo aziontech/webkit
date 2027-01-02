@@ -8,7 +8,13 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref, watch } from 'vue'
 
-  import { canFilterField, countFieldValues, type EventRow } from './view-events-explorer.event-log'
+  import {
+    canFilterField,
+    countFieldValues,
+    type EventRow,
+    holdsValue,
+    sameValue
+  } from './view-events-explorer.event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
   import { useFieldRowFocus } from './view-events-explorer.use-field-row-focus'
   import type {
@@ -128,8 +134,8 @@
 
   const toggleFieldValue = (id: string, value: FilterMenuValue) => {
     const current = filters.value[id] ?? []
-    const next = current.includes(value)
-      ? current.filter((applied) => applied !== value)
+    const next = holdsValue(current, value)
+      ? current.filter((applied) => !sameValue(applied, value))
       : [...current, value]
     filters.value = { ...filters.value, [id]: next }
   }

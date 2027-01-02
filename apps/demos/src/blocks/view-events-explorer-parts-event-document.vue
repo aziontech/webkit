@@ -4,7 +4,7 @@
   import Trace, { type TraceView } from '@aziontech/ui/trace'
   import { computed } from 'vue'
 
-  import { eventLevelSeverity, type EventRow } from './view-events-explorer.event-log'
+  import { type EventRow, hasEventValue, statusSeverity } from './view-events-explorer.event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
   import type { EventsExplorerDocumentRow } from './view-events-explorer.use-events-explorer-document'
   import type {
@@ -44,19 +44,22 @@
   <div class="flex min-w-0 flex-col">
     <div class="flex min-w-0 flex-col gap-(--spacing-md) p-(--spacing-md) pb-(--spacing-lg)">
       <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-        <div class="flex flex-wrap items-center gap-(--spacing-xs)">
+        <div class="flex min-w-0 items-start gap-(--spacing-xs)">
           <Tag
-            :label="event.level"
-            :severity="eventLevelSeverity(event.level)"
+            v-if="hasEventValue(event, 'status')"
+            :label="String(event.status)"
+            :severity="statusSeverity(event.status)"
             size="small"
+            class="shrink-0"
           />
-          <Tag
-            :label="event.sourceLabel"
-            severity="neutral"
-            size="small"
-          />
+          <p
+            v-if="event.heading"
+            class="min-w-0 wrap-anywhere text-body-code-md text-(--text-default)"
+            data-testid="event-document__heading"
+          >
+            <bdi>{{ event.heading }}</bdi>
+          </p>
         </div>
-        <p class="text-body-md text-(--text-default)">{{ event.message }}</p>
         <p class="text-label-code-sm tabular-nums text-(--text-muted)">
           <bdi>{{ event.time }}</bdi>
         </p>

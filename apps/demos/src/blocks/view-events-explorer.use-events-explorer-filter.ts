@@ -7,13 +7,7 @@ import type {
 import { computed, type ComputedRef, type Ref, type WritableComputedRef } from 'vue'
 
 import { modelsOfQuery, queryOfModels } from './view-events-explorer.event-filter-query'
-import {
-  eventLevelOptions,
-  type EventRow,
-  eventSourceOptionsOf,
-  fieldValueCounts
-} from './view-events-explorer.event-log'
-import type { EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
+import { canFilterField, type EventRow, fieldValueCounts } from './view-events-explorer.event-log'
 import type { UseEventsExplorerFormatReturn } from './view-events-explorer.use-events-explorer-format'
 import type {
   EventsExplorerEvent,
@@ -44,53 +38,37 @@ export interface UseEventsExplorerFilterReturn {
 }
 
 const OPERATORS: PropertyFilterOperator[] = ['=', '!=']
-const HIDDEN_FIELDS = new Set(['time', 'sourceLabel'])
 const MAX_OPTIONS = 25
 
 function filterPropertiesOf(
   rows: EventRow[],
   eventFields: EventsExplorerField[],
-  format: UseEventsExplorerFormatReturn,
-  copy: EventsExplorerCopy
+  format: UseEventsExplorerFormatReturn
 ): FilteringProperty[] {
-  const base: FilteringProperty[] = [
-    {
-      key: 'source',
-      label: copy.sourceField,
-      operators: OPERATORS,
-      options: eventSourceOptionsOf(copy)
-    },
-    { key: 'level', label: copy.levelField, operators: OPERATORS, options: eventLevelOptions }
-  ]
-  const baseKeys = new Set(base.map((property) => property.key))
-  const fields = eventFields
-    .filter((field) => !HIDDEN_FIELDS.has(field.id) && !baseKeys.has(field.id))
-    .map((field) => ({
-      key: field.id,
-      label: field.label,
-      operators: OPERATORS,
-      options: fieldValueCounts(rows, field.id)
-        .slice(0, MAX_OPTIONS)
-        .map(({ value, count }) => ({
-          value: String(value),
-          label: format.formatEventValue(field, value),
-          count
-        }))
-    }))
-  return [...base, ...fields]
+  return eventFields.filter(canFilterField).map((field) => ({
+    key: field.id,
+    label: field.label,
+    operators: OPERATORS,
+    options: fieldValueCounts(rows, field.id)
+      .slice(0, MAX_OPTIONS)
+      .map(({ value, count }) => ({
+        value: String(value),
+        label: format.formatEventValue(field, value),
+        count
+      }))
+  }))
 }
 
 export function useEventsExplorerFilter(
   models: EventsExplorerFilterModels,
   eventFields: ComputedRef<EventsExplorerField[]>,
   sourceEvents: ComputedRef<EventsExplorerEvent[]>,
-  format: UseEventsExplorerFormatReturn,
-  copy: () => EventsExplorerCopy
+  format: UseEventsExplorerFormatReturn
 ): UseEventsExplorerFilterReturn {
   const { filters, exclusions, search } = models
 
   const properties = computed(() =>
-    filterPropertiesOf(sourceEvents.value as EventRow[], eventFields.value, format, copy())
+    filterPropertiesOf(sourceEvents.value as EventRow[], eventFields.value, format)
   )
 
   const valueOf = (id: string, text: string): FilterMenuValue => {

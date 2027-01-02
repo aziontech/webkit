@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 > A help desk for the people who answer customers. They work through an inbox, reply to a ticket, look up who wrote it, and keep the answers they reuse.
 
-- Install: `npx @aziontech/ui add flow/support` (238 files)
+- Install: `npx @aziontech/ui add flow/support` (237 files)
 - Open: https://design.azion.run/demos/console/support
 - MCP: `search_demos("support")`
 
@@ -67,7 +67,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 ## Files
 
-The command writes 238 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
+The command writes 237 files: the pages and shared files below, the copies of 18 blocks and their parts, and two files of routes (the flow's own, and the one that joins every flow in the app).
 
 ### Pages
 

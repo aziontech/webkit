@@ -138,7 +138,7 @@ Props, events and slots, with their types and defaults: [property-filter/api.md]
 
 - Props: `properties`, `totalCount`, `placeholder`, `ariaLabel`, `freeText`, `disabled`, `mode`, `validate`, `suggest`, `grouped`, `showOperations`, `loadValues`, `showClear`, `query`, `text`
 - Events: `submit`
-- Slots: `value`
+- Slots: `value`, `actions`
 
 ## v-model
 
@@ -171,6 +171,7 @@ Props, events and slots, with their types and defaults: [property-filter/api.md]
 - Focus after a removal: removing a token moves focus to the remove button now at its place (or the last one); removing the last token and Clear filters return focus to the field with the suggestions closed.
 - `grouped`: each group is a `group` named `Filter group <n>`; its Match all / Match any toggle is named `Combine filters in group <n>`; Add group is a button that returns focus to the field.
 - `value` slot: its wrapper is a `group` named `Value of <property>`; the editor inside owns its own keyboard.
+- `actions` slot: the controls come after the field and before the tokens in the focus order, as they are drawn; each one names itself.
 - ARIA: the field is a `combobox` (`aria-autocomplete="list"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`); the suggestions are a named `listbox` of `option`s with `aria-selected` on the active one; the tokens sit in a named `group`; each token's remove button is named `Remove <token>`; the match count is plain text, and each new count is spoken through the page's one live region (`useAnnouncer`, `propertyFilter.matches`) instead of a `status` region of its own.
 - Option targets are 32 px high (44 px on `pointer: coarse`).
 - WAI-ARIA patterns: `combobox`.
@@ -226,4 +227,4 @@ Props, events and slots, with their types and defaults: [property-filter/api.md]
 
 ## Examples
 
-7 examples: Default, Disabled, Many filters, Query mode, Groups, Async values, With collection. Each one with its summary and code: [property-filter/examples.md](property-filter/examples.md).
+8 examples: Default, Disabled, Many filters, With actions, Query mode, Groups, Async values, With collection. Each one with its summary and code: [property-filter/examples.md](property-filter/examples.md).

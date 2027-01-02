@@ -1,6 +1,7 @@
 import type { TableColumn } from '@aziontech/ui/data-table'
 import { computed, type ComputedRef, ref, watch } from 'vue'
 
+import type { EventRow } from './view-events-explorer.event-log'
 import type { EventsExplorerField } from './view-events-explorer.vue'
 
 /** The columns of the log and the fields shown as columns. */
@@ -13,9 +14,7 @@ export interface UseEventsExplorerColumnsReturn {
   columns: ComputedRef<TableColumn[]>
   /** The shown fields without a cell of their own. */
   genericColumns: ComputedRef<EventsExplorerField[]>
-  /** The shown fields that fold into each event, when the log has room for its events only. */
-  foldedFields: ComputedRef<EventsExplorerField[]>
-  /** Every field shown, as a column or folded; the CSV file has them all. */
+  /** Every field shown, the columns of the CSV file. */
   shownFields: ComputedRef<EventsExplorerField[]>
 }
 
@@ -23,15 +22,28 @@ export interface UseEventsExplorerColumnsReturn {
 export interface EventsExplorerColumnSource {
   /** Every field, in order. */
   eventFields: ComputedRef<EventsExplorerField[]>
-  /** Fields that always show. */
-  coreFields: ComputedRef<EventsExplorerField[]>
   /** Fields the panel can show or hide. */
   optionalFields: ComputedRef<EventsExplorerField[]>
   /** Finds a field by id. */
   eventField: (id: string) => EventsExplorerField | undefined
+  /** The matching events; a narrow log takes its column widths from their values. */
+  matchedEvents: ComputedRef<EventRow[]>
 }
 
 const customCellFields = ['status', 'time']
+
+const firstShown = ['remoteAddress', 'host', 'geolocCountryName', 'requestTime']
+
+const frozenWidths: Record<string, number> = { time: 96, status: 64 }
+
+const characterWidth = 7.5
+const cellPadding = 24
+const longestColumn = 480
+
+const contentWidthOf = (events: EventRow[], id: string) => {
+  const longest = events.reduce((most, event) => Math.max(most, String(event[id] ?? '').length), 0)
+  return Math.min(longestColumn, Math.ceil(longest * characterWidth) + cellPadding)
+}
 
 const toColumn = (field: EventsExplorerField): TableColumn => ({
   ...(field.id === 'time' ? { id: 'time', accessorKey: 'at' } : { accessorKey: field.id }),
@@ -45,13 +57,12 @@ const toColumn = (field: EventsExplorerField): TableColumn => ({
 
 export function useEventsExplorerColumns(
   source: EventsExplorerColumnSource,
-  compactLog: ComputedRef<boolean>,
-  eventsOnly: ComputedRef<boolean>
+  compactLog: ComputedRef<boolean>
 ): UseEventsExplorerColumnsReturn {
-  const { eventFields, coreFields, optionalFields, eventField } = source
+  const { eventFields, optionalFields, eventField, matchedEvents } = source
 
   const defaultColumns = () => {
-    const known = ['host', 'status', 'remoteAddress'].filter((id) => eventField(id))
+    const known = firstShown.filter((id) => eventField(id))
     return known.length ? known : optionalFields.value.slice(0, 2).map((field) => field.id)
   }
 
@@ -70,44 +81,46 @@ export function useEventsExplorerColumns(
       : [...shown.value, id]
   }
 
-  const messageColumn = (field: EventsExplorerField): TableColumn => ({
-    ...toColumn(field),
-    principal: field.principal && !eventsOnly.value
-  })
+  const shownFields = computed(() =>
+    eventFields.value.filter((field) => field.core || shown.value.includes(field.id))
+  )
+
+  const columnOf = (field: EventsExplorerField): TableColumn => {
+    const column = toColumn(field)
+    if (!compactLog.value) return column
+    const width = frozenWidths[field.id]
+    return {
+      ...column,
+      align: width ? 'start' : column.align,
+      minWidth: Math.max(field.minWidth ?? 0, contentWidthOf(matchedEvents.value, field.id)),
+      resizable: false,
+      sortable: field.id === 'time',
+      ...(width ? { frozen: 'start', width } : {})
+    }
+  }
 
   const columns = computed<TableColumn[]>(() => [
     {
       id: 'detail',
       header: '',
-      width: 52,
-      minWidth: 52,
+      width: compactLog.value ? 36 : 52,
       align: 'center',
       hideable: false,
-      resizable: false
+      resizable: false,
+      ...(compactLog.value ? { frozen: 'start' as const } : {})
     },
-    ...(compactLog.value
-      ? coreFields.value.filter((field) => field.id === 'message').map(messageColumn)
-      : coreFields.value.map(toColumn)),
-    ...optionalFields.value
-      .filter((field) => !eventsOnly.value && shown.value.includes(field.id))
-      .map(toColumn)
+    ...shownFields.value.map(columnOf)
   ])
 
-  const shownOptional = computed(() =>
-    optionalFields.value.filter((field) => shown.value.includes(field.id))
-  )
   const genericColumns = computed(() =>
-    shownOptional.value.filter((field) => !customCellFields.includes(field.id))
+    shownFields.value.filter((field) => !customCellFields.includes(field.id))
   )
-  const foldedFields = computed(() => (eventsOnly.value ? shownOptional.value : []))
-  const shownFields = computed(() => [...coreFields.value, ...shownOptional.value])
 
   return {
     shownColumns: computed(() => shown.value),
     toggleColumn,
     columns,
     genericColumns,
-    foldedFields,
     shownFields
   }
 }

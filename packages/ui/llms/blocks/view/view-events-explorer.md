@@ -20,7 +20,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 - Events or logs explored over time, where the volume chart and the rows must agree on one period and one set of filters.
 - The events of the resource on screen (a workload, an application, a function), read without leaving its page: the Panel variant.
-- Users pivot on field values (level, source, status, host) to find a pattern, then read one event's full document.
+- Users pivot on field values (status, host, path, address) to find a pattern, then read one event's full document.
 - The record has more fields than a table row can hold, so the full document opens beside the list instead of in a details page.
 
 ## When not to use
@@ -51,7 +51,7 @@ What each part takes: [view-events-explorer/api.md](view-events-explorer/api.md#
 
 ## Data
 
-The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the events, fields and clock the preview and the variants pass; the block never reads it. With `events` left out the log says No events yet; with `fields` left out it shows the four fields every event has: Time, Level, Source and Event. The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
+The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the events, fields and clock the preview and the variants pass; the block never reads it. With `events` left out the log says No events yet; with `fields` left out it shows the fields every request has: Time, Status, Remote address, Method, Path and Host. The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
 
 Prop / model: `events`, `fields`, `categories`, `buckets`, `summary`, `total`, `now`, `paging`, `moreRows`, `loadingMore`, `loading`, `error`, `v-model:filters`, `v-model:search`, `v-model:page`, `v-model:page-size`, `timeZone`, `contained`, `match`, `v-model:exclusions`, `v-model:chart-open`, `v-model:selected-key`, `labels`.
 
@@ -61,9 +61,9 @@ Event: `refresh`, `retry`, `select`, `load-more`.
 
 Pass `events` and `fields` (its own list), then you may delete `sample.ts` with the variants: the page imports neither. A log that streams instead of paging passes `paging="more"` with `moreRows`, and appends the next events on `load-more`; it never shows page numbers too.
 
-**The four core columns.** Every `fields` list starts with these four, marked `core: true`, so the log always says when, how bad, from where and what:
+**Only fields the API has.** The block adds no field of its own. The ids are the field names of the Events API (`workloadEvents`), so a column, a filter and a query name the same thing; a dataset with no such field gets no column for it. Requests have no message, level or source: the line is the request itself. Mark the ones the log always shows `core: true`:
 
-Field id: `time`, `level`, `sourceLabel`, `message`.
+Field id: `time`, `status`, `requestMethod`, `requestUri`.
 
 The time zones the Query variant's Time zone `Select` offers come from `lib/time-zones.ts` (`defaultTimeZones`, `zoneLabel`), not from `sample.ts`; pass the console's own list through the `timeZones` prop of `parts/query-toolbar.vue`.
 
@@ -90,8 +90,9 @@ Every prop, event and type, with the go-live code: [view-events-explorer/api.md]
 - Don't open the panel with no filter from a resource, or hide the filter it came with.
 - Don't render the panel inside a page; a page unmounts when the route changes.
 - Don't hide the controls row or the summary when the log is empty.
-- Don't encode level by colour alone; the chart's legend names each level, its tooltip counts them, and the table shows level as text.
-- Don't let a wide log scroll the page sideways, and don't put a log that scrolls both ways inside a page on a phone.
+- Don't encode status by colour alone; the chart's legend names each group, its tooltip counts them, and the table shows the status as text.
+- Don't add a field the API does not return, such as a message, a level or a source for a request.
+- Don't let a wide log scroll the page sideways, and don't give the log its own up and down scroller inside a page on a phone.
 - Don't show the time zone as a line of its own on a phone; keep it in the Period list.
 - Don't size the root with `calc(100dvh - …)`; `data-layout-fill` fits it to the layout's `main`.
 - Don't offer the query bar and the property filter at once; pick the one that fits the users.
@@ -120,10 +121,10 @@ In full on the API page: [view-events-explorer/api.md](view-events-explorer/api.
 
 - Default: `events` and `fields` given; live traffic with the summary, the chart and the log filled, and no filters applied; while the page refreshes (`loading` with `events`) the summary values and the chart show `Skeleton`s and the table its loading rows.
 - Loading: the first load (`loading` with no `events`); `Skeleton`s hold the summary values and the chart band and the table shows its loading rows.
-- Filtered: errors from the Security and Access Control sources (`v-model:filters` seeded with them); each applied value shows as a `Field = value` token of the filter.
+- Filtered: requests with the statuses `variants/filtered.vue` seeds in `v-model:filters`; each applied value shows as a `Field = value` token of the filter.
 - Empty: a workspace with no traffic yet (`events` is `[]`); the summary reads zero, the chart is flat and the log shows No events yet.
 - Error: the event request failed (`error` is set); the fields panel stays and the log pane shows the permission or not-found `EmptyState` for a 401/403 or 404/410, else a danger `Alert` with the message and Try again, which emits `retry`. The filter and the Period `Select` stay, disabled, Download CSV is disabled and Refresh stays live. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
-- Query: `level = Error AND host = api.example.com` over the last 15 minutes, with two saved and two recent queries.
+- Query: `status = 504 AND host = api.example.com` over the last 15 minutes, with two saved and two recent queries.
 - Sessions: three investigation tabs, API errors active; the tabs sit above the block, which each tab feeds through `v-model:filters` and `v-model:search`.
 - EventDocument: an error event's document open, with Host is not legacy.example.com applied.
 - Panel: the events of the workload storefront at the bottom of the console, pinned, with the filter as a token.

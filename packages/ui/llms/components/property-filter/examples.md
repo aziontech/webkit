@@ -26,6 +26,12 @@ Use it to see a long query. The tokens stay on one line under the field and scro
 
 File: `examples/property-filter/many-filters.vue`
 
+### With actions
+
+Use the `actions` slot for controls of the same list, such as Refresh and Download. They sit on the line of the field at every width, and the tokens keep the full width under both.
+
+File: `examples/property-filter/with-actions.vue`
+
 ### Query mode
 
 Use `mode="query"` for people who type queries, such as in a logs or events explorer. It edits one query string (`level = Error AND method = GET`) in a monospaced field. Suggestions follow the word at the caret: a field, then an operator, then a value, then AND or OR, and picking one replaces that word. Enter submits a valid query with its flat token list; an invalid one shows its reason under the field instead.

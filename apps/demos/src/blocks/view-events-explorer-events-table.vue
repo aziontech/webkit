@@ -6,25 +6,14 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import ListState from '@aziontech/ui/list-state'
-  import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
   import { computed, ref } from 'vue'
 
-  import {
-    eventLevelSeverity,
-    type EventRow,
-    formatFieldValue,
-    statusSeverity
-  } from './view-events-explorer.event-log'
+  import { type EventRow, formatFieldValue, statusSeverity } from './view-events-explorer.event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
-  import type {
-    EventsExplorerEventLevel,
-    EventsExplorerField,
-    EventsExplorerPaging
-  } from './view-events-explorer.vue'
-  import EventLines from './view-events-explorer-event-lines.vue'
+  import type { EventsExplorerField, EventsExplorerPaging } from './view-events-explorer.vue'
 
   export interface EventsTableProps {
     /** The matching events. */
@@ -33,15 +22,13 @@
     columns: TableColumn[]
     /** The shown fields without a cell of their own. */
     genericColumns: EventsExplorerField[]
-    /** The shown fields that fold into the Event cell. */
-    foldedFields: EventsExplorerField[]
     /** Every field shown, the columns of the CSV file. */
     shownFields: EventsExplorerField[]
     /** The Status field, when the events have one. */
     statusField?: EventsExplorerField
     /** Id of the open event. */
     selectedKey: string
-    /** Time, Level and Source fold into the Event cell. */
+    /** The log is narrow: the time shows its clock only. */
     compact: boolean
     /** The rows take their own height and the page scrolls, instead of a scroll area here. */
     grow?: boolean
@@ -59,7 +46,7 @@
     noTraffic: boolean
     /** A filter or a search is set. */
     filtered: boolean
-    /** Writes the clock time of the folded Event cell. */
+    /** Writes the clock time of a narrow log. */
     formatClock: (date: unknown) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<EventsExplorerCopy>
@@ -136,7 +123,7 @@
               :icon="row.id === selectedKey ? 'az az-chevron-down' : 'az az-chevron-right'"
               variant="ghost"
               size="small"
-              :aria-label="copy.openEventAriaLabel(row.message, row.time)"
+              :aria-label="copy.openEventAriaLabel(row.heading, row.time)"
               :aria-expanded="row.id === selectedKey"
               :data-open-event="row.id === selectedKey || undefined"
               @click.stop="emit('open', $event, row)"
@@ -146,31 +133,8 @@
 
         <template #cell-time="{ row }">
           <span class="min-w-0 truncate text-body-code-sm tabular-nums text-(--text-muted)">
-            <bdi>{{ row.time }}</bdi>
+            <bdi>{{ compact ? formatClock(row.at) : row.time }}</bdi>
           </span>
-        </template>
-
-        <template #cell-level="{ value }">
-          <Tag
-            :label="String(value)"
-            :severity="eventLevelSeverity(value as EventsExplorerEventLevel)"
-            size="small"
-          />
-        </template>
-
-        <template #cell-message="{ value, row }">
-          <EventLines
-            v-if="compact"
-            :event="row"
-            :clock="formatClock(row.at)"
-            :fields="foldedFields"
-          />
-          <span
-            v-else
-            dir="auto"
-            class="min-w-0 truncate text-(--text-default) [text-align:-webkit-match-parent] [text-align:match-parent]"
-            >{{ value }}</span
-          >
         </template>
 
         <template #cell-status="{ value }">

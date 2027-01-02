@@ -8139,10 +8139,11 @@
           "source": "blocks/view/view-events-explorer/parts/document-field-search.vue",
           "variant": "Data",
           "imports": {
+            "../lib/event-log": "./view-events-explorer.event-log",
             "../lib/events-explorer-copy": "./view-events-explorer.events-explorer-copy",
             "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:1303aaa0bcbcd3b0b0dbc68a42f0ac6fee6e335d4d452e0f0a7f53c5f0ac1b61"
+          "checksum": "sha256:d02046064987191fc770d4aa0b77400f0516c8b3581d40fcc5ed48b34f5df64b"
         },
         {
           "path": "src/blocks/view-events-explorer-document-panel.vue",
@@ -8156,16 +8157,6 @@
             "./event-document.vue": "./view-events-explorer-parts-event-document.vue"
           },
           "checksum": "sha256:a283bbe3e88b98934e22b308a9fdbc174cebe3b88e2e04227754ac7cc70df8e2"
-        },
-        {
-          "path": "src/blocks/view-events-explorer-event-lines.vue",
-          "source": "blocks/view/view-events-explorer/parts/event-lines.vue",
-          "variant": "Data",
-          "imports": {
-            "../lib/event-log": "./view-events-explorer.event-log",
-            "../view-events-explorer.vue": "./view-events-explorer.vue"
-          },
-          "checksum": "sha256:7f5b26ecfbe63c9858cce4adadae366edbb8a0db1c8c2776d9db34e53054ec46"
         },
         {
           "path": "src/blocks/view-events-explorer-events-error.vue",
@@ -8194,10 +8185,9 @@
           "imports": {
             "../lib/event-log": "./view-events-explorer.event-log",
             "../lib/events-explorer-copy": "./view-events-explorer.events-explorer-copy",
-            "../view-events-explorer.vue": "./view-events-explorer.vue",
-            "./event-lines.vue": "./view-events-explorer-event-lines.vue"
+            "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:4c481e322a3476b4897effafae2211ebad59cc92a8132ec47cc2677aaf197b18"
+          "checksum": "sha256:62ca0771d87ca7e1fbb50908727e030a63784f7b8e2a7f01280195b7b6dac208"
         },
         {
           "path": "src/blocks/view-events-explorer-events-toolbar.vue",
@@ -8208,7 +8198,7 @@
             "../lib/events-explorer-copy": "./view-events-explorer.events-explorer-copy",
             "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:19bad2081edd4babf90adc60a0fa509a33d2fccf0fc1c2389d900319cb6dc2bf"
+          "checksum": "sha256:3f331e0e08bbc28882755da8406a36f5e73e58dde62b3b0ac1b1ebd7da5ebc46"
         },
         {
           "path": "src/blocks/view-events-explorer-field-row.vue",
@@ -8219,7 +8209,7 @@
             "../lib/events-explorer-copy": "./view-events-explorer.events-explorer-copy",
             "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:53d3a5284e61839fb7534aeeaceeadac613dac02176da785d941f790dbccc25d"
+          "checksum": "sha256:3fa2ea4568a6b123e28db81fa3ff57e823a54350af296eceb71be470195d8e38"
         },
         {
           "path": "src/blocks/view-events-explorer-fields-panel.vue",
@@ -8232,7 +8222,7 @@
             "../view-events-explorer.vue": "./view-events-explorer.vue",
             "./field-row.vue": "./view-events-explorer-field-row.vue"
           },
-          "checksum": "sha256:44634725d407c3b3ae5ed4e867da8d4ea5f3769aa1b9168f996d3947a4255eeb"
+          "checksum": "sha256:bb79e763742d8266547eb2ec0a44a1d133792f938241fd2e15a5b3e394ba54c1"
         },
         {
           "path": "src/blocks/view-events-explorer-fields-toggle.vue",
@@ -8261,7 +8251,7 @@
             "../lib/events-explorer-copy": "./view-events-explorer.events-explorer-copy",
             "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:4a6e324f5eb0199461299c484c1afef2c6549b0d693c6134a504bb1558a1d741"
+          "checksum": "sha256:ede263ef23737738734101e2b53bc1e58a06878d7cfcd5a25885839f355c7ebc"
         },
         {
           "path": "src/blocks/view-events-explorer-parts-event-document.vue",
@@ -8273,7 +8263,7 @@
             "../lib/events-explorer-copy": "./view-events-explorer.events-explorer-copy",
             "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:bc5be7463cb63bdad0eee4d15ec8816dd8e833599c9906c7db67cfa5fe317e94"
+          "checksum": "sha256:9b1bd0fd903dd2df7b11cccc1b5634dc4b29aacf408dccd3b6402c9eea7f6832"
         },
         {
           "path": "src/blocks/view-events-explorer-query-toolbar.vue",
@@ -8336,7 +8326,7 @@
             "../view-events-explorer.vue": "./view-events-explorer.vue",
             "./events-explorer-copy": "./view-events-explorer.events-explorer-copy"
           },
-          "checksum": "sha256:44324aa234db11ef77ced8a8d763d6b0a38ac83adddd7a13ddbd287a779523d2"
+          "checksum": "sha256:999ea11e3bd4441319f59d5cea4a0039830f3757472e5f56e612e852bec72ae9"
         },
         {
           "path": "src/blocks/view-events-explorer.event-query.ts",
@@ -8344,16 +8334,15 @@
           "variant": "Data",
           "imports": {
             "../view-events-explorer.vue": "./view-events-explorer.vue",
-            "./event-log": "./view-events-explorer.event-log",
-            "./events-explorer-copy": "./view-events-explorer.events-explorer-copy"
+            "./event-log": "./view-events-explorer.event-log"
           },
-          "checksum": "sha256:bd38e8e677d5bc7e3eed16858e5a430aa7fc4a669588438a66ac01609905c5bd"
+          "checksum": "sha256:26cd0d9d5eba54ccb845a184b5c91fb8ba4a08a493a5e037737c4de207261a50"
         },
         {
           "path": "src/blocks/view-events-explorer.events-explorer-copy.ts",
           "source": "blocks/view/view-events-explorer/lib/events-explorer-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:8489bd895608d78ba87ccd8cc9746fdbb49402fbd59a9a100651bc5475a7c1c1"
+          "checksum": "sha256:8206983a6b3271a45d39e06bac36955cec3ee420198ec6d60654b5f2370b1ad3"
         },
         {
           "path": "src/blocks/view-events-explorer.sample.ts",
@@ -8363,7 +8352,7 @@
             "./composables/use-investigation-sessions": "./view-events-explorer.use-investigation-sessions",
             "./lib/event-query": "./view-events-explorer.event-query"
           },
-          "checksum": "sha256:57721092905a7ebff088f5fd30754b08b3dc498910e5cffa0bc7ca5d7bcb9675"
+          "checksum": "sha256:e7a539b148094c3410b9bd10fcb8a8500a03d5cb307a3eaafb4e40d5d6420f8f"
         },
         {
           "path": "src/blocks/view-events-explorer.time-zones.ts",
@@ -8386,22 +8375,22 @@
           "source": "blocks/view/view-events-explorer/composables/use-event-query.ts",
           "variant": "Data",
           "imports": {
-            "../lib/event-log": "./view-events-explorer.event-log",
             "../lib/event-query": "./view-events-explorer.event-query",
             "../lib/events-explorer-copy": "./view-events-explorer.events-explorer-copy",
             "../view-events-explorer.vue": "./view-events-explorer.vue",
             "./use-event-query-range": "./view-events-explorer.use-event-query-range"
           },
-          "checksum": "sha256:e79192998851bafcb946a8e3fccaaf68dd855365641c1b16caee7c7d302bfd7e"
+          "checksum": "sha256:a37625c7a4b7954d62de3a90969172727e106a7523c9160a3e367142a21f7a3e"
         },
         {
           "path": "src/blocks/view-events-explorer.use-events-explorer-columns.ts",
           "source": "blocks/view/view-events-explorer/composables/use-events-explorer-columns.ts",
           "variant": "Data",
           "imports": {
+            "../lib/event-log": "./view-events-explorer.event-log",
             "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:0f04600de3f73ff6bb9ee0d0813fa20acbc329e32b5a4bdc6f25d9c015dcbd2d"
+          "checksum": "sha256:ea2e4216eb7c6de06b592db6f5f10ea47eefdfe0f3c0bdd1f562488c4e9ccb5d"
         },
         {
           "path": "src/blocks/view-events-explorer.use-events-explorer-document.ts",
@@ -8413,7 +8402,7 @@
             "../view-events-explorer.vue": "./view-events-explorer.vue",
             "./use-events-explorer-format": "./view-events-explorer.use-events-explorer-format"
           },
-          "checksum": "sha256:38ad388c3c2ef4d2be7f17161b90a885313ca898f1afab2c0a93f91847d5d0fa"
+          "checksum": "sha256:01ffd640480ed00b77126e82f83e607be1b61d499927b0ea15d0a53cdf306c1a"
         },
         {
           "path": "src/blocks/view-events-explorer.use-events-explorer-filter.ts",
@@ -8422,11 +8411,10 @@
           "imports": {
             "../lib/event-filter-query": "./view-events-explorer.event-filter-query",
             "../lib/event-log": "./view-events-explorer.event-log",
-            "../lib/events-explorer-copy": "./view-events-explorer.events-explorer-copy",
             "../view-events-explorer.vue": "./view-events-explorer.vue",
             "./use-events-explorer-format": "./view-events-explorer.use-events-explorer-format"
           },
-          "checksum": "sha256:a451430359edbf0d299d3a9f39bd83ca3455e2309a571445fc954364ae49bb6e"
+          "checksum": "sha256:dfeb86e501117887c752c2800d18d6f94924943da080fd5464d3fe2757a02dc2"
         },
         {
           "path": "src/blocks/view-events-explorer.use-events-explorer-format.ts",
@@ -8437,7 +8425,7 @@
             "../lib/events-explorer-copy": "./view-events-explorer.events-explorer-copy",
             "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:bbf51109f76d3a1ab9fd35d108ceb93a2b6a62c9aa2a32d291a4a56e2c05624b"
+          "checksum": "sha256:1b7a9de0b98723258c3c1c644f7ce806c3e0b5c5442e22fbfdfb2311bed608bd"
         },
         {
           "path": "src/blocks/view-events-explorer.use-events-explorer-layout.ts",
@@ -8455,7 +8443,7 @@
             "../view-events-explorer.vue": "./view-events-explorer.vue",
             "./use-events-explorer-format": "./view-events-explorer.use-events-explorer-format"
           },
-          "checksum": "sha256:164dd7963ca3d5072c22a34a764959138e0752b1ca33ef46e6de3bc161c44c17"
+          "checksum": "sha256:2f515271e9c733c956cd626aeea48c487318f8cf2c436c3573d9286af34e9c80"
         },
         {
           "path": "src/blocks/view-events-explorer.use-events-explorer-selection.ts",
@@ -8477,7 +8465,7 @@
             "./use-events-explorer-format": "./view-events-explorer.use-events-explorer-format",
             "./use-events-explorer-log": "./view-events-explorer.use-events-explorer-log"
           },
-          "checksum": "sha256:bf72ddbcdf19263a6eae38cfad2fea7195ee9b8c2220978dccb16ca7de74f7d1"
+          "checksum": "sha256:f2fc696adff9a680b40c12ebb2d7aca1a80cc65ee8eebe637f8f0e42f708f35a"
         },
         {
           "path": "src/blocks/view-events-explorer.use-events-panel-rows.ts",
@@ -8559,7 +8547,7 @@
             "./parts/fields-toggle.vue": "./view-events-explorer-fields-toggle.vue",
             "./parts/log-summary.vue": "./view-events-explorer-log-summary.vue"
           },
-          "checksum": "sha256:b758b636df61f89ed70cc870cbef9791995f821c51f6ec9f5a758c1fcbc506a6"
+          "checksum": "sha256:5fb6212a2aefa879204125b2958a33162c614dd462316020a6a9177cdff07db5"
         }
       ]
     },

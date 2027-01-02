@@ -159,6 +159,11 @@
    "name": "value",
    "scope": "{ property: FilteringProperty, operator: PropertyFilterOperator, apply: (value: string) => void }",
    "notes": "Tokens mode. Rendered under the field, in a named `group`, once the typed text has a property marked `customValue` and an operator; `apply` adds the token and returns focus to the field."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "Controls of the same collection (a period, a refresh, a download) on the line of the field, after it and aligned to its top. They keep their own width and the field takes the rest; the tokens, the error and the value editor keep the full width under both."
   }
  ],
  "styleSeam": false,
@@ -183,6 +188,13 @@
    "group": "Behavior",
    "summary": "Use it to see a long query. The tokens stay on one line under the field and scroll sideways, with a fade on each side that has more and an arrow there on a mouse; the Tab and arrow keys bring each token into view. Clear filters stays beside the strip, always in reach.",
    "file": "examples/property-filter/many-filters.vue"
+  },
+  {
+   "name": "WithActions",
+   "title": "With actions",
+   "group": "Behavior",
+   "summary": "Use the `actions` slot for controls of the same list, such as Refresh and Download. They sit on the line of the field at every width, and the tokens keep the full width under both.",
+   "file": "examples/property-filter/with-actions.vue"
   },
   {
    "name": "QueryMode",

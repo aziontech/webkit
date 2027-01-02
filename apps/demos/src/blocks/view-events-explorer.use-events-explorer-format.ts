@@ -12,7 +12,7 @@ export interface UseEventsExplorerFormatReturn {
   formatEventTime: (date: Date) => string
   /** Hours and minutes, for the chart axis. */
   formatEventClock: (date: unknown) => string
-  /** Hours, minutes and seconds, for the folded Event cell. */
+  /** Hours, minutes and seconds, for the time of a narrow log. */
   formatEventClockSeconds: (date: unknown) => string
   /** A custom period, as its chip and the chart name it. */
   formatPeriod: (value: FilterMenuValue) => string

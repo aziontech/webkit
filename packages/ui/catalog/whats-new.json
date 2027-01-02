@@ -84,6 +84,13 @@
     },
     {
      "type": "breaking",
+     "names": ["view-events-explorer"],
+     "text": "Events shows only what the Events API returns for a request. Each request is one line: time, status, remote address, method, path and host. On a phone the line slides sideways with time and status in view, and the chart starts hidden. The chart groups requests by status.",
+     "who": "Apps with the Events page.",
+     "todo": "Copy the block again and pass the field names of the Events API, such as `status`, `requestUri` and `requestTime` (in seconds). Events no longer take `source`, `level` or `message`, and a bar of the chart takes `statuses` in place of `levels`."
+    },
+    {
+     "type": "breaking",
      "names": ["TableCellActions","ResourceActions"],
      "text": "TableCellActions is gone: ResourceActions is the one row menu.",
      "who": "Apps on a 6.0 preview.",
@@ -190,9 +197,16 @@
     {
      "type": "new",
      "names": ["view-events-explorer"],
-     "text": "The events explorer can open in a panel at the bottom or at the side of the console, filtered to the resource on screen, and keeps its filter when the page changes. A button hides the chart, and the bottom panel resizes with it. On a phone the log scrolls with the page, one column per event. The log opens on the last 15 minutes.",
+     "text": "The events explorer can open in a panel at the bottom or at the side of the console, filtered to the resource on screen, and keeps its filter when the page changes. A button hides the chart, and the bottom panel resizes with it. On a phone the log scrolls with the page. The log opens on the last 15 minutes.",
      "who": "Apps that show the events of a workload, an application or another resource.",
      "todo": "Copy the block again. For the panel, render `parts/events-panel.vue` in the `docked-panels` slot of `ConsoleLayout`, set `contained` on the explorer inside it and pass it the `chartOpen` of the slot. Store `chart-open` to remember the chart."
+    },
+    {
+     "type": "new",
+     "names": ["PropertyFilter"],
+     "text": "The filter takes buttons beside the field, such as Refresh and Download. They stay on one line on a phone too, and the applied filters use the full width below.",
+     "who": "Apps with a list, a log or a table that has a filter and buttons beside it.",
+     "todo": "Nothing. Put the buttons in the `actions` slot when you want them on the line of the field."
     },
     {
      "type": "new",
@@ -322,13 +336,6 @@
     },
     {
      "type": "improved",
-     "names": ["view-events-explorer"],
-     "text": "Events shows Remote address from the start, beside Host and Status. On a small laptop the table scrolls sideways.",
-     "who": "Apps with the Events page.",
-     "todo": "Nothing. Turn the column off in the fields panel if you do not want it."
-    },
-    {
-     "type": "improved",
      "names": ["DataTable","DataGrid","Resizable","AppLayout","Sidebar","ChartCard","DashboardGrid","BrowserFrame","FlowDiagram","Trace"],
      "text": "A click on any drag handle now opens a menu with the same steps, such as Wider or Move up. Size steps keep it open. Dragging and the arrow keys work as before. On touch, a resizable table column shows a button for it in its header. With a keyboard, Tab reaches one column's width button and the arrow keys the others.",
      "who": "People who cannot drag, or would rather click.",
@@ -381,6 +388,13 @@
      "names": ["azion-ui add flow"],
      "text": "A copied flow now passes the type check of a standard Vite app. Two files used a list function that its settings do not include yet.",
      "who": "Apps made with the standard Vite template that copy a demo flow.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["DataTable","Table"],
+     "text": "The line you drag to resize a column no longer shows over the heading of a fixed column.",
+     "who": "Apps with a table that keeps columns fixed while it scrolls sideways.",
      "todo": "Nothing."
     },
     {

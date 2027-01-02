@@ -8,7 +8,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/view/view-events-explorer/parts/document-field-search.vue`
 - `blocks/view/view-events-explorer/parts/event-document.vue`
-- `blocks/view/view-events-explorer/parts/event-lines.vue`
 - `blocks/view/view-events-explorer/parts/events-panel.vue`
 - `blocks/view/view-events-explorer/parts/sample-console.vue`
 - `blocks/view/view-events-explorer/parts/events-table.vue`

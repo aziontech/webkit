@@ -12,7 +12,8 @@
     countFieldValues,
     type EventRow,
     fieldValueCounts,
-    formatFieldValue
+    formatFieldValue,
+    holdsValue
   } from './view-events-explorer.event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
   import type { EventsExplorerField } from './view-events-explorer.vue'
@@ -57,7 +58,7 @@
   const fieldValueOverflow = () =>
     Math.max(0, countFieldValues(props.events, props.field.id) - topValues)
 
-  const isValueApplied = (value: FilterMenuValue) => props.applied.includes(value)
+  const isValueApplied = (value: FilterMenuValue) => holdsValue(props.applied, value)
 
   const FIELD_ROW_CLASS =
     'group flex items-center gap-(--spacing-xs) rounded-(--shape-button) px-(--spacing-xs) py-(--spacing-2xs) transition-colors duration-fast-02 ease-productive-entrance ' +
