@@ -29,7 +29,6 @@ export const sampleFields: EventsExplorerField[] = [
   { id: 'requestMethod', label: 'Method', core: true, minWidth: 88, mono: true },
   { id: 'requestUri', label: 'Path', core: true, principal: true, minWidth: 200, mono: true },
   { id: 'host', label: 'Host', category: 'request', minWidth: 176, mono: true },
-  { id: 'geolocCountryName', label: 'Country', category: 'geolocation', minWidth: 104 },
   {
     id: 'requestTime',
     label: 'Request time',
@@ -38,6 +37,7 @@ export const sampleFields: EventsExplorerField[] = [
     minWidth: 136,
     format: 'seconds'
   },
+  { id: 'geolocCountryName', label: 'Country', category: 'geolocation', minWidth: 104 },
   { id: 'scheme', label: 'Scheme', category: 'request', minWidth: 96, mono: true },
   {
     id: 'bytesSent',

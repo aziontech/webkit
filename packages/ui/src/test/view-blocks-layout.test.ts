@@ -62,17 +62,15 @@ describe('view blocks, styled layout', () => {
     expect(openFill).not.toBe(closedFill)
   })
 
-  it('shows the request time at 1280, whole at the end of a sideways scroll (events explorer)', async () => {
+  it('shows the country at 1280, whole at the end of a sideways scroll (events explorer)', async () => {
     await atWidth(1280)
     const view = render(EventsExplorerSessions)
-    await waitFor(() =>
-      expect(view.getByRole('columnheader', { name: /^Request time/ })).toBeTruthy()
-    )
+    await waitFor(() => expect(view.getByRole('columnheader', { name: /^Country/ })).toBeTruthy())
     await settle()
     const headers = view.getAllByRole('columnheader')
     const header = headers[headers.length - 1]!
     const scroller = header.closest<HTMLElement>('[data-testid$="__viewport"]')
-    expect(header).toBe(view.getByRole('columnheader', { name: /^Request time/ }))
+    expect(header).toBe(view.getByRole('columnheader', { name: /^Country/ }))
     scroller?.scrollTo({ left: scroller.scrollWidth })
     await settle()
     const edge = (scroller ?? view.container).getBoundingClientRect().right

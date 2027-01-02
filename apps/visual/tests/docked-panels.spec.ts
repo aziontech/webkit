@@ -366,15 +366,14 @@ test.describe('docked panels of the console', () => {
     await page.mouse.up()
     const link = page.getByTestId('events-panel__page')
     await expect(link).not.toHaveAttribute('href', new RegExp('T09%3A00%3A00'))
-    const facts = events.locator('dl').first()
-    const found = await facts.innerText()
+    const numbers = events.locator('dl dd')
+    const found = await numbers.allInnerTexts()
     await link.click()
     await expect(page).toHaveURL(/period=2026.*not\.status=200.*search=get/)
     await expect(page.getByText('Status != 200')).toBeVisible()
-    await expect(page.locator('[data-block="view/view-events-explorer"] dl').first()).toHaveText(
-      found,
-      { useInnerText: true }
-    )
+    await expect(page.locator('[data-block="view/view-events-explorer"] dl dd')).toHaveText(found, {
+      useInnerText: true
+    })
   })
 
   test('Open page leads to Events with the same filter, and the panel steps aside', async ({
