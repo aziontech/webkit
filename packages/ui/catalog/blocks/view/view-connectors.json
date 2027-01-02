@@ -1,0 +1,54 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no rows.",
+   "file": "blocks/view/view-connectors/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the connectors could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-connectors/variants/error.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the account has no connectors: pass `[]`. The empty state holds the one Create.",
+   "file": "blocks/view/view-connectors/variants/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every row: the token stays and Clear filters brings the rows back.",
+   "file": "blocks/view/view-connectors/variants/no-match.vue"
+  },
+  {
+   "name": "Create",
+   "summary": "Use to create a connector: `mode=\"create\"` on the form part, with its save bar always on screen.",
+   "file": "blocks/view/view-connectors/variants/create.vue"
+  },
+  {
+   "name": "Settings",
+   "summary": "Use to edit an HTTP connector: pass it in `connector`. The type is locked and the save bar shows after a change.",
+   "products": ["Connectors","Load Balancer"],
+   "file": "blocks/view/view-connectors/variants/settings.vue"
+  },
+  {
+   "name": "StorageSettings",
+   "summary": "Use to edit an Object Storage connector: the Origin band holds a bucket and a prefix in place of addresses.",
+   "products": ["Connectors","Object Storage"],
+   "file": "blocks/view/view-connectors/variants/storage-settings.vue"
+  },
+  {
+   "name": "SettingsLoading",
+   "summary": "Use while the connector to edit loads: pass `loading` to the form.",
+   "file": "blocks/view/view-connectors/variants/settings-loading.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "Use when the save failed: pass the reason in `saveError`. Every value stays as typed.",
+   "file": "blocks/view/view-connectors/variants/save-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-connectors/view-connectors.vue",
+ "guidelinesFile": "blocks/view/view-connectors/guidelines.md",
+ "fileSources": ["sample.ts","lib/connectors-copy.ts","lib/connector-resource.ts","parts/connector-row-actions.vue","parts/connector-form.vue","parts/connector-general-group.vue","parts/connector-origin-group.vue","parts/connector-connection-group.vue"]
+}

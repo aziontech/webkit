@@ -1,0 +1,42 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the ticket loads: pass `loading`. Skeletons hold the page and the composer waits.",
+   "file": "blocks/detail/detail-ticket/variants/loading.vue"
+  },
+  {
+   "name": "NotFound",
+   "summary": "Use when no ticket has the number: leave `ticket` out, and the page says it was not found.",
+   "file": "blocks/detail/detail-ticket/variants/not-found.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the ticket could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/detail/detail-ticket/variants/error.vue"
+  },
+  {
+   "name": "Sending",
+   "summary": "Use while a reply is on its way: pass `sending`. Send spins and the draft stays in view.",
+   "file": "blocks/detail/detail-ticket/variants/sending.vue"
+  },
+  {
+   "name": "SendError",
+   "summary": "Use when a send failed: pass the message in `sendError`. The draft stays, with Try again.",
+   "file": "blocks/detail/detail-ticket/variants/send-error.vue"
+  },
+  {
+   "name": "Solved",
+   "summary": "Use for a solved ticket: the countdown is gone and Reopen takes the composer's place.",
+   "file": "blocks/detail/detail-ticket/variants/solved.vue"
+  },
+  {
+   "name": "InternalNote",
+   "summary": "Use to open the composer on a note for the team: pass a draft whose mode is `note`.",
+   "file": "blocks/detail/detail-ticket/variants/internal-note.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-ticket/detail-ticket.vue",
+ "guidelinesFile": "blocks/detail/detail-ticket/guidelines.md",
+ "fileSources": ["sample.ts","lib/ticket-fields.ts","parts/ticket-header-actions.vue","parts/ticket-conversation.vue","parts/ticket-message.vue","parts/ticket-composer.vue","parts/composer-footer.vue","parts/ticket-properties.vue","parts/ticket-requester.vue","parts/ticket-activity.vue","lib/ticket-copy.ts"]
+}

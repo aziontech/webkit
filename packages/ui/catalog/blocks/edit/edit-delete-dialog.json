@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "SettingsRow",
+   "summary": "Use on a settings page: a row says what the delete removes and holds the trigger.",
+   "file": "blocks/edit/edit-delete-dialog/variants/settings-row.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when something still uses the resource: pass `error` with `usedBy`, and Delete stays disabled.",
+   "file": "blocks/edit/edit-delete-dialog/variants/error.vue"
+  },
+  {
+   "name": "RetryError",
+   "summary": "Use when the delete failed and can run again: pass `error` alone.",
+   "file": "blocks/edit/edit-delete-dialog/variants/retry-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/edit/edit-delete-dialog/edit-delete-dialog.vue",
+ "guidelinesFile": "blocks/edit/edit-delete-dialog/guidelines.md",
+ "fileSources": ["sample.ts","delete-dialog-copy.ts"]
+}

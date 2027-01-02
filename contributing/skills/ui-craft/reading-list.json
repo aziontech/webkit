@@ -1,0 +1,460 @@
+{
+  "always": [
+    "tokens",
+    "themes",
+    "keyboard",
+    "names",
+    "direction",
+    "widths",
+    "motion",
+    "strings",
+    "built-once"
+  ],
+  "questions": {
+    "tokens": "Is every part an Azion UI component and every color, type size, space, shape and shadow a token?",
+    "themes": "Does it read well in light and in dark with no edit for one theme?",
+    "keyboard": "Can you do everything with the keyboard alone, does Esc close only the top layer, and does no shortcut fire while typing?",
+    "names": "Does every control have a role, a name and a visible focus, and a big enough target on touch?",
+    "direction": "Does it mirror under dir=\"rtl\", with numbers, codes and addresses still readable?",
+    "widths": "Does it hold at 320 px and at 1920 px with no sideways scroll of the page?",
+    "motion": "Does all motion come from the theme and stop when the reader asks for less?",
+    "strings": "Is every string in the locale catalogs, in sentence case, with one word per concept?",
+    "built-once": "Is each recurring element one shared part, not markup typed again?",
+    "pending-action": "While the action runs, is only its own control busy, and does the result or the failure show next to it?",
+    "importing-blocks": "Do the blocks that import it still look and work as on the base? They are read-only here.",
+    "data-states": "Do loading, empty, partial, error and success each exist and look different?",
+    "chart-form": "Does the chart type answer the question asked, and can it be read without color?",
+    "column-values": "Do numbers and dates in a column line up (tabular-nums, same side)?",
+    "one-column": "Does the content of every row start on the same x, measured and not guessed?",
+    "container": "Do the width, the boundary and the rhythm come from the layout classes, never from a raw size?",
+    "error-place": "Does each failure show where the reader can fix it, and once?",
+    "band-order": "Do the bands follow the Web Design Guide, with one main action and no two filled rows touching?",
+    "active-place": "Is there one navigation per level, and does the active item agree with the route?",
+    "focus-return": "Does focus go in on open and back to the trigger on close?",
+    "create-place": "Is the create or edit on the surface the skill asks for, with one commit bar and an unsaved-changes guard?",
+    "filters-above": "Does each filter sit above everything it changes, and change nothing above it?",
+    "names-not-ids": "Is every reference shown by name, with a visible state when the name cannot be found?",
+    "one-thing": "Does it show one job a person would copy, with sample data from the example rules?"
+  },
+  "skills": {
+    "azion-ui-usage": {
+      "topic": "Imports and the build order",
+      "readWhen": "the piece shows how an app imports and uses Azion UI. The import and token gates already check every other piece."
+    },
+    "azion-ui-ux-heuristics": {
+      "topic": "Which component serves each moment",
+      "readWhen": "the piece is a choice the reader makes: an action, a menu, an overlay. Screens get the same answer from the product-screens skill."
+    },
+    "azion-ui-states": {
+      "topic": "Loading, empty, partial, error and success",
+      "readWhen": "the piece waits for data or for an action."
+    },
+    "azion-ui-form": {
+      "topic": "Fields, labels, required and invalid",
+      "readWhen": "the piece holds a field."
+    },
+    "azion-ui-create-surface": {
+      "topic": "Where a create or an edit lives",
+      "readWhen": "the piece opens, holds or commits a create or an edit."
+    },
+    "azion-ui-errors": {
+      "topic": "Where a failure goes",
+      "readWhen": "the piece can fail in front of the reader and owns where the message goes."
+    },
+    "azion-ui-tables": {
+      "topic": "Columns, cells and the table toolbar",
+      "readWhen": "the piece has rows and columns."
+    },
+    "azion-ui-lists": {
+      "topic": "The index page: search, filters, paging",
+      "readWhen": "the piece lists many records of one kind."
+    },
+    "azion-ui-navigation": {
+      "topic": "Shells, rail, tabs and breadcrumbs",
+      "readWhen": "the piece moves the reader between places."
+    },
+    "azion-ui-microcopy": {
+      "topic": "Words, punctuation and case",
+      "readWhen": "the piece ships its own words. Everywhere else the strings question covers it."
+    },
+    "azion-ui-layout": {
+      "topic": "Page width, boundary and rhythm",
+      "readWhen": "the piece sets the width or the vertical rhythm of a page. Smaller pieces take the width of their parent."
+    },
+    "azion-ui-quick-cleanup": {
+      "topic": "Components only, tokens only, hierarchy and spacing",
+      "readWhen": "always"
+    },
+    "azion-ui-theming-dark-mode": {
+      "topic": "Role tokens in light and dark",
+      "readWhen": "the piece chooses colors that are not the default surface and text. Everywhere else the themes question covers it."
+    },
+    "azion-ui-data-viz": {
+      "topic": "Chart form, palette and anatomy",
+      "readWhen": "the piece draws a chart or a figure."
+    },
+    "azion-ui-motion-polish": {
+      "topic": "Motion tokens and the reduced-motion escape",
+      "readWhen": "the piece moves by itself, opens or closes. Everywhere else the motion question covers it."
+    },
+    "azion-ui-final-polish": {
+      "topic": "The whole-flow sign-off",
+      "readWhen": "the piece is a whole flow, which only a demo is."
+    },
+    "azion-ui-verify": {
+      "topic": "Drive it in a browser and look",
+      "readWhen": "always"
+    },
+    "azion-ui-ai-surfaces": {
+      "topic": "Chat, streaming, citations and approval",
+      "readWhen": "the piece is part of an assistant."
+    },
+    "azion-ui-generative-ui": {
+      "topic": "Views a model writes at run time",
+      "readWhen": "the piece is drawn inside a chat answer."
+    },
+    "azion-ui-architecture-maps": {
+      "topic": "Drawing an architecture with FlowDiagram",
+      "readWhen": "the piece is a diagram of connected parts (FlowDiagram is a data component)."
+    },
+    "azion-ui-api-data": {
+      "topic": "Names instead of IDs, API values",
+      "readWhen": "the piece shows one resource and what it points to."
+    },
+    "azion-ui-in-product-help": {
+      "topic": "The explanation beside a field or a section",
+      "readWhen": "the piece explains itself: a hint, a popover, a settings row."
+    },
+    "azion-ui-product-screens": {
+      "topic": "Console screens end to end",
+      "readWhen": "the piece is a console screen that no narrower skill owns. Lists and settings have theirs."
+    },
+    "azion-ui-query-explorer": {
+      "topic": "A query over metrics and events",
+      "readWhen": "the piece asks and answers a query."
+    },
+    "azion-ui-site-pages": {
+      "topic": "The Web Design Guide of the site",
+      "readWhen": "the piece is a band or a page of the marketing site."
+    }
+  },
+  "notVisual": {
+    "azion-ui-adoption": "It moves an existing app onto Azion UI. No piece of Azion UI itself is an app being moved.",
+    "azion-ui-azion-api": "It is about calling the Azion API from an app: network and tokens, nothing a reader sees."
+  },
+  "kinds": {
+    "component/action": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-ux-heuristics",
+        "azion-ui-states",
+        "azion-ui-motion-polish",
+        "azion-ui-verify"
+      ],
+      "questions": ["pending-action", "importing-blocks"]
+    },
+    "component/ai": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-ai-surfaces",
+        "azion-ui-generative-ui",
+        "azion-ui-states",
+        "azion-ui-motion-polish",
+        "azion-ui-verify"
+      ],
+      "questions": ["data-states", "pending-action", "importing-blocks"]
+    },
+    "component/chart": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-data-viz",
+        "azion-ui-theming-dark-mode",
+        "azion-ui-states",
+        "azion-ui-verify"
+      ],
+      "questions": ["chart-form", "data-states", "importing-blocks"]
+    },
+    "component/code": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-theming-dark-mode",
+        "azion-ui-states",
+        "azion-ui-microcopy",
+        "azion-ui-verify"
+      ],
+      "questions": ["data-states", "importing-blocks"]
+    },
+    "component/content": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-microcopy",
+        "azion-ui-theming-dark-mode",
+        "azion-ui-verify"
+      ],
+      "questions": ["column-values", "importing-blocks"]
+    },
+    "component/data": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-tables",
+        "azion-ui-lists",
+        "azion-ui-states",
+        "azion-ui-architecture-maps",
+        "azion-ui-verify"
+      ],
+      "questions": ["data-states", "column-values", "one-column", "importing-blocks"]
+    },
+    "component/docs": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-microcopy",
+        "azion-ui-navigation",
+        "azion-ui-layout",
+        "azion-ui-verify"
+      ],
+      "questions": ["container", "importing-blocks"]
+    },
+    "component/feedback": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-states",
+        "azion-ui-errors",
+        "azion-ui-motion-polish",
+        "azion-ui-microcopy",
+        "azion-ui-verify"
+      ],
+      "questions": ["error-place", "pending-action", "importing-blocks"]
+    },
+    "component/input": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-form",
+        "azion-ui-errors",
+        "azion-ui-states",
+        "azion-ui-microcopy",
+        "azion-ui-verify"
+      ],
+      "questions": ["error-place", "data-states", "importing-blocks"]
+    },
+    "component/layout": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-layout",
+        "azion-ui-navigation",
+        "azion-ui-states",
+        "azion-ui-verify"
+      ],
+      "questions": ["container", "one-column", "importing-blocks"]
+    },
+    "component/marketing": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-site-pages",
+        "azion-ui-layout",
+        "azion-ui-motion-polish",
+        "azion-ui-theming-dark-mode",
+        "azion-ui-verify"
+      ],
+      "questions": ["band-order", "container", "importing-blocks"]
+    },
+    "component/navigation": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-navigation",
+        "azion-ui-ux-heuristics",
+        "azion-ui-motion-polish",
+        "azion-ui-verify"
+      ],
+      "questions": ["one-column", "active-place", "importing-blocks"]
+    },
+    "component/overlay": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-ux-heuristics",
+        "azion-ui-create-surface",
+        "azion-ui-in-product-help",
+        "azion-ui-motion-polish",
+        "azion-ui-verify"
+      ],
+      "questions": ["focus-return", "importing-blocks"]
+    },
+    "component/section": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-site-pages",
+        "azion-ui-layout",
+        "azion-ui-microcopy",
+        "azion-ui-motion-polish",
+        "azion-ui-verify"
+      ],
+      "questions": ["band-order", "container", "importing-blocks"]
+    },
+    "block/account": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-product-screens",
+        "azion-ui-form",
+        "azion-ui-states",
+        "azion-ui-microcopy",
+        "azion-ui-verify"
+      ],
+      "questions": ["data-states", "error-place", "container"]
+    },
+    "block/ai": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-product-screens",
+        "azion-ui-ai-surfaces",
+        "azion-ui-states",
+        "azion-ui-motion-polish",
+        "azion-ui-verify"
+      ],
+      "questions": ["data-states", "pending-action", "focus-return"]
+    },
+    "block/auth": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-product-screens",
+        "azion-ui-form",
+        "azion-ui-errors",
+        "azion-ui-microcopy",
+        "azion-ui-verify"
+      ],
+      "questions": ["error-place", "pending-action"]
+    },
+    "block/create": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-product-screens",
+        "azion-ui-create-surface",
+        "azion-ui-form",
+        "azion-ui-errors",
+        "azion-ui-verify"
+      ],
+      "questions": ["create-place", "error-place", "pending-action"]
+    },
+    "block/dashboard": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-product-screens",
+        "azion-ui-data-viz",
+        "azion-ui-states",
+        "azion-ui-layout",
+        "azion-ui-verify"
+      ],
+      "questions": ["chart-form", "data-states", "filters-above", "container"]
+    },
+    "block/detail": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-product-screens",
+        "azion-ui-api-data",
+        "azion-ui-tables",
+        "azion-ui-states",
+        "azion-ui-verify"
+      ],
+      "questions": ["data-states", "names-not-ids", "active-place"]
+    },
+    "block/edit": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-product-screens",
+        "azion-ui-create-surface",
+        "azion-ui-form",
+        "azion-ui-errors",
+        "azion-ui-verify"
+      ],
+      "questions": ["create-place", "error-place", "pending-action"]
+    },
+    "block/page": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-site-pages",
+        "azion-ui-layout",
+        "azion-ui-microcopy",
+        "azion-ui-motion-polish",
+        "azion-ui-verify"
+      ],
+      "questions": ["band-order", "container"]
+    },
+    "block/settings": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-create-surface",
+        "azion-ui-form",
+        "azion-ui-layout",
+        "azion-ui-in-product-help",
+        "azion-ui-verify"
+      ],
+      "questions": ["error-place", "one-column", "container"]
+    },
+    "block/shell": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-product-screens",
+        "azion-ui-navigation",
+        "azion-ui-layout",
+        "azion-ui-motion-polish",
+        "azion-ui-verify"
+      ],
+      "questions": ["active-place", "one-column", "container"]
+    },
+    "block/state": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-product-screens",
+        "azion-ui-states",
+        "azion-ui-errors",
+        "azion-ui-microcopy",
+        "azion-ui-verify"
+      ],
+      "questions": ["data-states", "error-place"]
+    },
+    "block/top-bar": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-navigation",
+        "azion-ui-create-surface",
+        "azion-ui-layout",
+        "azion-ui-verify"
+      ],
+      "questions": ["active-place", "create-place"]
+    },
+    "block/view": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-lists",
+        "azion-ui-tables",
+        "azion-ui-states",
+        "azion-ui-query-explorer",
+        "azion-ui-verify"
+      ],
+      "questions": ["data-states", "filters-above", "column-values", "names-not-ids"]
+    },
+    "example": {
+      "read": ["azion-ui-quick-cleanup", "azion-ui-usage", "azion-ui-microcopy", "azion-ui-verify"],
+      "questions": ["one-thing"]
+    },
+    "demo": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-product-screens",
+        "azion-ui-navigation",
+        "azion-ui-states",
+        "azion-ui-final-polish",
+        "azion-ui-verify"
+      ],
+      "questions": ["active-place", "data-states", "one-thing"]
+    },
+    "docs-page": {
+      "read": [
+        "azion-ui-quick-cleanup",
+        "azion-ui-layout",
+        "azion-ui-navigation",
+        "azion-ui-microcopy",
+        "azion-ui-verify"
+      ],
+      "questions": ["container", "active-place"]
+    }
+  }
+}

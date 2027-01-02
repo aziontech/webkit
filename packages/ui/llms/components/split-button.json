@@ -1,0 +1,199 @@
+{
+ "name": "split-button",
+ "binding": "SplitButton",
+ "import": "@aziontech/ui/split-button",
+ "treeShakeableImport": "@aziontech/ui/split-button",
+ "category": "action",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "A primary command button visually joined to a chevron toggle that opens an overlay menu of related actions defined by an `items` array. The primary button runs the default action; the joined toggle composes `dropdown-menu` to present the remaining actions. Opt into `updateLabelOnSelect` to have the primary segment mirror the last-chosen menu action (label + icon), turning the control into a \"default is the last selection\" pattern; the primary `click` then reports that mirrored action as its second argument, so a single handler can run whichever action is active. Use it when one action is the default and related actions belong in an attached menu; for a single action use `Button`, and for a standalone menu use `DropdownMenu`.",
+ "setup": null,
+ "useWhen": [
+  "Use SplitButton when one default action has a few related alternatives; for a list of actions opened from a button use DropdownMenu, and for a toolbar of icon actions use ButtonGroup.",
+  "One default action with a few related alternatives (Save and Save as draft, Deploy and Deploy to staging).",
+  "A \"repeat the last choice\" control: set `updateLabelOnSelect` so the primary segment mirrors the last action picked."
+ ],
+ "avoidWhen": [
+  "A single action: use `button`.",
+  "A menu with no default action: use `dropdown-menu`.",
+  "Picking one of a few visible, mutually exclusive options: use `toggle-group`."
+ ],
+ "related": [
+  "`button`: the primary segment; `variant` here is limited to `primary`, `secondary` and `outline`.",
+  "`dropdown-menu`: the overlay menu the toggle composes; use it alone when there is no default action.",
+  "`icon-button`: the chevron toggle segment."
+ ],
+ "bestPractices": [
+  "Give every `items` entry a stable `value`; without one the `label` identifies the action, so renaming it changes what handlers receive.",
+  "Handle the default action in `@click` and the menu actions in `@item-click`; both receive `(event, item)`.",
+  "With `updateLabelOnSelect`, read the second argument of `click` (the mirrored item, `null` until one is picked) to run whichever action is active.",
+  "Set `loading` while the action runs: it disables both segments and keeps the menu closed.",
+  "Disable a single action with `disabled: true` on its model entry instead of removing it, so the menu does not shift."
+ ],
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible label text on the primary command button."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the primary button's leading icon."
+  },
+  {
+   "name": "items",
+   "type": "SplitButtonItem[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Actions rendered as rows in the attached overlay menu. Same name as ButtonGroup's actions."
+  },
+  {
+   "name": "variant",
+   "type": "'primary' | 'secondary' | 'outline'",
+   "default": "'primary'",
+   "required": "false",
+   "doc": "Visual variant applied to both joined segments."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'large'",
+   "required": "false",
+   "doc": "Size token; affects height, padding, and typography."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables both segments and prevents the menu from opening."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a spinner on the primary button and takes the disabled status: both segments are disabled and the menu cannot open while it resolves."
+  },
+  {
+   "name": "updateLabelOnSelect",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "When true, selecting a menu action updates the primary button's label and icon to mirror that action and marks it as selected in the menu. Opt-in; the mirrored action is also reported as the primary `click`'s second argument, so the consumer decides what each segment does."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the actions are unavailable. While `disabled`, both segments stay focusable and carry this text as their description, shown by the browser on hover."
+  },
+  {
+   "name": "selectedKey",
+   "type": "string | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:selectedKey`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "click",
+   "payload": "(event: MouseEvent, item: SplitButtonItem | null)",
+   "notes": "Fired by the primary command button on activation. `item` is the action currently mirrored on the primary segment when `updateLabelOnSelect` is on, otherwise `null`. Never fires while `disabled` or `loading`."
+  },
+  {
+   "name": "item-click",
+   "payload": "(event: MouseEvent | KeyboardEvent, item: SplitButtonItem)",
+   "notes": "Fired when a menu action is selected. `event` is the pointer/keyboard event that activated the option; `item` is the matched `items` entry. The menu cannot open while `disabled` or `loading`, so it never fires in those states."
+  }
+ ],
+ "slots": [
+  {
+   "name": "trailing",
+   "scope": "—",
+   "notes": "Drawn after the primary label, inside the primary button: the `Kbd` hint of the shortcut that runs the primary action (pair it with `aria-keyshortcuts`). The menu toggle and the menu rows never show it."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [
+  {
+   "kind": "icons",
+   "page": "foundations/icons.md"
+  }
+ ],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "The main action of a view with related alternatives in its menu, such as Save with Update and Duplicate: `variant=\"primary\"` at `size=\"large\"`, the defaults. A menu action can be disabled, as Delete is here.",
+   "file": "examples/split-button/default.vue"
+  },
+  {
+   "name": "Secondary",
+   "title": "Secondary",
+   "group": "Variants",
+   "summary": "A second action beside the primary one that has alternatives of its own, such as Preview on mobile or on desktop. The variant applies to both joined segments.",
+   "file": "examples/split-button/secondary.vue"
+  },
+  {
+   "name": "Outline",
+   "title": "Outline",
+   "group": "Variants",
+   "summary": "A neutral action in a toolbar or a page header, beside other outlined controls, such as Export with a choice of formats.",
+   "file": "examples/split-button/outline.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (28px) for dense rows, `medium` (32px) beside medium fields and in page headers, `large` (40px, the default) for the main action of a view.",
+   "file": "examples/split-button/sizes.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use while the action runs. The whole control takes the disabled status: a spinner replaces the primary icon, activation is blocked, the toggle is disabled, and the menu cannot open.",
+   "file": "examples/split-button/loading.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "The actions are unavailable: both segments are inert and the menu cannot open. When the person can fix the cause, give the reason with `disabled-reason` instead.",
+   "file": "examples/split-button/disabled.vue"
+  },
+  {
+   "name": "DisabledReason",
+   "title": "Disabled reason",
+   "group": "States",
+   "summary": "`disabled-reason` says why both segments are unavailable: they stay focusable, and the reason is also shown beside the control so keyboard and touch users can read it.",
+   "file": "examples/split-button/disabled-reason.vue"
+  },
+  {
+   "name": "UpdateLabelOnSelect",
+   "title": "Update label on select",
+   "group": "Behavior",
+   "summary": "Use when the last choice should become the next default, such as a deploy target. Opt-in: choosing a menu action swaps the primary button's label and icon to that action and marks the row selected. Open the menu and pick an action to see the primary segment update.",
+   "file": "examples/split-button/update-label-on-select.vue"
+  },
+  {
+   "name": "WithShortcut",
+   "title": "With shortcut",
+   "group": "Compositions",
+   "summary": "A reply form whose send action has a keyboard shortcut. The `trailing` slot puts the Command Enter key on the primary button, and `aria-keyshortcuts` names it there. Type a reply and press the keys to send it.",
+   "file": "examples/split-button/with-shortcut.vue"
+  }
+ ],
+ "docs": "components/split-button.md"
+}

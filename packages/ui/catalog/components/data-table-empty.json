@@ -1,0 +1,25 @@
+{
+ "props": [
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title shown when the table has no rows and no search or filter narrows it. Empty uses the locale catalog."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title. Empty uses the locale catalog while the title does too."
+  },
+  {
+   "name": "noMatch",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title shown when a search or filter leaves no rows, above Clear filters. Empty uses the locale catalog."
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "account/account-activity-history",
+  "name": "AccountActivityHistory",
+  "title": "Blocks/Account/AccountActivityHistory",
+  "surface": "app",
+  "summary": "The account's audit log: who did what, from which address, and when, newest first. People narrow it by period, category, person or IP address and download what they found. Use it for account or security events nobody edits; for request logs or metrics over time use `view/view-events-explorer`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "activity history",
+    "audit log",
+    "audit trail",
+    "account activity",
+    "security log",
+    "who did what",
+    "user activity",
+    "event history",
+    "histórico de atividades",
+    "log de auditoria",
+    "trilha de auditoria",
+    "atividade da conta"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "summary": "The log as a table, with the last 30 days selected. Start here.",
+    "file": "account-activity-history.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "activity-history-copy.ts",
+    "use-account-activity-history.ts",
+    "lib/category-icons.ts",
+    "parts/activity-controls.vue",
+    "parts/activity-empty-period.vue",
+    "parts/activity-table.vue",
+    "parts/activity-timeline.vue"
+  ],
+  "variants": [
+    {
+      "name": "Timeline",
+      "summary": "Use when people follow a sequence of events instead of sorting columns: pass `view=\"timeline\"`.",
+      "file": "variants/timeline.vue",
+      "stability": "preview"
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when nothing happened in the selected period: the page offers the next longer one.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a search that hides every event: the filter stays and Clear filters brings the events back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading` with no events. A refresh keeps the rows on screen.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the log could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

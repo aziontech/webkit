@@ -1,0 +1,25 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use `variant=\"console\"` (the default) to show a product in its console: a ConsoleMockup screen in the framed panel with three tabs, where the scene slot receives the selected tab and shows that widget. The bottom fifth is cropped and faded from the medium breakpoint up.",
+   "file": "examples/console-showcase-section/default.vue"
+  },
+  {
+   "name": "Diagram",
+   "title": "Diagram",
+   "group": "Variants",
+   "summary": "Use `variant=\"diagram\"` for a diagram or any scene that is not a console window: the scene keeps its own height, centered on the plain canvas with no texture, with an action under the title instead of tabs.",
+   "file": "examples/console-showcase-section/diagram.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole `size` scale side by side, to pick the step of the headline above the console: `small` for a band deep in a page, `medium` (the default) for most bands, and `large` for the band that opens a page. Only the header steps; the console window keeps its width.",
+   "file": "examples/console-showcase-section/sizes.vue"
+  }
+ ]
+}

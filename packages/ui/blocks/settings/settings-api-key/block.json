@@ -1,0 +1,72 @@
+{
+  "id": "settings/settings-api-key",
+  "name": "SettingsApiKey",
+  "title": "Blocks/Settings/SettingsApiKey",
+  "surface": "app",
+  "summary": "The page where a workspace connects external services with its own API keys: one row per provider with the status of its key and only the masked tail, and a drawer that adds or replaces it. Use it for keys of other vendors; for tokens this platform issues use `account/account-personal-tokens`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "integration api key",
+    "provider api key",
+    "external api key",
+    "github integration key",
+    "github api key",
+    "connect third party integration",
+    "bring your own key",
+    "byok",
+    "model provider api key",
+    "test api key",
+    "chave de api de integração",
+    "chave de api do github",
+    "usar minha própria chave de api",
+    "chave de api do provedor",
+    "clave de api de integración",
+    "usar mi propia clave de api",
+    "manage integration keys",
+    "connected integrations list",
+    "chaves de integração conectadas",
+    "claves de integración conectadas"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-form", "azion-ui-states", "azion-ui-errors"],
+  "primary": {
+    "name": "Saved",
+    "summary": "Use as the starting page: ten providers in three sections, two connected, one with a rejected key, one not tested and the others offering Add key.",
+    "file": "settings-api-key.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts", "api-key-copy.ts", "parts/provider-row.vue", "parts/key-drawer.vue"],
+  "variants": [
+    {
+      "name": "Empty",
+      "summary": "Use when no key is saved yet: every provider offers Add key.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Saving",
+      "summary": "Use while a key saves: the drawer locks and its submit button spins.",
+      "file": "variants/saving.vue"
+    },
+    {
+      "name": "Testing",
+      "summary": "Use while a saved key is tested: its row reads Testing and Test key locks in its menu.",
+      "file": "variants/testing.vue"
+    },
+    {
+      "name": "SaveError",
+      "summary": "Use when a save failed: the drawer keeps the typed key and an alert gives the reason; the submit button retries.",
+      "file": "variants/save-error.vue",
+      "visual": true
+    },
+    {
+      "name": "NoAccess",
+      "summary": "Use when the reader may not see the keys (403): the permission state replaces the sections.",
+      "file": "variants/no-access.vue",
+      "visual": true,
+      "stability": "preview"
+    }
+  ]
+}

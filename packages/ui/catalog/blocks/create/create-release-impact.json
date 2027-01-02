@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "ChooseSettings",
+   "summary": "Use as the step before the review, when the release starts from its Deployment Settings.",
+   "file": "blocks/create/create-release-impact/variants/choose-settings.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the impact is computed: pass `loading`.",
+   "file": "blocks/create/create-release-impact/variants/loading.vue"
+  },
+  {
+   "name": "Unavailable",
+   "summary": "Use when the impact could not be read: pass `error`; the release can still deploy.",
+   "file": "blocks/create/create-release-impact/variants/unavailable.vue"
+  },
+  {
+   "name": "MissingVersion",
+   "summary": "Use when a resource has no Ready version: it blocks Deploy release and says how to fix it.",
+   "file": "blocks/create/create-release-impact/variants/missing-version.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the last run was refused: pass `deployError`, with `failedResource` to flag the card.",
+   "file": "blocks/create/create-release-impact/variants/error.vue"
+  },
+  {
+   "name": "PickResource",
+   "summary": "Use when the release can start from several resources: pass `resourceOptions` and bind `v-model:resource`.",
+   "file": "blocks/create/create-release-impact/variants/pick-resource.vue"
+  }
+ ],
+ "sfcFile": "blocks/create/create-release-impact/create-release-impact.vue",
+ "guidelinesFile": "blocks/create/create-release-impact/guidelines.md",
+ "fileSources": ["sample.ts","lib/release-impact.ts","lib/release-impact-copy.ts","parts/release-impact-panel.vue","parts/release-resource-card.vue","types.ts","parts/outcome-actions.vue","parts/resource-picker.vue","composables/use-release-run.ts"]
+}

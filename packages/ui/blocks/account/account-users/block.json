@@ -1,0 +1,96 @@
+{
+  "id": "account/account-users",
+  "name": "AccountUsers",
+  "title": "Blocks/Account/AccountUsers",
+  "surface": "app",
+  "summary": "The people who can sign in to an account, in one table with their role, teams, status and last activity, and the drawers that invite a person or change a role. Use it to manage who has access; for what each team may do use `account/account-team-permissions`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "users",
+    "users management",
+    "invite user",
+    "invite teammates",
+    "members",
+    "account members",
+    "assign teams",
+    "resend invitation",
+    "remove user",
+    "deactivate user",
+    "usuários",
+    "gerenciar usuários",
+    "convidar usuário",
+    "membros da conta",
+    "atribuir times",
+    "desativar usuário",
+    "edit role",
+    "change role",
+    "user roles",
+    "view profile",
+    "alterar papel",
+    "papel do usuário"
+  ],
+  "skills": [
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-states",
+    "azion-ui-microcopy"
+  ],
+  "primary": {
+    "name": "Default",
+    "summary": "Use as the starting page: six people, one of them invited and one inactive, with inline team changes and every row action wired.",
+    "file": "account-users.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "sample-requests.ts",
+    "account-users-format.ts",
+    "users-copy.ts",
+    "parts/invite-user-drawer.vue",
+    "parts/user-profile-dialog.vue",
+    "parts/user-role-drawer.vue",
+    "parts/user-role-field.vue",
+    "parts/users-table.vue",
+    "parts/users-load-error.vue",
+    "parts/users-leave-dialog.vue"
+  ],
+  "variants": [
+    {
+      "name": "Invite",
+      "summary": "Use to open on the invitation: the Invite user drawer with Email, Role and Teams, and each error on its field after Send.",
+      "file": "variants/invite.vue"
+    },
+    {
+      "name": "EditRole",
+      "summary": "Use to open on one person: the Edit role drawer with a role picker that says what each role allows.",
+      "file": "variants/edit-role.vue"
+    },
+    {
+      "name": "OnlyOwner",
+      "summary": "Use for an account with only its owner: the row of the owner, then a small empty state that invites the first teammate.",
+      "file": "variants/only-owner.vue"
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use when a filter hides every person: the table says so and offers Clear filters.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: the controls row and loading rows in the table.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the users did not load: a danger alert with the reason and Try again replaces the table; a 403 or a 404 shows its own state instead.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "Required",
+   "summary": "Use when the account requires MFA: pass `required`. The warning goes, and people without a factor stay listed.",
+   "file": "blocks/account/account-mfa-settings/variants/required.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no people. The Switch is disabled.",
+   "file": "blocks/account/account-mfa-settings/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the MFA status could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/account/account-mfa-settings/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-mfa-settings/account-mfa-settings.vue",
+ "guidelinesFile": "blocks/account/account-mfa-settings/guidelines.md",
+ "fileSources": ["parts/mfa-members-panel.vue","sample.ts","sample-requests.ts","mfa-settings-copy.ts"]
+}

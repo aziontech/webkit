@@ -1,0 +1,29 @@
+{
+  "component": "tooltip",
+  "title": "Components/Overlay/Tooltip",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use it to name an icon-only button. The tooltip opens when the person hovers or focuses the copy button.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use `disabled` to turn the hint off while the trigger stays usable. The trigger renders, and no hint appears on hover or focus.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "Placements",
+      "group": "Layout",
+      "summary": "Use it to pick the side a tooltip opens on. The four sides are shown side by side, each on a directional arrow trigger; hover or focus each icon button to compare them. `start` and `end` follow the text direction.",
+      "file": "placements.vue"
+    },
+    {
+      "name": "AutoPlacement",
+      "group": "Behavior",
+      "summary": "Use `side=\"auto\"` when the trigger can sit near any edge, as in a scrolling list. It takes the first side that fits, in the order top, bottom, end, start, inside the window or the scrolling area that holds it. Here the first row has no room above, so its tooltip opens below; the others open above. The resolved side is in `data-side`.",
+      "file": "auto-placement.vue"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "wrong-child-and-repeated-key",
+  "prompt": "Show the requests chart with its total.",
+  "tree": [
+    {
+      "component": "Chart",
+      "key": "requests",
+      "props": {
+        "labels": ["10:00"],
+        "series": [
+          {
+            "id": "r",
+            "name": "Requests",
+            "values": [1]
+          }
+        ]
+      },
+      "children": [
+        {
+          "component": "ChartLine",
+          "key": "line",
+          "props": {
+            "ids": ["r"]
+          }
+        },
+        {
+          "component": "StatTile",
+          "key": "total",
+          "props": {
+            "label": "Total",
+            "value": 1
+          }
+        },
+        {
+          "component": "ChartAxis",
+          "key": "line",
+          "props": {
+            "type": "x"
+          }
+        }
+      ]
+    }
+  ],
+  "expect": "invalid",
+  "issues": [
+    {
+      "path": "[0].children[1]",
+      "message": "Chart takes"
+    },
+    {
+      "path": "[0].children[2].key",
+      "message": "repeats"
+    }
+  ]
+}

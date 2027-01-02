@@ -1,0 +1,22 @@
+export const datePicker = {
+  placeholder: 'Select a date',
+  clear: 'Clear selection',
+  open: 'Open calendar',
+  chooseDate: 'Choose date',
+  apply: 'Apply',
+  cancel: 'Cancel',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  month: 'Month',
+  year: 'Year',
+  start: 'Start',
+  end: 'End',
+  date: 'Date',
+  time: 'Time',
+  startTime: 'Start time',
+  endTime: 'End time',
+  timezone: 'Timezone',
+  localTimezone: 'Local',
+  example: 'e.g. {value}',
+  timePlaceholder: 'hh:mm'
+} as const

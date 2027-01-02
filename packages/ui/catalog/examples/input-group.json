@@ -1,0 +1,87 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "The root with a single `InputGroup.Input`, named by the `Field.Label` around it. Start here, then add the addons and controls the value needs.",
+   "file": "examples/input-group/default.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale stacked: `small` (28px), `medium` (32px) and `large` (40px). Match the same `size` on child input controls to keep the inner content vertically centered.",
+   "file": "examples/input-group/sizes.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use it when the value fails validation: inside a `Field`, the group shows the danger border and a `Field.Error` says what to fix.",
+   "file": "examples/input-group/invalid.vue"
+  },
+  {
+   "name": "Required",
+   "title": "Required",
+   "group": "States",
+   "summary": "Use it for a value the form cannot be sent without: inside a `Field`, the label carries the Required marker, the group root gets `data-required` and its input gets `required` and `aria-required`; the border stays neutral.",
+   "file": "examples/input-group/required.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use it while the value cannot be changed: muted fill, not-allowed cursor, focus-within ring suppressed. The group disables `InputGroup.Input` through the Field; a raw `<input>`, a `Button` or an `IconButton` inside needs its own `disabled`.",
+   "file": "examples/input-group/disabled.vue"
+  },
+  {
+   "name": "WithAddonStart",
+   "title": "With addon start",
+   "group": "Content",
+   "summary": "Use an `InputGroup.Addon` before the input for a fixed prefix, such as `https://`: a static-text island at the inline start.",
+   "file": "examples/input-group/with-addon-start.vue"
+  },
+  {
+   "name": "WithAddonEnd",
+   "title": "With addon end",
+   "group": "Content",
+   "summary": "Use an `InputGroup.Addon` after the input for a fixed suffix, such as `.com`: a static-text island at the inline end.",
+   "file": "examples/input-group/with-addon-end.vue"
+  },
+  {
+   "name": "WithButton",
+   "title": "With button",
+   "group": "Content",
+   "summary": "Use a `Button` after the input for the action the value feeds, such as Search: a direct child at the inline end. The Button keeps its own API (`label`, `variant`, `size`, `@click`); the group only joins the border and the seam.",
+   "file": "examples/input-group/with-button.vue"
+  },
+  {
+   "name": "WithCopyButton",
+   "title": "With copy button",
+   "group": "Content",
+   "summary": "Use a `CopyButton` after a read-only value the person copies, such as a token or an ID. The group draws the copy button as a square as tall as the group, borders included (28, 32 or 40px for `small`, `medium` and `large`), whatever `size` the CopyButton itself takes; the seam and the group's own border are its edges.",
+   "file": "examples/input-group/with-copy-button.vue"
+  },
+  {
+   "name": "WithSelect",
+   "title": "With select",
+   "group": "Content",
+   "summary": "Use a `Select` before the input for a unit the person picks, such as a currency: a direct child at the inline start, inside a `Field` whose label names the amount input. The Select composition (`Trigger` + `Content` + `Item`) is unchanged, with its own `aria-label` and id; the group only joins the border and the seam.",
+   "file": "examples/input-group/with-select.vue"
+  },
+  {
+   "name": "WithAddons",
+   "title": "With addons",
+   "group": "Compositions",
+   "summary": "Use it for a domain: addons on both sides flank the input, `https://` before and `.com` after.",
+   "file": "examples/input-group/with-addons.vue"
+  },
+  {
+   "name": "WithAll",
+   "title": "With all",
+   "group": "Compositions",
+   "summary": "Use it for an amount sent in one step: addon, input and Button in a single row inside a labelled `Field`. Seams are drawn between adjacent children; only the outer edges are rounded.",
+   "file": "examples/input-group/with-all.vue"
+  }
+ ]
+}

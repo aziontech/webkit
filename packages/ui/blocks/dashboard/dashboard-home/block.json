@@ -1,0 +1,79 @@
+{
+  "id": "dashboard/dashboard-home",
+  "name": "DashboardHome",
+  "title": "Blocks/Dashboard/DashboardHome",
+  "surface": "app",
+  "summary": "The Home page body: usage tiles and the latest workloads, applications, domains and recents, or a first-access screen while the account owns nothing. Use it as the first page after sign-in. For traffic charts use `dashboard/dashboard-configurable`, alone or in its slot.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "home",
+    "home page",
+    "home dashboard",
+    "console home",
+    "usage overview",
+    "página inicial",
+    "início do console",
+    "first access",
+    "home empty state",
+    "new account home",
+    "welcome screen",
+    "first run",
+    "brand-new account",
+    "getting started home",
+    "primeiro acesso",
+    "tela de boas-vindas",
+    "home vazia",
+    "classic overview",
+    "overview dashboard",
+    "account summary",
+    "recent activity",
+    "monthly usage",
+    "visão geral",
+    "account landing overview"
+  ],
+  "skills": ["azion-ui-layout", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "summary": "Home of an account that owns resources. Start here.",
+    "file": "dashboard-home.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "home-copy.ts",
+    "home-metrics.ts",
+    "parts/home-domain-check.vue",
+    "parts/home-first-access.vue",
+    "parts/home-panels.vue",
+    "parts/home-usage-band.vue",
+    "summary-types.ts"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: pass `loading`. The tiles and panels hold a Skeleton while the local Recents stay.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use for a brand-new account: pass every list as `[]`, and the page becomes the first-access screen.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when Home could not load: pass the message in `error`, and answer `retry`. Recents keep their rows.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Summary",
+      "summary": "Use for the classic overview: metric tiles, a resources table, recent activity, monthly usage and templates.",
+      "file": "variants/summary.vue"
+    }
+  ]
+}

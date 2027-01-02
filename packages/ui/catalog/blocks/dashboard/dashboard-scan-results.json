@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the results load: pass `loading`. The tiles, charts, summary and table hold a Skeleton.",
+   "file": "blocks/dashboard/dashboard-scan-results/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when nothing was sent yet: the tiles read zero and one empty state replaces the filters and the table.",
+   "file": "blocks/dashboard/dashboard-scan-results/variants/empty.vue"
+  },
+  {
+   "name": "SubmissionsNoMatch",
+   "summary": "Use to check a Submissions filter that matches nothing: the figures stay and Clear filters brings the rows back.",
+   "file": "blocks/dashboard/dashboard-scan-results/variants/submissions-no-match.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the results could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/dashboard/dashboard-scan-results/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue",
+ "guidelinesFile": "blocks/dashboard/dashboard-scan-results/guidelines.md",
+ "fileSources": ["sample.ts","parts/held-flagged-card.vue","parts/submissions-table.vue","scan-results-config.ts","scan-results-copy.ts"]
+}

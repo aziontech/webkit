@@ -1,0 +1,67 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "The main action of a view with related alternatives in its menu, such as Save with Update and Duplicate: `variant=\"primary\"` at `size=\"large\"`, the defaults. A menu action can be disabled, as Delete is here.",
+   "file": "examples/split-button/default.vue"
+  },
+  {
+   "name": "Secondary",
+   "title": "Secondary",
+   "group": "Variants",
+   "summary": "A second action beside the primary one that has alternatives of its own, such as Preview on mobile or on desktop. The variant applies to both joined segments.",
+   "file": "examples/split-button/secondary.vue"
+  },
+  {
+   "name": "Outline",
+   "title": "Outline",
+   "group": "Variants",
+   "summary": "A neutral action in a toolbar or a page header, beside other outlined controls, such as Export with a choice of formats.",
+   "file": "examples/split-button/outline.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (28px) for dense rows, `medium` (32px) beside medium fields and in page headers, `large` (40px, the default) for the main action of a view.",
+   "file": "examples/split-button/sizes.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use while the action runs. The whole control takes the disabled status: a spinner replaces the primary icon, activation is blocked, the toggle is disabled, and the menu cannot open.",
+   "file": "examples/split-button/loading.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "The actions are unavailable: both segments are inert and the menu cannot open. When the person can fix the cause, give the reason with `disabled-reason` instead.",
+   "file": "examples/split-button/disabled.vue"
+  },
+  {
+   "name": "DisabledReason",
+   "title": "Disabled reason",
+   "group": "States",
+   "summary": "`disabled-reason` says why both segments are unavailable: they stay focusable, and the reason is also shown beside the control so keyboard and touch users can read it.",
+   "file": "examples/split-button/disabled-reason.vue"
+  },
+  {
+   "name": "UpdateLabelOnSelect",
+   "title": "Update label on select",
+   "group": "Behavior",
+   "summary": "Use when the last choice should become the next default, such as a deploy target. Opt-in: choosing a menu action swaps the primary button's label and icon to that action and marks the row selected. Open the menu and pick an action to see the primary segment update.",
+   "file": "examples/split-button/update-label-on-select.vue"
+  },
+  {
+   "name": "WithShortcut",
+   "title": "With shortcut",
+   "group": "Compositions",
+   "summary": "A reply form whose send action has a keyboard shortcut. The `trailing` slot puts the Command Enter key on the primary button, and `aria-keyshortcuts` names it there. Type a reply and press the keys to send it.",
+   "file": "examples/split-button/with-shortcut.vue"
+  }
+ ]
+}

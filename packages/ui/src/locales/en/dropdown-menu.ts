@@ -1,0 +1,21 @@
+export const dropdownMenu = {
+  wider: 'Wider',
+  narrower: 'Narrower',
+  taller: 'Taller',
+  shorter: 'Shorter',
+  up: 'Move up',
+  down: 'Move down',
+  left: 'Move left',
+  right: 'Move right',
+  top: 'Move to top',
+  bottom: 'Move to bottom',
+  earlier: 'Move earlier',
+  later: 'Move later',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  resetZoom: 'Reset zoom',
+  fit: 'Fit the space',
+  collapse: 'Collapse',
+  expand: 'Expand',
+  pixels: '{value} pixels'
+} as const

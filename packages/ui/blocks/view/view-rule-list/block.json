@@ -1,0 +1,114 @@
+{
+  "id": "view/view-rule-list",
+  "name": "ViewRuleList",
+  "title": "Blocks/View/ViewRuleList",
+  "surface": "app",
+  "summary": "Rules that run in order, grouped by phase: people reorder them, turn them on or off, review the changes and save them at once. Use it for the rules of an application or a firewall, or any list where order matters. For lists with no order, use `view/view-table`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "rules list",
+    "rules engine list",
+    "reorder rules",
+    "rule order",
+    "drag and drop reorder",
+    "firewall rules",
+    "request and response phases",
+    "review changes",
+    "enable disable rule",
+    "lista de regras",
+    "ordem das regras",
+    "reordenar regras",
+    "regras do firewall",
+    "fases de requisição e resposta",
+    "lista de reglas",
+    "reordenar reglas",
+    "read-only rules",
+    "locked version rules",
+    "regras somente leitura"
+  ],
+  "products": ["Applications"],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-form", "azion-ui-errors"],
+  "primary": {
+    "name": "Application",
+    "summary": "An application's rules in two phases. Start here.",
+    "file": "view-rule-list.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "azion-rules.ts",
+    "composables/use-rule-list-announcement.ts",
+    "composables/use-rule-list-draft.ts",
+    "composables/use-rule-list-filter.ts",
+    "composables/use-rule-list-position.ts",
+    "composables/use-rule-list-reorder.ts",
+    "lib/rule-list.ts",
+    "lib/rule-list-copy.ts",
+    "parts/rule-list-leave-dialog.vue",
+    "parts/rule-list-save-bar.vue",
+    "parts/rule-move-cell.vue",
+    "parts/rule-phase-body.vue",
+    "parts/rule-phase-table.vue",
+    "parts/rule-review-dialog.vue",
+    "parts/rule-phases-card.vue"
+  ],
+  "variants": [
+    {
+      "name": "Firewall",
+      "summary": "Use for a firewall: set `subject=\"firewall\"`. One list with no phases, and no locked rule.",
+      "file": "variants/firewall.vue",
+      "visual": true,
+      "products": ["Firewall"]
+    },
+    {
+      "name": "ReviewChanges",
+      "summary": "Use to check what saving asks: the dialog lists every rule that moves and every one turned on or off.",
+      "file": "variants/review-changes.vue"
+    },
+    {
+      "name": "SaveError",
+      "summary": "Use when the save failed: pass the reason in `saveError`. The dialog stays open and Save reads Save again.",
+      "file": "variants/save-error.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a filter that hides every rule. Reordering is off while a filter is set, and an alert says so.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when there are no rules: pass `[]`. Each phase offers Add rule.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the rules load: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "LoadError",
+      "summary": "Use when the rules could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/load-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Readonly",
+      "summary": "Use for a version that cannot change: set `readonly` and say why in `readonlyReason`.",
+      "file": "variants/readonly.vue",
+      "visual": true
+    },
+    {
+      "name": "NoStatus",
+      "summary": "Use when the API has no active field: set `showStatus` to false, and only the order can change.",
+      "file": "variants/no-status.vue",
+      "visual": true
+    }
+  ]
+}

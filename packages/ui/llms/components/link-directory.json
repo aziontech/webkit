@@ -1,0 +1,108 @@
+{
+ "name": "link-directory",
+ "binding": "LinkDirectory",
+ "import": "@aziontech/ui/link-directory",
+ "treeShakeableImport": "@aziontech/ui/link-directory-root",
+ "category": "marketing",
+ "surface": "site",
+ "structure": "composition",
+ "compoundRoot": true,
+ "subcomponents": [
+  "@aziontech/ui/link-directory-column",
+  "@aziontech/ui/link-directory-item"
+ ],
+ "purpose": "A directory of destinations laid out in columns on one set of shared hairlines: each column carries an overline heading over a rule, then its rows, a glyph, the destination's name, and one line of what it is. It is the page-level navigation band a marketing page closes a section with, so a reader who got that far can leave for anything the platform holds without going back to the bar.",
+ "setup": null,
+ "useWhen": [
+  "Use LinkDirectory for a columned directory of destinations inside a marketing band.",
+  "As the \"everything on the platform\" band of a product, solutions or pricing page, under a `module-header` and inside the page's frame.",
+  "When a set of destinations is grouped and the group's name carries as much as the destinations under it.",
+  "When each destination needs a glyph and one line of what it is, not just a label.",
+  "When the same directory appears on several pages and has to read identically on every one."
+ ],
+ "avoidWhen": [
+  "For the header's mega-menu: use `navigation-menu`, which owns the trigger, the panel, and the open/closed state this block deliberately has none of.",
+  "For a set of claims rather than destinations: use `card-grid` with `feature-item`, or `bento-grid` when the claims are unequal.",
+  "For the site-wide link directory at the foot of the page: use `footer`, which already lays its columns out.",
+  "For a trail back up the current hierarchy: use `breadcrumb`.",
+  "For the headings of the page currently being read: use `doc-table-of-contents`."
+ ],
+ "related": [
+  "`card-grid`: the equal-cell grid whose `divider` register draws its rules the same way; reach for it when the cells are cards rather than columns of links.",
+  "`bento-grid`: unequal cells on the same shared rules.",
+  "`navigation-menu`: the same anatomy inside an overlay, with a trigger and a panel.",
+  "`footer`: the other place a directory of links is laid out in columns.",
+  "`module` / `registration-frame`: the frame this block is normally dropped into."
+ ],
+ "bestPractices": [
+  "Name the block with `aria-label`. It is a `nav` landmark, and a page carrying more than one needs every one of them named.",
+  "Let the grid draw the rules: a column paints the page canvas and the 1px gaps between columns are the hairlines, so a border added inside a column doubles them.",
+  "Keep the column count and the number of groups in step: four groups in a three-column block wrap the fourth onto a row of its own, beside two tracks of bare canvas.",
+  "Give every row in a column a `description`, or give none of them one; a single row without its line reads as a mistake rather than as brevity.",
+  "Leave `href` empty for a destination that does not exist yet. The row still renders and still reads, and it does not answer the pointer or take focus.",
+  "Inside a framed page column, set the surrounding `registration-frame` to `flush` so the column's rules stay one hairline each."
+ ],
+ "props": [
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the navigation landmark; a page carrying more than one needs each of them named."
+  },
+  {
+   "name": "columns",
+   "type": "LinkDirectoryColumns",
+   "default": "4",
+   "required": "false",
+   "doc": "How many columns the directory fans out to at the large breakpoint."
+  },
+  {
+   "name": "mobileColumns",
+   "type": "LinkDirectoryMobileColumns",
+   "default": "1",
+   "required": "false",
+   "doc": "How many columns the directory holds below the small breakpoint."
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The columns, composed as `LinkDirectory.Column` elements in reading order."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it to list every destination of a product area in one band: one column per group, each headed by its title over a rule, then its destinations. The rules between the columns are the grid's own 1px gaps, so four adjacent columns draw three hairlines, not six. Below the small breakpoint the block folds to a single column, so each row keeps the full width on a phone.",
+   "file": "examples/link-directory/default.vue"
+  },
+  {
+   "name": "Unlinked",
+   "title": "Unlinked",
+   "group": "States",
+   "summary": "Use it to list a destination that does not exist yet beside the ones that do. A row with no `href` is not a link: it renders and reads, but it answers neither the pointer nor `Tab`, so it never pretends to be clickable.",
+   "file": "examples/link-directory/unlinked.vue"
+  },
+  {
+   "name": "WithoutDescription",
+   "title": "Without description",
+   "group": "Content",
+   "summary": "Use it when the titles say enough on their own. A row with no `description` is one line and keeps the column's rhythm.",
+   "file": "examples/link-directory/without-description.vue"
+  },
+  {
+   "name": "Columns",
+   "title": "Columns",
+   "group": "Layout",
+   "summary": "Use it to pick the column count, the block's only layout axis: it has no `variant` and no `size`. Two, three and four tracks side by side, with the same rows in each: the columns share one rhythm, and the grid draws one hairline per seam however many columns there are.",
+   "file": "examples/link-directory/columns.vue"
+  }
+ ],
+ "docs": "components/link-directory.md"
+}

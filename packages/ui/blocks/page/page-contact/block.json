@@ -1,0 +1,47 @@
+{
+  "id": "page/page-contact",
+  "name": "PageContact",
+  "title": "Blocks/Page/PageContact",
+  "surface": "site",
+  "summary": "The contact page of a site: the sales form first, then the other ways to reach the company and the questions people ask before they do. The page is data, passed in `page`, and the app sends the form. Use it inside `shell/shell-site`; for a support ticket in the console use `create/create-ticket`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "contact page",
+    "contact sales page",
+    "talk to sales page",
+    "página de contato",
+    "fale conosco",
+    "lead form page",
+    "contact us"
+  ],
+  "skills": ["azion-ui-site-pages"],
+  "primary": {
+    "name": "Default",
+    "file": "page-contact.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts"],
+  "variants": [
+    {
+      "name": "Sending",
+      "summary": "Use while the form is on its way: pass `loading`, and a second submit is ignored.",
+      "file": "variants/sending.vue",
+      "visual": true
+    },
+    {
+      "name": "Sent",
+      "summary": "Use once the form was received: pass `submitted`, and the success message takes the place of the form.",
+      "file": "variants/sent.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the form could not be sent: pass `failed`; the message shows and the form keeps what was typed.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

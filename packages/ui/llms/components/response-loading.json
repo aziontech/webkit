@@ -1,0 +1,78 @@
+{
+ "name": "response-loading",
+ "binding": "ResponseLoading",
+ "import": "@aziontech/ui/response-loading",
+ "treeShakeableImport": "@aziontech/ui/response-loading",
+ "category": "ai",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use ResponseLoading only while a generative AI answer is being produced; never for loading product data, which uses Skeleton (known shape), Spinner (inline) or Progress (measurable). The loading state of a generative AI response (Cloudscape generative AI loading states and loading bar, AI Elements Loader): visible loading text, `Generating a response`, `Loading list of workloads` paired with a `Spinner` (`inline`, for text) or a thin indeterminate bar (`bar`, where a table, list or code block is about to appear). It waits `delay` milliseconds before showing anything, so a response that arrives within a second never flickers a loading state.",
+ "setup": null,
+ "useWhen": [
+  "Processing: the model has the prompt but has produced nothing yet (`ChatMessage` renders it for `state=\"pending\"`).",
+  "Generation of mixed content: a bar where a table or code block will appear while text streams."
+ ],
+ "avoidWhen": [
+  "Model reasoning with a trace: `reasoning`.",
+  "Loading a page or table of product data: `skeleton`, `spinner`, `progress`.",
+  "Determinate progress: `progress`."
+ ],
+ "related": [
+  "`chat-message`: renders this while `pending`.",
+  "`spinner`: the inline indicator it draws.",
+  "`progress`: the indeterminate bar it draws.",
+  "`reasoning`: thinking with a trace."
+ ],
+ "bestPractices": [
+  "Text says `[Generating|Loading] <what>` without end punctuation: `Generating a response`, `Loading list of workloads`.",
+  "Keep the default 1 s delay; set `delay` to 0 only when the owner already delayed.",
+  "Use the bar only for non-text content; stream text instead of loading it."
+ ],
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible loading text, `Generating <what>` or `Loading <what>`, with no end punctuation. Empty uses the locale catalog (`Generating a response`)."
+  },
+  {
+   "name": "variant",
+   "type": "'inline' | 'bar'",
+   "default": "'inline'",
+   "required": "false",
+   "doc": "`inline` spins a spinner beside the text (text responses); `bar` draws a thin indeterminate bar under it, where a table, list or code block is about to appear."
+  },
+  {
+   "name": "delay",
+   "type": "number",
+   "default": "1000",
+   "required": "false",
+   "doc": "Milliseconds to wait before showing anything, so a fast response never flickers a loading state."
+  }
+ ],
+ "events": [],
+ "slots": [],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use while a text response is being generated: `variant=\"inline\"`, the default, shows a spinner beside the shimmering text `Generating a response`, shown only after the default one-second delay so a fast response never flickers.",
+   "file": "examples/response-loading/default.vue"
+  },
+  {
+   "name": "Bar",
+   "title": "Bar",
+   "group": "Variants",
+   "summary": "Use `variant=\"bar\"` while mixed content is generated: an indeterminate bar under the loading text holds the place where a table is about to appear, with the text naming what is coming.",
+   "file": "examples/response-loading/bar.vue"
+  }
+ ],
+ "docs": "components/response-loading.md"
+}

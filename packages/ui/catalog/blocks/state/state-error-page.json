@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "SessionExpired",
+   "summary": "401 with Sign in, shown signed out. Use it when the session ended.",
+   "file": "blocks/state/state-error-page/variants/session-expired.vue"
+  },
+  {
+   "name": "Forbidden",
+   "summary": "403 with Request access and Switch account. Use it when the page exists but the role does not include it.",
+   "file": "blocks/state/state-error-page/variants/forbidden.vue"
+  },
+  {
+   "name": "RateLimited",
+   "summary": "429 with Try again. Use it when the account sent more requests than the limit.",
+   "file": "blocks/state/state-error-page/variants/rate-limited.vue"
+  },
+  {
+   "name": "ServerError",
+   "summary": "500 with Try again and System status. Use it when the page failed on the server.",
+   "file": "blocks/state/state-error-page/variants/server-error.vue"
+  },
+  {
+   "name": "Maintenance",
+   "summary": "503 with when it ends. Use it during planned maintenance; the applications keep serving traffic.",
+   "file": "blocks/state/state-error-page/variants/maintenance.vue"
+  },
+  {
+   "name": "ResourceNotFound",
+   "summary": "Names the missing record and links back to its list. Use it when the route is valid but the record was deleted or the link is old.",
+   "file": "blocks/state/state-error-page/variants/resource-not-found.vue"
+  }
+ ],
+ "sfcFile": "blocks/state/state-error-page/state-error-page.vue",
+ "guidelinesFile": "blocks/state/state-error-page/guidelines.md",
+ "fileSources": ["error-page-copy.ts","sample.ts"]
+}

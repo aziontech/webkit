@@ -1,0 +1,65 @@
+{
+  "id": "dashboard/dashboard-configurable",
+  "name": "DashboardConfigurable",
+  "title": "Blocks/Dashboard/DashboardConfigurable",
+  "surface": "app",
+  "summary": "A dashboard the reader arranges: Edit layout turns on dragging, resizing and arrow keys for every chart card, and the page binds the layout to save it. Use it when each person needs their own order, or as a section of Home. For a fixed layout use `dashboard/dashboard-analytics`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "configurable dashboard",
+    "custom dashboard",
+    "drag and drop dashboard",
+    "resizable cards",
+    "edit layout",
+    "dashboard-grid",
+    "dashboard grid",
+    "dashboard builder",
+    "painel configurável",
+    "painel personalizado",
+    "reorganizar cards",
+    "rearrange cards",
+    "resize dashboard cards"
+  ],
+  "skills": ["azion-ui-data-viz", "azion-ui-layout", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The cards in the default layout. Start here for a board people arrange.",
+    "file": "dashboard-configurable.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "configurable-copy.ts",
+    "use-dashboard-configurable.ts",
+    "parts/layout-controls.vue",
+    "parts/dashboard-card.vue"
+  ],
+  "variants": [
+    {
+      "name": "Editing",
+      "summary": "Use to open the board ready to arrange: bind `v-model:editing` to true. Cards move and resize by pointer or keyboard.",
+      "file": "variants/editing.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the data loads: pass `loading`. Each card keeps its place and holds a Skeleton.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when nothing was recorded yet: one empty state offers Create application instead of six empty cards.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the cards could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

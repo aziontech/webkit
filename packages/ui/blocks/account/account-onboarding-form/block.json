@@ -1,0 +1,81 @@
+{
+  "id": "account/account-onboarding-form",
+  "name": "AccountOnboardingForm",
+  "title": "Blocks/Account/AccountOnboardingForm",
+  "surface": "app",
+  "keyboard": {
+    "entry": "field"
+  },
+  "summary": "The full-page screen where a new account creates its organization, in three steps: names and mark, plan, and how the platform will be used, beside a wireframe of the app it opens. Use it once, right after sign-up; to change the plan of an existing account use `account/account-change-plan-drawer`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "onboarding",
+    "onboarding form",
+    "signup onboarding",
+    "create organization",
+    "organization setup",
+    "choose plan step",
+    "multi-step onboarding",
+    "onboarding wizard",
+    "welcome flow",
+    "first access setup",
+    "cadastro da organização",
+    "criar organização",
+    "onboarding da conta",
+    "onboarding stepper",
+    "card entry at sign-up",
+    "onboarding progress bar"
+  ],
+  "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-microcopy"],
+  "steps": ["organization", "plan", "profile"],
+  "primary": {
+    "name": "Organization",
+    "summary": "Use as the first step: the person's name, the organization name and the color of its mark, with Continue gated on both names.",
+    "file": "account-onboarding-form.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "onboarding-form-copy.ts",
+    "address-options-copy.ts",
+    "onboarding-form-data.ts",
+    "parts/onboarding-header.vue",
+    "parts/organization-preview.vue",
+    "parts/organization-step.vue",
+    "parts/plan-step.vue",
+    "parts/profile-step.vue",
+    "parts/upgrade-address-card.vue",
+    "parts/upgrade-charge-card.vue",
+    "parts/upgrade-drawer.vue",
+    "parts/upgrade-payment-card.vue",
+    "composables/use-create-outcome.ts",
+    "composables/use-upgrade-draft.ts"
+  ],
+  "variants": [
+    {
+      "name": "Plan",
+      "summary": "Use to open on step 2 of 3: the plans as rows. A free plan selects at once; a paid one opens the upgrade drawer and selects only after Upgrade.",
+      "file": "variants/plan.vue"
+    },
+    {
+      "name": "Profile",
+      "summary": "Use to open on step 3 of 3: the usage and role questions, the onboarding session switch and Create organization.",
+      "file": "variants/profile.vue"
+    },
+    {
+      "name": "Creating",
+      "summary": "Use while the create request runs: the last step and Cancel setup lock and Create organization spins.",
+      "file": "variants/creating.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the organization was not created: a danger alert with the reason and Try again over the last step, with every answer kept.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

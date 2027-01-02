@@ -1,0 +1,686 @@
+{
+  "armed": true,
+  "pages": {
+    "/components/article-body-section @desktop": [
+      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"Magalu Ensures High Availability at Scal\""
+    ],
+    "/components/article-cards-section @desktop": [
+      "truncated-label|h3 \"Best Cloudflare alternatives and competi\"",
+      "truncated-label|h3 \"GPA solved a cyberattack and reduced cos\"",
+      "truncated-label|h3 \"Lojas Renner optimizes its online shoppi\"",
+      "truncated-label|h3 \"Netshoes blocks 4M+ threats in 6 months \"",
+      "truncated-label|h3 \"Which Azion plan is right for your proje\""
+    ],
+    "/components/article-highlight-section @desktop": [
+      "truncated-label|button[role=tab] \"Developers • SEP 25, 2026How I Shipped M\"",
+      "truncated-label|button[role=tab] \"Security • SEP 22, 2026Best Cloudflare a\""
+    ],
+    "/components/artifact-canvas @phone": [
+      "tap-target-touch|button[data-testid=\"artifact-canvas__close\"] \"Close top-orders.sql\""
+    ],
+    "/components/breadcrumb @desktop": [
+      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"production-application-with-a-very-long-\""
+    ],
+    "/components/breadcrumb @phone": [
+      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"production-application-with-a-very-long-\""
+    ],
+    "/components/browser-frame @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy address\""
+    ],
+    "/components/call-to-action @desktop": [
+      "truncated-label|button[data-testid=\"button\"] \"Talk to our team\""
+    ],
+    "/components/checkbox @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/components/config-provider @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"Nov 14, 2026, 12:04:31 PM UTC\""
+    ],
+    "/components/console-layout @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "/components/console-mockup @desktop": [
+      "clipped-text|bdi \"Cursor\"",
+      "tap-target|button[data-testid=\"code-block__tab\"][role=tab] \"Args\"",
+      "tap-target|button[data-testid=\"code-block__tab\"][role=tab] \"Code\"",
+      "tap-target|button[data-testid=\"icon-button\"] \"Copy the function code\""
+    ],
+    "/components/contribution-graph @desktop": [
+      "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/components/contribution-graph @phone": [
+      "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/components/conversation-history @desktop": [
+      "truncated-label|button \"Image optimization query parameters\"",
+      "truncated-label|button \"Migrate DNS records from another provide\"",
+      "truncated-label|button \"Why is my function returning 502?\""
+    ],
+    "/components/doc-callout @desktop": [
+      "tap-target|code[role=button] \"Copy azion deploy --local\""
+    ],
+    "/components/doc-callout @phone": [
+      "tap-target-touch|code[role=button] \"Copy azion deploy --local\""
+    ],
+    "/components/doc-heading @phone": [
+      "tap-target-touch|a \"Cache keys\""
+    ],
+    "/components/doc-layout @desktop": [
+      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"First deploy\""
+    ],
+    "/components/doc-markdown @phone": [
+      "tap-target-touch|button \"origin shield\""
+    ],
+    "/components/doc-prompt @desktop": [
+      "clipped-text|p \"Deploy this repository to Azion and show\"",
+      "clipped-text|p \"You are working in an Azion Web Platform\""
+    ],
+    "/components/feature-widgets-section @desktop": [
+      "truncated-label|button[data-testid=\"copy-prompt-button\"] \"Copy promptCopied\""
+    ],
+    "/components/hint @phone": [
+      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
+    ],
+    "/components/kbd @phone": [
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"CtrlK\"",
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"Ctrl⇧P\""
+    ],
+    "/components/message-thread @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Reply\""
+    ],
+    "/components/plan-comparison-section @phone": [
+      "control-covers-text|button[data-testid=\"select-trigger\"][role=combobox] \"Plan being compared\""
+    ],
+    "/components/quote-tabs @desktop": [
+      "truncated-label|a[data-testid=\"button\"] \"See success stories\""
+    ],
+    "/components/response-branches @phone": [
+      "tap-target-touch|button[data-testid=\"response-branches__previous\"] \"Previous version\""
+    ],
+    "/components/select @desktop": [
+      "truncated-label|a[data-testid=\"breadcrumb-item\"] \"Workloads\"",
+      "truncated-label|a[data-testid=\"breadcrumb-item\"] \"workload_01\""
+    ],
+    "/components/site-header-section @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "/components/site-layout @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "/components/subject-grid-section @desktop": [
+      "truncated-label|a[data-testid=\"button\"] \"Start for free\"",
+      "truncated-label|a[data-testid=\"button\"] \"Talk to sales\""
+    ],
+    "/components/switch @phone": [
+      "tap-target-touch|button[data-testid=\"switch\"][role=switch] \"\""
+    ],
+    "/components/theme-picker @desktop": [
+      "truncated-label|label[data-testid=\"theme-picker__item\"] \"System\""
+    ],
+    "/foundations/typography @phone-rtl": [
+      "unisolated-value|span \"$0,000.00\""
+    ],
+    "/frame/block/account/account-hierarchy/default @desktop": [
+      "tap-target|button[data-testid=\"hint__trigger\"] \"About charges\""
+    ],
+    "/frame/block/account/account-hierarchy/default @phone": [
+      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"About charges\""
+    ],
+    "/frame/block/account/account-hierarchy/loading @desktop": [
+      "tap-target|button[data-testid=\"hint__trigger\"] \"About charges\""
+    ],
+    "/frame/block/account/account-hierarchy/loading @phone": [
+      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"About charges\""
+    ],
+    "/frame/block/account/account-hierarchy/selected @desktop": [
+      "tap-target|button[data-testid=\"hint__trigger\"] \"About charges\""
+    ],
+    "/frame/block/account/account-hierarchy/selected @phone": [
+      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"About charges\""
+    ],
+    "/frame/block/account/account-user-profile/default @desktop": [
+      "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/frame/block/account/account-user-profile/default @phone": [
+      "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/frame/block/account/account-user-profile/empty @desktop": [
+      "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/frame/block/account/account-user-profile/empty @phone": [
+      "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/frame/block/ai/ai-chat/agent @desktop": [
+      "truncated-label|button \"WLWorkloads55mCheckout on acme-store tim\""
+    ],
+    "/frame/block/ai/ai-chat/artifact @desktop": [
+      "truncated-label|button \"WLWorkloads55mCheckout on acme-store tim\""
+    ],
+    "/frame/block/ai/ai-chat/empty @desktop": [
+      "truncated-label|button \"WLWorkloads55mCheckout on acme-store tim\""
+    ],
+    "/frame/block/ai/ai-chat/error @desktop": [
+      "truncated-label|button \"WLWorkloads55mCheckout on acme-store tim\""
+    ],
+    "/frame/block/ai/ai-chat/generative @desktop": [
+      "truncated-label|button \"WLWorkloads55mCheckout on acme-store tim\""
+    ],
+    "/frame/block/ai/ai-chat/long-thread @desktop": [
+      "truncated-label|button \"WLWorkloads55mCheckout on acme-store tim\""
+    ],
+    "/frame/block/ai/ai-chat/media @desktop": [
+      "truncated-label|button \"WLWorkloads55mCheckout on acme-store tim\""
+    ],
+    "/frame/block/ai/ai-chat/streaming @desktop": [
+      "truncated-label|button \"WLWorkloads55mCheckout on acme-store tim\""
+    ],
+    "/frame/block/ai/ai-chat/tool-views @desktop": [
+      "truncated-label|button \"WLWorkloads55mCheckout on acme-store tim\""
+    ],
+    "/frame/block/auth/auth-sign-in/device-authorization @desktop": [
+      "tap-target|button[data-testid=\"button\"] \"Enter the code\""
+    ],
+    "/frame/block/auth/auth-sign-in/device-authorization @phone": [
+      "tap-target-touch|button[data-testid=\"button\"] \"Enter the code\""
+    ],
+    "/frame/block/auth/auth-sign-in/email-already-registered @phone": [
+      "tap-target-touch|input[data-testid=\"password-input\"] \"\""
+    ],
+    "/frame/block/auth/auth-sign-in/mfa-code @desktop": [
+      "tap-target|a[data-testid=\"link\"] \"Sign in with another account\"",
+      "tap-target|button[data-testid=\"button\"] \"Use a recovery code\""
+    ],
+    "/frame/block/auth/auth-sign-in/mfa-code @phone": [
+      "tap-target-touch|a[data-testid=\"link\"] \"Sign in with another account\"",
+      "tap-target-touch|button[data-testid=\"button\"] \"Use a recovery code\""
+    ],
+    "/frame/block/auth/auth-sign-in/rejected-token @phone": [
+      "tap-target-touch|input[data-testid=\"password-input\"] \"\""
+    ],
+    "/frame/block/auth/auth-sign-in/submitting @desktop": [
+      "tap-target|button[data-testid=\"button\"] \"Forgot your password?\""
+    ],
+    "/frame/block/auth/auth-sign-in/submitting @phone": [
+      "tap-target-touch|button[data-testid=\"button\"] \"Forgot your password?\"",
+      "tap-target-touch|input[data-testid=\"password-input\"] \"\""
+    ],
+    "/frame/block/detail/detail-resource/resource-build-connected @phone": [
+      "tap-target-touch|input[data-testid=\"password-input\"] \"API token\""
+    ],
+    "/frame/block/detail/detail-resource/service @phone": [
+      "tap-target-touch|button[data-testid=\"button\"] \"+7, show all 8 generated hostnames\""
+    ],
+    "/frame/block/detail/detail-resource/service-overview @phone": [
+      "tap-target-touch|button[data-testid=\"button\"] \"+7, show all 8 generated hostnames\""
+    ],
+    "/frame/block/detail/detail-ticket/default @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"yesterday\""
+    ],
+    "/frame/block/detail/detail-ticket/internal-note @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"yesterday\""
+    ],
+    "/frame/block/detail/detail-ticket/send-error @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"yesterday\""
+    ],
+    "/frame/block/detail/detail-ticket/sending @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"yesterday\""
+    ],
+    "/frame/block/detail/detail-ticket/solved @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"yesterday\""
+    ],
+    "/frame/block/detail/detail-version/live-unknown @desktop": [
+      "tap-target|a[data-testid=\"link\"] \"AG1VVDJP\"",
+      "tap-target|a[data-testid=\"link\"] \"AHFPL906\"",
+      "tap-target|a[data-testid=\"link\"] \"AITJB4GN\"",
+      "tap-target|a[data-testid=\"link\"] \"AK7D0ZX4\"",
+      "tap-target|a[data-testid=\"link\"] \"ALL6QVDL\""
+    ],
+    "/frame/block/detail/detail-version/live-unknown @phone": [
+      "tap-target-touch|a[data-testid=\"link\"] \"AG1VVDJP\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"AHFPL906\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"AITJB4GN\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"AK7D0ZX4\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"ALL6QVDL\"",
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Close version history\"",
+      "tap-target-touch|button[data-testid=\"version-detail-bar__actions__more\"] \"More actions for Deploy\"",
+      "tap-target-touch|button[data-testid=\"version-detail-bar__actions__primary\"] \"Deploy\""
+    ],
+    "/frame/block/detail/detail-version/revert @desktop": [
+      "tap-target|a[data-testid=\"link\"] \"AG1VVDJP\"",
+      "tap-target|a[data-testid=\"link\"] \"AHFPL906\"",
+      "tap-target|a[data-testid=\"link\"] \"AITJB4GN\"",
+      "tap-target|a[data-testid=\"link\"] \"AK7D0ZX4\"",
+      "tap-target|a[data-testid=\"link\"] \"ALL6QVDL\""
+    ],
+    "/frame/block/detail/detail-version/revert @phone": [
+      "tap-target-touch|a[data-testid=\"link\"] \"AG1VVDJP\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"AHFPL906\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"AITJB4GN\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"AK7D0ZX4\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"ALL6QVDL\"",
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Close version history\"",
+      "tap-target-touch|button[data-testid=\"version-detail-bar__actions__more\"] \"More actions for Revert to AK7D0ZX4\"",
+      "tap-target-touch|button[data-testid=\"version-detail-bar__actions__primary\"] \"Revert to AK7D0ZX4\""
+    ],
+    "/frame/block/detail/detail-version/version-history @desktop": [
+      "tap-target|a[data-testid=\"link\"] \"AEO25I38\"",
+      "tap-target|a[data-testid=\"link\"] \"AG1VVDJP\"",
+      "tap-target|a[data-testid=\"link\"] \"AHFPL906\"",
+      "tap-target|a[data-testid=\"link\"] \"AITJB4GN\"",
+      "tap-target|a[data-testid=\"link\"] \"AK7D0ZX4\""
+    ],
+    "/frame/block/detail/detail-version/version-history @phone": [
+      "tap-target-touch|a[data-testid=\"link\"] \"AEO25I38\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"AG1VVDJP\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"AHFPL906\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"AITJB4GN\"",
+      "tap-target-touch|a[data-testid=\"link\"] \"AK7D0ZX4\"",
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Close version history\"",
+      "tap-target-touch|button[data-testid=\"version-detail-bar__actions__more\"] \"More actions for Save and build\"",
+      "tap-target-touch|button[data-testid=\"version-detail-bar__actions__primary\"] \"Save and build\""
+    ],
+    "/frame/block/edit/edit-schema/create-table @desktop": [
+      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/block/edit/edit-schema/create-table @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/block/edit/edit-schema/error @desktop": [
+      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/block/edit/edit-schema/error @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/block/edit/edit-schema/import-csv @desktop": [
+      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/block/edit/edit-schema/import-csv @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/block/edit/edit-variables/create @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"Mark as secret\""
+    ],
+    "/frame/block/edit/edit-variables/paste-env @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"Mark as secret\""
+    ],
+    "/frame/block/shell/shell-console/agent-history @desktop": [
+      "truncated-label|button \"Bug Why does storefront return 502 error\"",
+      "truncated-label|button \"Migrate acme-store to the new runtime fe\""
+    ],
+    "/frame/block/shell/shell-console/detail-page @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "/frame/block/shell/shell-docs/agent-guide @desktop": [
+      "clipped-text|p \"You are helping me build on the Azion We\""
+    ],
+    "/frame/block/shell/shell-docs/agent-guide @phone": [
+      "clipped-text|p \"You are helping me build on the Azion We\""
+    ],
+    "/frame/block/shell/shell-docs/article @phone": [
+      "clipped-text|p \"Install the Azion CLI, link this folder \""
+    ],
+    "/frame/block/view/view-events-explorer/event-document @phone": [
+      "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Bytes sent 40,320\"",
+      "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Cache status HIT\"",
+      "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Country Chile\"",
+      "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Host cdn.example.com\"",
+      "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Method GET\"",
+      "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Path /reports/monthly.pdf\"",
+      "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Remote address 203.0.113.9\"",
+      "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Request ID 92dc48-52c0\"",
+      "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Request time 680 ms\"",
+      "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Status 504\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Bytes sent 40,320\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Cache status HIT\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Country Chile\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Event Origin timed out after 3\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Host cdn.example.com\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Level Error\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Method GET\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Path /reports/monthly.pdf\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Remote address 203.0.113.9\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Request ID 92dc48-52c0\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Request time 680 ms\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Resource ID res-77c40b\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by Status 504\"",
+      "tap-target-touch|button[data-testid=\"document-include\"] \"Filter by User agent Mozilla/5.0 (Macint\""
+    ],
+    "/frame/block/view/view-events-explorer/event-document @phone-rtl": [
+      "unisolated-value|span \"000 ms\""
+    ],
+    "/frame/block/view/view-events-explorer/sessions @phone": [
+      "tap-target-touch|button[data-testid=\"session-new\"] \"New investigation\"",
+      "tap-target-touch|button[data-testid=\"tabs-list__next\"] \"Next tabs\""
+    ],
+    "/frame/block/view/view-query-editor/query @desktop": [
+      "truncated-label|button[data-testid=\"item\"] \"CREATE TABLE IF NOT EXISTS customers ( i\"",
+      "truncated-label|button[data-testid=\"item\"] \"CREATE TABLE IF NOT EXISTS orders ( id I\"",
+      "truncated-label|button[data-testid=\"item\"] \"SELECT id, name, email, created_at FROM \""
+    ],
+    "/frame/block/view/view-query-editor/table-data @phone": [
+      "tap-target-touch|button[data-testid=\"table-sort-button\"] \"\""
+    ],
+    "/frame/block/view/view-ticket-inbox/selected @phone": [
+      "tap-target-touch|button[data-testid=\"button\"] \"Change status (3)\""
+    ],
+    "/frame/block/view/view-waf-tuning/default @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/example/artifact-canvas/default @phone": [
+      "tap-target-touch|button[data-testid=\"artifact-canvas__close\"] \"Close top-orders.sql\""
+    ],
+    "/frame/example/attribute-editor/custom-cells @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/example/attribute-editor/reorderable @phone": [
+      "tap-target-touch|button[data-testid=\"attribute-editor__move-down\"] \"Move item 1 down\"",
+      "tap-target-touch|button[data-testid=\"attribute-editor__move-down\"] \"Move item 2 down\"",
+      "tap-target-touch|button[data-testid=\"attribute-editor__move-up\"] \"Move item 2 up\"",
+      "tap-target-touch|button[data-testid=\"attribute-editor__move-up\"] \"Move item 3 up\""
+    ],
+    "/frame/example/breadcrumb/long-label @phone": [
+      "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"production-application-with-a-very-long-\""
+    ],
+    "/frame/example/breadcrumb/with-switchers @phone": [
+      "truncated-label|a[data-testid=\"breadcrumb-item\"] \"Applications\"",
+      "truncated-label|a[data-testid=\"breadcrumb-item\"] \"acme-store\""
+    ],
+    "/frame/example/browser-frame/breakpoints @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy address\""
+    ],
+    "/frame/example/browser-frame/default @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy address\""
+    ],
+    "/frame/example/browser-frame/long-address @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy address\""
+    ],
+    "/frame/example/card-list/selectable @desktop": [
+      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/example/card-list/selectable @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/example/checkbox/indeterminate @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "/frame/example/console-layout/page-breadcrumbs @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "/frame/example/console-mockup/library @desktop": [
+      "tap-target|button[data-testid=\"code-block__tab\"][role=tab] \"Args\"",
+      "tap-target|button[data-testid=\"code-block__tab\"][role=tab] \"Code\"",
+      "tap-target|button[data-testid=\"icon-button\"] \"Copy the function code\""
+    ],
+    "/frame/example/console-mockup/library @phone": [
+      "tap-target-touch|button[data-testid=\"code-block__tab\"][role=tab] \"Args\"",
+      "tap-target-touch|button[data-testid=\"code-block__tab\"][role=tab] \"Code\"",
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy the function code\""
+    ],
+    "/frame/example/contribution-graph/default @desktop": [
+      "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/frame/example/contribution-graph/default @phone": [
+      "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/frame/example/contribution-graph/markdown @desktop": [
+      "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/frame/example/contribution-graph/markdown @phone": [
+      "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/frame/example/contribution-graph/page-entry @desktop": [
+      "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/frame/example/contribution-graph/page-entry @phone": [
+      "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "/frame/example/conversation-history/default @desktop": [
+      "truncated-label|button \"Image optimization query parameters\"",
+      "truncated-label|button \"Migrate DNS records from another provide\"",
+      "truncated-label|button \"Why is my function returning 502?\""
+    ],
+    "/frame/example/conversation-history/projects @desktop": [
+      "truncated-label|button \"Cache the product images at the edge\"",
+      "truncated-label|button \"Image optimization query parameters\"",
+      "truncated-label|button \"Why does storefront return 502 errors?\""
+    ],
+    "/frame/example/conversation-history/projects @phone": [
+      "tap-target-touch|button[data-testid=\"conversation-history__sort\"] \"Organize projects\""
+    ],
+    "/frame/example/conversation-history/rich-rows @desktop": [
+      "tap-target|button[data-testid=\"conversation-history__item__pull-requests\"] \"1 pull request in Cache the product imag\"",
+      "truncated-label|button \"Bug Fix the checkout 502 errors Branchfi\"",
+      "truncated-label|button \"Cache the product images at the edge Bra\"",
+      "truncated-label|button \"Purge the cache after a deploy Branchcho\"",
+      "truncated-label|button \"Security A WAF rule for login attempts a\""
+    ],
+    "/frame/example/conversation-history/rich-rows @phone": [
+      "tap-target-touch|button[data-testid=\"conversation-history__item__pull-requests\"] \"1 pull request in Cache the product imag\"",
+      "tap-target-touch|button[data-testid=\"conversation-history__item__pull-requests\"] \"7 pull requests in Fix the checkout 502 \"",
+      "tap-target-touch|button[data-testid=\"conversation-history__project__chat-create\"] \"New chat in acme-store\"",
+      "tap-target-touch|button[data-testid=\"conversation-history__toolbar__project-create\"] \"New project\"",
+      "truncated-label|button \"Bug Fix the checkout 502 errors Branchfi\""
+    ],
+    "/frame/example/conversation-history/status-groups @desktop": [
+      "truncated-label|button \"Migrate acme-store to the new runtime fe\""
+    ],
+    "/frame/example/conversation-history/with-slots @desktop": [
+      "truncated-label|button \"Block login attempts from one country, F\"",
+      "truncated-label|button \"Move the product photos to a new bucket,\"",
+      "truncated-label|button \"Why is my function returning 502?, Funct\""
+    ],
+    "/frame/example/conversation-history/with-slots @phone": [
+      "truncated-label|button \"Move the product photos to a new bucket,\""
+    ],
+    "/frame/example/copy-prompt-button/closable @phone": [
+      "control-covers-text|button[data-testid=\"copy-prompt-button__close\"] \"Dismiss\""
+    ],
+    "/frame/example/data-table/reorderable-frozen @phone": [
+      "tap-target-touch|button[data-testid=\"data-table__reorder-handle\"] \"Reorder Add security headers, position 4\"",
+      "tap-target-touch|button[data-testid=\"data-table__reorder-handle\"] \"Reorder Block unknown bots, position 3 o\"",
+      "tap-target-touch|button[data-testid=\"data-table__reorder-handle\"] \"Reorder Cache static assets, position 2 \"",
+      "tap-target-touch|button[data-testid=\"data-table__reorder-handle\"] \"Reorder Redirect legacy paths, position \""
+    ],
+    "/frame/example/doc-callout/tip @desktop": [
+      "tap-target|code[role=button] \"Copy azion deploy --local\""
+    ],
+    "/frame/example/doc-callout/tip @phone": [
+      "tap-target-touch|code[role=button] \"Copy azion deploy --local\""
+    ],
+    "/frame/example/doc-heading/levels @phone": [
+      "tap-target-touch|a \"Cache keys\""
+    ],
+    "/frame/example/doc-markdown/term @phone": [
+      "tap-target-touch|button \"origin shield\""
+    ],
+    "/frame/example/doc-prompt/capped @phone": [
+      "clipped-text|p \"You are working in an Azion Web Platform\""
+    ],
+    "/frame/example/flow-diagram/api-platform @desktop": [
+      "clipped-text|bdi \"Accounts\"",
+      "clipped-text|bdi \"Rate limits\""
+    ],
+    "/frame/example/flow-diagram/edit-architecture @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Add a resource inside Google Cloud\""
+    ],
+    "/frame/example/flow-diagram/origin-behind-azion @desktop": [
+      "clipped-text|bdi \"Amazon Web Services\"",
+      "clipped-text|bdi \"Product images\"",
+      "clipped-text|bdi \"×6\""
+    ],
+    "/frame/example/hint/placements @phone": [
+      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
+    ],
+    "/frame/example/kbd/combinations @phone": [
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"/\"",
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"CtrlK\"",
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"Ctrl⇧P\"",
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"Esc\""
+    ],
+    "/frame/example/kbd/default @phone": [
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"CtrlK\""
+    ],
+    "/frame/example/kbd/keys @phone": [
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"Ctrl⇧P\""
+    ],
+    "/frame/example/kbd/navigation-hint @phone": [
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"Esc\"",
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"←→\"",
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"↑↓\"",
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"↵\""
+    ],
+    "/frame/example/kbd/separate @phone": [
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"Ctrl⇧P\""
+    ],
+    "/frame/example/kbd/sizes @phone": [
+      "kbd-on-touch|kbd[data-testid=\"kbd\"] \"CtrlK\""
+    ],
+    "/frame/example/message-thread/default @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Reply\""
+    ],
+    "/frame/example/multi-select/load-more @phone": [
+      "tap-target-touch|input[data-testid=\"multi-select-trigger__input\"][role=combobox] \"Domains\""
+    ],
+    "/frame/example/password-input/monospace @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Show password\""
+    ],
+    "/frame/example/plan-comparison-section/band-links @phone": [
+      "control-covers-text|button[data-testid=\"select-trigger\"][role=combobox] \"Plan being compared\""
+    ],
+    "/frame/example/plan-comparison-section/default @phone": [
+      "control-covers-text|button[data-testid=\"select-trigger\"][role=combobox] \"Plan being compared\""
+    ],
+    "/frame/example/plan-comparison-section/hints-and-marks @phone": [
+      "control-covers-text|button[data-testid=\"select-trigger\"][role=combobox] \"Plan being compared\""
+    ],
+    "/frame/example/plan-comparison-section/support-tiers @phone": [
+      "control-covers-text|button[data-testid=\"select-trigger\"][role=combobox] \"Tier being compared\""
+    ],
+    "/frame/example/property-filter/groups @phone": [
+      "tap-target-touch|button[data-testid=\"table-sort-button\"] \"\""
+    ],
+    "/frame/example/property-filter/with-collection @phone": [
+      "tap-target-touch|button[data-testid=\"table-sort-button\"] \"\""
+    ],
+    "/frame/example/response-branches/default @phone": [
+      "tap-target-touch|button[data-testid=\"response-branches__previous\"] \"Previous version\""
+    ],
+    "/frame/example/sidebar-menu/with-filter @phone": [
+      "tap-target-touch|button[data-testid=\"sidebar-menu-back__crumb\"] \"Docs\""
+    ],
+    "/frame/example/site-header-section/default @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "/frame/example/site-layout/default @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "/frame/example/site-layout/navigation-overlay @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "/frame/example/switch/privacy @phone": [
+      "tap-target-touch|button[data-testid=\"switch\"][role=switch] \"\""
+    ],
+    "/frame/example/table/cell-presets @phone": [
+      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show 1 domain\"",
+      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 2 domains\""
+    ],
+    "/frame/example/timeline/with-icon @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"Nov 21, 2026, 01:30:00 PM UTC\""
+    ],
+    "/frame/example/timestamp/time @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"7:04 AM\""
+    ],
+    "/frame/example/trace/views @phone": [
+      "tap-target-touch|span[data-testid=\"trace__bar\"][role=option] \"cache-lookup, 14 ms, Cache, +66 ms, Crit\"",
+      "tap-target-touch|span[data-testid=\"trace__bar\"][role=option] \"verify-session, 52 ms, Auth, +8 ms, Crit\""
+    ],
+    "/frame/example/trace/zoom @phone": [
+      "tap-target-touch|span[data-testid=\"trace__thumb\"][role=slider] \"Zoom start\""
+    ],
+    "/frame/example/tutorial-panel/completed @phone": [
+      "tap-target-touch|a[data-testid=\"link\"] \"Tell us how this tutorial went (opens in\""
+    ],
+    "/frame/example/upload-progress/finished @phone": [
+      "tap-target-touch|button[data-testid=\"upload-progress__toggle\"] \"Hide files\""
+    ],
+    "demos/console/assistant @desktop": [
+      "truncated-label|button \"Bug Why does storefront return 502 error\"",
+      "truncated-label|button \"Migrate acme-store to the new runtime fe\""
+    ],
+    "demos/console/assistant/approvals @desktop": [
+      "truncated-label|button \"Bug Why does storefront return 502 error\"",
+      "truncated-label|button \"Migrate acme-store to the new runtime fe\""
+    ],
+    "demos/console/assistant/c/h1 @desktop": [
+      "truncated-label|button \"Bug Why does storefront return 502 error\"",
+      "truncated-label|button \"Migrate acme-store to the new runtime fe\""
+    ],
+    "demos/console/assistant/mcp-app @desktop": [
+      "truncated-label|button \"Bug Why does storefront return 502 error\"",
+      "truncated-label|button \"Migrate acme-store to the new runtime fe\""
+    ],
+    "demos/console/auth/two-step @desktop": [
+      "tap-target|a[data-testid=\"link\"] \"Sign in with another account\"",
+      "tap-target|button[data-testid=\"button\"] \"Use a recovery code\""
+    ],
+    "demos/console/auth/two-step @phone": [
+      "tap-target-touch|a[data-testid=\"link\"] \"Sign in with another account\"",
+      "tap-target-touch|button[data-testid=\"button\"] \"Use a recovery code\""
+    ],
+    "demos/console/observe/events @phone": [
+      "tap-target-touch|button[data-testid=\"session-new\"] \"New investigation\"",
+      "tap-target-touch|button[data-testid=\"tabs-list__next\"] \"Next tabs\""
+    ],
+    "demos/console/profile @desktop": [
+      "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "demos/console/profile @phone": [
+      "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
+    ],
+    "demos/console/secure/waf-tuning @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "demos/console/services/1020655 @desktop": [
+      "clipped-text|button[data-testid=\"flow-diagram__node-toggle\"] \"Policy Details\""
+    ],
+    "demos/console/services/1020655 @phone": [
+      "tap-target-touch|button[data-testid=\"button\"] \"+7, show all 8 generated hostnames\"",
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "demos/console/services/1020655/deployments @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "demos/console/services/1020655/settings @phone": [
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
+    ],
+    "demos/console/settings/organization @desktop": [
+      "tap-target|button[data-testid=\"hint__trigger\"] \"About charges\""
+    ],
+    "demos/console/settings/organization @phone": [
+      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"About charges\""
+    ],
+    "demos/console/support/tickets/4812 @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"yesterday\""
+    ],
+    "demos/console/waf-rules @phone": [
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+    ],
+    "demos/console/workloads/1020655/deploy @desktop": [
+      "tap-target|span[data-testid=\"popover-trigger\"][role=button] \"35 more domains\"",
+      "tap-target|span[data-testid=\"popover-trigger\"][role=button] \"63 more domains\"",
+      "tap-target|span[data-testid=\"popover-trigger\"][role=button] \"7 more domains\""
+    ],
+    "demos/console/workloads/1020655/deploy @phone": [
+      "truncated-label|a[data-testid=\"link\"] \"project-1.example.com (opens in a new ta\""
+    ],
+    "demos/docs/agent-setup/claude-code @desktop": [
+      "clipped-text|p \"You are helping me build on the Azion We\""
+    ],
+    "demos/docs/agent-setup/claude-code @phone": [
+      "clipped-text|p \"You are helping me build on the Azion We\""
+    ],
+    "demos/docs/get-started/first-deploy @phone": [
+      "clipped-text|p \"Install the Azion CLI, link this folder \""
+    ]
+  }
+}

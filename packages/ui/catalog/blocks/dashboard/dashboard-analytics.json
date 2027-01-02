@@ -1,0 +1,52 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the first response loads: pass `loading`. Every tile, chart and the table hold a Skeleton.",
+   "file": "blocks/dashboard/dashboard-analytics/variants/loading.vue"
+  },
+  {
+   "name": "Refetching",
+   "summary": "Use when the period reloads over figures already shown: pass `refetching`. The data stays and the charts dim.",
+   "file": "blocks/dashboard/dashboard-analytics/variants/refetching.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the period has no traffic: the tiles read as dashes and each card says nothing was recorded.",
+   "file": "blocks/dashboard/dashboard-analytics/variants/empty.vue"
+  },
+  {
+   "name": "HostsNoMatch",
+   "summary": "Use to check a Top hosts filter that matches nothing: the other cards keep their figures.",
+   "file": "blocks/dashboard/dashboard-analytics/variants/hosts-no-match.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the period could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/dashboard/dashboard-analytics/variants/error.vue"
+  },
+  {
+   "name": "Metrics",
+   "summary": "Use for real-time metrics per product: product tabs, a custom range, a filter bar and View logs.",
+   "file": "blocks/dashboard/dashboard-analytics/variants/metrics.vue"
+  },
+  {
+   "name": "Expanded",
+   "summary": "Use to open a card at full size from a link: pass its id in `default-expanded`.",
+   "file": "blocks/dashboard/dashboard-analytics/variants/expanded.vue"
+  },
+  {
+   "name": "MetricsOverview",
+   "summary": "Use as the landing page before the product metrics: tiles across products and a card linking to each one.",
+   "file": "blocks/dashboard/dashboard-analytics/variants/metrics-overview.vue"
+  },
+  {
+   "name": "Usage",
+   "summary": "Use for what the projects consumed: this period over the previous one, a ranking and a table per project.",
+   "file": "blocks/dashboard/dashboard-analytics/variants/usage.vue"
+  }
+ ],
+ "sfcFile": "blocks/dashboard/dashboard-analytics/dashboard-analytics.vue",
+ "guidelinesFile": "blocks/dashboard/dashboard-analytics/guidelines.md",
+ "fileSources": ["sample.ts","analytics-cards.ts","analytics-report.ts","analytics-copy.ts","parts/expanded-dialog.vue","parts/expanded-table.vue","parts/metric-card.vue","parts/period-header.vue","parts/search-table.vue","parts/series-chart.vue","usage-figures.ts","use-compared-period.ts"]
+}

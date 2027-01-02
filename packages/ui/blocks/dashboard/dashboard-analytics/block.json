@@ -1,0 +1,128 @@
+{
+  "id": "dashboard/dashboard-analytics",
+  "name": "DashboardAnalytics",
+  "title": "Blocks/Dashboard/DashboardAnalytics",
+  "surface": "app",
+  "summary": "Traffic over one period: KPI tiles, time charts, requests by country and a top hosts table, all moved by one Period Select. Use it for volume and quality of traffic, or for usage per project. For latency and live service health use `dashboard/dashboard-service-monitoring`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "metrics",
+    "metric panel",
+    "kpi tiles",
+    "sparkline",
+    "real-time metrics",
+    "analytics dashboard",
+    "painel de métricas",
+    "indicadores",
+    "analytics",
+    "traffic analytics",
+    "requests over time",
+    "period comparison",
+    "painel analítico",
+    "análise de tráfego",
+    "real-time metrics per product",
+    "product metrics",
+    "metrics by product",
+    "period filter",
+    "métricas por produto",
+    "métricas en tiempo real",
+    "expand chart",
+    "chart dialog",
+    "export csv",
+    "copy query",
+    "metrics overview",
+    "metrics landing",
+    "sub-dashboards",
+    "status class filter",
+    "visão geral de métricas",
+    "data dashboard",
+    "metrics dashboard",
+    "kpi dashboard",
+    "stat tiles",
+    "data transferred",
+    "usage dashboard",
+    "usage per project",
+    "consumption",
+    "breakdown charts",
+    "métricas",
+    "painel de dados",
+    "painel de uso",
+    "traffic and usage dashboard"
+  ],
+  "products": ["Real-Time Metrics"],
+  "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The traffic of the period. Start here for requests, bytes and status codes.",
+    "file": "dashboard-analytics.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "analytics-cards.ts",
+    "analytics-report.ts",
+    "analytics-copy.ts",
+    "parts/expanded-dialog.vue",
+    "parts/expanded-table.vue",
+    "parts/metric-card.vue",
+    "parts/period-header.vue",
+    "parts/search-table.vue",
+    "parts/series-chart.vue",
+    "usage-figures.ts",
+    "use-compared-period.ts"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the first response loads: pass `loading`. Every tile, chart and the table hold a Skeleton.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Refetching",
+      "summary": "Use when the period reloads over figures already shown: pass `refetching`. The data stays and the charts dim.",
+      "file": "variants/refetching.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the period has no traffic: the tiles read as dashes and each card says nothing was recorded.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "HostsNoMatch",
+      "summary": "Use to check a Top hosts filter that matches nothing: the other cards keep their figures.",
+      "file": "variants/hosts-no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the period could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Metrics",
+      "summary": "Use for real-time metrics per product: product tabs, a custom range, a filter bar and View logs.",
+      "file": "variants/metrics.vue"
+    },
+    {
+      "name": "Expanded",
+      "summary": "Use to open a card at full size from a link: pass its id in `default-expanded`.",
+      "file": "variants/expanded.vue"
+    },
+    {
+      "name": "MetricsOverview",
+      "summary": "Use as the landing page before the product metrics: tiles across products and a card linking to each one.",
+      "file": "variants/metrics-overview.vue"
+    },
+    {
+      "name": "Usage",
+      "summary": "Use for what the projects consumed: this period over the previous one, a ranking and a table per project.",
+      "file": "variants/usage.vue"
+    }
+  ]
+}

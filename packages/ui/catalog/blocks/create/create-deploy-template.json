@@ -1,0 +1,42 @@
+{
+ "variants": [
+  {
+   "name": "WhereItRuns",
+   "summary": "Use when the project must first say which service it runs on: search one, create one or go on without.",
+   "file": "blocks/create/create-deploy-template/variants/where-it-runs.vue"
+  },
+  {
+   "name": "Form",
+   "summary": "Use once Git is connected: scope, repository name, template settings, build settings and variables.",
+   "file": "blocks/create/create-deploy-template/variants/form.vue"
+  },
+  {
+   "name": "BuildSettings",
+   "summary": "Use after Deploy is pressed with a required value missing: its group opens and the field shows the error.",
+   "file": "blocks/create/create-deploy-template/variants/build-settings.vue"
+  },
+  {
+   "name": "SettingsLoading",
+   "summary": "Use while the template settings load: pass `loading` to the form and Deploy waits.",
+   "file": "blocks/create/create-deploy-template/variants/settings-loading.vue"
+  },
+  {
+   "name": "ImportFromGit",
+   "summary": "Use for a repository the person already has: only the repository and its build settings.",
+   "file": "blocks/create/create-deploy-template/variants/import-from-git.vue"
+  },
+  {
+   "name": "Upload",
+   "summary": "Use for a dropped folder: no Git, a project name, a build preset and the list of files.",
+   "file": "blocks/create/create-deploy-template/variants/upload.vue"
+  },
+  {
+   "name": "InstallIntegration",
+   "summary": "Use for a template that adds records and a rule to a service instead of cloning code.",
+   "file": "blocks/create/create-deploy-template/variants/install-integration.vue"
+  }
+ ],
+ "sfcFile": "blocks/create/create-deploy-template/create-deploy-template.vue",
+ "guidelinesFile": "blocks/create/create-deploy-template/guidelines.md",
+ "fileSources": ["sample.ts","deploy-template-copy.ts","types.ts"]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "settings/settings-general",
+  "name": "SettingsGeneral",
+  "title": "Blocks/Settings/SettingsGeneral",
+  "stability": "preview",
+  "surface": "app",
+  "summary": "The first page of an organization's settings, saved as one unit: name, ID, website, accent color, language, time zone and dates, plus the theme and shortcuts of this browser, which apply at once. For the signed-in person's own profile use `settings/settings-form`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "organization general settings",
+    "general settings page",
+    "workspace settings",
+    "organization name and id",
+    "accent color setting",
+    "appearance settings",
+    "theme setting with previews",
+    "language and region settings",
+    "time zone and date format",
+    "configurações gerais",
+    "configurações da organização",
+    "aparência e tema",
+    "idioma e região",
+    "configuración general",
+    "configuración de la organización"
+  ],
+  "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-states"],
+  "primary": {
+    "name": "Saved",
+    "summary": "Use as the starting page: the saved settings in three groups and no save bar until something changes.",
+    "file": "settings-general.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "general-copy.ts",
+    "general-defaults.ts",
+    "parts/organization-group.vue",
+    "parts/appearance-group.vue",
+    "parts/region-group.vue"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: skeleton cards in place of the groups, the heading kept.",
+      "file": "variants/loading.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the settings did not load: an alert with Try again replaces the groups.",
+      "file": "variants/error.vue"
+    },
+    {
+      "name": "SaveError",
+      "summary": "Use when the save was rejected: the save bar gives the reason beside Save, which retries, and the edits stay.",
+      "file": "variants/save-error.vue"
+    }
+  ]
+}

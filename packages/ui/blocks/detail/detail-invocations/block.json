@@ -1,0 +1,78 @@
+{
+  "id": "detail/detail-invocations",
+  "name": "DetailInvocations",
+  "title": "Blocks/Detail/DetailInvocations",
+  "surface": "app",
+  "summary": "One run of a function, end to end: its status and outcome, the path the request took, the trace that timed each step and the logs on the same clock. Use it when someone asks why a run failed or was slow; to test code still being edited use `edit/edit-function`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "function invocations",
+    "invocation detail",
+    "function run",
+    "request path",
+    "trace waterfall",
+    "function logs",
+    "replay invocation",
+    "invocações da função",
+    "detalhe da invocação",
+    "execução da função",
+    "caminho da requisição",
+    "rastreamento",
+    "one invocation",
+    "invocation summary",
+    "function invocation",
+    "invocação de função"
+  ],
+  "products": ["Functions"],
+  "skills": ["azion-ui-layout", "azion-ui-states", "azion-ui-data-viz"],
+  "primary": {
+    "name": "Completed",
+    "summary": "A run that served its response. Start here for any single invocation.",
+    "file": "detail-invocations.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "invocations-format.ts",
+    "invocations-path.ts",
+    "parts/invocation-request-path.vue",
+    "parts/invocation-summary-card.vue",
+    "invocations-copy.ts"
+  ],
+  "variants": [
+    {
+      "name": "Error",
+      "summary": "Use for a failed run: open it with `invocation`, and its failing step with `span`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Running",
+      "summary": "Use for a run in progress: Replay waits, and the lines printed so far stay on screen as more arrive.",
+      "file": "variants/running.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the function has not run yet: pass `[]`.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the runs load: pass `loading`. The heading stays over skeletons.",
+      "file": "variants/loading.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "LoadError",
+      "summary": "Use when the runs could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/load-error.vue",
+      "visual": true,
+      "stability": "preview"
+    }
+  ]
+}

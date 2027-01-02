@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Opens the sub-menu when its parent panel opens; the user can still close it."
+  }
+ ]
+}

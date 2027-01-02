@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "Initializing",
+   "summary": "Each file with its status and Cancel. Use it while the dropped files upload.",
+   "file": "blocks/state/state-project-intake/variants/initializing.vue"
+  },
+  {
+   "name": "UploadError",
+   "summary": "The reason and Try again on the file, and an alert above the list. Use it when a file fails to upload.",
+   "file": "blocks/state/state-project-intake/variants/upload-error.vue"
+  },
+  {
+   "name": "LargeDrop",
+   "summary": "Lists only the files still moving, at most 50, and keeps the full count. Use it for a drop of more than 50 files.",
+   "file": "blocks/state/state-project-intake/variants/large-drop.vue"
+  }
+ ],
+ "sfcFile": "blocks/state/state-project-intake/state-project-intake.vue",
+ "guidelinesFile": "blocks/state/state-project-intake/guidelines.md",
+ "fileSources": ["sample.ts","project-intake-copy.ts"]
+}

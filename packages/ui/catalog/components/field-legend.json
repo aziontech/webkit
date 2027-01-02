@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "type",
+   "type": "FieldLegendType",
+   "default": "'legend'",
+   "required": "false",
+   "doc": "Visual weight: `legend` titles a section, `label` matches a FieldLabel for a group of choices."
+  },
+  {
+   "name": "hint",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Short explanation appended as a Hint glyph that opens it on click. Empty renders no glyph."
+  }
+ ]
+}

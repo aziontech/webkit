@@ -1,0 +1,57 @@
+{
+ "variants": [
+  {
+   "name": "Building",
+   "summary": "Use when no version is pinned: pass `build` and the drawer waits until the new version is ready.",
+   "file": "blocks/create/create-deploy-drawer/variants/building.vue"
+  },
+  {
+   "name": "ServiceProjectFirst",
+   "summary": "Use when the person selects the project before the environment.",
+   "file": "blocks/create/create-deploy-drawer/variants/service-project-first.vue"
+  },
+  {
+   "name": "Project",
+   "summary": "Use to deploy a project: every resource it serves, and a warning when its settings also deploy elsewhere.",
+   "file": "blocks/create/create-deploy-drawer/variants/project.vue"
+  },
+  {
+   "name": "Environment",
+   "summary": "Use when the environment changes what the deploy reaches: locked, also deploying, or replacing another service.",
+   "file": "blocks/create/create-deploy-drawer/variants/environment.vue"
+  },
+  {
+   "name": "Dependencies",
+   "summary": "Use when the service references other resources: each has its version, and one that is not ready blocks Deploy.",
+   "file": "blocks/create/create-deploy-drawer/variants/dependencies.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the deploy targets load: pass `loading`.",
+   "file": "blocks/create/create-deploy-drawer/variants/loading.vue"
+  },
+  {
+   "name": "LoadError",
+   "summary": "Use when the deploy targets fail to load: pass `error` and answer `retry`.",
+   "file": "blocks/create/create-deploy-drawer/variants/load-error.vue"
+  },
+  {
+   "name": "NoEnvironment",
+   "summary": "Use when the project has no environment yet: Add environment stands in for the choice.",
+   "file": "blocks/create/create-deploy-drawer/variants/no-environment.vue"
+  },
+  {
+   "name": "ResourceDeployments",
+   "summary": "Use for a resource that deployments reference, such as a function: pass them as `environments` with `target-label`.",
+   "file": "blocks/create/create-deploy-drawer/variants/resource-deployments.vue"
+  },
+  {
+   "name": "ProgressHandoff",
+   "summary": "Use when an environment goes live through several Deployment Settings: pass `targets` and answer `handoff`.",
+   "file": "blocks/create/create-deploy-drawer/variants/progress-handoff.vue"
+  }
+ ],
+ "sfcFile": "blocks/create/create-deploy-drawer/create-deploy-drawer.vue",
+ "guidelinesFile": "blocks/create/create-deploy-drawer/guidelines.md",
+ "fileSources": ["sample.ts","lib/deploy-drawer-copy.ts","composables/use-project-card-copy.ts","parts/build-item.vue","parts/deploy-leave-dialog.vue","parts/deploy-loading.vue","parts/deploy-resources-card.vue","parts/domain-group-item.vue","parts/environment-choices.vue","parts/impacted-projects.vue","parts/project-card.vue","parts/version-picker.vue","types.ts","parts/deploy-drawer-frame.vue","parts/project-media.vue"]
+}

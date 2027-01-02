@@ -1,0 +1,123 @@
+{
+  "id": "view/view-file-browser",
+  "name": "ViewFileBrowser",
+  "title": "Blocks/View/ViewFileBrowser",
+  "surface": "app",
+  "summary": "The files and folders of a storage resource: a folder path, one filter, a table, and Add to files for uploads and new folders. Its Buckets part is the list a bucket opens from. Use it for object storage. For records with their own fields and settings, use `view/view-table`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "file browser",
+    "file manager",
+    "storage browser",
+    "bucket browser",
+    "object storage",
+    "folders and files",
+    "upload files",
+    "navegador de arquivos",
+    "gerenciador de arquivos",
+    "arquivos do bucket",
+    "upload progress",
+    "move files",
+    "move objects",
+    "drag and drop upload",
+    "enviar arquivos",
+    "mover arquivos",
+    "file preview",
+    "preview a file",
+    "object preview",
+    "visualizar arquivo",
+    "bucket list",
+    "buckets",
+    "list buckets",
+    "lista de buckets",
+    "listar buckets",
+    "lista de buckets de almacenamiento"
+  ],
+  "products": ["Object Storage"],
+  "skills": ["azion-ui-tables", "azion-ui-lists", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The root of a storage, with folders first. Start here for the files of a bucket.",
+    "file": "view-file-browser.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "azion-storage.ts",
+    "lib/file-rows.ts",
+    "lib/file-browser-copy.ts",
+    "parts/delete-entry-dialog.vue",
+    "parts/file-name-cell.vue",
+    "parts/file-row-actions.vue",
+    "parts/folder-empty.vue",
+    "parts/move-drawer.vue",
+    "parts/new-folder-drawer.vue",
+    "parts/transfer-card.vue",
+    "parts/upload-drawer.vue",
+    "parts/file-leave-dialog.vue",
+    "parts/page-drop-zone.vue",
+    "use-transfer-space.ts",
+    "use-view-file-browser.ts",
+    "lib/buckets.ts",
+    "lib/bucket-list-copy.ts",
+    "parts/bucket-list.vue",
+    "parts/bucket-table.vue",
+    "parts/path-header.vue",
+    "composables/use-add-to-files.ts",
+    "composables/use-file-filter.ts",
+    "composables/use-file-table-view.ts",
+    "parts/move-selection-bar.vue"
+  ],
+  "variants": [
+    {
+      "name": "InsideAFolder",
+      "summary": "Use to open the page on a folder: pass its `path` and its entries. A .. row leads back up.",
+      "file": "variants/inside-a-folder.vue"
+    },
+    {
+      "name": "Uploading",
+      "summary": "Use while files upload: pass them in `transfers`, and a floating card shows the progress of each one.",
+      "file": "variants/uploading.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the first listing loads: pass `loading` with no entries.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the open folder holds nothing: pass `[]`. The empty state offers Add to files.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a filter that hides every file: Clear filters brings them back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the folder could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "MoveObject",
+      "summary": "Use when people can move files: set `movable`, and the selection bar and each file's menu offer Move.",
+      "file": "variants/move-object.vue",
+      "visual": true
+    },
+    {
+      "name": "Buckets",
+      "summary": "Use for the page above this one: the list of buckets, with Create bucket and Delete.",
+      "file": "variants/buckets.vue",
+      "visual": true
+    }
+  ]
+}

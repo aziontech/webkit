@@ -1,0 +1,58 @@
+{
+  "id": "dashboard/dashboard-alerts",
+  "name": "DashboardAlerts",
+  "title": "Blocks/Dashboard/DashboardAlerts",
+  "surface": "app",
+  "summary": "The alerts of a period: open counts, alerts per day by severity, alerts by type, riskiest entities and the open alerts table. Use it to triage by severity. For requests and the rules that decided them use `dashboard/dashboard-security`; for only a list, `view/view-table`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "alerts dashboard",
+    "open alerts",
+    "alerts by severity",
+    "incident dashboard",
+    "false positive rate",
+    "alert triage",
+    "painel de alertas",
+    "alertas abertos",
+    "alertas por severidade",
+    "triage open alerts"
+  ],
+  "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The period with its alerts. Start here to triage by severity.",
+    "file": "dashboard-alerts.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "alerts-copy.ts",
+    "parts/alerts-card.vue",
+    "parts/entity-table.vue",
+    "parts/open-alert-table.vue",
+    "parts/open-by-severity.vue"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the period loads: pass `loading`. Every region holds its Skeleton, so nothing moves.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the period has no alerts: pass zeros and empty lists. One empty state offers a longer period.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the period could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

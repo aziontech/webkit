@@ -1,0 +1,100 @@
+{
+  "id": "account/account-user-profile",
+  "name": "AccountUserProfile",
+  "title": "Blocks/Account/AccountUserProfile",
+  "stability": "preview",
+  "surface": "app",
+  "summary": "The signed-in person's profile and personal settings, on five tabs: overview of their activity, profile and bio, security, notifications and preferences. Use it for what one person sees and edits about their own account; for the people of an account use `account/account-users`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "user profile",
+    "my profile",
+    "profile settings",
+    "personal settings",
+    "contribution graph",
+    "platform contributions",
+    "notification preferences",
+    "security settings",
+    "perfil do usuário",
+    "configurações de perfil",
+    "contribuições na plataforma",
+    "preferências de notificação"
+  ],
+  "skills": [
+    "azion-ui-form",
+    "azion-ui-layout",
+    "azion-ui-states",
+    "azion-ui-data-viz",
+    "azion-ui-microcopy"
+  ],
+  "primary": {
+    "name": "Default",
+    "summary": "Use as the starting page: the Overview tab with the year filter, the totals, the contribution graph and the history beside the account details.",
+    "file": "account-user-profile.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "sample-requests.ts",
+    "user-profile-model.ts",
+    "user-profile-copy.ts",
+    "parts/profile-header.vue",
+    "parts/profile-about.vue",
+    "parts/profile-overview.vue",
+    "parts/profile-bio-tab.vue",
+    "parts/profile-security-tab.vue",
+    "parts/profile-notifications-tab.vue",
+    "parts/profile-preferences-tab.vue",
+    "parts/profile-select.vue",
+    "composables/use-profile-focus.ts",
+    "composables/use-profile-form.ts"
+  ],
+  "variants": [
+    {
+      "name": "Profile",
+      "summary": "Use to open on Profile and bio: personal information, contact and links, and who sees the contributions.",
+      "file": "variants/profile.vue"
+    },
+    {
+      "name": "Security",
+      "summary": "Use to open on Security and access for a person who signs in with a password: password fields, multi-factor and personal tokens.",
+      "file": "variants/security.vue"
+    },
+    {
+      "name": "SecuritySso",
+      "summary": "Use when the SSO provider of the organization manages the password and requires multi-factor: the controls are locked and say why.",
+      "file": "variants/security-sso.vue"
+    },
+    {
+      "name": "Notifications",
+      "summary": "Use to open on Notifications: the notification email, the scheduled digests, the real-time alerts and product news.",
+      "file": "variants/notifications.vue"
+    },
+    {
+      "name": "Preferences",
+      "summary": "Use to open on Preferences: the theme, reduced motion and the keyboard shortcuts switch.",
+      "file": "variants/preferences.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "Use for a new person with no contribution yet: zero totals, an empty graph and an empty history.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: Skeletons in the header, the totals, the graph and the history.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the profile did not load: a danger alert with the reason and Try again replaces the page; a 403 or a 404 shows its own state instead.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "state/state-form-validation",
+  "name": "StateFormValidation",
+  "title": "Blocks/State/StateFormValidation",
+  "surface": "app",
+  "keyboard": {
+    "entry": "field"
+  },
+  "summary": "A create form in every state a submit can land in: idle, validation errors, sending, failed, key in use, saved and loading, plus a long sectioned form whose linked record was deleted. Use it for how a form reports its result. For a full create page, use `create/create-page`; for settings, `settings/settings-form`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "form validation",
+    "validation errors",
+    "submit states",
+    "required fields",
+    "server error on submit",
+    "conflict error",
+    "saved state",
+    "validação de formulário",
+    "erros de validação",
+    "campos obrigatórios",
+    "submit outcomes",
+    "every submit outcome",
+    "server validation",
+    "server-side error",
+    "rejected save",
+    "field scoped error",
+    "section error",
+    "stale reference",
+    "linked resource deleted",
+    "api error on save",
+    "reload options",
+    "form error",
+    "erro de formulário",
+    "validação no servidor",
+    "erro da api",
+    "salvamento rejeitado",
+    "error de formulario",
+    "validación en el servidor"
+  ],
+  "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "file": "state-form-validation.vue"
+  },
+  "files": ["form-validation-copy.ts"],
+  "variants": [
+    {
+      "name": "ValidationErrors",
+      "summary": "Each field in error says what to enter and focus moves to the first one. Use it after Create is pressed with missing or wrong values.",
+      "file": "variants/validation-errors.vue",
+      "visual": true
+    },
+    {
+      "name": "Submitting",
+      "summary": "Create spins and the fields are locked. Use it while the request is in flight.",
+      "file": "variants/submitting.vue"
+    },
+    {
+      "name": "ServerError",
+      "summary": "An error toast with Try again; every entry is kept. Use it when the request fails and no field owns the failure.",
+      "file": "variants/server-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Conflict",
+      "summary": "The reason on the field and in an alert above the form, no toast. Use it when the server refuses one value, such as a key already in use.",
+      "file": "variants/conflict.vue",
+      "visual": true
+    },
+    {
+      "name": "Saved",
+      "summary": "A success toast names the new record and the form clears. Use it when the save goes through.",
+      "file": "variants/saved.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Skeleton rows hold the layout and Create is disabled. Use it while the data the form needs loads.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "SectionRejected",
+      "summary": "A long form that scrolls to the refused section, with an alert and Reload origins there. Use it when a linked record was deleted before Save.",
+      "file": "variants/section-rejected.vue",
+      "visual": true
+    },
+    {
+      "name": "SectionReloading",
+      "summary": "The select gives way to a skeleton and Save is disabled. Use it while the linked list reloads.",
+      "file": "variants/section-reloading.vue"
+    },
+    {
+      "name": "SectionReloaded",
+      "summary": "The alert closes and the select asks for another choice. Use it once the list is back without the deleted record.",
+      "file": "variants/section-reloaded.vue"
+    }
+  ]
+}

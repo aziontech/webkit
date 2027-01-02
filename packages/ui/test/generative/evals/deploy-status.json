@@ -1,0 +1,58 @@
+{
+  "id": "deploy-status",
+  "prompt": "Is my last deploy of docs-site live?",
+  "tree": [
+    {
+      "component": "KeyValueList",
+      "key": "deploy",
+      "props": {
+        "ariaLabel": "Deploy of docs-site"
+      },
+      "children": [
+        {
+          "component": "KeyValueListItem",
+          "key": "state",
+          "props": {
+            "label": "Status"
+          },
+          "children": [
+            {
+              "component": "StatusIndicator",
+              "key": "live",
+              "props": {
+                "severity": "success",
+                "label": "Live"
+              }
+            }
+          ]
+        },
+        {
+          "component": "KeyValueListItem",
+          "key": "version",
+          "props": {
+            "label": "Version"
+          },
+          "children": ["v42"]
+        },
+        {
+          "component": "KeyValueListItem",
+          "key": "author",
+          "props": {
+            "label": "Deployed by"
+          },
+          "children": ["Alex Morgan"]
+        }
+      ]
+    },
+    {
+      "component": "Progress",
+      "key": "propagation",
+      "props": {
+        "value": 100,
+        "max": 100,
+        "severity": "success"
+      }
+    }
+  ],
+  "expect": "valid"
+}

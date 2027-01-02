@@ -1,0 +1,31 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use for a value a person copies, such as a design token: the value in monospace with an always-visible copy button. Activating it copies the value and briefly confirms.",
+   "file": "examples/copy-text/default.vue"
+  },
+  {
+   "name": "Plain",
+   "title": "Plain",
+   "group": "Variants",
+   "summary": "Use `bordered` off for a fact or a line of text, such as a request ID in a details list: the value takes the type around it, and the copy button draws its own border.",
+   "file": "examples/copy-text/plain.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` for dense tables and lists, `medium` (the default) for prose and cards.",
+   "file": "examples/copy-text/sizes.vue"
+  },
+  {
+   "name": "LongValue",
+   "title": "Long value",
+   "group": "Layout",
+   "summary": "Use for a long value in a narrow container, such as a CNAME in a details panel: the value stays on one line and scrolls sideways inside the box, a fade shows that more is hidden, and the copy button stays still. Name the copy button with `aria-label` when the value has a label of its own; without one the button is named `Copy` and the full value.",
+   "file": "examples/copy-text/long-value.vue"
+  }
+ ]
+}

@@ -1,0 +1,256 @@
+import type {
+  SchemaFormNode,
+  SchemaFormSchema,
+  SchemaFormSection,
+  SchemaFormUi,
+  SchemaFormVariant
+} from '../schema'
+import { discriminatorOf, withChoices } from './schema-choices'
+import { isRecord } from './schema-paths'
+import { itemTypeOf, pickWidget, resolveType, widgetOf } from './schema-widgets'
+
+const schemaLabels = (schema: SchemaFormSchema): Record<string, string> => {
+  const labels = schema['x-enum-labels']
+  if (Array.isArray(labels))
+    return Object.fromEntries(
+      (schema.enum ?? [])
+        .map((value, index) => [String(value), labels[index]])
+        .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+    )
+  if (!isRecord(labels)) return {}
+  return Object.fromEntries(
+    Object.entries(labels).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string'
+    )
+  )
+}
+
+const enumLabels = (schema: SchemaFormSchema, ui: SchemaFormUi): Record<string, string> => ({
+  ...schemaLabels(schema),
+  ...(ui.labels ?? {})
+})
+
+const orderedKeys = (keys: string[], order: string[] | undefined) => {
+  if (!order?.length) return keys
+  const first = order.filter((key) => keys.includes(key))
+  return [...first, ...keys.filter((key) => !first.includes(key))]
+}
+
+const joinPath = (base: string, key: string) => (base ? `${base}.${key}` : key)
+
+const blankNode = (key: string, path: string, uiPath: string): SchemaFormNode => ({
+  key,
+  path,
+  uiPath,
+  schema: {},
+  type: undefined,
+  widget: 'section',
+  label: '',
+  description: '',
+  required: false,
+  readOnly: false,
+  writeOnly: false,
+  format: '',
+  placeholder: '',
+  options: [],
+  optionLabels: {},
+  itemType: 'string',
+  children: [],
+  variants: [],
+  entries: [],
+  collapsed: false
+})
+
+function collectVariants(
+  schema: SchemaFormSchema,
+  name: string,
+  ui: Record<string, SchemaFormUi>,
+  base: string,
+  uiBase: string,
+  readOnly: boolean
+): SchemaFormVariant[] {
+  const variants: SchemaFormVariant[] = []
+  for (const option of (schema.oneOf as unknown[]).filter(isRecord) as SchemaFormSchema[]) {
+    const properties = isRecord(option.properties) ? { ...option.properties } : {}
+    const tag = properties[name]
+    const value = tag?.const ?? tag?.enum?.[0]
+    if (typeof value !== 'string' && typeof value !== 'number') continue
+    delete properties[name]
+    const rest = { ...option, properties, oneOf: undefined, discriminator: undefined }
+    variants.push({
+      value,
+      label: option.title || tag?.title || String(value),
+      children: buildNodes(rest, ui, base, readOnly, uiBase)
+    })
+  }
+  return variants
+}
+
+const pathUi = (
+  ui: Record<string, SchemaFormUi>,
+  path: string,
+  uiPath: string
+): SchemaFormUi | undefined => ui[path] ?? ui[uiPath]
+
+const uiValue = <K extends keyof SchemaFormUi>(
+  ui: Record<string, SchemaFormUi>,
+  path: string,
+  uiPath: string,
+  key: K
+): SchemaFormUi[K] | undefined => ui[path]?.[key] ?? ui[uiPath]?.[key]
+
+const tagLabel = (schema: SchemaFormSchema, own: SchemaFormSchema | undefined, name: string) => {
+  const firstVariant = (schema.oneOf ?? []).find((option) => isRecord(option))
+  return own?.title || firstVariant?.properties?.[name]?.title || name
+}
+
+function variantNode(
+  schema: SchemaFormSchema,
+  name: string,
+  ui: Record<string, SchemaFormUi>,
+  base: string,
+  uiBase: string,
+  readOnly: boolean
+): SchemaFormNode {
+  const own = isRecord(schema.properties) ? schema.properties[name] : undefined
+  const variants = collectVariants(schema, name, ui, base, uiBase, readOnly)
+  const path = joinPath(base, name)
+  const uiPath = joinPath(uiBase, name)
+  return {
+    ...blankNode(name, path, uiPath),
+    schema: own ?? {},
+    type: typeof variants[0]?.value === 'number' ? 'number' : 'string',
+    widget: 'select',
+    label: tagLabel(schema, own, name),
+    description: own?.description ?? '',
+    required: true,
+    readOnly: readOnly || own?.readOnly === true,
+    placeholder: uiValue(ui, path, uiPath, 'placeholder') ?? '',
+    options: variants.map((variant) => variant.value),
+    optionLabels: Object.fromEntries(variants.map((v) => [String(v.value), v.label])),
+    variants,
+    when: uiValue(ui, path, uiPath, 'when')
+  }
+}
+
+function sectioned(
+  nodes: SchemaFormNode[],
+  sections: SchemaFormSection[] | undefined,
+  base: string
+): SchemaFormNode[] {
+  if (!sections?.length) return nodes
+  const claimed = new Set(sections.flatMap((section) => section.keys))
+  const groups = sections.map((section, index) => {
+    const key = `#section-${index}`
+    return {
+      ...blankNode(key, joinPath(base, key), joinPath(base, key)),
+      label: section.title ?? '',
+      description: section.description ?? '',
+      collapsed: section.collapsed === true,
+      children: section.keys
+        .map((name) => nodes.find((node) => node.key === name))
+        .filter((node): node is SchemaFormNode => Boolean(node))
+    }
+  })
+  return [
+    ...nodes.filter((node) => !claimed.has(node.key)),
+    ...groups.filter((g) => g.children.length)
+  ]
+}
+
+const ROW_WIDGETS = new Set(['fieldset', 'section', 'repeat', 'map'])
+
+const fitsRow = (node: SchemaFormNode | undefined): node is SchemaFormNode =>
+  node !== undefined && !ROW_WIDGETS.has(node.widget) && node.variants.length === 0
+
+function placeRow(nodes: SchemaFormNode[], keys: string[], path: string): SchemaFormNode[] {
+  const members = keys.map((name) => nodes.find((node) => node.key === name)).filter(fitsRow)
+  if (members.length < 2) return nodes
+  const first = nodes.find((node) => members.includes(node))
+  const row: SchemaFormNode = { ...blankNode(path, path, path), widget: 'row', children: members }
+  return nodes.flatMap((node) => {
+    if (node === first) return [row]
+    return members.includes(node) ? [] : [node]
+  })
+}
+
+function rowed(
+  nodes: SchemaFormNode[],
+  rows: string[][] | undefined,
+  base: string
+): SchemaFormNode[] {
+  if (!rows?.length) return nodes
+  return rows.reduce(
+    (list, keys, index) => placeRow(list, keys, joinPath(base, `#row-${index}`)),
+    nodes.map((node) =>
+      node.widget === 'section' ? { ...node, children: rowed(node.children, rows, base) } : node
+    )
+  )
+}
+
+function fieldNode(
+  key: string,
+  raw: SchemaFormSchema,
+  ui: Record<string, SchemaFormUi>,
+  path: string,
+  uiPath: string,
+  required: boolean,
+  parentReadOnly: boolean
+): SchemaFormNode | null {
+  const options = pathUi(ui, path, uiPath) ?? {}
+  if (options.hidden === true) return null
+  const child = withChoices(raw)
+  const type = resolveType(child)
+  const widget = pickWidget(widgetOf(child, type), type, child, options)
+  const readOnly = parentReadOnly || child.readOnly === true
+  return {
+    ...blankNode(key, path, uiPath),
+    schema: child,
+    type,
+    widget,
+    label: child.title || key,
+    description: child.description ?? '',
+    required,
+    readOnly,
+    writeOnly: child.writeOnly === true,
+    format: typeof child.format === 'string' ? child.format : '',
+    placeholder: options.placeholder ?? '',
+    options: Array.isArray(child.enum) ? child.enum : [],
+    optionLabels: enumLabels(child, options),
+    itemType: itemTypeOf(child) ?? 'string',
+    children: widget === 'fieldset' ? buildNodes(child, ui, path, readOnly, uiPath) : [],
+    when: options.when,
+    load: options.options
+  }
+}
+
+export function buildNodes(
+  schema: SchemaFormSchema,
+  ui: Record<string, SchemaFormUi> = {},
+  base = '',
+  parentReadOnly = false,
+  uiBase = base
+): SchemaFormNode[] {
+  const properties = isRecord(schema.properties) ? schema.properties : {}
+  const required = new Set(Array.isArray(schema.required) ? schema.required : [])
+  const tag = discriminatorOf(schema)
+  const objectUi = ui[base] ?? ui[uiBase] ?? {}
+  const keys = Object.keys(properties)
+  if (tag && !keys.includes(tag)) keys.unshift(tag)
+  const nodes = orderedKeys(keys, objectUi.order)
+    .map((key): SchemaFormNode | null =>
+      key === tag
+        ? variantNode(schema, tag, ui, base, uiBase, parentReadOnly)
+        : fieldNode(
+            key,
+            properties[key] ?? {},
+            ui,
+            joinPath(base, key),
+            joinPath(uiBase, key),
+            required.has(key),
+            parentReadOnly
+          )
+    )
+    .filter((node): node is SchemaFormNode => node !== null)
+  return rowed(sectioned(nodes, objectUi.sections, base), objectUi.rows, base)
+}

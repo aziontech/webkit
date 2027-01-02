@@ -1,0 +1,138 @@
+{
+  "id": "ai/ai-chat",
+  "name": "AiChat",
+  "title": "Blocks/Ai/AiChat",
+  "stability": "preview",
+  "surface": "app",
+  "keyboard": {
+    "entry": "prompt"
+  },
+  "summary": "The full-page chat with an AI assistant: the past conversations at the side, a welcome with prompts to start from, then the thread with its composer. Use it when the conversation is the page. To ask about a page without leaving it use `ai/ai-chat-drawer`; a chat product wraps it in `shell/shell-ai-chat`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "ai chat",
+    "ai assistant",
+    "chatbot",
+    "copilot",
+    "chat with ai",
+    "generative ai chat",
+    "assistant page",
+    "ask ai",
+    "llm chat",
+    "conversational ui",
+    "prompt and response",
+    "streaming response",
+    "chat de ia",
+    "assistente de ia",
+    "assistente virtual",
+    "conversa com ia",
+    "chat con ia",
+    "asistente de ia",
+    "artifact",
+    "artifact canvas",
+    "generated file",
+    "code canvas",
+    "canvas de artefato",
+    "artefato gerado",
+    "full page chat",
+    "tanstack ai",
+    "usechat",
+    "agent activity",
+    "subagent",
+    "agent question",
+    "tool ui",
+    "generative ui",
+    "custom tool view",
+    "tool result component",
+    "render ui",
+    "model drawn view",
+    "generated components"
+  ],
+  "skills": ["azion-ui-ai-surfaces", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Empty",
+    "summary": "A new conversation: the welcome, the prompts to start from and the composer.",
+    "file": "ai-chat.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/ai-chat-failure.ts",
+    "lib/ai-chat-thread-actions.ts",
+    "lib/ai-chat-history.ts",
+    "lib/ai-chat-artifacts.ts",
+    "lib/ai-chat-bindings.ts",
+    "composables/use-chat-composer-bindings.ts",
+    "composables/use-chat-send.ts",
+    "composables/use-composer-focus.ts",
+    "parts/ai-chat-artifact.vue",
+    "parts/ai-chat-artifact-cards.vue",
+    "parts/ai-chat-artifact-pane.vue",
+    "parts/ai-chat-composer.vue",
+    "parts/ai-chat-connection-status.vue",
+    "parts/ai-chat-header.vue",
+    "parts/ai-chat-history.vue",
+    "parts/ai-chat-history-list.vue",
+    "parts/ai-chat-history-lists.vue",
+    "parts/ai-chat-remove-dialog.vue",
+    "parts/ai-chat-media-segment.vue",
+    "parts/ai-chat-metrics-view.vue",
+    "parts/ai-chat-structured-fields.vue",
+    "parts/ai-chat-skeleton.vue",
+    "parts/ai-chat-split.vue",
+    "parts/ai-chat-start.vue",
+    "parts/ai-chat-tool-segment.vue",
+    "parts/ai-chat-thread-end.vue",
+    "parts/ai-chat-turn.vue",
+    "parts/ai-chat-history-actions.vue",
+    "parts/ai-chat-history-row.vue",
+    "parts/ai-chat-project-filter.vue",
+    "lib/ai-chat-copy.ts",
+    "lib/ai-chat-products-copy.ts"
+  ],
+  "variants": [
+    {
+      "name": "Streaming",
+      "summary": "Use while an answer arrives: pass `loading`; the composer shows Stop and the actions wait for the end.",
+      "file": "variants/streaming.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.",
+      "file": "variants/error.vue"
+    },
+    {
+      "name": "LongThread",
+      "summary": "Use to check a thread longer than the screen: it opens on the newest answer and a button leads back to it.",
+      "file": "variants/long-thread.vue"
+    },
+    {
+      "name": "Artifact",
+      "summary": "Use when an answer produces a file: it opens beside the thread with its versions, and as a drawer on a phone.",
+      "file": "variants/artifact.vue"
+    },
+    {
+      "name": "Media",
+      "summary": "Use for answers with charts, images, files or audio, and for prompts with attachments.",
+      "file": "variants/media.vue"
+    },
+    {
+      "name": "Agent",
+      "summary": "Use when the assistant works in steps: what it did, the work it handed over and the question it waits on.",
+      "file": "variants/agent.vue"
+    },
+    {
+      "name": "ToolViews",
+      "summary": "Use to show the result of a tool, or a structured answer, with the app's own components.",
+      "file": "variants/tool-views.vue"
+    },
+    {
+      "name": "Generative",
+      "summary": "Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.",
+      "file": "variants/generative.vue"
+    }
+  ]
+}

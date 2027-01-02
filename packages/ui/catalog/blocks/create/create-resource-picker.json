@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "New",
+   "summary": "Use when the person switches to New: one Name field, checked only after Next.",
+   "file": "blocks/create/create-resource-picker/variants/new.vue"
+  },
+  {
+   "name": "OwnCreateFlow",
+   "summary": "Use when the new resource needs more than a name: fill the `#create` slot and open your own create flow.",
+   "file": "blocks/create/create-resource-picker/variants/own-create-flow.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the next page of resources loads: pass `loading`.",
+   "file": "blocks/create/create-resource-picker/variants/loading.vue"
+  },
+  {
+   "name": "Required",
+   "summary": "Use after Next is pressed with nothing selected: pass the message as `error`.",
+   "file": "blocks/create/create-resource-picker/variants/required.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when nothing exists to bind: pass `projects` as `[]` and the card opens on the Name field.",
+   "file": "blocks/create/create-resource-picker/variants/empty.vue"
+  },
+  {
+   "name": "OptionalBinding",
+   "summary": "Use when the binding is optional: a switch row unfolds the choice, here a firewall for a project.",
+   "file": "blocks/create/create-resource-picker/variants/optional-binding.vue"
+  }
+ ],
+ "sfcFile": "blocks/create/create-resource-picker/create-resource-picker.vue",
+ "guidelinesFile": "blocks/create/create-resource-picker/guidelines.md",
+ "fileSources": ["sample.ts","composables/use-paged-list.ts","resource-picker-copy.ts","parts/picker-wire-rows.vue","parts/picker-first-page.vue","parts/picker-options.vue"]
+}

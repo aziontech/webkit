@@ -1,0 +1,156 @@
+{
+  "id": "comparison-table",
+  "prompt": "Compare the two workloads by latency and errors.",
+  "tree": [
+    {
+      "component": "Table",
+      "key": "compare",
+      "props": {
+        "density": "compact"
+      },
+      "children": [
+        {
+          "component": "TableCaption",
+          "key": "caption",
+          "children": ["production and staging, last 7 days"]
+        },
+        {
+          "component": "TableHeader",
+          "key": "head",
+          "children": [
+            {
+              "component": "TableRow",
+              "key": "head-row",
+              "children": [
+                {
+                  "component": "TableHeadCell",
+                  "key": "h-name",
+                  "props": {
+                    "principal": true
+                  },
+                  "children": ["Workload"]
+                },
+                {
+                  "component": "TableHeadCell",
+                  "key": "h-p95",
+                  "props": {
+                    "align": "end"
+                  },
+                  "children": ["p95 latency"]
+                },
+                {
+                  "component": "TableHeadCell",
+                  "key": "h-errors",
+                  "props": {
+                    "align": "end"
+                  },
+                  "children": ["Errors"]
+                },
+                {
+                  "component": "TableHeadCell",
+                  "key": "h-state",
+                  "children": ["State"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "component": "TableBody",
+          "key": "body",
+          "children": [
+            {
+              "component": "TableRow",
+              "key": "prod",
+              "children": [
+                {
+                  "component": "TableCell",
+                  "key": "prod-name",
+                  "props": {
+                    "principal": true
+                  },
+                  "children": ["production"]
+                },
+                {
+                  "component": "TableCell",
+                  "key": "prod-p95",
+                  "props": {
+                    "align": "end"
+                  },
+                  "children": ["84 ms"]
+                },
+                {
+                  "component": "TableCell",
+                  "key": "prod-err",
+                  "props": {
+                    "align": "end"
+                  },
+                  "children": ["0.2%"]
+                },
+                {
+                  "component": "TableCell",
+                  "key": "prod-state",
+                  "children": [
+                    {
+                      "component": "StatusIndicator",
+                      "key": "prod-ok",
+                      "props": {
+                        "severity": "success",
+                        "label": "Healthy"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component": "TableRow",
+              "key": "staging",
+              "children": [
+                {
+                  "component": "TableCell",
+                  "key": "st-name",
+                  "props": {
+                    "principal": true
+                  },
+                  "children": ["staging"]
+                },
+                {
+                  "component": "TableCell",
+                  "key": "st-p95",
+                  "props": {
+                    "align": "end"
+                  },
+                  "children": ["131 ms"]
+                },
+                {
+                  "component": "TableCell",
+                  "key": "st-err",
+                  "props": {
+                    "align": "end"
+                  },
+                  "children": ["1.8%"]
+                },
+                {
+                  "component": "TableCell",
+                  "key": "st-state",
+                  "children": [
+                    {
+                      "component": "StatusIndicator",
+                      "key": "st-warn",
+                      "props": {
+                        "severity": "warning",
+                        "label": "Degraded"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": "valid"
+}

@@ -1,0 +1,25 @@
+{
+ "props": [
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Renders as a plain link when set."
+  },
+  {
+   "name": "active",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the link as the current page."
+  },
+  {
+   "name": "closeOnClick",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Closes the menu when the link is clicked."
+  }
+ ]
+}

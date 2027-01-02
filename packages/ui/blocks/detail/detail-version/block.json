@@ -1,0 +1,171 @@
+{
+  "id": "detail/detail-version",
+  "name": "DetailVersion",
+  "title": "Blocks/Detail/DetailVersion",
+  "surface": "app",
+  "summary": "One version of a resource, opened from its Versions tab: a draft to edit, build and deploy, or a built version to read, redeploy or revert to. Settings and lists sit in tabs, the state and its action stay at the bottom, and the history opens beside them. For the resource overview use `detail/detail-resource`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "version detail",
+    "resource version",
+    "draft version",
+    "version history",
+    "version switcher",
+    "versioned settings",
+    "detalhe da versão",
+    "histórico de versões",
+    "versão rascunho",
+    "revert version",
+    "rollback version",
+    "reverter versão",
+    "revertir versión",
+    "environment switcher",
+    "environment crumb",
+    "switch environment",
+    "seletor de ambiente",
+    "creating version",
+    "version not found",
+    "device groups",
+    "cache settings list",
+    "functions instances",
+    "version source files",
+    "criando versão",
+    "versão não encontrada",
+    "grupos de dispositivos",
+    "instâncias de função",
+    "version loading",
+    "version load error",
+    "carregando versão",
+    "erro ao carregar versão",
+    "read-only version",
+    "read-only settings",
+    "versão somente leitura",
+    "live version unknown",
+    "which version is deployed",
+    "no deployed version",
+    "versão em produção desconhecida",
+    "versión desplegada desconocida",
+    "building version",
+    "cancel build"
+  ],
+  "products": ["Applications"],
+  "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
+  "primary": {
+    "name": "Draft",
+    "summary": "A draft on its Settings tab. Use it when the user edits a version and builds it.",
+    "file": "detail-version.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "sample-requests.ts",
+    "types.ts",
+    "lib/parse-json-object.ts",
+    "lib/version-actions.ts",
+    "parts/resource-error-state.vue",
+    "parts/resource-page-skeleton.vue",
+    "detail-version-cache.ts",
+    "detail-version-states.ts",
+    "azion-version.ts",
+    "parts/creating-wire.vue",
+    "parts/environment-switcher.vue",
+    "parts/revert-diff.vue",
+    "parts/settings-panel.vue",
+    "parts/version-bar.vue",
+    "parts/version-history.vue",
+    "parts/version-leave-dialog.vue",
+    "parts/version-switcher.vue",
+    "parts/version-tab-bar.vue",
+    "version-copy.ts",
+    "detail-version-lists.ts",
+    "parts/version-trail.vue",
+    "parts/version-tab-panel.vue",
+    "parts/record-drawer.vue",
+    "parts/device-groups-tab.vue",
+    "parts/cache-settings-tab.vue",
+    "parts/functions-instances-tab.vue",
+    "parts/source-files.vue",
+    "composables/use-record-list.ts",
+    "composables/use-version-settings.ts",
+    "parts/version-external-tab.vue",
+    "composables/use-version-navigation.ts",
+    "composables/use-version-description.ts",
+    "composables/use-version-tabs.ts",
+    "composables/use-viewed-version.ts",
+    "parts/list-controls.vue",
+    "parts/list-tab-header.vue",
+    "parts/modified-by.vue",
+    "parts/table-empty.vue",
+    "parts/cache-browser-group.vue",
+    "parts/cache-edge-group.vue",
+    "parts/cache-general-group.vue",
+    "parts/cache-key-group.vue",
+    "parts/version-not-found.vue"
+  ],
+  "variants": [
+    {
+      "name": "Deployed",
+      "summary": "The version that serves traffic, read-only, reached from an environment. Use it when the user reads or redeploys the live version, or when the resource deploys to several environments.",
+      "file": "variants/deployed.vue",
+      "visual": true
+    },
+    {
+      "name": "UnknownState",
+      "summary": "A version whose state the app cannot map, read-only with a reason. Use it when the API answers with a state you do not know.",
+      "file": "variants/unknown-state.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "Revert",
+      "summary": "An earlier version with the history open beside it. Use it when the user goes back to a version that worked.",
+      "file": "variants/revert.vue"
+    },
+    {
+      "name": "Creating",
+      "summary": "A new version being copied from another one. Use it while New version runs.",
+      "file": "variants/creating.vue"
+    },
+    {
+      "name": "Building",
+      "summary": "The draft while its build runs, read-only with Cancel build. Use it from Save and build until the build ends.",
+      "file": "variants/building.vue",
+      "stability": "preview"
+    },
+    {
+      "name": "NotFound",
+      "summary": "A version link that points nowhere. Use it when the version was deleted or its link is wrong.",
+      "file": "variants/not-found.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "The first load of a version. Use it while the versions request runs.",
+      "file": "variants/loading.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "Error",
+      "summary": "A version that failed to load. Use it when the request fails, is not allowed or finds nothing.",
+      "file": "variants/error.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "CacheSettings",
+      "summary": "The draft on a list tab: a table whose rows open a drawer. Use it when the user edits the records a version owns.",
+      "file": "variants/cache-settings.vue",
+      "products": ["Cache"]
+    },
+    {
+      "name": "LiveUnknown",
+      "summary": "A built version when the API does not say which one is live. Use it when the page can offer Deploy but not Revert.",
+      "file": "variants/live-unknown.vue",
+      "stability": "preview"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "Editing",
+   "summary": "Use to open the board ready to arrange: bind `v-model:editing` to true. Cards move and resize by pointer or keyboard.",
+   "file": "blocks/dashboard/dashboard-configurable/variants/editing.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the data loads: pass `loading`. Each card keeps its place and holds a Skeleton.",
+   "file": "blocks/dashboard/dashboard-configurable/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when nothing was recorded yet: one empty state offers Create application instead of six empty cards.",
+   "file": "blocks/dashboard/dashboard-configurable/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the cards could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/dashboard/dashboard-configurable/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/dashboard/dashboard-configurable/dashboard-configurable.vue",
+ "guidelinesFile": "blocks/dashboard/dashboard-configurable/guidelines.md",
+ "fileSources": ["sample.ts","configurable-copy.ts","use-dashboard-configurable.ts","parts/layout-controls.vue","parts/dashboard-card.vue"]
+}

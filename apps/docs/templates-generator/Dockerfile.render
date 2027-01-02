@@ -1,0 +1,9 @@
+# LibreOffice in a container, so render.sh turns the generated files into PDF and PNG
+# the same way on every machine. Build: docker build -t azion-office-render -f Dockerfile.render .
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | debconf-set-selections && \
+    apt-get update && apt-get install -y --no-install-recommends \
+      libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui \
+      poppler-utils fontconfig ttf-mscorefonts-installer ca-certificates && \
+    rm -rf /var/lib/apt/lists/*

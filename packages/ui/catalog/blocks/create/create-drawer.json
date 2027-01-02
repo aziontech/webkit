@@ -1,0 +1,61 @@
+{
+ "variants": [
+  {
+   "name": "EditDomain",
+   "summary": "Use to edit an item from its row menu: pass `defaultValues` and `mode=\"edit\"`.",
+   "file": "blocks/create/create-drawer/variants/edit-domain.vue"
+  },
+  {
+   "name": "AddRecord",
+   "summary": "Use to add or edit a DNS record in a zone: the fields follow the record type.",
+   "products": ["Edge DNS"],
+   "file": "blocks/create/create-drawer/variants/add-record.vue"
+  },
+  {
+   "name": "ItemRows",
+   "summary": "Use when the form reads better as rows, like a settings page: here an origin of a resource.",
+   "file": "blocks/create/create-drawer/variants/item-rows.vue"
+  },
+  {
+   "name": "NestedDrawer",
+   "summary": "Use when a select needs an item that may not exist yet: a second drawer creates it and selects it back.",
+   "file": "blocks/create/create-drawer/variants/nested-drawer.vue"
+  },
+  {
+   "name": "Certificate",
+   "summary": "Use to import a TLS certificate: the drawer reads the pasted PEM text and shows its expiry.",
+   "products": ["Certificates"],
+   "file": "blocks/create/create-drawer/variants/certificate.vue"
+  },
+  {
+   "name": "CreateEnvironment",
+   "summary": "Use to create an environment, on its own or stacked over Add domain.",
+   "products": ["Environments"],
+   "file": "blocks/create/create-drawer/variants/create-environment.vue"
+  },
+  {
+   "name": "FunctionInstance",
+   "summary": "Use to add, edit or delete a function instance: its arguments follow the schema of the function.",
+   "products": ["Functions"],
+   "file": "blocks/create/create-drawer/variants/function-instance.vue"
+  },
+  {
+   "name": "InstanceLoading",
+   "summary": "Use while the item being edited loads: skeletons hold the form and Save stays off.",
+   "file": "blocks/create/create-drawer/variants/instance-loading.vue"
+  },
+  {
+   "name": "InstanceError",
+   "summary": "Use when the item being edited could not load: the reason and Try again replace the form.",
+   "file": "blocks/create/create-drawer/variants/instance-error.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "Use when the save failed: pass `error`; the drawer stays open with every value.",
+   "file": "blocks/create/create-drawer/variants/save-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/create/create-drawer/create-drawer.vue",
+ "guidelinesFile": "blocks/create/create-drawer/guidelines.md",
+ "fileSources": ["sample.ts","composables/use-drawer-guard.ts","lib/certificate-match.ts","lib/drawer-copy.ts","lib/function-instance.ts","parts/custom-pages-page.vue","parts/form-drawer.vue","parts/nested-form-drawer.vue","parts/submit-button.vue","parts/unsaved-changes-dialog.vue","parts/origins-page.vue","parts/add-record-drawer.vue"]
+}

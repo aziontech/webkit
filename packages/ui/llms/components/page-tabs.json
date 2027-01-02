@@ -1,0 +1,139 @@
+{
+ "name": "page-tabs",
+ "binding": "PageTabs",
+ "import": "@aziontech/ui/page-tabs",
+ "treeShakeableImport": "@aziontech/ui/page-tabs",
+ "category": "navigation",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The second-level navigation strip of a resource detail page: a full-bleed bar ruled at the bottom, its `Tabs` at the page boundary inset, with room for the actions the whole resource owns on the right (a staged-changes `Tag`, Deploy) and its … menu at the end of the line. It is `Tabs` plus the strip and the actions region, so every detail page stops re-creating the same bar.",
+ "setup": null,
+ "useWhen": [
+  "Use PageTabs for the second-level navigation strip of a resource detail page; to switch peer views inside a page or panel use Tabs.",
+  "The top of every resource detail page, under the global header.",
+  "An account page split into tabs, such as Billing."
+ ],
+ "avoidWhen": [
+  "Tabs inside a card, a drawer or a panel: use `tabs`.",
+  "Steps of a flow: use `stepper` or `wizard`.",
+  "Navigation between pages of the app: use `sidebar` or `navigation-menu`."
+ ],
+ "related": [
+  "`tabs`: the tablist it renders; pass one `Tabs.Trigger` per section in the default slot.",
+  "`page-header`: the page heading under the strip.",
+  "`tag` and `button`: the usual content of the `actions` slot.",
+  "`resource-actions`: the … menu it draws from `menu`, `logsHref` and `metricsHref`, and the same menu for a page with no tabs."
+ ],
+ "bestPractices": [
+  "Bind `v-model` to the route (or a ref) and render the section below from it. PageTabs renders only the tab list, so it takes no `Tabs.Content`: the page renders the active section itself from the `v-model` value.",
+  "Keep the labels to one word where possible.",
+  "Put only actions that apply to the whole resource in `actions`; page-level actions go in the `page-header`.",
+  "Pass the rest of the resource's actions to `menu`, the same list on every tab, its logs and metrics to `logs-href` and `metrics-href`, and draw no second … menu for the resource in a tab. Leave out an action that opens a tab: the tab is on the same line.",
+  "Set `column` to the column the page body uses (`form` over a settings form, `data` over a list) so the tabs start where the content starts.",
+  "Place it at the full width of the page. Inside a padded page wrapper, wrap it in a `<div class=\"-mx-(--layout-boundary-inline)\">` that pulls it out, or its row is inset twice."
+ ],
+ "props": [
+  {
+   "name": "column",
+   "type": "'full' | 'data' | 'form' | 'focused'",
+   "default": "'full'",
+   "required": "false",
+   "doc": "The page column the tab row lines up with: the full width, or the data, form or focused column below it."
+  },
+  {
+   "name": "align",
+   "type": "'start' | 'center'",
+   "default": "'start'",
+   "required": "false",
+   "doc": "Where the tab triggers sit in the row: at the start edge, or centred. Passed to `Tabs.List`."
+  },
+  {
+   "name": "menu",
+   "type": "DropdownMenuItemData[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Actions of the whole resource, in one … menu that ends the line of the tabs on every tab and at every width. With no item, no `logsHref` and no `metricsHref`, no menu."
+  },
+  {
+   "name": "logsHref",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Address of the Events page filtered to the resource; adds View logs to the … menu. Empty leaves it out."
+  },
+  {
+   "name": "metricsHref",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Address of the Metrics page filtered to the resource; adds View metrics to the … menu. Empty leaves it out."
+  },
+  {
+   "name": "menuLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name and tooltip of the … menu. Empty uses the locale catalog (`Resource actions`)."
+  },
+  {
+   "name": "modelValue",
+   "type": "TabsValue | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "menu-select",
+   "payload": "[event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]",
+   "notes": "An action of the … menu was picked; `value` is the value of the item, `logs` for View logs and `metrics` for View metrics."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "One Tabs.Trigger per section of the resource."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "The actions the whole resource owns, on the right of the strip: a staged-changes Tag, Deploy."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it for the second-level navigation of a resource detail page: a full-bleed strip ruled at the bottom, its tabs at the page boundary inset (`column=\"full\"`, the default).",
+   "file": "examples/page-tabs/default.vue"
+  },
+  {
+   "name": "WithActions",
+   "title": "With actions",
+   "group": "Content",
+   "summary": "Use the `actions` slot when the resource owns actions that apply to every tab, such as a service's staged-changes Tag and the outlined medium Deploy button at the end of the strip.",
+   "file": "examples/page-tabs/with-actions.vue"
+  },
+  {
+   "name": "WithMenu",
+   "title": "With menu",
+   "group": "Content",
+   "summary": "Use `menu` for the other actions of the resource, with `logs-href` and `metrics-href` for View logs and View metrics: one … menu at the end of the tabs line, the same on every tab. On a phone it keeps its place and the `actions` move under it.",
+   "file": "examples/page-tabs/with-menu.vue"
+  },
+  {
+   "name": "FormColumn",
+   "title": "Form column",
+   "group": "Layout",
+   "summary": "Use `column=\"form\"` over a settings form, such as account settings: the strip stays full bleed while the tab row starts at the edge of the form column below it.",
+   "file": "examples/page-tabs/form-column.vue"
+  }
+ ],
+ "docs": "components/page-tabs.md"
+}

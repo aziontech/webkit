@@ -1,0 +1,36 @@
+{
+  "component": "resource-actions",
+  "title": "Components/Action/ResourceActions",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "The menu of a row: `name` names the button after the resource, `logs-href` and `metrics-href` add View logs and View metrics after the everyday actions, and the action with `severity: 'danger'` sits in its own last group.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The two sizes side by side: `small` (28px, the default) in a table or list row, `medium` (32px) beside the buttons of a page header or in a summary card.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "DisabledAction",
+      "group": "States",
+      "summary": "Use it when an action exists but cannot run now: `disabled` and `disabledReason` on the item keep it in the menu and say why.",
+      "file": "disabled-action.vue"
+    },
+    {
+      "name": "PageHeader",
+      "group": "Compositions",
+      "summary": "The last action of the page of one resource: `label` names the button after the kind of resource and shows as its tooltip, and `size=\"medium\"` matches the button beside it.",
+      "file": "page-header.vue"
+    },
+    {
+      "name": "DeleteAndWait",
+      "group": "Compositions",
+      "summary": "Delete opens a `ConfirmDialog` bound to the request: it stays open while `loading`, closes by itself on success, and the row leaves only then.",
+      "file": "delete-and-wait.vue"
+    }
+  ]
+}

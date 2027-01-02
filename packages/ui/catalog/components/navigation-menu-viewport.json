@@ -1,0 +1,95 @@
+{
+ "props": [
+  {
+   "name": "side",
+   "type": "NavigationMenuSide",
+   "default": "'bottom'",
+   "required": "false",
+   "doc": "Preferred placement relative to the active trigger."
+  },
+  {
+   "name": "align",
+   "type": "NavigationMenuAlign",
+   "default": "'center'",
+   "required": "false",
+   "doc": "Alignment along the anchor edge."
+  },
+  {
+   "name": "sideOffset",
+   "type": "number",
+   "default": "8",
+   "required": "false",
+   "doc": "Offset from the anchor on the side axis (px)."
+  },
+  {
+   "name": "alignOffset",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Offset along the alignment axis (px)."
+  },
+  {
+   "name": "arrowPadding",
+   "type": "number",
+   "default": "8",
+   "required": "false",
+   "doc": "Padding reserved for the arrow (px)."
+  },
+  {
+   "name": "collisionPadding",
+   "type": "NavigationMenuCollisionPadding",
+   "default": "8",
+   "required": "false",
+   "doc": "Distance kept from the boundary edges (px); an object insets each axis on its own."
+  },
+  {
+   "name": "sticky",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Sticky positioning while scrolling."
+  },
+  {
+   "name": "trackAnchor",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Tracks the active trigger as the anchor; false keeps the popup where it first opened."
+  },
+  {
+   "name": "variant",
+   "type": "NavigationMenuPopoverVariant",
+   "default": "'default'",
+   "required": "false",
+   "doc": "Surface treatment of the popup."
+  },
+  {
+   "name": "arrow",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows an arrow that points at the active trigger."
+  },
+  {
+   "name": "backdrop",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Dims the page behind the open popup; a click on it closes the menu."
+  },
+  {
+   "name": "container",
+   "type": "object | string",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Teleport container element or selector."
+  },
+  {
+   "name": "keepMounted",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Keeps the popup mounted while it is closed."
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "variants": [
+  {
+   "name": "Filtered",
+   "summary": "Use to open the page already filtered, for example from a link: pass the values in `filters`.",
+   "file": "blocks/view/view-events-explorer/variants/filtered.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when nothing was logged yet: pass `[]`. The totals read zero and the log says so.",
+   "file": "blocks/view/view-events-explorer/variants/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every event: Clear filters brings them back.",
+   "file": "blocks/view/view-events-explorer/variants/no-match.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no events.",
+   "file": "blocks/view/view-events-explorer/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the events could not load: pass the message or the typed API error in `error`, and answer `retry`.",
+   "file": "blocks/view/view-events-explorer/variants/error.vue"
+  },
+  {
+   "name": "Query",
+   "summary": "Use for people who type queries: a query bar with saved and recent queries takes the toolbar's place.",
+   "file": "blocks/view/view-events-explorer/variants/query.vue"
+  },
+  {
+   "name": "Sessions",
+   "summary": "Use when people follow several investigations at once: each tab keeps its own filters, search and period.",
+   "file": "blocks/view/view-events-explorer/variants/sessions.vue"
+  },
+  {
+   "name": "EventDocument",
+   "summary": "Use when people narrow the log from one event: search its fields, then filter by a value or exclude it.",
+   "file": "blocks/view/view-events-explorer/variants/event-document.vue"
+  },
+  {
+   "name": "Panel",
+   "summary": "Use to show the events of a resource without leaving its page: the explorer in a panel at the bottom of the console, opened already filtered.",
+   "file": "blocks/view/view-events-explorer/variants/panel.vue"
+  },
+  {
+   "name": "PanelSide",
+   "summary": "Use to check the panel at the side: each event keeps one line that slides sideways and an open event covers the log.",
+   "file": "blocks/view/view-events-explorer/variants/panel-side.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-events-explorer/view-events-explorer.vue",
+ "guidelinesFile": "blocks/view/view-events-explorer/guidelines.md",
+ "fileSources": ["sample.ts","composables/use-event-query-range.ts","composables/use-event-query.ts","composables/use-events-explorer-columns.ts","composables/use-events-explorer-document.ts","composables/use-events-explorer-filter.ts","composables/use-events-explorer-format.ts","composables/use-events-explorer-layout.ts","composables/use-events-explorer-log.ts","composables/use-events-explorer-selection.ts","composables/use-events-explorer-volume.ts","composables/use-events-panel-rows.ts","composables/use-events-panel-size.ts","composables/use-field-row-focus.ts","composables/use-fields-fold.ts","composables/use-investigation-sessions.ts","composables/use-log-page-scroll.ts","composables/use-saved-queries.ts","lib/event-filter-query.ts","lib/event-log.ts","lib/event-query.ts","lib/events-explorer-copy.ts","lib/time-zones.ts","parts/document-panel.vue","parts/document-field-search.vue","parts/event-document.vue","parts/events-panel.vue","parts/sample-console.vue","parts/events-table.vue","parts/events-toolbar.vue","parts/field-row.vue","parts/fields-panel.vue","parts/fields-toggle.vue","parts/investigation-tabs.vue","parts/query-toolbar.vue","parts/log-summary.vue","parts/recent-queries.vue","parts/saved-queries.vue","parts/events-error.vue"]
+}

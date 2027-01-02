@@ -1,0 +1,103 @@
+{
+  "id": "detail/detail-ticket",
+  "name": "DetailTicket",
+  "title": "Blocks/Detail/DetailTicket",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The page where a support agent works one ticket: read the conversation, answer or leave a note, set its status, priority and assignee, and see who asked. Use it for any case where a person and a team trade messages; for the queue that opens it use `view/view-ticket-inbox`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "ticket detail",
+    "ticket view",
+    "support ticket",
+    "help desk ticket",
+    "agent workspace",
+    "support conversation",
+    "reply to customer",
+    "internal note",
+    "canned responses",
+    "saved replies",
+    "ticket properties",
+    "sla countdown",
+    "collision detection",
+    "requester card",
+    "detalhe do chamado",
+    "detalhe do ticket",
+    "conversa de suporte",
+    "responder ao solicitante",
+    "nota interna",
+    "respostas prontas",
+    "propriedades do chamado",
+    "espaço de trabalho do agente"
+  ],
+  "skills": [
+    "azion-ui-layout",
+    "azion-ui-form",
+    "azion-ui-states",
+    "azion-ui-microcopy",
+    "azion-ui-errors"
+  ],
+  "primary": {
+    "name": "Default",
+    "summary": "An open ticket with its conversation and an empty reply. Start here.",
+    "file": "detail-ticket.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/ticket-fields.ts",
+    "parts/ticket-header-actions.vue",
+    "parts/ticket-conversation.vue",
+    "parts/ticket-message.vue",
+    "parts/ticket-composer.vue",
+    "parts/composer-footer.vue",
+    "parts/ticket-properties.vue",
+    "parts/ticket-requester.vue",
+    "parts/ticket-activity.vue",
+    "lib/ticket-copy.ts"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the ticket loads: pass `loading`. Skeletons hold the page and the composer waits.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "NotFound",
+      "summary": "Use when no ticket has the number: leave `ticket` out, and the page says it was not found.",
+      "file": "variants/not-found.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the ticket could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Sending",
+      "summary": "Use while a reply is on its way: pass `sending`. Send spins and the draft stays in view.",
+      "file": "variants/sending.vue"
+    },
+    {
+      "name": "SendError",
+      "summary": "Use when a send failed: pass the message in `sendError`. The draft stays, with Try again.",
+      "file": "variants/send-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Solved",
+      "summary": "Use for a solved ticket: the countdown is gone and Reopen takes the composer's place.",
+      "file": "variants/solved.vue"
+    },
+    {
+      "name": "InternalNote",
+      "summary": "Use to open the composer on a note for the team: pass a draft whose mode is `note`.",
+      "file": "variants/internal-note.vue"
+    }
+  ]
+}

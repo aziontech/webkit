@@ -1,0 +1,41 @@
+{
+  "component": "highlight-button",
+  "title": "Components/Action/HighlightButton",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "The one AI entry point of a screen, such as Ask Azion: `size=\"large\"` with a leading icon. Use at most one per view; every other action is a `Button`.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `small` (28px) for a dense header, `medium` (32px) beside medium fields, `large` (40px, the default) for a headline action.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Loading",
+      "group": "States",
+      "summary": "Use while the AI flow starts. Loading adopts the disabled visual treatment for clarity: the gradient is replaced by disabled tokens, a spinner replaces the icon, and activation is blocked while the async action runs.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "The AI flow is unavailable: the gradient is replaced by disabled tokens. When the person can fix the cause, give the reason with `disabled-reason` instead.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "DisabledReason",
+      "group": "States",
+      "summary": "`disabled-reason` says why the action is unavailable: the button stays focusable, and the reason is also shown beside it so keyboard and touch users can read it.",
+      "file": "disabled-reason.vue"
+    },
+    {
+      "name": "Icon",
+      "group": "Icons",
+      "summary": "Pick the glyph that names the flow: the `icon` prop (an Azion icon class) pairs with `label`. `label` is required; for an icon-only control use `IconButton`.",
+      "file": "icon.vue"
+    }
+  ]
+}

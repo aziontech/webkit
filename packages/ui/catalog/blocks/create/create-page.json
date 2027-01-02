@@ -1,0 +1,36 @@
+{
+ "variants": [
+  {
+   "name": "CreateZone",
+   "summary": "Use when a file can fill the form: a zone file becomes a list of records to review before Save.",
+   "products": ["Edge DNS"],
+   "file": "blocks/create/create-page/variants/create-zone.vue"
+  },
+  {
+   "name": "CreateOrganization",
+   "summary": "Use to create an organization: its name, its mark, its owner and its first workspace.",
+   "file": "blocks/create/create-page/variants/create-organization.vue"
+  },
+  {
+   "name": "CreatePurge",
+   "summary": "Use for an action that takes a form and runs once: the submit names what it does.",
+   "products": ["Real-Time Purge"],
+   "file": "blocks/create/create-page/variants/create-purge.vue"
+  },
+  {
+   "name": "CreateService",
+   "summary": "Use for a long form: five groups of rows under the same commit card.",
+   "products": ["Workloads"],
+   "aliases": ["CreateWorkload"],
+   "file": "blocks/create/create-page/variants/create-service.vue"
+  },
+  {
+   "name": "RequiredFields",
+   "summary": "Use after Save is pressed with required fields empty: each says so until it is edited.",
+   "file": "blocks/create/create-page/variants/required-fields.vue"
+  }
+ ],
+ "sfcFile": "blocks/create/create-page/create-page.vue",
+ "guidelinesFile": "blocks/create/create-page/guidelines.md",
+ "fileSources": ["domain-validation.ts","lib/page-copy.ts","parts/create-domain-fields.vue"]
+}

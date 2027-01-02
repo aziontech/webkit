@@ -1,0 +1,127 @@
+{
+  "id": "detail/detail-deployment-logs",
+  "name": "DetailDeploymentLogs",
+  "title": "Blocks/Detail/DetailDeploymentLogs",
+  "surface": "app",
+  "summary": "The logs of a build or deploy run with known steps, as it streams and once it settles: each step with its status, time and own log, or every line as one log. Used on its own, in a create flow card and on a deployment page. For a long run the user leaves and comes back to, use `state/state-async-submit`.",
+  "preview": {
+    "layout": "padded",
+    "background": "dark"
+  },
+  "intents": [
+    "deployment logs",
+    "deploy logs",
+    "build logs",
+    "pipeline steps",
+    "log viewer",
+    "phased logs",
+    "logs do deploy",
+    "logs de build",
+    "etapas do pipeline",
+    "deployment progress",
+    "creation progress",
+    "deployment status",
+    "build pipeline",
+    "deploy failed",
+    "status da implantação",
+    "deploy flow",
+    "fluxo de deploy",
+    "first deploy",
+    "primeiro deploy",
+    "deployment detail",
+    "deployment failed",
+    "deployment queued",
+    "deployment page",
+    "página da implantação",
+    "implantação na fila"
+  ],
+  "products": ["Deployments"],
+  "skills": ["azion-ui-states", "azion-ui-errors", "azion-ui-layout"],
+  "primary": {
+    "name": "Running",
+    "summary": "A run in flight, open on the step that runs. Use it while the pipeline streams.",
+    "file": "detail-deployment-logs.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "deployment-logs-copy.ts",
+    "parts/cloning-wire.vue",
+    "parts/create-flow-card.vue",
+    "parts/deployment-details-card.vue",
+    "parts/deployment-logs-card.vue",
+    "parts/deployment-page.vue",
+    "parts/deployment-settings-band.vue"
+  ],
+  "variants": [
+    {
+      "name": "Success",
+      "summary": "A run that went live. Use it when every step has finished.",
+      "file": "variants/success.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "A run that failed, open on the failed step. Use it when a step has an error, so the user reads why.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "ContinuousLog",
+      "summary": "The Complete view: every line as one log. Use it when the user reads or copies the whole output, of a finished or a failed run.",
+      "file": "variants/continuous-log.vue"
+    },
+    {
+      "name": "InCreateFlow",
+      "summary": "The create flow card on its cloning splash. Use it from the moment Deploy is pressed.",
+      "file": "variants/in-create-flow.vue"
+    },
+    {
+      "name": "InCreateFlowError",
+      "summary": "The create flow card after a failure, with Edit and Redeploy. Use it when the run of a create flow fails.",
+      "file": "variants/in-create-flow-error.vue",
+      "visual": true
+    },
+    {
+      "name": "DeploymentDetail",
+      "summary": "The page of a deployment that serves traffic. Use it when the user opens a finished deployment.",
+      "file": "variants/deployment-detail.vue",
+      "preview": {
+        "layout": "fullscreen",
+        "background": "dark"
+      }
+    },
+    {
+      "name": "DeploymentError",
+      "summary": "The page of a deployment that failed, with Redeploy. Use it when nothing was deployed.",
+      "file": "variants/deployment-error.vue",
+      "preview": {
+        "layout": "fullscreen",
+        "background": "dark"
+      },
+      "visual": true
+    },
+    {
+      "name": "DeploymentQueued",
+      "summary": "The page of a deployment that waits for a runner. Use it before the first step starts.",
+      "file": "variants/deployment-queued.vue",
+      "preview": {
+        "layout": "fullscreen",
+        "background": "dark"
+      }
+    },
+    {
+      "name": "Loading",
+      "summary": "The steps on their first load. Use it while the request for the run is in flight.",
+      "file": "variants/loading.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "LoadError",
+      "summary": "The steps could not load. Use it when the request fails and the user can try again.",
+      "file": "variants/load-error.vue",
+      "visual": true,
+      "stability": "preview"
+    }
+  ]
+}

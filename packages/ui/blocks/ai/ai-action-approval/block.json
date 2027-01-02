@@ -1,0 +1,69 @@
+{
+  "id": "ai/ai-action-approval",
+  "name": "AiActionApproval",
+  "title": "Blocks/Ai/AiActionApproval",
+  "stability": "preview",
+  "surface": "app",
+  "summary": "A conversation where the assistant asks before it acts: a card names the change and its input, and people approve or deny it. After that the card keeps the answer and the assistant reports what happened. Use it when an agent changes something real; for a chat that only answers use `ai/ai-chat`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "ai action approval",
+    "approve ai action",
+    "user authorized action",
+    "agent asks permission",
+    "human in the loop",
+    "tool call approval",
+    "confirm agent command",
+    "allow tool",
+    "aprovar ação da ia",
+    "autorizar ação do agente",
+    "confirmar comando",
+    "aprobar acción de la ia",
+    "approve an agent action",
+    "tool approval in chat"
+  ],
+  "skills": ["azion-ui-ai-surfaces", "azion-ui-states", "azion-ui-errors"],
+  "primary": {
+    "name": "Pending",
+    "summary": "The assistant waits for the decision, with the exact change in view.",
+    "file": "ai-action-approval.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts", "parts/ai-action-approval-composer.vue", "action-approval-copy.ts"],
+  "variants": [
+    {
+      "name": "Irreversible",
+      "summary": "Use for a change nobody can undo: the button stays off until people type the name of what goes away.",
+      "file": "variants/irreversible.vue"
+    },
+    {
+      "name": "Approved",
+      "summary": "Use once the change went through: the card reads Approved and the assistant says what is live now.",
+      "file": "variants/approved.vue"
+    },
+    {
+      "name": "Denied",
+      "summary": "Use when people refuse: the card reads Denied and the assistant confirms that nothing changed.",
+      "file": "variants/denied.vue"
+    },
+    {
+      "name": "Running",
+      "summary": "Use while the approved change runs: pass `loading`, and the composer shows Stop.",
+      "file": "variants/running.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the approved change failed: what broke, what still works, and the same action to try again.",
+      "file": "variants/error.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "Use before anything was asked: pass no `messages`; the screen says what it is for.",
+      "file": "variants/empty.vue",
+      "visual": true
+    }
+  ]
+}

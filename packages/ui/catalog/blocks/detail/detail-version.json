@@ -1,0 +1,58 @@
+{
+ "variants": [
+  {
+   "name": "Deployed",
+   "summary": "The version that serves traffic, read-only, reached from an environment. Use it when the user reads or redeploys the live version, or when the resource deploys to several environments.",
+   "file": "blocks/detail/detail-version/variants/deployed.vue"
+  },
+  {
+   "name": "UnknownState",
+   "summary": "A version whose state the app cannot map, read-only with a reason. Use it when the API answers with a state you do not know.",
+   "file": "blocks/detail/detail-version/variants/unknown-state.vue"
+  },
+  {
+   "name": "Revert",
+   "summary": "An earlier version with the history open beside it. Use it when the user goes back to a version that worked.",
+   "file": "blocks/detail/detail-version/variants/revert.vue"
+  },
+  {
+   "name": "Creating",
+   "summary": "A new version being copied from another one. Use it while New version runs.",
+   "file": "blocks/detail/detail-version/variants/creating.vue"
+  },
+  {
+   "name": "Building",
+   "summary": "The draft while its build runs, read-only with Cancel build. Use it from Save and build until the build ends.",
+   "file": "blocks/detail/detail-version/variants/building.vue"
+  },
+  {
+   "name": "NotFound",
+   "summary": "A version link that points nowhere. Use it when the version was deleted or its link is wrong.",
+   "file": "blocks/detail/detail-version/variants/not-found.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The first load of a version. Use it while the versions request runs.",
+   "file": "blocks/detail/detail-version/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "A version that failed to load. Use it when the request fails, is not allowed or finds nothing.",
+   "file": "blocks/detail/detail-version/variants/error.vue"
+  },
+  {
+   "name": "CacheSettings",
+   "summary": "The draft on a list tab: a table whose rows open a drawer. Use it when the user edits the records a version owns.",
+   "products": ["Cache"],
+   "file": "blocks/detail/detail-version/variants/cache-settings.vue"
+  },
+  {
+   "name": "LiveUnknown",
+   "summary": "A built version when the API does not say which one is live. Use it when the page can offer Deploy but not Revert.",
+   "file": "blocks/detail/detail-version/variants/live-unknown.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-version/detail-version.vue",
+ "guidelinesFile": "blocks/detail/detail-version/guidelines.md",
+ "fileSources": ["sample.ts","sample-requests.ts","types.ts","lib/parse-json-object.ts","lib/version-actions.ts","parts/resource-error-state.vue","parts/resource-page-skeleton.vue","detail-version-cache.ts","detail-version-states.ts","azion-version.ts","parts/creating-wire.vue","parts/environment-switcher.vue","parts/revert-diff.vue","parts/settings-panel.vue","parts/version-bar.vue","parts/version-history.vue","parts/version-leave-dialog.vue","parts/version-switcher.vue","parts/version-tab-bar.vue","version-copy.ts","detail-version-lists.ts","parts/version-trail.vue","parts/version-tab-panel.vue","parts/record-drawer.vue","parts/device-groups-tab.vue","parts/cache-settings-tab.vue","parts/functions-instances-tab.vue","parts/source-files.vue","composables/use-record-list.ts","composables/use-version-settings.ts","parts/version-external-tab.vue","composables/use-version-navigation.ts","composables/use-version-description.ts","composables/use-version-tabs.ts","composables/use-viewed-version.ts","parts/list-controls.vue","parts/list-tab-header.vue","parts/modified-by.vue","parts/table-empty.vue","parts/cache-browser-group.vue","parts/cache-edge-group.vue","parts/cache-general-group.vue","parts/cache-key-group.vue","parts/version-not-found.vue"]
+}

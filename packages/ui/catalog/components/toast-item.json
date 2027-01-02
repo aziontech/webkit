@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "severity",
+   "type": "ToastSeverity",
+   "default": "'neutral'",
+   "required": "false",
+   "doc": "Colour meaning; drives the leading icon and its color."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Work in progress: a spinner replaces the leading icon."
+  }
+ ]
+}

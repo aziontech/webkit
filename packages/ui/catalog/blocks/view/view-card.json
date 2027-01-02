@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no rows. A refresh keeps the rows on screen.",
+   "file": "blocks/view/view-card/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the applications could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-card/variants/error.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the account has no applications: pass `[]`. The empty state holds the one Create.",
+   "file": "blocks/view/view-card/variants/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every item, in rows and in cards: Clear filters brings them back.",
+   "file": "blocks/view/view-card/variants/no-match.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-card/view-card.vue",
+ "guidelinesFile": "blocks/view/view-card/guidelines.md",
+ "fileSources": ["sample.ts","card-copy.ts","use-view-card.ts","frameworks.ts","parts/delete-applications-dialog.vue","parts/application-actions.vue","parts/application-fields.vue","parts/application-name.vue","parts/application-table.vue","parts/application-cards.vue","parts/applications-no-match.vue"]
+}

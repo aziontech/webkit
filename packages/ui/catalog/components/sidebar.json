@@ -1,0 +1,109 @@
+{
+ "models": ["open","width"],
+ "props": [
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the navigation landmark. Empty uses the locale catalog (`Sidebar`)."
+  },
+  {
+   "name": "resizable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Adds the drag handle on the trailing edge; dragging past the minimum collapses the rail."
+  },
+  {
+   "name": "collapsible",
+   "type": "boolean | SidebarCollapsible",
+   "default": "false",
+   "required": "false",
+   "doc": "How the sidebar collapses. `true` or `'offcanvas'` takes it out of the layout (with the edge affordance that brings it back) and `'icon'` keeps an icon rail, both with a collapse trigger. `'column'` narrows it to nothing with no trigger of its own: the host toggles it."
+  },
+  {
+   "name": "shortcut",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Lets Ctrl+B / Cmd+B toggle `open` while the sidebar is collapsible. Ignored while focus is in an editable field."
+  },
+  {
+   "name": "minWidthToken",
+   "type": "string",
+   "default": "'--container-3xs'",
+   "required": "false",
+   "doc": "Theme container token the sized width is clamped up to, read off the document at runtime."
+  },
+  {
+   "name": "maxWidthToken",
+   "type": "string",
+   "default": "'--container-sm'",
+   "required": "false",
+   "doc": "Theme container token the sized width is clamped down to, read off the document at runtime."
+  },
+  {
+   "name": "collapseAriaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the collapse trigger. Empty uses the locale catalog (`Collapse sidebar`)."
+  },
+  {
+   "name": "expandAriaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the control and the grab bar that bring a collapsed rail back. Empty uses the locale catalog (`Expand sidebar`)."
+  },
+  {
+   "name": "resizeAriaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the drag handle separator. Empty uses the locale catalog (`Resize sidebar`)."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  },
+  {
+   "name": "width",
+   "type": "number | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:width`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "{ rail: boolean }",
+   "notes": "The navigation. `rail` is true while the sidebar is collapsed to its icon rail."
+  },
+  {
+   "name": "header",
+   "scope": "{ rail: boolean }",
+   "notes": "Named slot. Use `rail` to compact the content in the icon rail."
+  },
+  {
+   "name": "secondary",
+   "scope": "{ rail: boolean }",
+   "notes": "Named slot. Pinned content between the navigation and the footer band, such as plan usage and announcements. It does not scroll with the navigation, so keep it short; use `rail` to swap it for a compact control in the icon rail."
+  },
+  {
+   "name": "footer",
+   "scope": "{ rail: boolean }",
+   "notes": "Named slot. The collapse trigger renders after this content in the same row, under one full-width separator, so a profile block and the trigger read as one footer. In the icon rail the row stacks and the trigger becomes the expand button."
+  }
+ ],
+ "purpose": "Helps users move between views or sections. Composable application sidebar with optional header and footer regions; navigation content scrolls inside a built-in `ScrollArea`. It also owns **the rail gesture**: sizing the sidebar by dragging its trailing edge, and collapsing it out of the layout entirely. It belongs here, not in each shell: the interaction is not small (a pointer drag that crosses the collapse boundary continuously, a keyboard equivalent, token-derived bounds, a phase-aware transition, an affordance that brings a collapsed rail back), every app with a sidebar wants the same one, and two shells re-implementing it drift apart. Both halves are **opt-in and independent**: `resizable` adds the drag, `collapsible` adds the collapse trigger. The edge affordance that brings the rail back comes with either, because a drag past the minimum or a double-click on the handle collapses a `resizable` rail too. `collapsible=\"icon\"` collapses to an **icon rail** instead of leaving the layout, `collapsible=\"column\"` narrows the sidebar to nothing beside a bar its host keeps, and `shortcut` adds the Ctrl+B / Cmd+B toggle. With neither set the host owns the width, as before, so existing consumers are unaffected.",
+ "useWhen": ["Use Sidebar only when not using ConsoleLayout, which already renders the rail; put a SidebarMenu inside it.","The persistent navigation column of an app shell, with an optional header (brand, workspace switcher) and footer (profile, settings) around a scrolling `SidebarMenu`.","A rail the user resizes by dragging its trailing edge (`resizable`) or takes out of the layout and brings back (`collapsible`).","Wide work surfaces where the navigation shrinks to its icons (`collapsible=\"icon\"`), so a destination stays one click away.","The second level of a two-bar navigation, beside an icon bar that never collapses (`collapsible=\"column\"`): the bar holds the toggle, the sidebar only narrows away and comes back.","The rail's size or collapsed state must survive navigation or reloads: bind `v-model:width` and `v-model:open` and persist them in the app (a shell that remounts per route loses them)."],
+ "avoidWhen": ["Adjacent work areas the reader resizes (editor beside a preview, a terminal under it): use `resizable`.","Horizontal top-level navigation with dropdown panels: use `navigation-menu`.","A temporary panel that slides over the page: use `drawer`."],
+ "related": ["`sidebar-menu`: the navigation rows, groups and drill levels that go in the sidebar's default slot.","`resizable`: draggable splits between content regions; the sidebar's rail gesture is for navigation only.","`app-header`: the top bar that usually sits above the sidebar in an app shell.","`console-layout`: the console layout template that composes the header, the sidebar and the page."],
+ "bestPractices": ["Put a `SidebarMenu` with `role=\"presentation\"` in the default slot: without it the menu adds a second `<nav>` landmark; with it the menu drops its `aria-label`, so the sidebar's `nav` landmark and its `aria-label` (default `'Sidebar'`) are the one name.","Group the rows with `SidebarMenu.Group`; the sidebar has no group part of its own.","Without `resizable` or `collapsible`, size the rail with a width class on the root; with either set, the sidebar owns it (see v-model).","When the sidebar is revealed after mount (for example leaving a mobile layout where it was hidden), call the exposed `measure()` so the rail does not keep a zero width.","Keep the profile block in the `footer` slot.","With `collapsible=\"icon\"`, give every top-level `SidebarMenu.Item` and drill `SidebarMenu.SubTrigger` an icon: rows without one (and inline sub-menus) step aside in the rail. Use the `{ rail }` slot scope to compact header and footer content (an avatar without the name).","Turn on `shortcut` for one sidebar per page only; Ctrl+B / Cmd+B is a page-wide key."]
+}

@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "selected",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Applies the selected row surface and aria-selected."
+  },
+  {
+   "name": "frozen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Sticks the row to the top of the scroll container (pinned row)."
+  }
+ ]
+}

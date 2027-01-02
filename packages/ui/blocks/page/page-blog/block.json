@@ -1,0 +1,28 @@
+{
+  "id": "page/page-blog",
+  "name": "PageBlog",
+  "title": "Blocks/Page/PageBlog",
+  "surface": "site",
+  "summary": "The blog list of a site: the featured articles, the full index with filters and search, and the newsletter form. The page is data, passed in `page`, and the app sends the form. Use it inside `shell/shell-site`; it lists articles, it does not render one.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "blog page",
+    "blog list",
+    "articles list page",
+    "blog index",
+    "página do blog",
+    "lista de artigos",
+    "news page"
+  ],
+  "skills": ["azion-ui-site-pages"],
+  "primary": {
+    "name": "Default",
+    "file": "page-blog.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts"],
+  "variants": []
+}

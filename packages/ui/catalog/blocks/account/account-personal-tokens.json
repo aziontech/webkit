@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "Empty",
+   "summary": "Use when the person has no token: pass `[]`. The page explains tokens and offers the one Create.",
+   "file": "blocks/account/account-personal-tokens/variants/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a search that hides every token: the filter stays and Clear filters brings them back.",
+   "file": "blocks/account/account-personal-tokens/variants/no-match.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no tokens. A refresh keeps the rows on screen.",
+   "file": "blocks/account/account-personal-tokens/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the list could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/account/account-personal-tokens/variants/error.vue"
+  },
+  {
+   "name": "Created",
+   "summary": "Use right after a create request returns: pass the new token in `v-model:secret` to show it once.",
+   "file": "blocks/account/account-personal-tokens/variants/created.vue"
+  },
+  {
+   "name": "ScopedCredentials",
+   "summary": "Use for credentials limited to some resources, such as storage buckets: pass `scope-fields`, and `:revocable=\"false\"` when they can only be deleted.",
+   "file": "blocks/account/account-personal-tokens/variants/scoped-credentials.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-personal-tokens/account-personal-tokens.vue",
+ "guidelinesFile": "blocks/account/account-personal-tokens/guidelines.md",
+ "fileSources": ["sample.ts","personal-tokens-copy.ts","parts/confirm-token-dialog.vue","parts/create-token-drawer.vue","parts/secret-once.vue","parts/token-secret-dialog.vue","parts/tokens-table.vue"]
+}

@@ -1,0 +1,52 @@
+{
+ "variants": [
+  {
+   "name": "ValidationErrors",
+   "summary": "Each field in error says what to enter and focus moves to the first one. Use it after Create is pressed with missing or wrong values.",
+   "file": "blocks/state/state-form-validation/variants/validation-errors.vue"
+  },
+  {
+   "name": "Submitting",
+   "summary": "Create spins and the fields are locked. Use it while the request is in flight.",
+   "file": "blocks/state/state-form-validation/variants/submitting.vue"
+  },
+  {
+   "name": "ServerError",
+   "summary": "An error toast with Try again; every entry is kept. Use it when the request fails and no field owns the failure.",
+   "file": "blocks/state/state-form-validation/variants/server-error.vue"
+  },
+  {
+   "name": "Conflict",
+   "summary": "The reason on the field and in an alert above the form, no toast. Use it when the server refuses one value, such as a key already in use.",
+   "file": "blocks/state/state-form-validation/variants/conflict.vue"
+  },
+  {
+   "name": "Saved",
+   "summary": "A success toast names the new record and the form clears. Use it when the save goes through.",
+   "file": "blocks/state/state-form-validation/variants/saved.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Skeleton rows hold the layout and Create is disabled. Use it while the data the form needs loads.",
+   "file": "blocks/state/state-form-validation/variants/loading.vue"
+  },
+  {
+   "name": "SectionRejected",
+   "summary": "A long form that scrolls to the refused section, with an alert and Reload origins there. Use it when a linked record was deleted before Save.",
+   "file": "blocks/state/state-form-validation/variants/section-rejected.vue"
+  },
+  {
+   "name": "SectionReloading",
+   "summary": "The select gives way to a skeleton and Save is disabled. Use it while the linked list reloads.",
+   "file": "blocks/state/state-form-validation/variants/section-reloading.vue"
+  },
+  {
+   "name": "SectionReloaded",
+   "summary": "The alert closes and the select asks for another choice. Use it once the list is back without the deleted record.",
+   "file": "blocks/state/state-form-validation/variants/section-reloaded.vue"
+  }
+ ],
+ "sfcFile": "blocks/state/state-form-validation/state-form-validation.vue",
+ "guidelinesFile": "blocks/state/state-form-validation/guidelines.md",
+ "fileSources": ["form-validation-copy.ts"]
+}

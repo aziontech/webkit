@@ -1,0 +1,104 @@
+{
+  "id": "create/create-deploy-drawer",
+  "name": "CreateDeployDrawer",
+  "title": "Blocks/Create/CreateDeployDrawer",
+  "surface": "app",
+  "summary": "The drawer that deploys one service or one project. It shows what goes out and at which version, where it goes live, and every other project the deploy reaches. Use it from a Deploy button on a page or a list. To release several resources together, use `create/create-release-impact`.",
+  "preview": {
+    "layout": "padded",
+    "background": "dark"
+  },
+  "intents": [
+    "deploy drawer",
+    "deploy panel",
+    "deploy service",
+    "choose versions to deploy",
+    "dependencies before deploy",
+    "release drawer",
+    "gaveta de deploy",
+    "implantar serviço",
+    "escolher versão"
+  ],
+  "products": ["Deployments"],
+  "skills": ["azion-ui-create-surface", "azion-ui-navigation", "azion-ui-form", "azion-ui-states"],
+  "primary": {
+    "name": "Service",
+    "summary": "Use to deploy a service, environment first: versions, project, environment and the projects impacted.",
+    "file": "create-deploy-drawer.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/deploy-drawer-copy.ts",
+    "composables/use-project-card-copy.ts",
+    "parts/build-item.vue",
+    "parts/deploy-leave-dialog.vue",
+    "parts/deploy-loading.vue",
+    "parts/deploy-resources-card.vue",
+    "parts/domain-group-item.vue",
+    "parts/environment-choices.vue",
+    "parts/impacted-projects.vue",
+    "parts/project-card.vue",
+    "parts/version-picker.vue",
+    "types.ts",
+    "parts/deploy-drawer-frame.vue",
+    "parts/project-media.vue"
+  ],
+  "variants": [
+    {
+      "name": "Building",
+      "summary": "Use when no version is pinned: pass `build` and the drawer waits until the new version is ready.",
+      "file": "variants/building.vue"
+    },
+    {
+      "name": "ServiceProjectFirst",
+      "summary": "Use when the person selects the project before the environment.",
+      "file": "variants/service-project-first.vue"
+    },
+    {
+      "name": "Project",
+      "summary": "Use to deploy a project: every resource it serves, and a warning when its settings also deploy elsewhere.",
+      "file": "variants/project.vue"
+    },
+    {
+      "name": "Environment",
+      "summary": "Use when the environment changes what the deploy reaches: locked, also deploying, or replacing another service.",
+      "file": "variants/environment.vue"
+    },
+    {
+      "name": "Dependencies",
+      "summary": "Use when the service references other resources: each has its version, and one that is not ready blocks Deploy.",
+      "file": "variants/dependencies.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the deploy targets load: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "LoadError",
+      "summary": "Use when the deploy targets fail to load: pass `error` and answer `retry`.",
+      "file": "variants/load-error.vue",
+      "visual": true
+    },
+    {
+      "name": "NoEnvironment",
+      "summary": "Use when the project has no environment yet: Add environment stands in for the choice.",
+      "file": "variants/no-environment.vue",
+      "visual": true
+    },
+    {
+      "name": "ResourceDeployments",
+      "summary": "Use for a resource that deployments reference, such as a function: pass them as `environments` with `target-label`.",
+      "file": "variants/resource-deployments.vue",
+      "stability": "preview"
+    },
+    {
+      "name": "ProgressHandoff",
+      "summary": "Use when an environment goes live through several Deployment Settings: pass `targets` and answer `handoff`.",
+      "file": "variants/progress-handoff.vue",
+      "stability": "preview"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+ "variants": [
+  {
+   "name": "Create",
+   "summary": "Use to open on the create drawer: pass `default-open`.",
+   "file": "blocks/edit/edit-variables/variants/create.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no rows.",
+   "file": "blocks/edit/edit-variables/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use for an account with no variables: the empty state offers Create variable.",
+   "file": "blocks/edit/edit-variables/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the list did not load: pass `error`, and Try again emits `retry`.",
+   "file": "blocks/edit/edit-variables/variants/error.vue"
+  },
+  {
+   "name": "PasteEnv",
+   "summary": "Use to add many variables at once from a pasted .env file, with a report of what it found.",
+   "file": "blocks/edit/edit-variables/variants/paste-env.vue"
+  },
+  {
+   "name": "NetworkList",
+   "summary": "Use for a list of addresses, ASNs or countries instead of name and value pairs.",
+   "products": ["Network Lists"],
+   "file": "blocks/edit/edit-variables/variants/network-list.vue"
+  }
+ ],
+ "sfcFile": "blocks/edit/edit-variables/edit-variables.vue",
+ "guidelinesFile": "blocks/edit/edit-variables/guidelines.md",
+ "fileSources": ["sample.ts","lib/paste-report.ts","lib/variables-format.ts","lib/variables-rows.ts","lib/network-list.ts","lib/variables-copy.ts","composables/use-variables-form.ts","composables/use-variables-request.ts","composables/use-network-list-form.ts","parts/variables-list.vue","parts/variables-drawer-form.vue","parts/variables-entries.vue","parts/variables-leave-dialog.vue","parts/paste-panel.vue","parts/env-paste-panel.vue","parts/variables-env-entries.vue","parts/network-list-fields.vue"]
+}

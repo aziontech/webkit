@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "Drop",
+   "summary": "Use when a folder dropped on a service starts the deploy: a confirm lists the files before the run.",
+   "file": "blocks/create/create-deploy-progress-dialog/variants/drop.vue"
+  },
+  {
+   "name": "PartialError",
+   "summary": "Use when some targets failed: each failed row says why, and Try failed again sends only those.",
+   "file": "blocks/create/create-deploy-progress-dialog/variants/partial-error.vue"
+  },
+  {
+   "name": "Success",
+   "summary": "Use when every target deployed: the dialog shows the outcome and only Close remains.",
+   "file": "blocks/create/create-deploy-progress-dialog/variants/success.vue"
+  },
+  {
+   "name": "Handoff",
+   "summary": "Use with `create/create-deploy-drawer`: pass the targets of its `handoff` event and report each through `statuses`.",
+   "file": "blocks/create/create-deploy-progress-dialog/variants/handoff.vue"
+  }
+ ],
+ "sfcFile": "blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue",
+ "guidelinesFile": "blocks/create/create-deploy-progress-dialog/guidelines.md",
+ "fileSources": ["sample.ts","deploy-progress-dialog-copy.ts","lib/status-meta.ts"]
+}

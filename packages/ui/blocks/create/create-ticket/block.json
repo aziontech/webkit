@@ -1,0 +1,93 @@
+{
+  "id": "create/create-ticket",
+  "name": "CreateTicket",
+  "title": "Blocks/Create/CreateTicket",
+  "surface": "app",
+  "stability": "preview",
+  "keyboard": {
+    "entry": "field",
+    "escape": "cancel"
+  },
+  "summary": "The page a support agent creates a ticket on for a customer who called, chatted or wrote in: who asked, what they need and who owns it. Use it for a work item with a requester, a description and an owner. For the queue the agent comes from, use `view/view-ticket-inbox`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "create ticket",
+    "new ticket",
+    "new support ticket",
+    "log a ticket for a customer",
+    "agent creates ticket",
+    "helpdesk new ticket form",
+    "support request form",
+    "ticket form with requester and assignee",
+    "create and add another",
+    "add new contact inline",
+    "criar ticket",
+    "novo ticket",
+    "novo chamado",
+    "abrir chamado em nome de alguém",
+    "formulário de chamado",
+    "criar chamado de suporte",
+    "registrar solicitação de suporte"
+  ],
+  "skills": ["azion-ui-create-surface", "azion-ui-form", "azion-ui-errors", "azion-ui-layout"],
+  "primary": {
+    "name": "Default",
+    "summary": "Use when the agent starts a new ticket: every field is empty and nothing is preselected.",
+    "file": "create-ticket.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/ticket-form.ts",
+    "lib/ticket-copy.ts",
+    "parts/ticket-creation-header.vue",
+    "parts/ticket-requester-band.vue",
+    "parts/ticket-requester-field.vue",
+    "parts/ticket-person-option.vue",
+    "parts/ticket-request-band.vue",
+    "parts/ticket-description-field.vue",
+    "parts/ticket-assignment-band.vue",
+    "parts/ticket-loading-bands.vue",
+    "parts/ticket-save-actions.vue",
+    "parts/ticket-discard-dialog.vue"
+  ],
+  "variants": [
+    {
+      "name": "ValidationErrors",
+      "summary": "Use after Save is pressed with gaps: each field says what it needs and the first one takes focus.",
+      "file": "variants/validation-errors.vue",
+      "visual": true
+    },
+    {
+      "name": "ContactError",
+      "summary": "Use when the customer is new and the typed email address is not valid.",
+      "file": "variants/contact-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Submitting",
+      "summary": "Use while the create request is in flight: pass `submitting`.",
+      "file": "variants/submitting.vue"
+    },
+    {
+      "name": "SubmitError",
+      "summary": "Use when the request failed: pass `error`; every value stays and Try again sends it again.",
+      "file": "variants/submit-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Success",
+      "summary": "Use after Save and add another: pass `created` and the form clears for the next ticket.",
+      "file": "variants/success.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the contacts, groups and agents load: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true
+    }
+  ]
+}

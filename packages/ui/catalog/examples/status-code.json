@@ -1,0 +1,74 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Statuses",
+   "summary": "Use for the outcome of a request in a log or a detail panel: a `GET` that returned `200`. A 2xx code stays neutral, so the rows that went wrong stand out.",
+   "file": "examples/status-code/default.vue"
+  },
+  {
+   "name": "Informational",
+   "title": "Informational",
+   "group": "Statuses",
+   "summary": "Use for a 1xx interim response, such as `101` when a connection switches to WebSocket. It stays neutral, like 2xx and 3xx.",
+   "file": "examples/status-code/informational.vue"
+  },
+  {
+   "name": "Redirect",
+   "title": "Redirect",
+   "group": "Statuses",
+   "summary": "Use for a 3xx response that sends the client elsewhere, such as `301`. It stays neutral.",
+   "file": "examples/status-code/redirect.vue"
+  },
+  {
+   "name": "ClientError",
+   "title": "Client error",
+   "group": "Statuses",
+   "summary": "Use for a 4xx response, a request the client got wrong, such as a `POST` that returned `404`. It takes the warning colour.",
+   "file": "examples/status-code/client-error.vue"
+  },
+  {
+   "name": "ServerError",
+   "title": "Server error",
+   "group": "Statuses",
+   "summary": "Use for a 5xx response, a failure on the server, such as a `PUT` that returned `503`. It takes the danger colour.",
+   "file": "examples/status-code/server-error.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Both sizes side by side on the same request: `small` (20px) for a dense table, `medium` (24px, the default) elsewhere.",
+   "file": "examples/status-code/sizes.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use when the value is not an HTTP status, such as `n/a` from a log source: it renders muted, as written.",
+   "file": "examples/status-code/invalid.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use for a request with no status yet: an empty `code` shows a dash, muted, so the column keeps its shape.",
+   "file": "examples/status-code/empty.vue"
+  },
+  {
+   "name": "WithoutMethod",
+   "title": "Without method",
+   "group": "Content",
+   "summary": "Use where the method is shown elsewhere or does not matter: leave `method` empty and the code shows alone, here `201`.",
+   "file": "examples/status-code/without-method.vue"
+  },
+  {
+   "name": "RequestLog",
+   "title": "Request log",
+   "group": "Compositions",
+   "summary": "Use in the status column of a request log, where the neutral 2xx rows let the client and server errors stand out.",
+   "file": "examples/status-code/request-log.vue"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Placeholder text for the search input. Empty uses the locale catalog (`Search`)."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the search field. Empty uses the locale catalog (`Search the table`)."
+  },
+  {
+   "name": "modelValue",
+   "type": "string",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
+}

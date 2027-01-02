@@ -1,0 +1,115 @@
+# DashboardAnalytics API (`dashboard/dashboard-analytics`)
+
+> The sections of [DashboardAnalytics](../dashboard-analytics.md) this page holds in full: Asked as, Building blocks, Copy, Variants.
+
+## Asked as
+
+metrics; metric panel; kpi tiles; sparkline; real-time metrics; analytics dashboard; painel de métricas; indicadores; analytics; traffic analytics; requests over time; period comparison; painel analítico; análise de tráfego; real-time metrics per product; product metrics; metrics by product; period filter; métricas por produto; métricas en tiempo real; expand chart; chart dialog; export csv; copy query; metrics overview; metrics landing; sub-dashboards; status class filter; visão geral de métricas; data dashboard; metrics dashboard; kpi dashboard; stat tiles; data transferred; usage dashboard; usage per project; consumption; breakdown charts; métricas; painel de dados; painel de uso; traffic and usage dashboard
+
+## Building blocks
+
+### A. Page heading and period — `PageHeader`, `Select` (required)
+
+The header period `Select` keeps the default bordered `outline` variant: the period is a control the reader changes, so it reads as one. When the Refresh `IconButton` shares its row (the Metrics overview), the `Select` is `variant="ghost"`, so a header row never mixes the field outline with the toolbar outline.
+
+Title `Analytics` and one sentence on what the page shows, over the rest of the page in the standard `layout-column`. The header actions hold one medium `Select` named `Period` by its `aria-label` (`Last hour`, `Last 24 hours`, `Last 7 days`, `Last 30 days`); it sets the comparison label of every delta (`vs previous 7 days`) and the period in the exported CSV file name (`requests-last-7-days.csv`). No card has a period control of its own.
+
+### B. KPI row — `StatTileGroup`, `StatTile` (required)
+
+Four tiles: `Requests`, `Data transferred`, `Success rate`, `Status 5xx`, the cells of one `StatTileGroup` (`aria-label="Key figures"`): it draws the card and the dividers, stacks the cells in a narrow box and keeps every cell of a row the same height, whether or not a tile has a change figure or a sparkline. Each shows the period total, a sparkline (a `null` point is a gap) and the change against the previous period. `Status 5xx` passes `inverse`, because a rise is a regression.
+
+### C. Metric definitions — `Hint` (required)
+
+Each tile and card title carries a `Hint` with a one-sentence definition (`Share of requests that ended in a 2xx or 3xx status.`).
+
+### D. Cards — `ChartCard` (required)
+
+Every chart and the table sit in a `ChartCard` on the 12-column grid. `Requests over time` spans the grid; `Status codes` and `Requests by country` share a row; `Top hosts` closes it. Every card carries the same header: title with `Hint`, tags, form toggle where it applies, Expand, and the more-options menu.
+
+### E. Aggregation and variation — `Tag` (required)
+
+`Sum` names the aggregation as muted text with no frame and no icon, so it never reads as a button; a tag states the change for the period (`+10.03%`). Tags state facts; they are not buttons. On a phone the header actions stay on the title row, at its end, and the title truncates. A tile and the card that charts the same metric come from one series: the Requests tile is the sum of the Requests over time points, its delta is the card's change tag, and the Status codes classes add up to the same requests, so no number on the page contradicts another.
+
+### F. Line or Bar — `ToggleGroup` (optional)
+
+Switches a time series between Line and Bar. Only on time series, never on a ranked bar chart. Its `aria-label` names the card (`Chart form for Requests over time`). `Status codes` adds a third option, `Errors`: stacked bars of the 4xx and 5xx classes only (2xx and 3xx are hidden in the legend), so the value axis rescales to the error classes a reader opens the card for instead of drawing them as slivers on the 2xx scale. The Status codes cards of the Metrics and Metrics overview pages offer the same option. A card with no Expand hides the toggle while the dashboard is under 40rem wide; its forms are then a `Chart form` radio group in the More options menu.
+
+### G. Control labels — `Tooltip` (required)
+
+Names each icon-only control on hover and focus (`Expand`, `More options`).
+
+### H. Expand — `IconButton`, `Dialog`, `DialogContent`, `PanelHeader`, `DialogTitle`, `DialogDescription`, `PanelBody` (optional)
+
+Opens the card at full size. Icon-only, with an `aria-label` that names the card (`Expand Requests over time`). It opens one large `Dialog` for the page: the card title as the `DialogTitle`, its Hint sentence as the `DialogDescription`, the same Line or Bar `ToggleGroup` (time series only, sharing the card's choice), and the chart at a 420px plot, or the table with ten rows per page. Closing it returns focus to the Expand button that opened it. While the page loads or after it failed there is nothing to enlarge, so Expand is disabled; a card opened through `defaultExpanded` holds a skeleton while the page loads and stays closed while `error` is set.
+
+### I. More options — `DropdownMenu`, `toast` (optional)
+
+`Copy query` and `Download CSV`. Secondary actions go here so the header stays one line. Copy query writes the Real-Time Metrics GraphQL query behind the card (dataset `workloadMetrics`, the period as `tsRange`, `aggregate: { sum: requests }`, the `groupBy` dimensions, the order and the fields) to the clipboard and confirms with a success toast (`Query copied.`), or an error toast when the clipboard is not available. Download CSV serializes the card's rows with `toCsv` and saves them with `downloadCsv` from `@aziontech/ui/utils/csv` as `<card>-last-24-hours.csv`, then confirms with `CSV exported.` and the file name. Download CSV is disabled when the card has no rows (Empty, Loading, Error); Copy query always works, except on a panel marked `queryable: false`, a figure the API has no field for (Errors and Duration of Functions): there it is disabled and says why. A panel names the field its query sums in `measure` and its dimensions in `groupBy` when they differ from the product's measure over `ts`; with Custom range the query, the file name and the deltas follow the chosen range (`vs previous period`). The app mounts the toast region; this page body never renders a `Toaster`.
+
+### J. Charts — `Chart` (required)
+
+`Requests over time` as an area, `Status codes` as stacked bars by default (2xx, 3xx, 4xx, 5xx), so the error classes read as their part of each interval instead of flat lines on the 2xx scale (Line stays one toggle away), and `Requests by country` as labeled horizontal bars. The series take the categorical role in declaration order; reserve the status role for a series whose color means a state.
+
+### K. Table filter — `PropertyFilter` (optional)
+
+Filters `Top hosts` (`Filter hosts or services`) with free-text tokens over the table columns, the same model as the Applications list. It filters this table only, so it sits inside the card, alone in its row and growing to its width, not in the page header.
+
+### L. Top hosts — `DataTable` (required)
+
+A filterable, paginated table of hosts with tabular figures, right-aligned numbers.
+
+### M. Empty regions — `EmptyState`, `ListState` (required)
+
+Each card keeps its box with its own empty state: `No traffic yet` / `Metrics appear here once a service serves requests.` for charts, and `No matching rows` / `Change or clear the filters.` when the table filter matches nothing.
+
+### N. Product and period — `PageHeader` (optional)
+
+In the Metrics variant one page holds the dashboards of several products. A `PageTabs` strip of `Tabs.Trigger`s under the `PageHeader` switches the product (`Applications`, `Functions`, `Firewall`, `DNS`, `Data stream`); each product brings its own four tiles and four cards, and the header description changes with it. One `Select` in the header actions (`Last hour`, `Last 24 hours`, `Last 7 days`, `Last 30 days`), named `Period` by its `aria-label`, drives every tile, card and the comparison label of the deltas (`vs previous 7 days`). The interval of the points follows the period: 5 minutes for an hour, 2 hours for a day, a day for a week, 3 days for a month. The period stays when the product changes.
+
+### O. Sub-dashboards and breakdowns — `ToggleGroup`, `PropertyFilter`, `DataTable`, `EmptyState` (optional)
+
+In the Metrics variant a product with more than one dashboard shows a medium `ToggleGroup` under the product tabs, named `<Product> dashboards`. Applications offers `Overview`, `Status codes` and `Request breakdown`; Firewall offers `Overview` and `Denied sources`. A dashboard picks which cards it shows and adds breakdown cards: a full-width `ChartCard` with a `PropertyFilter` and a paginated `DataTable` (five rows, sorted columns). The status breakdown's filter adds a `Status class` property (`2xx`, `3xx`, `4xx`, `5xx`) beside free text; a `ToggleGroup` never filters a table. Changing the product returns to its Overview; the period stays.
+
+In the Metrics variant a filter bar sits on the same row: a `PropertyFilter` (tokens, no free text) of the fields the page passes in `filterProperties` (for example Domain, Status class and Country), bound to `v-model:filters` (the PropertyFilter `v-model:query`), and a `View logs` outline `Button` at the end that emits `view-logs` with the product, dashboard, period, custom range and filter tokens on screen, so the page opens the Events explorer on the same slice. The Period `Select` ends with `Custom range` (`customRange`, on by default): choosing it shows an absolute-only `DateRangePicker` beside the Select, bound to `v-model:range`. Every card and tile keeps its `Hint`: the panel `hint` and the tile `description` the page passes; an empty one hides it.
+
+### P. Overview landing — `StatTile`, `ChartCard`, `IconButton`, `Tooltip` (optional)
+
+The MetricsOverview variant is the page before the product dashboards. Six `StatTile`s across products, then six highlight cards in two columns. Each card keeps the full header (Sum, Line or Bar, Expand, the more-options menu) and ends in a `ChartCard.Footer` holding one medium `Link` without icon, `Open <Product> dashboard`, to the product dashboard and view the card came from. The header actions hold the `Period` `Select` and an outlined Refresh `IconButton` in a `Tooltip`; Refresh emits `refresh` and fakes no reload: the page fetches again and passes `refetching`, which holds the charts at reduced opacity until the new figures arrive.
+
+### Q. Usage — `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Hint`, `PropertyFilter`, `EmptyState` (optional)
+
+Variant Usage only: what the account's projects consumed in the period, against the previous period. Title `Data usage`. Six tiles: `Requests`, `Data transferred`, `Jobs run`, `Images processed`, `Requests inspected`, `Logs exported`, each with its period total, a sparkline and the change `vs previous 24 hours`. Consumption is neither good nor bad by itself, so these tiles do not pass `inverse`; pass it only on a metric where a rise is bad. Three cards follow: `Data transferred, this period vs previous` draws `This period` and `Previous period` as two series of the same metric (the current period declared first, so it takes the first series color), with the Line or Bar `ToggleGroup`; `Data transferred by project` is a labeled horizontal bar chart, largest first; `Usage by project` is a filterable (`Filter projects`), paginated `DataTable` of requests and data transferred per project. The empty copy is `No usage yet` / `Usage appears here once a project serves requests.`
+
+### R. Failure — `Alert` (required)
+
+When `error` is set, one danger `Alert` under the page heading says `Could not load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Could not load` band, so one failed request reads as one problem instead of a wall of red banners. Expand and Download CSV disable.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `analytics-copy.ts`; pass `labels` with any key (`{ requestsOverTime: 'Requisições ao longo do tempo' }`) to replace it.
+- **Title:** `Analytics`. **Description:** `Requests, data transferred and errors your services handled in the period.`
+- **Card titles:** noun phrase, sentence case. `Requests over time`, `Status codes`, `Top hosts`.
+- **Tile labels:** the metric name only. `Data transferred`, never `Data transferred (GB)`; the unit belongs to the value.
+- **Hint:** one sentence ending with a period. `Requests that ended in a server error. A rise is a regression.`
+- **Menu items:** verb first. `Copy query`, `Download CSV`.
+- **Overview:** footer links read `Open <Product> dashboard`; breakdown filters name what they match (`Filter addresses, networks or countries`).
+- **Toasts:** `Query copied.` / `Paste it into any GraphQL client that sends your token.`; `The query could not be copied.`; `CSV exported.` with the file name.
+- **Metrics:** title `Real-time metrics`; tab labels are product names; the aggregation names the math in muted text (`Sum`, `Median`, `Percentile`).
+- **Usage:** title `Data usage`, description `What your projects consumed in the period, against the previous period.`; card titles say what is compared (`Data transferred, this period vs previous`); series `This period`, `Previous period`.
+- **Empty state:** `No traffic yet` / `Metrics appear here once a service serves requests.`
+- **No-match state:** `No matching rows` / `Change or clear the filters.`
+
+## Variants
+
+- `Default` — primary (the files of the block page)
+- `Loading` — Use while the first response loads: pass `loading`. Every tile, chart and the table hold a Skeleton.
+- `Refetching` — Use when the period reloads over figures already shown: pass `refetching`. The data stays and the charts dim.
+- `Empty` — Use when the period has no traffic: the tiles read as dashes and each card says nothing was recorded.
+- `HostsNoMatch` — Use to check a Top hosts filter that matches nothing: the other cards keep their figures.
+- `Error` — Use when the period could not load: pass the message in `error`, and answer `retry`.
+- `Metrics` — Use for real-time metrics per product: product tabs, a custom range, a filter bar and View logs.
+- `Expanded` — Use to open a card at full size from a link: pass its id in `default-expanded`.
+- `MetricsOverview` — Use as the landing page before the product metrics: tiles across products and a card linking to each one.
+- `Usage` — Use for what the projects consumed: this period over the previous one, a ranking and a table per project.
+
+Each variant is the same screen in another state: `get_block("dashboard/dashboard-analytics", { variant })`, or the file under `blocks/dashboard/dashboard-analytics/variants/`.

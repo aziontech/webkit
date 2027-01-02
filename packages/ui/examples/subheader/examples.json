@@ -1,0 +1,23 @@
+{
+  "component": "subheader",
+  "title": "Components/Layout/Subheader",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use it to open a band of a page that people link to. `anchor` gives the h2 its id, a copy-link button appears when the heading is hovered or focused, and the band's action sits at the end of the row.",
+      "file": "default.vue"
+    },
+    {
+      "name": "WithActions",
+      "group": "Content",
+      "summary": "Use it when the band has one action that adds to it, like the Billing payment-methods heading: the outlined Add payment method button with its plus glyph sits at the end of the row.",
+      "file": "with-actions.vue"
+    },
+    {
+      "name": "WithInfo",
+      "group": "Content",
+      "summary": "Use it when the band needs help that does not fit in the description. A help button in the `info` slot sits right after the title, outside the h2, and opens the page's HelpPanel in a drawer beside the page.",
+      "file": "with-info.vue"
+    }
+  ]
+}

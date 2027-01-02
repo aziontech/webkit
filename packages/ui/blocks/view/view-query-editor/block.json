@@ -1,0 +1,134 @@
+{
+  "id": "view/view-query-editor",
+  "name": "ViewQueryEditor",
+  "title": "Blocks/View/ViewQueryEditor",
+  "surface": "app",
+  "summary": "A SQL database in the browser: the Tables tab browses and edits rows, the Editor tab runs statements and shows the results. Its parts import a CSV file and create a database. Use it when people work on data by hand. For a log of events over time, use `view/view-events-explorer`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "query editor",
+    "sql editor",
+    "run query",
+    "query results",
+    "sql query page",
+    "query history",
+    "sql code editor",
+    "código sql",
+    "editor de consultas",
+    "editor sql",
+    "executar consulta",
+    "sql database",
+    "database tables",
+    "database detail",
+    "table schema",
+    "data grid",
+    "sql templates",
+    "banco de dados",
+    "banco de dados sql",
+    "tabelas do banco",
+    "create database",
+    "criar banco de dados",
+    "table rows",
+    "linhas da tabela",
+    "import csv",
+    "import data",
+    "csv import",
+    "importar csv",
+    "importar dados",
+    "tables not available"
+  ],
+  "products": ["SQL Database"],
+  "skills": ["azion-ui-layout", "azion-ui-tables", "azion-ui-states"],
+  "primary": {
+    "name": "Tables",
+    "summary": "The Tables tab with the rows of one table. Start here.",
+    "file": "view-query-editor.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/sidebar-frame.ts",
+    "lib/query-editor-copy.ts",
+    "parts/editor-toolbar.vue",
+    "parts/history-sidebar.vue",
+    "parts/query-results.vue",
+    "parts/query-delete-dialog.vue",
+    "parts/table-data-view.vue",
+    "parts/table-definition.vue",
+    "parts/tables-sidebar.vue",
+    "parts/templates-drawer.vue",
+    "types.ts",
+    "parts/no-tables-state.vue",
+    "composables/use-query-editor-deletes.ts",
+    "composables/use-query-editor-results.ts",
+    "composables/use-query-editor-tables.ts",
+    "composables/use-side-panel.ts",
+    "composables/use-import-drawer.ts",
+    "parts/import-csv-page.vue",
+    "lib/csv-import.ts",
+    "parts/import-preview.vue",
+    "parts/query-leave-dialog.vue",
+    "lib/format-sql.ts"
+  ],
+  "variants": [
+    {
+      "name": "Schema",
+      "summary": "Use to open a table on its columns: set `defaultTableView=\"definition\"`.",
+      "file": "variants/schema.vue"
+    },
+    {
+      "name": "NoTables",
+      "summary": "Use when the database has no tables yet: pass `[]`. The page offers Create table.",
+      "file": "variants/no-tables.vue",
+      "visual": true
+    },
+    {
+      "name": "TablesUnavailable",
+      "summary": "Use when the database cannot list its tables: pass the reason in `tablesUnavailableReason`. Queries still run.",
+      "file": "variants/tables-unavailable.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a table search that finds nothing: the selected table stays open.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Query",
+      "summary": "Use for the Editor tab after a run: pass the statement in `sql`, the past ones in `history` and the answer in `result`.",
+      "file": "variants/query.vue",
+      "visual": true
+    },
+    {
+      "name": "Templates",
+      "summary": "Use to help people write a first query: the drawer offers the snippets passed in `templates`.",
+      "file": "variants/templates.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the tables and the rows load: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the rows of a table could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "ImportCsv",
+      "summary": "Use to fill a table from a CSV file: map its columns, check each row, then insert the valid ones.",
+      "file": "variants/import-csv.vue"
+    },
+    {
+      "name": "CreateDatabase",
+      "summary": "Use to create a database: a focused page with its own header, outside the console layout.",
+      "file": "variants/create-database.vue"
+    }
+  ]
+}

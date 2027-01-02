@@ -1,0 +1,125 @@
+{
+  "id": "settings/settings-form",
+  "name": "SettingsForm",
+  "title": "Blocks/Settings/SettingsForm",
+  "surface": "app",
+  "summary": "A settings page for an account or a project, in three save strategies: one save for the whole form, one per group, or one per card; Profile is the full account page. Use it for settings read as rows of a label and a control. For the settings of one resource use `edit/edit-resource`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "account settings form",
+    "organization or account settings",
+    "save all",
+    "single save for the page",
+    "sticky footer save",
+    "save as one unit",
+    "cancel and save footer",
+    "salvar tudo",
+    "rodapé fixo com salvar",
+    "formulário de conta",
+    "save per group",
+    "save per section",
+    "preferences page",
+    "grouped settings save",
+    "section save button",
+    "independent groups",
+    "salvar por grupo",
+    "preferências",
+    "salvar por seção",
+    "save per card",
+    "card with its own save",
+    "project settings",
+    "configuration cards",
+    "independent saves",
+    "long settings page",
+    "settings page",
+    "settings page with a form",
+    "página de configurações",
+    "salvar por card",
+    "configurações do projeto",
+    "salvar cada seção",
+    "account settings",
+    "account profile",
+    "profile page",
+    "user profile",
+    "my profile",
+    "my account",
+    "organization settings",
+    "company information",
+    "login settings",
+    "danger zone",
+    "configurações da conta",
+    "perfil",
+    "página de perfil",
+    "minha conta",
+    "configuración de la cuenta"
+  ],
+  "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-ux-heuristics"],
+  "primary": {
+    "name": "SaveAll",
+    "summary": "Use when the settings are one logical unit with one save: Discard and Save show once something changes.",
+    "file": "settings-form.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "countries.ts",
+    "form-copy.ts",
+    "composables/use-form-copy.ts",
+    "lib/profile-group.ts",
+    "lib/profile-account.ts",
+    "lib/source-controls-copy.ts"
+  ],
+  "variants": [
+    {
+      "name": "Saving",
+      "summary": "Use while the whole form saves: the fields and Discard lock and Save spins.",
+      "file": "variants/saving.vue"
+    },
+    {
+      "name": "SaveError",
+      "summary": "Use when the save was rejected: the save bar gives the reason beside Save, which retries, and every entry stays.",
+      "file": "variants/save-error.vue",
+      "visual": true
+    },
+    {
+      "name": "SavePerGroup",
+      "summary": "Use when one page holds topics the user commits apart: each group has its own Save, off until that group changes.",
+      "file": "variants/save-per-group.vue"
+    },
+    {
+      "name": "SavingOneGroup",
+      "summary": "Use while one group saves: its rows lock and its Save spins, and the other group stays editable.",
+      "file": "variants/saving-one-group.vue"
+    },
+    {
+      "name": "SavePerCard",
+      "summary": "Use on a long configuration page where each topic needs an explanation: titled cards, each with its fields and its own Save.",
+      "file": "variants/save-per-card.vue"
+    },
+    {
+      "name": "SavingOneCard",
+      "summary": "Use while one card saves: its fields lock and its Save spins, and the other card stays editable.",
+      "file": "variants/saving-one-card.vue"
+    },
+    {
+      "name": "Profile",
+      "summary": "Use for the full profile page of the signed-in account: company, address, sign-in, source control, theme and Delete account.",
+      "file": "variants/profile.vue"
+    },
+    {
+      "name": "ProfileLoading",
+      "summary": "Use on the profile's first load: skeleton cards in place of the sections, the heading kept.",
+      "file": "variants/profile-loading.vue",
+      "visual": true
+    },
+    {
+      "name": "ProfileError",
+      "summary": "Use when the account did not load: an alert with Try again replaces the profile sections.",
+      "file": "variants/profile-error.vue",
+      "visual": true
+    }
+  ]
+}

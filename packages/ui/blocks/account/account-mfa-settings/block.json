@@ -1,0 +1,57 @@
+{
+  "id": "account/account-mfa-settings",
+  "name": "AccountMfaSettings",
+  "title": "Blocks/Account/AccountMfaSettings",
+  "surface": "app",
+  "summary": "Multi-factor authentication across an account. An admin sees who signs in with a second factor, requires it for everyone, reminds the people who have none and resets a lost device. For one person setting up their own factor use `auth/auth-sign-in`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "mfa management",
+    "multi-factor authentication",
+    "two-factor authentication",
+    "2fa",
+    "require mfa",
+    "reset mfa",
+    "security settings",
+    "gerenciar mfa",
+    "autenticação multifator",
+    "exigir mfa",
+    "redefinir mfa"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "summary": "MFA optional, with some people still on a password only. Start here.",
+    "file": "account-mfa-settings.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "parts/mfa-members-panel.vue",
+    "sample.ts",
+    "sample-requests.ts",
+    "mfa-settings-copy.ts"
+  ],
+  "variants": [
+    {
+      "name": "Required",
+      "summary": "Use when the account requires MFA: pass `required`. The warning goes, and people without a factor stay listed.",
+      "file": "variants/required.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading` with no people. The Switch is disabled.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the MFA status could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

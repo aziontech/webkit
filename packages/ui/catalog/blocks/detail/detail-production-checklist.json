@@ -1,0 +1,32 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the gates load: pass `loading`. The card keeps its title over skeleton rows.",
+   "file": "blocks/detail/detail-production-checklist/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use to check a service with no gates to show: pass `[]`. The card keeps its title and says there are no steps.",
+   "file": "blocks/detail/detail-production-checklist/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the gates could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/detail/detail-production-checklist/variants/error.vue"
+  },
+  {
+   "name": "Success",
+   "summary": "Use when every gate is done: the card closes down to its title and Ready for Production.",
+   "file": "blocks/detail/detail-production-checklist/variants/success.vue"
+  },
+  {
+   "name": "DrawerDetail",
+   "summary": "Use to open the page on the drawer, where each gate explains itself and offers its action.",
+   "file": "blocks/detail/detail-production-checklist/variants/drawer-detail.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-production-checklist/detail-production-checklist.vue",
+ "guidelinesFile": "blocks/detail/detail-production-checklist/guidelines.md",
+ "fileSources": ["sample.ts","production-checklist-copy.ts"]
+}

@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the first response loads: pass `loading`. The tiles, charts and table hold a Skeleton and the exports disable.",
+   "file": "blocks/dashboard/dashboard-breakdown/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when nothing was billed: pass zeros and empty lists. The tiles print $0 over one empty state.",
+   "file": "blocks/dashboard/dashboard-breakdown/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the period could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/dashboard/dashboard-breakdown/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/dashboard/dashboard-breakdown/dashboard-breakdown.vue",
+ "guidelinesFile": "blocks/dashboard/dashboard-breakdown/guidelines.md",
+ "fileSources": ["sample.ts","breakdown-copy.ts","parts/contributors-table.vue","parts/spend-card.vue"]
+}

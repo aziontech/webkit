@@ -1,0 +1,466 @@
+{
+ "page": "https://design.azion.run/releases",
+ "releases": [
+  {
+   "version": "6.0.0",
+   "date": null,
+   "items": [
+    {
+     "type": "breaking",
+     "names": ["Package name"],
+     "text": "`@aziontech/webkit` is now `@aziontech/ui`, and its MCP server is `@aziontech/ui-mcp`.",
+     "who": "Every app on 5.x.",
+     "todo": "Install `@aziontech/ui@^6` and `@aziontech/theme@^6`, then run `npx @aziontech/ui migrate v6`."
+    },
+    {
+     "type": "breaking",
+     "names": ["Component, prop and event names"],
+     "text": "names follow the words shadcn and Radix use, one per idea, such as `Dropdown` to `DropdownMenu`, `InputText` to `Input` and `kind` to `variant`.",
+     "who": "Every app on 5.x.",
+     "todo": "Run `npx @aziontech/ui migrate v6`, then fix by hand each line it prints as `MANUAL`."
+    },
+    {
+     "type": "breaking",
+     "names": ["Event handlers"],
+     "text": "an event that comes from a click, a select or a submit now passes the DOM event first and the item second.",
+     "who": "Apps whose handlers read the arguments.",
+     "todo": "Add the event as the first argument. Handlers that read nothing keep working."
+    },
+    {
+     "type": "breaking",
+     "names": ["Theme"],
+     "text": "a page with no theme set now follows the device, so a reader in dark mode sees dark. The Azion fonts are a separate import.",
+     "who": "Every app.",
+     "todo": "To stay light, set `data-theme=\"light\"` on `<html>`. To keep the fonts, import `@aziontech/theme/fonts.css`."
+    },
+    {
+     "type": "breaking",
+     "names": ["Styles"],
+     "text": "the app compiles only the Azion UI files it imports, so its CSS is much smaller.",
+     "who": "Every app.",
+     "todo": "Run `npx @aziontech/ui init` again. It adds the import and the Vite plugin."
+    },
+    {
+     "type": "breaking",
+     "names": ["Icons"],
+     "text": "icon classes start with `az`, and the PrimeIcons set is gone.",
+     "who": "Apps that write icon classes by hand.",
+     "todo": "The migrate command renames them and lists the ones with no match."
+    },
+    {
+     "type": "breaking",
+     "names": ["TypeScript 6"],
+     "text": "Azion UI supports TypeScript 6 only. TypeScript 7 comes when `vue-tsc` supports it.",
+     "who": "Apps on TypeScript 5, and JavaScript apps with no TypeScript installed.",
+     "todo": "Run `npm i -D typescript@^6.0.3` in the same install."
+    },
+    {
+     "type": "breaking",
+     "names": ["DataTable"],
+     "text": "a table that takes `data` and `columns` is now `DataTable`. `Table` holds only the markup parts.",
+     "who": "Apps with data tables.",
+     "todo": "Import `DataTable` from `@aziontech/ui/data-table` and follow \"Data-driven tables are `DataTable`\" in the guide."
+    },
+    {
+     "type": "breaking",
+     "names": ["Field"],
+     "text": "one `Field` replaces the `field-*` components.",
+     "who": "Apps with forms.",
+     "todo": "Wrap each control in `Field`, as the guide shows."
+    },
+    {
+     "type": "breaking",
+     "names": ["Dialog","Drawer"],
+     "text": "the content part now draws the overlay and the close button.",
+     "who": "Apps that place an overlay, a portal or a close button by hand.",
+     "todo": "Delete those parts, or two close buttons show."
+    },
+    {
+     "type": "breaking",
+     "names": ["get_block","get_component","get_generative_catalog","azion-ui view"],
+     "text": "Every answer now fits what an agent can read. A long list comes in pages and a long text in parts.",
+     "who": "Agents, and scripts that read a block from the MCP server or from `view --json`.",
+     "todo": "Read a block file with `file` or from its path, and the chat props with `components`."
+    },
+    {
+     "type": "breaking",
+     "names": ["view-events-explorer"],
+     "text": "Events shows only what the Events API returns for a request. Each request is one line: time, status, remote address, method, path and host. On a phone the line slides sideways with time and status in view, and the chart starts hidden. The chart groups requests by status.",
+     "who": "Apps with the Events page.",
+     "todo": "Copy the block again and pass the field names of the Events API, such as `status`, `requestUri` and `requestTime` (in seconds). Events no longer take `source`, `level` or `message`, and a bar of the chart takes `statuses` in place of `levels`."
+    },
+    {
+     "type": "breaking",
+     "names": ["TableCellActions","ResourceActions"],
+     "text": "TableCellActions is gone: ResourceActions is the one row menu.",
+     "who": "Apps on a 6.0 preview.",
+     "todo": "Use ResourceActions with `name` and `items`; for checkable items or a sub-menu, compose DropdownMenu."
+    },
+    {
+     "type": "new",
+     "names": ["AI components"],
+     "text": "`Conversation`, `ChatMessage`, `PromptInput`, `StreamingResponse`, `Reasoning`, `ToolCall`, `Sources`, `Citation` and more, to build a chat or an assistant.",
+     "who": "Teams that build an assistant.",
+     "todo": "Start from the block `ai/ai-chat`."
+    },
+    {
+     "type": "new",
+     "names": ["Generative UI"],
+     "text": "`GenerativeView` draws an answer a model writes with real components, from a checked list.",
+     "who": "Teams that let a model answer with a view.",
+     "todo": "Read the `azion-ui-generative-ui` skill."
+    },
+    {
+     "type": "new",
+     "names": ["Charts"],
+     "text": "`Chart`, `DonutChart`, `GaugeChart`, `BarList`, `MapChart`, `SparkChart`, `StatTile`, `Meter` and more, with colors from the theme in light and dark.",
+     "who": "Apps with dashboards.",
+     "todo": "Start from the block `dashboard/dashboard-analytics`."
+    },
+    {
+     "type": "new",
+     "names": ["CodeEditor","Trace"],
+     "text": "edit code and compare versions, and read a request step by step.",
+     "who": "Apps that show code or requests.",
+     "todo": "Import each one from its own path."
+    },
+    {
+     "type": "new",
+     "names": ["Form controls"],
+     "text": "`Combobox`, `DateRangePicker`, `PhoneInput`, `OtpInput`, `FileDropzone`, `Slider`, `TagEditor`, `AttributeEditor`, `SchemaForm` and more.",
+     "who": "Apps with forms.",
+     "todo": "Use the control made for the value instead of a text field."
+    },
+    {
+     "type": "new",
+     "names": ["Data tools"],
+     "text": "`PropertyFilter`, `CollectionControls`, `CollectionPreferences`, `SelectionBar`, `DataGrid` and `Tree` for long lists.",
+     "who": "Apps with long lists.",
+     "todo": "Start from the block `view/view-table`."
+    },
+    {
+     "type": "new",
+     "names": ["ConsoleLayout","SiteLayout","DocLayout"],
+     "text": "the whole frame of a console, a site or a docs site, with its menu on phones.",
+     "who": "Apps that build their own frame.",
+     "todo": "Mount one of them once, around the routed page."
+    },
+    {
+     "type": "new",
+     "names": ["ConfigProvider"],
+     "text": "sets the language of every built-in string. English, Brazilian Portuguese and Spanish ship in the package.",
+     "who": "Apps in more than one language.",
+     "todo": "Mount it once at the root with the locale of the reader."
+    },
+    {
+     "type": "new",
+     "names": ["Demos"],
+     "text": "working pages for the console, the site and the docs, built only from blocks.",
+     "who": "Anyone who starts an app.",
+     "todo": "Run `npx @aziontech/ui create <name> --template app`."
+    },
+    {
+     "type": "new",
+     "names": ["AccountSsoSettings"],
+     "text": "A settings page that connects one identity provider and one email domain, tests the sign-in and only then requires it for everyone. Account owners always keep a way in.",
+     "who": "Apps with accounts that sign in through a company identity provider.",
+     "todo": "Nothing. Copy it with `npx @aziontech/ui add account/account-sso-settings` where you want it."
+    },
+    {
+     "type": "new",
+     "names": ["shell-console"],
+     "text": "Agent in the console header can open the assistant beside the page instead of going to its page. On a small screen it still goes to the page.",
+     "who": "Consoles with an AI assistant.",
+     "todo": "Copy the block again, render `ai-chat-drawer` in the `docked-panels` slot, set `agent-panel` and bind `v-model:agent-open` to its `open`."
+    },
+    {
+     "type": "new",
+     "names": ["AI chat"],
+     "text": "The AI chat block shows the documents the assistant writes. On a computer the newest one opens beside the conversation; on a phone it opens when the reader taps Open.",
+     "who": "Apps whose assistant writes documents, queries or configuration files.",
+     "todo": "Pass the documents in `artifacts` and bind `v-model:artifactKey` when you want to know which one is open."
+    },
+    {
+     "type": "new",
+     "names": ["AttributeEditor"],
+     "text": "A row can open extra fields under it, such as the rate and burst of a limit, in line with the row's own fields.",
+     "who": "Forms where one choice in a row asks for more values.",
+     "todo": "Nothing. Fill the `row-details` slot where a row needs more fields."
+    },
+    {
+     "type": "new",
+     "names": ["DockedPanel","ConsoleLayout","AppLayout"],
+     "text": "A panel at the side or at the bottom of the console that the person can pin beside the page, resize, move and take to full screen. Its content survives a page change. On a small screen it is a drawer.",
+     "who": "Apps with a companion that stays while the person changes page, such as an AI chat or live events.",
+     "todo": "Render a `DockedPanel` in the new `docked-panels` slot of `ConsoleLayout`, and store its models if you want the choices kept."
+    },
+    {
+     "type": "new",
+     "names": ["view-events-explorer"],
+     "text": "The events explorer can open in a panel at the bottom or at the side of the console, filtered to the resource on screen, and keeps its filter when the page changes. A button hides the chart, and the bottom panel resizes with it. On a phone the log scrolls with the page. The log opens on the last 15 minutes.",
+     "who": "Apps that show the events of a workload, an application or another resource.",
+     "todo": "Copy the block again. For the panel, render `parts/events-panel.vue` in the `docked-panels` slot of `ConsoleLayout`, set `contained` on the explorer inside it and pass it the `chartOpen` of the slot. Store `chart-open` to remember the chart."
+    },
+    {
+     "type": "new",
+     "names": ["PropertyFilter"],
+     "text": "The filter takes buttons beside the field, such as Refresh and Download. They stay on one line on a phone too, and the applied filters use the full width below.",
+     "who": "Apps with a list, a log or a table that has a filter and buttons beside it.",
+     "todo": "Nothing. Put the buttons in the `actions` slot when you want them on the line of the field."
+    },
+    {
+     "type": "new",
+     "names": ["EditRuleBuilder","ViewRuleList"],
+     "text": "One screen now adds and edits the rules of applications and firewalls, with the firewall's own variables and behaviors. It stays open while a rule is saving and keeps behaviors it does not know. The list shows a firewall's rules in one table, with no phases.",
+     "who": "Apps that list and edit the rules of an application or a firewall.",
+     "todo": "Start from the firewall sources and the Firewall variant for a firewall. If you copied the list with its own drawer, open EditRuleBuilder from `edit` and `create`, pass `default-phase` for the phase whose Add rule was pressed, and `show-status` as `false` when your rules have no status."
+    },
+    {
+     "type": "new",
+     "names": ["panel-right","panel-bottom"],
+     "text": "Two icons for moving a panel to the right side or to the bottom of the screen, drawn as a pair with `panel-left`.",
+     "who": "Apps with a panel the person can move.",
+     "todo": "Nothing. Use `az az-panel-right` and `az az-panel-bottom` on the control that moves it."
+    },
+    {
+     "type": "new",
+     "names": ["ResourceActions","ConfirmDialog"],
+     "text": "One component draws every … menu of a record, with the destructive action last. ConfirmDialog waits for the server and shows why it refused.",
+     "who": "Consoles with row menus and deletes.",
+     "todo": "Use ResourceActions for the menus. Bind `loading`, `error` and `warning`, and drop your own alert and close code."
+    },
+    {
+     "type": "new",
+     "names": ["PageTabs","detail-resource","edit-resource","edit-function","detail-dns-zone","detail-version","view-query-editor"],
+     "text": "The … menu of a resource ends the tabs line and stays there on every tab, on a phone too. Before, it was only on Overview.",
+     "who": "Apps with a resource page that has tabs.",
+     "todo": "Pass the resource's actions to `menu` and `menu-label` of PageTabs and drop your own … button. Copy the blocks again; the summary cards of detail-resource no longer take `logs-href` or emit the menu events, the page does."
+    },
+    {
+     "type": "new",
+     "names": ["TutorialPanel"],
+     "text": "A reader who opened another page in the middle of a tutorial gets a **Take me to this step** button in the panel. The button shows only when the app listens for `open-step`.",
+     "who": "Apps with a tutorial that crosses pages.",
+     "todo": "Listen for `open-step` on `TutorialPanel.Provider` and open the page that holds the step it carries."
+    },
+    {
+     "type": "new",
+     "names": ["ResourceActions","PageTabs","detail-resource","edit-resource","edit-function","detail-dns-zone","detail-deployment-logs","detail-invocations","detail-domains-card","view-table","view-card","view-connectors","view-custom-pages","view-network-lists","view-revocation-lists","view-file-browser","view-query-editor","view-rule-list","view-waf-tuning","dashboard-home","dashboard-analytics"],
+     "text": "View logs and View metrics are in the … menu of a resource page and its list row, always in the same place. View logs opens the last 15 minutes of the resource in Real-Time Events, and View metrics opens it in Real-Time Metrics. A resource with no metrics of its own, such as a firewall or a bucket, shows View logs alone.",
+     "who": "Apps with a page or a list of resources.",
+     "todo": "Copy the block again and pass `logs-href` and, where Metrics has the data, `metrics-href`, each with the filter in its query; a list takes a function of the row. Leave one out and its item is not drawn. The menu reports `logs` and `metrics`. Metrics emits `view-logs`."
+    },
+    {
+     "type": "improved",
+     "names": ["Blocks"],
+     "text": "each console block takes its records, `loading` and `error` as props and sends its actions as events.",
+     "who": "Apps that copied a block.",
+     "todo": "Nothing for a copy you have. Copy it again to connect live data."
+    },
+    {
+     "type": "improved",
+     "names": ["Lists"],
+     "text": "`Select`, `MultiSelect`, `Combobox`, `Command`, `DropdownMenu`, `Tree` and `TransferList` share the same loading, error, empty and load more states.",
+     "who": "Apps with lists that load.",
+     "todo": "Pass `loading` and `error` instead of drawing those rows."
+    },
+    {
+     "type": "improved",
+     "names": ["Right-to-left"],
+     "text": "every component, block and example mirrors under `dir=\"rtl\"`.",
+     "who": "Apps in Arabic or Hebrew.",
+     "todo": "Set `dir=\"rtl\"`. Copy a block again to get its mirrored version."
+    },
+    {
+     "type": "improved",
+     "names": ["Small spaces"],
+     "text": "components in a drawer, a card or a split view adapt to their own box, not to the window.",
+     "who": "Every app.",
+     "todo": "Nothing. Look at your narrow panels once after the upgrade."
+    },
+    {
+     "type": "improved",
+     "names": ["TypeScript"],
+     "text": "every import ships its type declarations.",
+     "who": "Apps in TypeScript.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "improved",
+     "names": ["One version"],
+     "text": "`@aziontech/ui`, `@aziontech/theme`, `@aziontech/icons` and `@aziontech/ui-mcp` now share one number and come out together.",
+     "who": "Every app.",
+     "todo": "Upgrade the four together."
+    },
+    {
+     "type": "improved",
+     "names": ["PromptInput","Sources","SuggestionGroup","StreamingResponse","ChatMessage","AI chat blocks"],
+     "text": "The model button sits beside the microphone, and the composer stays on one line on a phone. Sources is a pill on the answer's action row that opens a panel. The reader's message is a grey bubble, bold text stands out, tables have open lines and every suggestion has an icon.",
+     "who": "Apps with an AI chat.",
+     "todo": "Move `PromptInput.ModelPicker` to the `end` slot. Put speed, on/off settings and `PromptInput.AccessPicker` in its `footer` slot; `modeDescription`, `toggles` and `toggleKeys` are gone."
+    },
+    {
+     "type": "improved",
+     "names": ["ai-chat-drawer","Drawer"],
+     "text": "The AI assistant is now a panel to pin beside the page, move to the bottom, resize or take to full screen. The conversation, the draft and a running answer survive all of it, and a page change. The block starts closed and no longer draws a page or an Agent button of its own.",
+     "who": "Apps with the AI assistant in a drawer.",
+     "todo": "Copy the block again, render it once in the `docked-panels` slot of `ConsoleLayout`, and bind `v-model:open` to your Agent button. Remove `workload`; your own page is the page behind it. On your own Drawer, set `full-screen` where the person may enlarge it."
+    },
+    {
+     "type": "improved",
+     "names": ["PropertyFilter","FilterMenu","DataTable"],
+     "text": "Applied filters are smaller and stay on one line. They scroll sideways, with a fade where there are more, and the Tab and arrow keys bring each one into view. Clear filters stays beside them.",
+     "who": "Lists people filter by more than two or three fields.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "improved",
+     "names": ["ApplicationBuild"],
+     "text": "The build page has a Choose folder button beside the command line hint, so a folder can be deployed without dragging it onto the page.",
+     "who": "Apps built from the application build page.",
+     "todo": "Copy the block again to get the button."
+    },
+    {
+     "type": "improved",
+     "names": ["CopyText","TableCellLink","CopyCommandSection","BrowserFrame","KeyValueList"],
+     "text": "A value with a copy button keeps one line on every screen. What does not fit scrolls sideways, one click selects all of it, and the button stays still in the middle.",
+     "who": "Screens that show a URL, an ID, a key or a command with a copy button.",
+     "todo": "Replace text with a `CopyButton` placed by hand with `CopyText`; set `:bordered=\"false\"` for a fact."
+    },
+    {
+     "type": "improved",
+     "names": ["AccountPersonalTokens","SettingsApiKey","AccountBilling","AccountDeploymentSettings","AccountTeamPermissions","SettingsForm"],
+     "text": "Deleting or revoking now waits for your server. The dialog stays open until the answer arrives and explains a refusal.",
+     "who": "Apps that copy one of these blocks again.",
+     "todo": "Set `deleting` while your request runs and `deleteError` when it fails; for revoking a token, `revoking` and `revokeError`. Billing and deployment no longer use `pending` and `actionError` for a delete. The item leaves when your data does."
+    },
+    {
+     "type": "improved",
+     "names": ["DataTable","DataGrid","Resizable","AppLayout","Sidebar","ChartCard","DashboardGrid","BrowserFrame","FlowDiagram","Trace"],
+     "text": "A click on any drag handle now opens a menu with the same steps, such as Wider or Move up. Size steps keep it open. Dragging and the arrow keys work as before. On touch, a resizable table column shows a button for it in its header. With a keyboard, Tab reaches one column's width button and the arrow keys the others.",
+     "who": "People who cannot drag, or would rather click.",
+     "todo": "Nothing for most apps. A handler of `reorder`, `column-move`, `column-resize`, `move`, `item-move`, `item-resize` or `resize-end` now also gets a click event, so widen the type if you wrote one."
+    },
+    {
+     "type": "improved",
+     "names": ["DataTable","ScrollArea"],
+     "text": "Pages with a table open and react faster. A change elsewhere on the page no longer makes the browser work through every row again, and a cell with your own content renders once when the table opens.",
+     "who": "Apps that show a table inside a page with a menu, a header or panels.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "improved",
+     "names": ["azion-ui add"],
+     "text": "A block and a demo flow now share one copy of each file, whichever you add first. Files you edited are kept. The flows of an app open inside one console shell, with one menu.",
+     "who": "Apps that copy blocks and demo flows.",
+     "todo": "Nothing. Use `--dest` when you want a second copy."
+    },
+    {
+     "type": "improved",
+     "names": ["Select","MultiSelect","Combobox","DatePicker","DateRangePicker","Pagination","TransferList","text-field"],
+     "text": "A picked value and the options of a list now read at the same size as the text you type beside them: 12px with a mouse, 16px on touch, in every size of the field.",
+     "who": "Apps used on a phone or a tablet.",
+     "todo": "Nothing. In your own field, replace `text-label-sm pointer-coarse:text-body-md` with `text-field`."
+    },
+    {
+     "type": "improved",
+     "names": ["AccountUsers","AccountMfaSettings","AccountUserProfile","DetailVersion","DetailResource"],
+     "text": "Deactivating a user, resetting, requiring or turning off MFA, and removing a version setting, a topology binding or a repository now ask first, wait for your server and explain a refusal.",
+     "who": "Apps that copy one of these blocks again.",
+     "todo": "Set the busy prop while your request runs and the error prop when it fails, such as `deactivating` and `deactivateError` for a user or `resetting` and `resetError` for MFA. In the MFA page, answer `require` and `relax` in place of `update:required`."
+    },
+    {
+     "type": "improved",
+     "names": ["view-table","view-connectors","view-network-lists","view-card","view-custom-pages","detail-resource"],
+     "text": "Names, domains, IDs and dates in the resource tables stay whole on a narrow page: the table scrolls sideways instead.",
+     "who": "Consoles that show these tables on a narrow page or beside a pinned panel.",
+     "todo": "Copy the blocks again; no prop changed."
+    },
+    {
+     "type": "fixed",
+     "names": ["Conversation"],
+     "text": "When the chat gets wider or narrower, the text the person was reading stays where it was. This now holds in Safari too. Before, a long answer moved under them.",
+     "who": "Apps where a chat changes width, such as a resizable panel or a phone turned on its side.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["azion-ui add flow"],
+     "text": "A copied flow now passes the type check of a standard Vite app. Two files used a list function that its settings do not include yet.",
+     "who": "Apps made with the standard Vite template that copy a demo flow.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["DataTable","Table"],
+     "text": "The line you drag to resize a column no longer shows over the heading of a fixed column.",
+     "who": "Apps with a table that keeps columns fixed while it scrolls sideways.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["DropdownMenu","ContextMenu","Dialog","ConfirmDialog","Drawer"],
+     "text": "A click handler on a menu item now also runs from the keyboard and from its shortcut, and never on a disabled item. A menu item can be the trigger of a dialog or a drawer: it opens it, and focus goes back to the menu button when it closes. Before, that left a button with no name on the page for screen readers.",
+     "who": "Apps with a click handler on a menu item, or a dialog opened from one.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["Reduced motion"],
+     "text": "With \"reduce motion\" on, only elements that have a transition get the very short one; the others get none. Before, every element had one, and in Safari a script that set a size and read it right away got the old value.",
+     "who": "Apps used by people who turn animations off.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["ShellConsole","AccountPersonalTokens","AccountUserProfile","AuthSignIn","CreateDrawer"],
+     "text": "Product and resource names keep their capitals wherever they are the name: Personal Tokens and Custom Pages, in English, Spanish and Portuguese. Buttons and counts stay in lowercase, such as Create personal token.",
+     "who": "Apps that show or test the names of console sections.",
+     "todo": "Update tests that look for \"Personal tokens\" or \"Custom pages\" as a menu item, title or breadcrumb."
+    },
+    {
+     "type": "fixed",
+     "names": ["AttributeEditor","EditRuleBuilder"],
+     "text": "Groups of conditions that choose their own “and” or “or” are now joined by “and”, as a rule really runs: every group must match. The box around a group has the same space on all four sides.",
+     "who": "Apps that show rule criteria in groups.",
+     "todo": "In your copy of a rule block, rename the label `addOrGroup` to `addAndGroup`."
+    },
+    {
+     "type": "fixed",
+     "names": ["Tabs","PageTabs"],
+     "text": "A click on a tab cut by the edge of the line now always opens it. Before, the line could slide while the mouse button was down and the click missed.",
+     "who": "Pages with more tabs than fit on the line.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["DataTable"],
+     "text": "Dragging a column wider now widens it and leaves the other columns alone. Before, letting go made the columns shrink, and so did a plain click on the divider.",
+     "who": "Apps with tables wider than their box, such as any table on a phone.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["Table","DataTable"],
+     "text": "The handle that moves a column no longer sits under the divider that changes the width of the column before it, so each one answers to its own click.",
+     "who": "Tables with movable columns.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["Table","DataTable","DataGrid","Tabs","CodeBlock","ScrollArea","Carousel"],
+     "text": "Tables, tabs and code no longer float out of their frame when you pull them past an edge. The tab strip no longer shows a start arrow and a fade over its first tab while it is pulled.",
+     "who": "Apps opened on an iPhone or an iPad.",
+     "todo": "Nothing."
+    },
+    {
+     "type": "fixed",
+     "names": ["Toast","UploadProgress"],
+     "text": "A toast or the file transfers panel no longer covers the control that has keyboard focus: it moves to another edge of the screen and comes back afterwards.",
+     "who": "People who use an app with the keyboard.",
+     "todo": "Nothing."
+    }
+   ]
+  }
+ ]
+}

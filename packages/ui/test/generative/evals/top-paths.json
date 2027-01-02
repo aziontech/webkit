@@ -1,0 +1,32 @@
+{
+  "id": "top-paths",
+  "prompt": "Which paths get the most requests?",
+  "tree": [
+    {
+      "component": "BarList",
+      "key": "paths",
+      "props": {
+        "ariaLabel": "Top paths by requests",
+        "items": [
+          {
+            "name": "/",
+            "value": 412000
+          },
+          {
+            "name": "/api/products",
+            "value": 233100
+          },
+          {
+            "name": "/static/app.js",
+            "value": 198400
+          },
+          {
+            "name": "/checkout",
+            "value": 40200
+          }
+        ]
+      }
+    }
+  ],
+  "expect": "valid"
+}

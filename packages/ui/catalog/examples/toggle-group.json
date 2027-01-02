@@ -1,0 +1,59 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Switch between views of the same data, such as the metrics of a dashboard: five options with the first selected.",
+   "file": "examples/toggle-group/default.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The three steps: 28px, 32px and 40px tall. Pick the one the row it sits in already uses: a group 6px off its neighbour reads as a rendering mistake.",
+   "file": "examples/toggle-group/sizes.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "The whole choice is unavailable: `disabled` disables every option: the selected one keeps its fill, so the current choice still shows, and every label dims.",
+   "file": "examples/toggle-group/disabled.vue"
+  },
+  {
+   "name": "WithDisabledOption",
+   "title": "With disabled option",
+   "group": "States",
+   "summary": "One choice is unavailable for now: four options with one disabled segment, which arrow navigation skips. `disabled` alone draws no lock.",
+   "file": "examples/toggle-group/with-disabled-option.vue"
+  },
+  {
+   "name": "WithLockedOption",
+   "title": "With locked option",
+   "group": "States",
+   "summary": "A choice that a plan or a permission blocks: set `locked: true` beside `disabled: true` on that option: it draws the trailing lock and adds Locked to the option's name for screen readers.",
+   "file": "examples/toggle-group/with-locked-option.vue"
+  },
+  {
+   "name": "Icons",
+   "title": "Icons",
+   "group": "Icons",
+   "summary": "An option can carry an icon beside its label, such as the bolt on Fast, to mark the one option that differs.",
+   "file": "examples/toggle-group/icons.vue"
+  },
+  {
+   "name": "IconOnly",
+   "title": "Icon only",
+   "group": "Icons",
+   "summary": "Use where the glyphs are well known, such as a List and Grid view switch. With `show-labels` false each label stays as the segment's accessible name and hover title.",
+   "file": "examples/toggle-group/icon-only.vue"
+  },
+  {
+   "name": "Fluid",
+   "title": "Fluid",
+   "group": "Layout",
+   "summary": "A two-answer question at the head of a form card. By default the group hugs its labels; `fluid` gives it the container width and lets the options divide that row between them, instead of two pills bunched at the left with dead space beside them.",
+   "file": "examples/toggle-group/fluid.vue"
+  }
+ ]
+}

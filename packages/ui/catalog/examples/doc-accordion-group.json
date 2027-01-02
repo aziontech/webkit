@@ -1,0 +1,24 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use a group for the questions of a docs page, here three in one card with the first open. The group reads each item's title for the trigger and renders its body in the panel.",
+   "file": "examples/doc-accordion-group/default.vue"
+  },
+  {
+   "name": "Multiple",
+   "title": "Multiple",
+   "group": "Behavior",
+   "summary": "Use `type=\"multiple\"` when the reader may keep several answers open to compare them.",
+   "file": "examples/doc-accordion-group/multiple.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use the Markdown tags in a docs page: `DocMarkdown` turns an `<AccordionGroup>` with `<Accordion title>` items into `DocAccordionGroup` and `DocAccordion`, so docs authors write the tags and never import the components.",
+   "file": "examples/doc-accordion-group/markdown.vue"
+  }
+ ]
+}

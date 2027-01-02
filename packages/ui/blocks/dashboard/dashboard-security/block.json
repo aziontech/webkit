@@ -1,0 +1,83 @@
+{
+  "id": "dashboard/dashboard-security",
+  "name": "DashboardSecurity",
+  "title": "Blocks/Dashboard/DashboardSecurity",
+  "surface": "app",
+  "summary": "What the security rules blocked: requests blocked and inspected, attacks by category and country, top source IPs and a list that needs attention. Use it to review protection and act on gaps. For a queue of alerts by severity use `dashboard/dashboard-alerts`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "security dashboard",
+    "waf dashboard",
+    "blocked requests",
+    "attack categories",
+    "threat origins",
+    "top attackers",
+    "painel de segurança",
+    "requisições bloqueadas",
+    "ataques",
+    "activity outcomes",
+    "requests and decisions",
+    "allowed vs blocked",
+    "policy decisions dashboard",
+    "request log dashboard",
+    "outcomes by actor",
+    "rule that decided each request",
+    "painel de atividades",
+    "decisões das regras",
+    "permitidos e bloqueados",
+    "waf traffic",
+    "firewall traffic"
+  ],
+  "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The security of the period. Start here for blocked and inspected requests.",
+    "file": "dashboard-security.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "parts/attention-card.vue",
+    "parts/matched-chart.vue",
+    "parts/security-card.vue",
+    "parts/security-dialog.vue",
+    "parts/source-ip-search.vue",
+    "security-cards.ts",
+    "security-copy.ts",
+    "security-actors.ts"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: pass `loading`. The tiles, charts, table and Needs attention hold a Skeleton.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when no rule set protects a service: one empty state offers Add rule set instead of empty charts.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "SourceIpNoMatch",
+      "summary": "Use to check a source IP search that matches nothing: Clear search brings the rows back.",
+      "file": "variants/source-ip-no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the period could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "ByActor",
+      "summary": "Use for the same traffic per actor: outcomes over time, breakdowns and a log naming the rule that decided.",
+      "file": "variants/by-actor.vue"
+    }
+  ]
+}

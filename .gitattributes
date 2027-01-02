@@ -1,0 +1,18 @@
+# Derived files: a component branch never commits them; the base branch settles them once with
+# pnpm sync:base after a merge. On a merge conflict keep our side (merge.keep.driver is set by
+# the root prepare script) and regenerate. See packages/ui/scripts/lib/derived-paths.mjs.
+packages/ui/catalog.json merge=keep linguist-generated=true
+packages/ui/catalog/** merge=keep linguist-generated=true
+packages/ui/llms/** merge=keep linguist-generated=true
+**/llms.txt merge=keep linguist-generated=true
+**/llms-full*.txt merge=keep linguist-generated=true
+apps/demos/src/blocks/** merge=keep linguist-generated=true
+apps/demos/azion-ui.blocks.json merge=keep linguist-generated=true
+**/azion-ui.sources.css merge=keep linguist-generated=true
+packages/ui/scripts/api-snapshot.json linguist-generated=true
+packages/ui/scripts/*-baseline.json linguist-generated=true
+
+# An append-only list: a merge keeps the lines of both sides. ROADMAP.md, DECISIONS.md,
+# CONSOLE_REVIEW_FOLLOWUPS*.md and API_V6_GAPS*.md are edited in place, so they merge as text:
+# a union keeps the old and the new version of the same row.
+**/size-budgets-v6.md merge=union

@@ -1,0 +1,66 @@
+{
+  "id": "account/account-payment-method-card",
+  "name": "AccountPaymentMethodCard",
+  "title": "Blocks/Account/AccountPaymentMethodCard",
+  "surface": "app",
+  "kind": "fragment",
+  "summary": "The Payment method card of a checkout or upgrade drawer: the card on file in one row, with Change to replace it in place. It is a card, not a page. For the whole plan change use `account/account-change-plan-drawer`, which has its own payment card.",
+  "preview": {
+    "layout": "padded",
+    "background": "dark"
+  },
+  "intents": [
+    "payment method",
+    "credit card form",
+    "card on file",
+    "change card",
+    "update payment method",
+    "card details",
+    "método de pagamento",
+    "cartão de crédito",
+    "dados do cartão",
+    "payment method card",
+    "update card",
+    "alterar cartão",
+    "card entry form",
+    "payment card form"
+  ],
+  "skills": ["azion-ui-form", "azion-ui-errors"],
+  "primary": {
+    "name": "Default",
+    "summary": "The card on file with Change. Start here.",
+    "file": "account-payment-method-card.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "payment-method-card-copy.ts",
+    "use-account-payment-method-card.ts",
+    "parts/card-on-file.vue",
+    "parts/payment-method-form.vue"
+  ],
+  "variants": [
+    {
+      "name": "NoCard",
+      "summary": "Use when the account has no card: leave `card` out. The row offers Add card, which opens the form.",
+      "file": "variants/no-card.vue",
+      "visual": true
+    },
+    {
+      "name": "Editing",
+      "summary": "Use to open the card form in place of the row, as Change does: set `v-model:editing`.",
+      "file": "variants/editing.vue"
+    },
+    {
+      "name": "Declined",
+      "summary": "Use when the payment service refused the new card: pass the message in `error`; the form stays open.",
+      "file": "variants/declined.vue",
+      "visual": true
+    },
+    {
+      "name": "Disabled",
+      "summary": "Use while the hosting drawer submits: pass `disabled`, so nobody changes the card mid-request.",
+      "file": "variants/disabled.vue"
+    }
+  ]
+}

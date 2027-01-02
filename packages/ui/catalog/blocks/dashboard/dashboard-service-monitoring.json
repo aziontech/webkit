@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use on the first load: pass `loading`. The tiles, charts and rail hold a Skeleton and the window stays usable.",
+   "file": "blocks/dashboard/dashboard-service-monitoring/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use before the services get traffic: the tiles read as dashes and the rail says no alert is open.",
+   "file": "blocks/dashboard/dashboard-service-monitoring/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the window could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/dashboard/dashboard-service-monitoring/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue",
+ "guidelinesFile": "blocks/dashboard/dashboard-service-monitoring/guidelines.md",
+ "fileSources": ["sample.ts","service-monitoring-copy.ts","use-dashboard-service-monitoring.ts","parts/service-tiles.vue","parts/metric-chart-card.vue","parts/open-alerts.vue"]
+}

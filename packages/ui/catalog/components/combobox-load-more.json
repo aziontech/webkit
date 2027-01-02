@@ -1,0 +1,25 @@
+{
+ "props": [
+  {
+   "name": "moreRows",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "More options exist after the last one: a Load more button under the list emits `load-more`."
+  },
+  {
+   "name": "loadingMore",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The next options are loading: the Load more button shows its loading state and the listbox reports itself busy."
+  },
+  {
+   "name": "moreCount",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Options the next load brings. Above zero the button reads Load N more; zero reads Load more."
+  }
+ ]
+}

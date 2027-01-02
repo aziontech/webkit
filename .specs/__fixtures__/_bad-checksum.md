@@ -1,10 +1,10 @@
 ---
 name: bad-checksum
-category: actions
+category: action
 structure: monolithic
 status: approved
 spec_version: 1
-checksum: 0000000000000000000000000000000000000000000000000000000000000000
+checksum: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 created: 2026-05-22
 last_updated: 2026-05-22
 ---
@@ -18,21 +18,21 @@ enforce-spec-exists must block.
 
 ## Props
 
-| Prop | Type | Default | Required | JSDoc |
-|---|---|---|---|---|
-| `kind` | `'primary'` | `'primary'` | no | Visual variant. |
+| Prop   | Type        | Default     | Required | JSDoc           |
+| ------ | ----------- | ----------- | -------- | --------------- |
+| `kind` | `'primary'` | `'primary'` | no       | Visual variant. |
 
 ## Events
 
-| Event | Payload | Notes |
-|---|---|---|
+| Event   | Payload      | Notes           |
+| ------- | ------------ | --------------- |
 | `click` | `MouseEvent` | Fires on click. |
 
 ## Slots
 
-| Slot | Scope | Notes |
-|---|---|---|
-| `default` | — | Body. |
+| Slot      | Scope | Notes |
+| --------- | ----- | ----- |
+| `default` | —     | Body. |
 
 ## States
 
@@ -40,20 +40,20 @@ enforce-spec-exists must block.
 
 ## Tokens
 
-| Region | Token (DESIGN.md) |
-|---|---|
+| Region     | Token (TOKENS.md) |
+| ---------- | ----------------- |
 | typography | `.text-button-lg` |
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-|---|---|---|
+| -------------- | ------------------- | --------- |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus ring.
 
-## Stories (Storybook)
+## Examples
 
 - Default
 - LightDark
@@ -61,11 +61,4 @@ enforce-spec-exists must block.
 
 ## Constraints — DO NOT
 
-- Do not add props beyond the Props table above.
-- Do not add events beyond the Events table above.
-- Do not invent imports.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names, raw typography classes, `any`, `@ts-ignore`, or `class` in defineProps.
-- Do not edit DESIGN.md or COMPONENT_REQUIREMENTS.md.
-- Do not change `structure` after `status: approved`.
-- Do not create files outside the paths declared by your task.
-- If anything is ambiguous, emit `BLOCKED:` and write nothing.
+Every constraint in [`_constraints.md`](../_constraints.md) applies to this component. Read that file before you write or change any of its code.

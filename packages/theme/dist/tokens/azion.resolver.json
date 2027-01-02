@@ -1,0 +1,1697 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Azion theme",
+  "version": "2025.10",
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "$ref": "base.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "description": "The color theme.",
+      "contexts": {
+        "light": [
+          {
+            "$ref": "light.tokens.json"
+          }
+        ],
+        "dark": [
+          {
+            "$ref": "dark.tokens.json"
+          }
+        ]
+      },
+      "default": "light"
+    },
+    "viewport": {
+      "description": "The window is at least this wide: the breakpoint tokens hold the widths.",
+      "contexts": {
+        "base": [],
+        "sm": [
+          {
+            "spacing": {
+              "$type": "dimension",
+              "spacing-2xl": {
+                "$value": {
+                  "value": 4,
+                  "unit": "rem"
+                },
+                "$description": "The largest gap, between marketing bands; grows at sm and xl."
+              },
+              "spacing-xl": {
+                "$value": {
+                  "value": 2,
+                  "unit": "rem"
+                },
+                "$description": "The gap between page sections; grows at sm and xl."
+              },
+              "spacing-lg": {
+                "$value": {
+                  "value": 1.5,
+                  "unit": "rem"
+                },
+                "$description": "The padding of a card with no header and the page boundary inset; grows at sm."
+              }
+            },
+            "typography": {
+              "$type": "typography",
+              "text-big-number-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 1.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "A numeric figure in a stat card, on one line, shrunk to fit."
+              },
+              "text-big-number-sm": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 1.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "A compact numeric figure, on one line, shrunk to fit."
+              },
+              "text-big-number-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 2.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "The largest numeric figure on one line, shrunk to fit its container."
+              },
+              "text-amount-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.24,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "The largest price or amount."
+              },
+              "text-heading-3xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.045,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance",
+                    "word-spacing": "0.06em"
+                  }
+                },
+                "$description": "The largest page heading, for a marketing hero."
+              },
+              "text-heading-2xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 2.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance",
+                    "word-spacing": "0.06em"
+                  }
+                },
+                "$description": "A marketing section heading."
+              },
+              "text-heading-xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.875,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A page title."
+              },
+              "text-heading-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A section heading."
+              },
+              "text-heading-sm": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.01,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A subsection or dialog heading."
+              },
+              "text-title-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 500,
+                  "letterSpacing": {
+                    "value": 0.01,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "The title of a dialog or drawer, medium weight."
+              },
+              "text-overline-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 0.875,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.1,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-transform": "uppercase"
+                  }
+                },
+                "$description": "An uppercase overline above a heading."
+              }
+            }
+          }
+        ],
+        "md": [
+          {
+            "spacing": {
+              "$type": "dimension",
+              "spacing-2xl": {
+                "$value": {
+                  "value": 4,
+                  "unit": "rem"
+                },
+                "$description": "The largest gap, between marketing bands; grows at sm and xl."
+              },
+              "spacing-xl": {
+                "$value": {
+                  "value": 2,
+                  "unit": "rem"
+                },
+                "$description": "The gap between page sections; grows at sm and xl."
+              },
+              "spacing-lg": {
+                "$value": {
+                  "value": 1.5,
+                  "unit": "rem"
+                },
+                "$description": "The padding of a card with no header and the page boundary inset; grows at sm."
+              }
+            },
+            "typography": {
+              "$type": "typography",
+              "text-big-number-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 2.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "A numeric figure in a stat card, on one line, shrunk to fit."
+              },
+              "text-big-number-sm": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 1.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "A compact numeric figure, on one line, shrunk to fit."
+              },
+              "text-big-number-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "The largest numeric figure on one line, shrunk to fit its container."
+              },
+              "text-amount-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.28,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "The largest price or amount."
+              },
+              "text-amount-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.12,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A price or amount in a card."
+              },
+              "text-heading-3xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.07,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance",
+                    "word-spacing": "0"
+                  }
+                },
+                "$description": "The largest page heading, for a marketing hero."
+              },
+              "text-heading-2xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.045,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance",
+                    "word-spacing": "0"
+                  }
+                },
+                "$description": "A marketing section heading."
+              },
+              "text-heading-xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 2.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A page title."
+              },
+              "text-heading-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.875,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A large section heading."
+              },
+              "text-heading-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A section heading."
+              },
+              "text-heading-sm": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A subsection or dialog heading."
+              },
+              "text-title-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 500,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "The title of a dialog or drawer, medium weight."
+              },
+              "text-body-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "pretty"
+                  }
+                },
+                "$description": "Lead paragraphs."
+              },
+              "text-overline-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 0.875,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.1,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-transform": "uppercase"
+                  }
+                },
+                "$description": "An uppercase overline above a heading."
+              }
+            }
+          }
+        ],
+        "lg": [
+          {
+            "spacing": {
+              "$type": "dimension",
+              "spacing-2xl": {
+                "$value": {
+                  "value": 4,
+                  "unit": "rem"
+                },
+                "$description": "The largest gap, between marketing bands; grows at sm and xl."
+              },
+              "spacing-xl": {
+                "$value": {
+                  "value": 2,
+                  "unit": "rem"
+                },
+                "$description": "The gap between page sections; grows at sm and xl."
+              },
+              "spacing-lg": {
+                "$value": {
+                  "value": 1.5,
+                  "unit": "rem"
+                },
+                "$description": "The padding of a card with no header and the page boundary inset; grows at sm."
+              }
+            },
+            "typography": {
+              "$type": "typography",
+              "text-big-number-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 2.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "A numeric figure in a stat card, on one line, shrunk to fit."
+              },
+              "text-big-number-sm": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 1.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "A compact numeric figure, on one line, shrunk to fit."
+              },
+              "text-big-number-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "The largest numeric figure on one line, shrunk to fit its container."
+              },
+              "text-amount-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.28,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "The largest price or amount."
+              },
+              "text-amount-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.12,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A price or amount in a card."
+              },
+              "text-heading-3xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.07,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance",
+                    "word-spacing": "0"
+                  }
+                },
+                "$description": "The largest page heading, for a marketing hero."
+              },
+              "text-heading-2xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.045,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance",
+                    "word-spacing": "0"
+                  }
+                },
+                "$description": "A marketing section heading."
+              },
+              "text-heading-xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 2.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A page title."
+              },
+              "text-heading-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.875,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A large section heading."
+              },
+              "text-heading-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A section heading."
+              },
+              "text-heading-sm": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A subsection or dialog heading."
+              },
+              "text-title-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 500,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "The title of a dialog or drawer, medium weight."
+              },
+              "text-body-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "pretty"
+                  }
+                },
+                "$description": "Lead paragraphs."
+              },
+              "text-overline-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 0.875,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.1,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-transform": "uppercase"
+                  }
+                },
+                "$description": "An uppercase overline above a heading."
+              }
+            }
+          }
+        ],
+        "xl": [
+          {
+            "spacing": {
+              "$type": "dimension",
+              "spacing-2xl": {
+                "$value": {
+                  "value": 6,
+                  "unit": "rem"
+                },
+                "$description": "The largest gap, between marketing bands; grows at sm and xl."
+              },
+              "spacing-xl": {
+                "$value": {
+                  "value": 3,
+                  "unit": "rem"
+                },
+                "$description": "The gap between page sections; grows at sm and xl."
+              },
+              "spacing-lg": {
+                "$value": {
+                  "value": 1.5,
+                  "unit": "rem"
+                },
+                "$description": "The padding of a card with no header and the page boundary inset; grows at sm."
+              }
+            },
+            "typography": {
+              "$type": "typography",
+              "text-big-number-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 2.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "A numeric figure in a stat card, on one line, shrunk to fit."
+              },
+              "text-big-number-sm": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 1.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "A compact numeric figure, on one line, shrunk to fit."
+              },
+              "text-big-number-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "The largest numeric figure on one line, shrunk to fit its container."
+              },
+              "text-amount-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.28,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "The largest price or amount."
+              },
+              "text-amount-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.12,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A price or amount in a card."
+              },
+              "text-heading-3xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.07,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance",
+                    "word-spacing": "0"
+                  }
+                },
+                "$description": "The largest page heading, for a marketing hero."
+              },
+              "text-heading-2xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.045,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance",
+                    "word-spacing": "0"
+                  }
+                },
+                "$description": "A marketing section heading."
+              },
+              "text-heading-xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 2.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A page title."
+              },
+              "text-heading-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.875,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A large section heading."
+              },
+              "text-heading-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A section heading."
+              },
+              "text-heading-sm": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A subsection or dialog heading."
+              },
+              "text-title-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 500,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "The title of a dialog or drawer, medium weight."
+              },
+              "text-body-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "pretty"
+                  }
+                },
+                "$description": "Lead paragraphs."
+              },
+              "text-overline-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 0.875,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.1,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-transform": "uppercase"
+                  }
+                },
+                "$description": "An uppercase overline above a heading."
+              }
+            }
+          }
+        ],
+        "2xl": [
+          {
+            "spacing": {
+              "$type": "dimension",
+              "spacing-2xl": {
+                "$value": {
+                  "value": 6,
+                  "unit": "rem"
+                },
+                "$description": "The largest gap, between marketing bands; grows at sm and xl."
+              },
+              "spacing-xl": {
+                "$value": {
+                  "value": 3,
+                  "unit": "rem"
+                },
+                "$description": "The gap between page sections; grows at sm and xl."
+              },
+              "spacing-lg": {
+                "$value": {
+                  "value": 1.5,
+                  "unit": "rem"
+                },
+                "$description": "The padding of a card with no header and the page boundary inset; grows at sm."
+              }
+            },
+            "typography": {
+              "$type": "typography",
+              "text-big-number-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 2.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "A numeric figure in a stat card, on one line, shrunk to fit."
+              },
+              "text-big-number-sm": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 1.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "A compact numeric figure, on one line, shrunk to fit."
+              },
+              "text-big-number-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "white-space": "nowrap"
+                  }
+                },
+                "$description": "The largest numeric figure on one line, shrunk to fit its container."
+              },
+              "text-amount-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.28,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "The largest price or amount."
+              },
+              "text-amount-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.12,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A price or amount in a card."
+              },
+              "text-heading-3xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.07,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance",
+                    "word-spacing": "0"
+                  }
+                },
+                "$description": "The largest page heading, for a marketing hero."
+              },
+              "text-heading-2xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 3,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": -0.045,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance",
+                    "word-spacing": "0"
+                  }
+                },
+                "$description": "A marketing section heading."
+              },
+              "text-heading-xl": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 2.25,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A page title."
+              },
+              "text-heading-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.875,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A large section heading."
+              },
+              "text-heading-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.5,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "lineHeight": 1.25
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A section heading."
+              },
+              "text-heading-sm": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "A subsection or dialog heading."
+              },
+              "text-title-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 500,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "balance"
+                  }
+                },
+                "$description": "The title of a dialog or drawer, medium weight."
+              },
+              "text-body-lg": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1.125,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.00562,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-wrap-style": "pretty"
+                  }
+                },
+                "$description": "Lead paragraphs."
+              },
+              "text-overline-md": {
+                "$value": {
+                  "fontFamily": "{font-family.font-display}",
+                  "fontSize": {
+                    "value": 0.875,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.1,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.375
+                },
+                "$extensions": {
+                  "com.azion.css": {
+                    "text-transform": "uppercase"
+                  }
+                },
+                "$description": "An uppercase overline above a heading."
+              }
+            }
+          }
+        ]
+      },
+      "default": "base"
+    },
+    "pointer": {
+      "description": "The main pointer: coarse is a finger, fine is a mouse.",
+      "contexts": {
+        "fine": [],
+        "coarse": [
+          {
+            "height": {
+              "$type": "dimension",
+              "height-row-sm": {
+                "$value": "{height.height-touch}",
+                "$description": "A dense list row, such as a small tree. 24px, 44px on touch."
+              },
+              "height-row-md": {
+                "$value": "{height.height-touch}",
+                "$description": "A row of a menu, list, picker or navigation. 32px, 44px on touch."
+              },
+              "height-row-lg": {
+                "$value": "{height.height-touch}",
+                "$description": "A roomy list row or an accordion header. 40px, 44px on touch."
+              },
+              "height-cell-sm": {
+                "$value": "{height.height-touch}",
+                "$description": "A compact table row. 36px, 44px on touch."
+              },
+              "height-bar-sm": {
+                "$value": {
+                  "value": 3,
+                  "unit": "rem"
+                },
+                "$description": "The bar over a code panel or a window. 40px, 48px on touch."
+              }
+            },
+            "typography": {
+              "$type": "typography",
+              "text-field": {
+                "$value": {
+                  "fontFamily": "{font-family.font-sans}",
+                  "fontSize": {
+                    "value": 1,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.01,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1.5
+                },
+                "$description": "The text of a field, typed or picked, and of its options: 12px with a mouse, 16px on touch."
+              },
+              "text-field-code": {
+                "$value": {
+                  "fontFamily": "{font-family.font-code}",
+                  "fontSize": {
+                    "value": 1,
+                    "unit": "rem"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "value": 0.025,
+                    "unit": "rem"
+                  },
+                  "lineHeight": 1
+                },
+                "$description": "The monospace value of a field: 12px with a mouse, 16px on touch."
+              }
+            }
+          }
+        ]
+      },
+      "default": "fine"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/viewport"
+    },
+    {
+      "$ref": "#/modifiers/pointer"
+    }
+  ]
+}

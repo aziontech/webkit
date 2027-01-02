@@ -1,0 +1,76 @@
+{
+  "id": "state/state-edge-error-page",
+  "name": "StateEdgeErrorPage",
+  "title": "Blocks/State/StateEdgeErrorPage",
+  "surface": "edge",
+  "summary": "The page Azion serves to a visitor of a customer's site when a request fails: the code, the path You, Azion, Application, what happened, what to do and the request details. It has no console frame and no account actions. For errors in Azion's own console, site or docs, use `state/state-error-page`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "edge error page",
+    "502 bad gateway page",
+    "504 gateway timeout page",
+    "application unreachable page",
+    "application error page",
+    "origin unreachable page",
+    "503 service unavailable page",
+    "firewall blocked page",
+    "waf blocked request page",
+    "rate limited page",
+    "429 page for visitors",
+    "error page for site visitors",
+    "custom error page",
+    "página de erro do edge",
+    "aplicação indisponível",
+    "requisição bloqueada pelo firewall",
+    "página de error del edge"
+  ],
+  "skills": ["azion-ui-errors", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "summary": "502: Azion could not reach the application.",
+    "file": "state-edge-error-page.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["edge-error-page-copy.ts", "sample.ts"],
+  "variants": [
+    {
+      "name": "ApplicationTimeout",
+      "summary": "504. Use it when Azion reached the application but it did not answer in time.",
+      "file": "variants/application-timeout.vue",
+      "visual": true
+    },
+    {
+      "name": "ApplicationError",
+      "summary": "500. Use it when the application answered with an error.",
+      "file": "variants/application-error.vue",
+      "visual": true
+    },
+    {
+      "name": "ApplicationUnavailable",
+      "summary": "503. Use it when the application is down for maintenance or too busy, and usually comes back on its own.",
+      "file": "variants/application-unavailable.vue",
+      "visual": true
+    },
+    {
+      "name": "Blocked",
+      "summary": "403. Use it when a firewall rule the site owner set stopped the request before the application.",
+      "file": "variants/blocked.vue",
+      "visual": true
+    },
+    {
+      "name": "RateLimited",
+      "summary": "429. Use it when the visitor sent more requests than the site allows.",
+      "file": "variants/rate-limited.vue",
+      "visual": true
+    },
+    {
+      "name": "NotFound",
+      "summary": "404. Use it when every hop worked but the application has no page at the address.",
+      "file": "variants/not-found.vue",
+      "visual": true
+    }
+  ]
+}

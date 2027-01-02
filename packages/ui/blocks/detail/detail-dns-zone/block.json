@@ -1,0 +1,81 @@
+{
+  "id": "detail/detail-dns-zone",
+  "name": "DetailDnsZone",
+  "title": "Blocks/Detail/DetailDnsZone",
+  "surface": "app",
+  "summary": "One DNS zone with its own settings and a long list of records, on two tabs: a settings form with nameservers and DNSSEC values to copy, and a records table with filters, paging and zone file import. For a short child list use `detail/detail-domains-card`; for an overview page use `detail/detail-resource`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "dns zone",
+    "dns records",
+    "record table",
+    "zone detail",
+    "nameservers",
+    "dnssec",
+    "records list",
+    "zona dns",
+    "registros dns",
+    "tabela de registros",
+    "import zone file",
+    "zone file",
+    "bind import",
+    "import dns records",
+    "importar arquivo de zona",
+    "importar registros dns"
+  ],
+  "products": ["Edge DNS"],
+  "skills": ["azion-ui-tables", "azion-ui-form", "azion-ui-navigation"],
+  "primary": {
+    "name": "MainSettings",
+    "summary": "The Main settings tab. Use it when the user edits the zone or copies its nameservers and DNSSEC values.",
+    "file": "detail-dns-zone.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "dns-zone-policy.ts",
+    "parts/dns-zone-records-tab.vue",
+    "parts/dns-zone-settings-tab.vue",
+    "dns-zone-copy.ts",
+    "dns-zone-file.ts",
+    "parts/import-zone-file-drawer.vue"
+  ],
+  "variants": [
+    {
+      "name": "Records",
+      "summary": "The Records tab. Use it when the user finds, adds, edits or deletes a record.",
+      "file": "variants/records.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "The records on their first load. Use it while the records request runs.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "A zone with no records. Use it when the request answers with an empty list.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "The records failed to load. Use it when the request fails and the user can try again.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "ImportZoneFile",
+      "summary": "The Import zone file drawer over the Records tab. Use it when the user brings records from another DNS provider.",
+      "file": "variants/import-zone-file.vue"
+    },
+    {
+      "name": "NotFound",
+      "summary": "No zone to show. Use it when the zone was deleted or its link is wrong.",
+      "file": "variants/not-found.vue"
+    }
+  ]
+}

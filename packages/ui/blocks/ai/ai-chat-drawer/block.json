@@ -1,0 +1,113 @@
+{
+  "id": "ai/ai-chat-drawer",
+  "name": "AiChatDrawer",
+  "title": "Blocks/Ai/AiChatDrawer",
+  "stability": "preview",
+  "surface": "app",
+  "keyboard": {
+    "entry": "field"
+  },
+  "summary": "The AI assistant in a panel of the console, so people ask about what they see: it floats like a drawer or stays pinned, at the side or at the bottom, or in full screen. On a phone it covers the page. When the conversation is the page use `ai/ai-chat`; to ask only for permission, `ai/ai-action-approval`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "ai assistant drawer",
+    "ask ai about this page",
+    "contextual ai help",
+    "copilot panel",
+    "ai side panel",
+    "chat drawer",
+    "assistant over console page",
+    "ai help drawer",
+    "assistente de ia na gaveta",
+    "perguntar à ia",
+    "painel lateral de ia",
+    "asistente de ia en panel lateral",
+    "ask about this page",
+    "assistant side panel",
+    "full screen chat",
+    "expand chat drawer",
+    "tanstack ai",
+    "usechat",
+    "tool ui",
+    "generative ui",
+    "custom tool view",
+    "tool result component",
+    "render ui",
+    "model drawn view",
+    "generated components",
+    "pinned chat",
+    "docked chat",
+    "chat that stays between pages",
+    "chat at the bottom",
+    "chat fixo",
+    "fixar o chat"
+  ],
+  "skills": ["azion-ui-ai-surfaces", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Empty",
+    "summary": "The assistant floating over a page on a new conversation, with prompts about the resource behind it.",
+    "file": "ai-chat-drawer.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "parts/ai-chat-connection-status.vue",
+    "parts/ai-chat-media-segment.vue",
+    "parts/ai-chat-structured-fields.vue",
+    "parts/ai-chat-tool-segment.vue",
+    "parts/ai-chat-turn.vue",
+    "parts/drawer-chat-composer.vue",
+    "parts/drawer-chat-start.vue",
+    "parts/sample-console.vue",
+    "chat-drawer-copy.ts",
+    "composables/use-drawer-composer-focus.ts"
+  ],
+  "variants": [
+    {
+      "name": "Streaming",
+      "summary": "Use while an answer arrives: pass `loading`; the composer shows Stop until it ends.",
+      "file": "variants/streaming.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.",
+      "file": "variants/error.vue"
+    },
+    {
+      "name": "LongThread",
+      "summary": "Use to check a thread longer than the drawer: it opens on the newest answer and a button leads back to it.",
+      "file": "variants/long-thread.vue"
+    },
+    {
+      "name": "Pinned",
+      "summary": "Use when the reader pins the assistant: `dock` holds `pinned`; the page reflows beside it and a page change leaves it open.",
+      "file": "variants/pinned.vue",
+      "visual": true
+    },
+    {
+      "name": "Bottom",
+      "summary": "Use when the reader moves the assistant to the bottom: `dock` holds its `side`; the conversation keeps a readable column in the middle.",
+      "file": "variants/bottom.vue",
+      "visual": true
+    },
+    {
+      "name": "FullScreen",
+      "summary": "Use to open the conversation over the whole screen: pass `full-screen`; the messages and the composer keep a readable column in the middle.",
+      "file": "variants/full-screen.vue",
+      "visual": true
+    },
+    {
+      "name": "ToolViews",
+      "summary": "Use to show the result of a tool, or a structured answer, with the app's own components.",
+      "file": "variants/tool-views.vue"
+    },
+    {
+      "name": "Generative",
+      "summary": "Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.",
+      "file": "variants/generative.vue"
+    }
+  ]
+}

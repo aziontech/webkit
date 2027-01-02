@@ -1,0 +1,45 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it for a collection people scan as cards rather than rows: the `header` slot names each card and the default slot lays out its fields. Four columns in a wide container, then three, two and one as it narrows (container queries, not the viewport).",
+   "file": "examples/card-list/default.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "`loading` while the items load: placeholder cards show and the list sets `aria-busy`.",
+   "file": "examples/card-list/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "When there are no items yet. The default empty state shows on its own; the `empty` slot replaces it with resource copy and a create action.",
+   "file": "examples/card-list/empty.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "When the load failed: `error` holds the message, and the cards give way to a danger state announced as an alert, never the empty state, with a Try again button that emits `retry` when the app listens to it.",
+   "file": "examples/card-list/error.vue"
+  },
+  {
+   "name": "Selectable",
+   "title": "Selectable",
+   "group": "Behavior",
+   "summary": "When people act on several cards at once. Bound to `useCollection` with multi selection: each card gets a checkbox named by its header, a visible Select all on this page sits above the cards (it selects the cards of the page shown), and the selection survives paging.",
+   "file": "examples/card-list/selectable.vue"
+  },
+  {
+   "name": "SingleSelection",
+   "title": "Single selection",
+   "group": "Behavior",
+   "summary": "When people pick exactly one card, such as a plan. `selection-mode=\"single\"` with `v-model:selected-keys`: one radio per card named by its header, and no Select all.",
+   "file": "examples/card-list/single-selection.vue"
+  }
+ ]
+}

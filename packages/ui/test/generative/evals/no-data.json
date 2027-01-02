@@ -1,0 +1,16 @@
+{
+  "id": "no-data",
+  "prompt": "Show the image optimization savings for staging.",
+  "tree": [
+    {
+      "component": "EmptyState",
+      "key": "empty",
+      "props": {
+        "title": "No image requests yet",
+        "description": "staging has served no images in the last 7 days.",
+        "size": "small"
+      }
+    }
+  ],
+  "expect": "valid"
+}

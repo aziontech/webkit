@@ -1,0 +1,58 @@
+{
+  "id": "dashboard/dashboard-breakdown",
+  "name": "DashboardBreakdown",
+  "title": "Blocks/Dashboard/DashboardBreakdown",
+  "surface": "app",
+  "summary": "How a total splits into parts and how the mix moved: the total and its largest categories, a stacked chart, this month's donut and the top contributors. Use it for spend or any total of exclusive parts. For parts that do not add up to a total use `dashboard/dashboard-analytics`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "composition dashboard",
+    "spend breakdown",
+    "cost by category",
+    "donut chart dashboard",
+    "stacked area chart",
+    "top contributors",
+    "mix over time",
+    "painel de composição",
+    "gastos por categoria",
+    "custos por categoria",
+    "total by category over time",
+    "spend by category"
+  ],
+  "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The breakdown of the period. Start here for spend by category.",
+    "file": "dashboard-breakdown.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "breakdown-copy.ts",
+    "parts/contributors-table.vue",
+    "parts/spend-card.vue"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the first response loads: pass `loading`. The tiles, charts and table hold a Skeleton and the exports disable.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when nothing was billed: pass zeros and empty lists. The tiles print $0 over one empty state.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the period could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

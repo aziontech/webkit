@@ -1,0 +1,27 @@
+{
+  "id": "page/page-product",
+  "name": "PageProduct",
+  "title": "Blocks/Page/PageProduct",
+  "surface": "site",
+  "summary": "The page of one product on a site: the promise, the highlights, three features, four use cases, the code, the quotes and the questions. The page is data, passed in `page`. Use it for every product inside `shell/shell-site`; for the front page use `page/page-home`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "product page",
+    "product landing page",
+    "página de produto",
+    "feature page",
+    "product marketing page",
+    "SD-22 product pattern"
+  ],
+  "skills": ["azion-ui-site-pages"],
+  "primary": {
+    "name": "Default",
+    "file": "page-product.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts"],
+  "variants": []
+}

@@ -1,0 +1,87 @@
+{
+  "id": "detail/detail-source",
+  "name": "DetailSource",
+  "title": "Blocks/Detail/DetailSource",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The source files of a version, a deployment or a function, laid out like a code host: the file tree beside the open file, to read, edit or compare with the version before. Use it for code the console keeps; for stored files with uploads and metadata use `view/view-file-browser`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "source files",
+    "source code viewer",
+    "file browser",
+    "file tree with code",
+    "code explorer",
+    "repository files",
+    "version source",
+    "deployment source",
+    "edit source file",
+    "code editor page",
+    "source diff",
+    "changed files",
+    "compare versions",
+    "unified diff",
+    "split diff",
+    "arquivos do código",
+    "visualizador de código",
+    "árvore de arquivos",
+    "editar arquivo",
+    "diff do código",
+    "arquivos alterados"
+  ],
+  "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
+  "primary": {
+    "name": "Read",
+    "summary": "The files read-only, with Copy and Edit. Start here for any source page.",
+    "file": "detail-source.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/source-copy.ts",
+    "lib/source-files.ts",
+    "composables/use-files-pane.ts",
+    "composables/use-source-folder.ts",
+    "parts/source-file-bar.vue",
+    "parts/source-files-pane.vue",
+    "parts/source-folder-list.vue"
+  ],
+  "variants": [
+    {
+      "name": "Edit",
+      "summary": "Use to open the page in the editor: pass `edit` as the view. Save changes waits until a file differs.",
+      "file": "variants/edit.vue"
+    },
+    {
+      "name": "Diff",
+      "summary": "Use to review what a version changes: pass each file's `original` and `diff` as the view.",
+      "file": "variants/diff.vue"
+    },
+    {
+      "name": "Readonly",
+      "summary": "Use for a deployed or archived version: pass `readonly`, and the files only read and compare.",
+      "file": "variants/readonly.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the files load: pass `loading`. The tree and the file pane show skeletons.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the version has no source files: pass `[]`.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the files could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

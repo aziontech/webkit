@@ -1,0 +1,138 @@
+{
+  "component": "multi-select",
+  "title": "Components/Input/MultiSelect",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "Use it when people pick several values from a short, flat list, such as the regions of a deployment. The default `summary` trigger joins the picked labels; here one option is pre-selected through `v-model`.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Chips",
+      "group": "Variants",
+      "summary": "Use `variant=\"chips\"` when people need to see and remove each picked value from the trigger. Each value shows as a removable chip. With `chip-limit` the chips stay on one line and the ones that do not fit fold into a `+N more` chip, for a field in a dense row.",
+      "file": "chips.vue"
+    },
+    {
+      "name": "WithAvatars",
+      "group": "Variants",
+      "summary": "Use it for a chips field of people: each option leads with an `Avatar`, and the trigger's `chip` slot puts the same `Avatar` before each chip's label.",
+      "file": "with-avatars.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "Match the height of the fields around it: the three trigger sizes, `small` (28px), `medium` (32px, the default) and `large` (40px), stacked, matching `Input`.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Filled",
+      "group": "States",
+      "summary": "Use it for a form that edits a saved selection. A pre-populated `v-model` array shows the filled trigger label and the checked indicators of the picked rows.",
+      "file": "filled.vue"
+    },
+    {
+      "name": "Invalid",
+      "group": "States",
+      "summary": "Use it inside a `Field` when the form needs at least one value. It shows the danger border and a `Field.Error`, which clear once a region is picked.",
+      "file": "invalid.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use `disabled` when the selection cannot change right now. The trigger is disabled and the list cannot open.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "Loading",
+      "group": "States",
+      "summary": "Use `loading` on `MultiSelect.Content` while the options load. The loading row replaces the options.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Error",
+      "group": "States",
+      "summary": "Use `error` on `MultiSelect.Content` when the options fail to load. The message replaces the options, and Try again emits `retry`; this example then shows the loading row.",
+      "file": "error.vue"
+    },
+    {
+      "name": "Empty",
+      "group": "States",
+      "summary": "Use `empty-title` and `empty-description` on `MultiSelect.Content` to say what to do when there is nothing to pick yet.",
+      "file": "empty.vue"
+    },
+    {
+      "name": "LoadMore",
+      "group": "States",
+      "summary": "Use `more-rows` on `MultiSelect.Content` when the list loads page by page. Load more emits `load-more`, and the example appends the next domains; `more-count` makes the button read Load 3 more.",
+      "file": "load-more.vue"
+    },
+    {
+      "name": "WithIcon",
+      "group": "Icons",
+      "summary": "Use `icon` on `MultiSelect.Item` when a leading icon helps people tell the options apart, such as alert channels.",
+      "file": "with-icon.vue"
+    },
+    {
+      "name": "WithLeading",
+      "group": "Icons",
+      "summary": "Use the `leading` slot of `MultiSelect.Item` when the mark before the label is not an icon, such as the avatar of each reviewer.",
+      "file": "with-leading.vue"
+    },
+    {
+      "name": "WithTag",
+      "group": "Content",
+      "summary": "Use the `tag` slot of `MultiSelect.Item` for a short trailing note on some options, such as a recommended or new region.",
+      "file": "with-tag.vue"
+    },
+    {
+      "name": "Groups",
+      "group": "Content",
+      "summary": "Use `MultiSelect.Group` when the options fall into labelled sections, such as regions by continent.",
+      "file": "groups.vue"
+    },
+    {
+      "name": "WithOptions",
+      "group": "Content",
+      "summary": "Use `options` when the list comes as data. Entries that share a `group` render under one heading, an entry can be `disabled`, and `MultiSelect.Content` needs no item children.",
+      "file": "with-options.vue"
+    },
+    {
+      "name": "WrappedChips",
+      "group": "Layout",
+      "summary": "Use chips without `chip-limit` in a form, where every picked value stays visible and removable. The chips wrap onto new lines, and past three lines they scroll inside the field.",
+      "file": "wrapped-chips.vue"
+    },
+    {
+      "name": "Searchable",
+      "group": "Behavior",
+      "summary": "Use `searchable` for a list of labels people type rather than scroll. Typing in the trigger filters the options, Backspace removes the last chip, and `allow-custom` offers an Add row that emits `create`.",
+      "file": "searchable.vue"
+    },
+    {
+      "name": "LongList",
+      "group": "Behavior",
+      "summary": "Use it as is for a long option list: the panel scrolls internally once it exceeds its max height.",
+      "file": "long-list.vue"
+    },
+    {
+      "name": "WithSearchAndFooter",
+      "group": "Compositions",
+      "summary": "Use the `search` slot and the footer action of `MultiSelect.Content` when people may need to create a missing option. Inside a drawer, the Create domain row (`action-label`, `@action`, its icon in the checkbox column) opens a nested drawer, and the domain it creates is added to the list and selected.",
+      "file": "with-search-and-footer.vue"
+    },
+    {
+      "name": "SelectAll",
+      "group": "Compositions",
+      "summary": "Use a Select all checkbox composed in the `search` slot of `MultiSelect.Content` when people often pick every option: it shows the indeterminate bar while some options are selected, and selects or clears them all.",
+      "file": "select-all.vue"
+    },
+    {
+      "name": "FooterItem",
+      "group": "Compositions",
+      "summary": "Use a `MultiSelect.Item` in the `#footer` slot for a filter the person toggles apart from the options: it stays pinned under the scrolling list, above the Add region action row, reads as a button with `aria-pressed`, and is reached with the arrow keys after the last option.",
+      "file": "footer-item.vue"
+    }
+  ]
+}

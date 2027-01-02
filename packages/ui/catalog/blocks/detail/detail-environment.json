@@ -1,0 +1,42 @@
+{
+ "variants": [
+  {
+   "name": "Settings",
+   "summary": "Use to open the page on its settings: pass `settings` as the tab. Editing a field raises the save bar.",
+   "file": "blocks/detail/detail-environment/variants/settings.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "Use when a save failed: pass the message in `saveError`. The edits stay, with the save bar up.",
+   "file": "blocks/detail/detail-environment/variants/save-error.vue"
+  },
+  {
+   "name": "NoDeployments",
+   "summary": "Use for a new environment: pass no deployments and no domains, and each card offers its first action.",
+   "file": "blocks/detail/detail-environment/variants/no-deployments.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the environment loads: pass `loading`. The tabs stay over skeletons.",
+   "file": "blocks/detail/detail-environment/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the environment could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/detail/detail-environment/variants/error.vue"
+  },
+  {
+   "name": "NotFound",
+   "summary": "Use when no environment has the ID: pass `notFound` with the ID, and the page offers the way back.",
+   "file": "blocks/detail/detail-environment/variants/not-found.vue"
+  },
+  {
+   "name": "Delete",
+   "summary": "Use to open the delete confirmation: it names the domains that stop resolving and asks for the name.",
+   "file": "blocks/detail/detail-environment/variants/delete.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-environment/detail-environment.vue",
+ "guidelinesFile": "blocks/detail/detail-environment/guidelines.md",
+ "fileSources": ["composables/use-environment-draft.ts","lib/environment-copy.ts","lib/environment-vocabulary.ts","parts/environment-danger-zone.vue","parts/environment-deployments.vue","parts/environment-domains.vue","parts/environment-not-found.vue","parts/environment-save-bar.vue","parts/environment-settings-skeleton.vue","parts/environment-settings.vue","parts/environment-summary-card.vue","parts/environment-tab-bar.vue","sample.ts"]
+}

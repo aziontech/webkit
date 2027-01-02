@@ -1,0 +1,161 @@
+{
+  "id": "create/create-drawer",
+  "name": "CreateDrawer",
+  "title": "Blocks/Create/CreateDrawer",
+  "surface": "app",
+  "summary": "The side drawer that adds or edits an item inside another resource, such as a domain, a record or an environment. The page behind stays in view. Use it when the item has no page of its own. For a resource the sidebar lists, use `create/create-page`; to deploy, use `create/create-deploy-drawer`.",
+  "preview": {
+    "layout": "padded",
+    "background": "dark"
+  },
+  "intents": [
+    "create domain",
+    "add domain",
+    "create domain form",
+    "add domain drawer",
+    "edit domain",
+    "new domain",
+    "create drawer",
+    "custom domain",
+    "criar domínio",
+    "adicionar domínio",
+    "novo domínio",
+    "create in drawer",
+    "add record",
+    "add environment",
+    "criar em gaveta",
+    "form drawer",
+    "side drawer form",
+    "add item drawer",
+    "edit drawer",
+    "dns record form",
+    "nested resource form",
+    "gaveta de formulário",
+    "adicionar registro",
+    "formulário lateral",
+    "add origin drawer",
+    "form in drawer",
+    "formulário em gaveta",
+    "nested drawer",
+    "stacked drawers",
+    "drawer on drawer",
+    "create related item",
+    "create option in select",
+    "child form",
+    "gaveta aninhada",
+    "gavetas empilhadas",
+    "criar item relacionado",
+    "add page",
+    "create connector in drawer",
+    "certificate",
+    "upload certificate",
+    "tls certificate",
+    "pem",
+    "certificate expiry",
+    "certificado",
+    "importar certificado",
+    "certificado tls",
+    "create environment",
+    "environment form",
+    "ip allowlist",
+    "branch tracking",
+    "function instance",
+    "function arguments",
+    "schema form in drawer",
+    "criar ambiente",
+    "instância de função",
+    "edit loading",
+    "load error in drawer",
+    "carregando instância"
+  ],
+  "skills": ["azion-ui-create-surface", "azion-ui-navigation", "azion-ui-form", "azion-ui-errors"],
+  "primary": {
+    "name": "Default",
+    "summary": "Use to add a domain to a resource: environment, address and, for an own domain, its certificate.",
+    "file": "create-drawer.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "composables/use-drawer-guard.ts",
+    "lib/certificate-match.ts",
+    "lib/drawer-copy.ts",
+    "lib/function-instance.ts",
+    "parts/custom-pages-page.vue",
+    "parts/form-drawer.vue",
+    "parts/nested-form-drawer.vue",
+    "parts/submit-button.vue",
+    "parts/unsaved-changes-dialog.vue",
+    "parts/origins-page.vue",
+    "parts/add-record-drawer.vue"
+  ],
+  "variants": [
+    {
+      "name": "EditDomain",
+      "summary": "Use to edit an item from its row menu: pass `defaultValues` and `mode=\"edit\"`.",
+      "file": "variants/edit-domain.vue"
+    },
+    {
+      "name": "AddRecord",
+      "summary": "Use to add or edit a DNS record in a zone: the fields follow the record type.",
+      "file": "variants/add-record.vue",
+      "products": ["Edge DNS"]
+    },
+    {
+      "name": "ItemRows",
+      "summary": "Use when the form reads better as rows, like a settings page: here an origin of a resource.",
+      "file": "variants/item-rows.vue",
+      "preview": {
+        "layout": "fullscreen",
+        "background": "dark"
+      }
+    },
+    {
+      "name": "NestedDrawer",
+      "summary": "Use when a select needs an item that may not exist yet: a second drawer creates it and selects it back.",
+      "file": "variants/nested-drawer.vue",
+      "preview": {
+        "layout": "fullscreen",
+        "background": "dark"
+      }
+    },
+    {
+      "name": "Certificate",
+      "summary": "Use to import a TLS certificate: the drawer reads the pasted PEM text and shows its expiry.",
+      "file": "variants/certificate.vue",
+      "products": ["Certificates"]
+    },
+    {
+      "name": "CreateEnvironment",
+      "summary": "Use to create an environment, on its own or stacked over Add domain.",
+      "file": "variants/create-environment.vue",
+      "products": ["Environments"]
+    },
+    {
+      "name": "FunctionInstance",
+      "summary": "Use to add, edit or delete a function instance: its arguments follow the schema of the function.",
+      "file": "variants/function-instance.vue",
+      "products": ["Functions"]
+    },
+    {
+      "name": "InstanceLoading",
+      "summary": "Use while the item being edited loads: skeletons hold the form and Save stays off.",
+      "file": "variants/instance-loading.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "InstanceError",
+      "summary": "Use when the item being edited could not load: the reason and Try again replace the form.",
+      "file": "variants/instance-error.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "SaveError",
+      "summary": "Use when the save failed: pass `error`; the drawer stays open with every value.",
+      "file": "variants/save-error.vue",
+      "visual": true
+    }
+  ]
+}

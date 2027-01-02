@@ -1,0 +1,86 @@
+{
+  "id": "create/create-page",
+  "name": "CreatePage",
+  "title": "Blocks/Create/CreatePage",
+  "surface": "app",
+  "keyboard": {
+    "entry": "field",
+    "escape": "cancel"
+  },
+  "summary": "The page a first-level resource is created on when its fields fit on one screen: a creation header, stacked sections and a commit card that stays in view. Use it from the Create button of a list. When the fields split into ordered steps, use `create/create-wizard`; inside another resource, `create/create-drawer`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "create page",
+    "create resource page",
+    "create zone",
+    "full page create form",
+    "top-level create page",
+    "new resource form",
+    "creation page",
+    "página de criação",
+    "criar recurso",
+    "formulário de criação",
+    "single page create",
+    "create purge",
+    "create service page",
+    "criação em uma página",
+    "sectioned form",
+    "single column form",
+    "form with sections",
+    "formulário em seções",
+    "formulário de uma coluna",
+    "import zone file",
+    "create dns zone",
+    "importar arquivo de zona",
+    "create organization",
+    "new organization form",
+    "organization mark",
+    "criar organização",
+    "one page create",
+    "create form page"
+  ],
+  "skills": ["azion-ui-create-surface", "azion-ui-form", "azion-ui-errors", "azion-ui-layout"],
+  "primary": {
+    "name": "Default",
+    "summary": "Use to create a domain, or your own resource through the default slot.",
+    "file": "create-page.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["domain-validation.ts", "lib/page-copy.ts", "parts/create-domain-fields.vue"],
+  "variants": [
+    {
+      "name": "CreateZone",
+      "summary": "Use when a file can fill the form: a zone file becomes a list of records to review before Save.",
+      "file": "variants/create-zone.vue",
+      "products": ["Edge DNS"]
+    },
+    {
+      "name": "CreateOrganization",
+      "summary": "Use to create an organization: its name, its mark, its owner and its first workspace.",
+      "file": "variants/create-organization.vue"
+    },
+    {
+      "name": "CreatePurge",
+      "summary": "Use for an action that takes a form and runs once: the submit names what it does.",
+      "file": "variants/create-purge.vue",
+      "products": ["Real-Time Purge"],
+      "visual": true
+    },
+    {
+      "name": "CreateService",
+      "summary": "Use for a long form: five groups of rows under the same commit card.",
+      "file": "variants/create-service.vue",
+      "products": ["Workloads"],
+      "aliases": ["CreateWorkload"]
+    },
+    {
+      "name": "RequiredFields",
+      "summary": "Use after Save is pressed with required fields empty: each says so until it is edited.",
+      "file": "variants/required-fields.vue",
+      "visual": true
+    }
+  ]
+}

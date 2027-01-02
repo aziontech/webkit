@@ -1,0 +1,35 @@
+{
+  "component": "breadcrumb-item",
+  "title": "Components/Navigation/BreadcrumbItem",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use it for every ancestor of the current page in a trail: a link with a muted label that goes back up one level.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Active",
+      "group": "States",
+      "summary": "Use `active` on the last segment, the page you are on. It renders a span with `aria-current=\"page\"` and the default text colour instead of the muted one, so it reads as where you are, not as a link.",
+      "file": "active.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use `disabled` when an ancestor exists but cannot be opened, such as a level the person has no access to. Interaction is blocked and the disabled tokens apply.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "WithIcon",
+      "group": "Icons",
+      "summary": "Use `show-icon` when a segment names a kind of resource that has its own glyph: the icon sits before the label. `icon` takes an Azion icon class.",
+      "file": "with-icon.vue"
+    },
+    {
+      "name": "WithSwitcher",
+      "group": "Compositions",
+      "summary": "Use it when a crumb opens a picker, such as the environment of an application: the crumb is a small ghost Select with a search field and an Add environment action in its footer.",
+      "file": "with-switcher.vue"
+    }
+  ]
+}

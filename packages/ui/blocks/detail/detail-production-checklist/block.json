@@ -1,0 +1,63 @@
+{
+  "id": "detail/detail-production-checklist",
+  "name": "DetailProductionChecklist",
+  "title": "Blocks/Detail/DetailProductionChecklist",
+  "surface": "app",
+  "kind": "fragment",
+  "summary": "The few setup gates between a live service and production traffic: how many are done, which is next, and a drawer that explains and starts each one. Use it on a resource Overview tab after the first deploy; for the commands of that first deploy use `detail/detail-get-started`.",
+  "preview": {
+    "layout": "padded",
+    "background": "dark"
+  },
+  "intents": [
+    "production checklist",
+    "go-live checklist",
+    "checklist",
+    "setup progress",
+    "launch steps",
+    "onboarding checklist",
+    "checklist de produção",
+    "lista de verificação",
+    "passos para produção"
+  ],
+  "skills": ["azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Card",
+    "summary": "The card with some gates done. Start here for a service that is live but not ready for production.",
+    "file": "detail-production-checklist.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts", "production-checklist-copy.ts"],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the gates load: pass `loading`. The card keeps its title over skeleton rows.",
+      "file": "variants/loading.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "Empty",
+      "summary": "Use to check a service with no gates to show: pass `[]`. The card keeps its title and says there are no steps.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the gates could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "Success",
+      "summary": "Use when every gate is done: the card closes down to its title and Ready for Production.",
+      "file": "variants/success.vue"
+    },
+    {
+      "name": "DrawerDetail",
+      "summary": "Use to open the page on the drawer, where each gate explains itself and offers its action.",
+      "file": "variants/drawer-detail.vue"
+    }
+  ]
+}

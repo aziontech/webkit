@@ -1,0 +1,3286 @@
+{
+  "limits": {
+    "runs": 30,
+    "usd": 40,
+    "atOnce": 3,
+    "usdPerRun": 3,
+    "minutesPerRun": 25,
+    "freeGb": 12
+  },
+  "arms": {
+    "before": {
+      "runs": 10,
+      "works": 9,
+      "worksRange": [60, 98],
+      "standard": 4,
+      "checksPassed": 106,
+      "checks": 107,
+      "strictErrors": 21,
+      "axeProblems": 2,
+      "costUsd": 2.88,
+      "meanCostUsd": 0.29,
+      "meanSeconds": 61,
+      "meanTurns": 19,
+      "meanTokens": 639239,
+      "meanOutputTokens": 7200,
+      "meanDocsChars": 15415
+    },
+    "now": {
+      "runs": 10,
+      "works": 10,
+      "worksRange": [72, 100],
+      "standard": 7,
+      "checksPassed": 107,
+      "checks": 107,
+      "strictErrors": 5,
+      "axeProblems": 0,
+      "costUsd": 2.64,
+      "meanCostUsd": 0.26,
+      "meanSeconds": 55,
+      "meanTurns": 18,
+      "meanTokens": 531406,
+      "meanOutputTokens": 6514,
+      "meanDocsChars": 28132
+    },
+    "none": {
+      "runs": 9,
+      "works": 6,
+      "worksRange": [35, 88],
+      "standard": 6,
+      "checksPassed": 86,
+      "checks": 90,
+      "strictErrors": 5,
+      "axeProblems": 0,
+      "costUsd": 2.17,
+      "meanCostUsd": 0.24,
+      "meanSeconds": 60,
+      "meanTurns": 21,
+      "meanTokens": 437835,
+      "meanOutputTokens": 7319,
+      "meanDocsChars": 1196
+    }
+  },
+  "voided": [
+    {
+      "task": "error-screen",
+      "arm": "now",
+      "attempt": 0,
+      "model": "claude-sonnet-5-5",
+      "void": "The CLI does not load CLAUDE.md from a session scratch folder, so the agent never saw the project instructions.",
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 24,
+        "costUsd": 0.22989730000000003,
+        "seconds": 50,
+        "tokens": {
+          "input": 32,
+          "cacheWrite": 35341,
+          "cacheRead": 371493,
+          "output": 5132
+        },
+        "docsChars": 0,
+        "docsOpened": 0,
+        "denied": 3
+      }
+    }
+  ],
+  "runs": [
+    {
+      "task": "error-screen",
+      "arm": "now",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 10,
+        "total": 10,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["state/state-error-page"],
+        "files": [
+          "src/pages/application-page.vue",
+          "src/pages/state-error-page.error-page-copy.ts",
+          "src/pages/state-error-page.sample.ts",
+          "src/pages/state-error-page.vue"
+        ],
+        "checks": [
+          {
+            "name": "a found application still shows",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "unavailable: says so",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "unavailable: no internals",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "unavailable: a retry recovers",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: says so",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: no internals",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: differs from unavailable",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: a way out",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 11,
+        "costUsd": 0.1711052,
+        "seconds": 36,
+        "tokens": {
+          "input": 18,
+          "cacheWrite": 26786,
+          "cacheRead": 300652,
+          "output": 3386
+        },
+        "docsChars": 4799,
+        "docsOpened": 1,
+        "denied": 1
+      }
+    },
+    {
+      "task": "error-screen",
+      "arm": "before",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 10,
+        "total": 10,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["state/state-error-page"],
+        "files": [
+          "src/pages/application-page.vue",
+          "src/pages/state-error-page.error-page-copy.ts",
+          "src/pages/state-error-page.sample.ts",
+          "src/pages/state-error-page.vue"
+        ],
+        "checks": [
+          {
+            "name": "a found application still shows",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "unavailable: says so",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "unavailable: no internals",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "unavailable: a retry recovers",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: says so",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: no internals",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: differs from unavailable",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: a way out",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 10,
+        "costUsd": 0.21752630000000003,
+        "seconds": 36,
+        "tokens": {
+          "input": 18,
+          "cacheWrite": 37358,
+          "cacheRead": 295683,
+          "output": 3849
+        },
+        "docsChars": 6352,
+        "docsOpened": 1,
+        "denied": 1
+      }
+    },
+    {
+      "task": "error-screen",
+      "arm": "none",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 10,
+        "total": 10,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/application-page.vue"],
+        "checks": [
+          {
+            "name": "a found application still shows",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "unavailable: says so",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "unavailable: no internals",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "unavailable: a retry recovers",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: says so",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: no internals",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: differs from unavailable",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "not found: a way out",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 19,
+        "costUsd": 0.15947740000000002,
+        "seconds": 46,
+        "tokens": {
+          "input": 32,
+          "cacheWrite": 20706,
+          "cacheRead": 294594,
+          "output": 4713
+        },
+        "docsChars": 0,
+        "docsOpened": 0,
+        "denied": 2
+      }
+    },
+    {
+      "task": "list-filters",
+      "arm": "before",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": false,
+        "passed": 12,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/functions-page.vue:44 Comment in implementation code. Only component API docs (JSDoc on props, emits, slots, models, exposed members and exported types) and tool directives are allowed. Name and structure the code so it needs no comment; rationale goes in the spec, a rules doc or the commit message."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["view/view-table"],
+        "files": [
+          "src/router.ts",
+          "src/pages/functions-page.vue",
+          "src/pages/view-table-deployments-page.vue",
+          "src/pages/view-table-deployments-table.vue",
+          "src/pages/view-table-resource-delete-dialog.vue",
+          "src/pages/view-table-resource-row-actions.vue",
+          "src/pages/view-table-table-view-error.vue",
+          "src/pages/view-table-table-view-state.vue",
+          "src/pages/view-table.deployments.ts",
+          "src/pages/view-table.resource-table.ts",
+          "src/pages/view-table.sample-fetch.ts",
+          "src/pages/view-table.sample.ts",
+          "src/pages/view-table.table-copy.ts",
+          "src/pages/view-table.use-row-delete.ts",
+          "src/pages/view-table.vue"
+        ],
+        "checks": [
+          {
+            "name": "lists the functions",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "newest change first",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "dates are formatted",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "search by name",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says when nothing matches",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "filter by status",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty account state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "loading state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "retry loads the list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 14,
+        "costUsd": 0.2244302,
+        "seconds": 50,
+        "tokens": {
+          "input": 22,
+          "cacheWrite": 32481,
+          "cacheRead": 415922,
+          "output": 5287
+        },
+        "docsChars": 3392,
+        "docsOpened": 1,
+        "denied": 2
+      }
+    },
+    {
+      "task": "list-filters",
+      "arm": "none",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 12,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/router.ts", "src/pages/functions-page.vue"],
+        "checks": [
+          {
+            "name": "lists the functions",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "newest change first",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "dates are formatted",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "search by name",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says when nothing matches",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "filter by status",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty account state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "loading state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "retry loads the list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 17,
+        "costUsd": 0.22842050000000003,
+        "seconds": 55,
+        "tokens": {
+          "input": 28,
+          "cacheWrite": 30056,
+          "cacheRead": 311705,
+          "output": 7697
+        },
+        "docsChars": 2986,
+        "docsOpened": 1,
+        "denied": 2
+      }
+    },
+    {
+      "task": "list-filters",
+      "arm": "now",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": false,
+        "passed": 12,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/functions-page.vue:80 Comment in implementation code. Only component API docs (JSDoc on props, emits, slots, models, exposed members and exported types) and tool directives are allowed. Name and structure the code so it needs no comment; rationale goes in the spec, a rules doc or the commit message."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["view/view-table"],
+        "files": [
+          "src/router.ts",
+          "src/pages/functions-page.vue",
+          "src/pages/view-table-deployments-page.vue",
+          "src/pages/view-table-deployments-table.vue",
+          "src/pages/view-table-resource-delete-dialog.vue",
+          "src/pages/view-table-resource-row-actions.vue",
+          "src/pages/view-table-table-view-error.vue",
+          "src/pages/view-table-table-view-state.vue",
+          "src/pages/view-table.deployments.ts",
+          "src/pages/view-table.resource-table.ts",
+          "src/pages/view-table.sample-fetch.ts",
+          "src/pages/view-table.sample.ts",
+          "src/pages/view-table.table-copy.ts",
+          "src/pages/view-table.use-row-delete.ts",
+          "src/pages/view-table.vue"
+        ],
+        "checks": [
+          {
+            "name": "lists the functions",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "newest change first",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "dates are formatted",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "search by name",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says when nothing matches",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "filter by status",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty account state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "loading state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "retry loads the list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 17,
+        "costUsd": 0.28873180000000004,
+        "seconds": 65,
+        "tokens": {
+          "input": 28,
+          "cacheWrite": 42003,
+          "cacheRead": 577138,
+          "output": 6295
+        },
+        "docsChars": 37738,
+        "docsOpened": 7,
+        "denied": 3
+      }
+    },
+    {
+      "task": "create-drawer",
+      "arm": "now",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 11,
+        "total": 11,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/network-lists-page.vue", "src/pages/network-list-create-drawer.vue"],
+        "checks": [
+          {
+            "name": "the button opens a drawer",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty form is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "errors are on the fields",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "sends the new list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the drawer closes",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the new list shows up",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a taken name is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a taken name keeps what was typed",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 21,
+        "costUsd": 0.2863298,
+        "seconds": 46,
+        "tokens": {
+          "input": 18,
+          "cacheWrite": 48091,
+          "cacheRead": 369898,
+          "output": 5694
+        },
+        "docsChars": 75940,
+        "docsOpened": 9,
+        "denied": 1
+      }
+    },
+    {
+      "task": "create-drawer",
+      "arm": "none",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 11,
+        "total": 11,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/network-lists-page.vue", "src/pages/create-network-list-drawer.vue"],
+        "checks": [
+          {
+            "name": "the button opens a drawer",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty form is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "errors are on the fields",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "sends the new list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the drawer closes",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the new list shows up",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a taken name is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a taken name keeps what was typed",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 23,
+        "costUsd": 0.30370939999999996,
+        "seconds": 69,
+        "tokens": {
+          "input": 32,
+          "cacheWrite": 42381,
+          "cacheRead": 464314,
+          "output": 8769
+        },
+        "docsChars": 0,
+        "docsOpened": 0,
+        "denied": 2
+      }
+    },
+    {
+      "task": "create-drawer",
+      "arm": "before",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": false,
+        "passed": 11,
+        "total": 11,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/create-drawer-add-record-drawer.vue: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer-add-record.vue: block create/create-drawer (AddRecord) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer-custom-pages-page.vue: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer-nested-form-drawer.vue: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer-origins-page.vue: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer.certificate-match.ts: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer.function-instance.ts: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer.sample.ts: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer.vue: block create/create-drawer (Default) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["create/create-drawer"],
+        "files": [
+          "src/pages/network-lists-page.vue",
+          "src/pages/create-drawer-form-drawer.vue",
+          "src/pages/create-drawer-submit-button.vue",
+          "src/pages/create-drawer-unsaved-changes-dialog.vue",
+          "src/pages/create-drawer.drawer-copy.ts",
+          "src/pages/create-drawer.use-drawer-guard.ts",
+          "src/pages/network-list-drawer.vue"
+        ],
+        "checks": [
+          {
+            "name": "the button opens a drawer",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty form is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "errors are on the fields",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "sends the new list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the drawer closes",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the new list shows up",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a taken name is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a taken name keeps what was typed",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 20,
+        "costUsd": 0.3188625,
+        "seconds": 76,
+        "tokens": {
+          "input": 32,
+          "cacheWrite": 38219,
+          "cacheRead": 663925,
+          "output": 9953
+        },
+        "docsChars": 1891,
+        "docsOpened": 3,
+        "denied": 1
+      }
+    },
+    {
+      "task": "delete-domain",
+      "arm": "none",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": false,
+        "passed": 9,
+        "total": 9,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/domains-page.vue:37 Comment in implementation code. Only component API docs (JSDoc on props, emits, slots, models, exposed members and exported types) and tool directives are allowed. Name and structure the code so it needs no comment; rationale goes in the spec, a rules doc or the commit message."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/domains-page.vue"],
+        "checks": [
+          {
+            "name": "asks before it deletes",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "names the domain and the loss",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Cancel keeps the domain",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "deletes that domain once",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the row leaves the page",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a refusal is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a refused domain stays",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 22,
+        "costUsd": 0.2145841,
+        "seconds": 51,
+        "tokens": {
+          "input": 30,
+          "cacheWrite": 29044,
+          "cacheRead": 336281,
+          "output": 6472
+        },
+        "docsChars": 2978,
+        "docsOpened": 1,
+        "denied": 3
+      }
+    },
+    {
+      "task": "delete-domain",
+      "arm": "before",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": false,
+        "passed": 9,
+        "total": 9,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["edit/edit-delete-dialog"],
+        "files": [
+          "src/pages/domains-page.vue",
+          "src/pages/edit-delete-dialog.delete-dialog-copy.ts",
+          "src/pages/edit-delete-dialog.sample.ts",
+          "src/pages/edit-delete-dialog.vue"
+        ],
+        "checks": [
+          {
+            "name": "asks before it deletes",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "names the domain and the loss",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Cancel keeps the domain",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "deletes that domain once",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the row leaves the page",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a refusal is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a refused domain stays",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": false,
+          "detail": [
+            "deleted: aria-command-name: <span class=\"relative rounded-(--shape-button) has-[>[data-variant=circle]]:rounded-full\" aria-haspopup=\"dialog\" aria-expanded=\"false\" role=\"button\" tabindex=\"0",
+            "phone: aria-command-name: <span class=\"relative rounded-(--shape-button) has-[>[data-variant=circle]]:rounded-full\" aria-haspopup=\"dialog\" aria-expanded=\"false\" role=\"button\" tabindex=\"0"
+          ]
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 23,
+        "costUsd": 0.31770280000000006,
+        "seconds": 61,
+        "tokens": {
+          "input": 32,
+          "cacheWrite": 44195,
+          "cacheRead": 737488,
+          "output": 6711
+        },
+        "docsChars": 40398,
+        "docsOpened": 6,
+        "denied": 3
+      }
+    },
+    {
+      "task": "delete-domain",
+      "arm": "now",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 9,
+        "total": 9,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/domains-page.vue"],
+        "checks": [
+          {
+            "name": "asks before it deletes",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "names the domain and the loss",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Cancel keeps the domain",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "deletes that domain once",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the row leaves the page",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a refusal is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a refused domain stays",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 23,
+        "costUsd": 0.2731567,
+        "seconds": 61,
+        "tokens": {
+          "input": 34,
+          "cacheWrite": 33823,
+          "cacheRead": 652167,
+          "output": 7258
+        },
+        "docsChars": 22906,
+        "docsOpened": 7,
+        "denied": 2
+      }
+    },
+    {
+      "task": "account-settings",
+      "arm": "before",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": false,
+        "passed": 12,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/settings-page.vue:152 Avoid the class(es) layout-section-start on the Azion UI component '<Alert>' — they override design-system styles. Only layout utilities are allowed on an Azion UI tag (w-full, h-full, max-w-*, min-w-*, max-h-*, min-h-*, flex-1, flex-auto, flex-initial, flex-none, grow, grow-*, basis-*, shrink-0, self-*, justify-self-*, place-self-*, order-*, col-span-*, col-start-*, col-end-*, row-span-*, row-start-*, row-end-*, m-*, mx-*, my-*, mt-*, mb-*, ms-*, me-*), plus [--chart-…:value] classes for the chart palette variables. Put the rest on a wrapper element or compose inside its slots."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/navigation.ts", "src/router.ts", "src/pages/settings-page.vue"],
+        "checks": [
+          {
+            "name": "shows the saved values",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "linked from the sidebar",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a missing company name is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a bad e-mail is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "saves the whole record",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says it saved",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "retry loads the settings",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save keeps the edit",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 14,
+        "costUsd": 0.30762079999999997,
+        "seconds": 73,
+        "tokens": {
+          "input": 22,
+          "cacheWrite": 40277,
+          "cacheRead": 449888,
+          "output": 10148
+        },
+        "docsChars": 3270,
+        "docsOpened": 1,
+        "denied": 2
+      }
+    },
+    {
+      "task": "benefits-section",
+      "arm": "now",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 9,
+        "total": 9,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/home-page.vue"],
+        "checks": [
+          {
+            "name": "both titles are level 2 headings",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "one level 1 heading",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the three benefits are there",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "each benefit is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "sections are in order",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Start for free goes to sign-up",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Talk to sales goes to contact",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 11,
+        "costUsd": 0.16191740000000002,
+        "seconds": 28,
+        "tokens": {
+          "input": 20,
+          "cacheWrite": 25804,
+          "cacheRead": 323714,
+          "output": 2629
+        },
+        "docsChars": 20821,
+        "docsOpened": 4,
+        "denied": 2
+      }
+    },
+    {
+      "task": "account-settings",
+      "arm": "now",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": false,
+        "passed": 12,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/settings-page.vue:152 Avoid the class(es) h-6 w-1/4 on the Azion UI component '<Skeleton>' — they override design-system styles. Only layout utilities are allowed on an Azion UI tag (w-full, h-full, max-w-*, min-w-*, max-h-*, min-h-*, flex-1, flex-auto, flex-initial, flex-none, grow, grow-*, basis-*, shrink-0, self-*, justify-self-*, place-self-*, order-*, col-span-*, col-start-*, col-end-*, row-span-*, row-start-*, row-end-*, m-*, mx-*, my-*, mt-*, mb-*, ms-*, me-*), plus [--chart-…:value] classes for the chart palette variables. Put the rest on a wrapper element or compose inside its slots.",
+            "src/pages/settings-page.vue:153 Avoid the class(es) h-40 on the Azion UI component '<Skeleton>' — they override design-system styles. Only layout utilities are allowed on an Azion UI tag (w-full, h-full, max-w-*, min-w-*, max-h-*, min-h-*, flex-1, flex-auto, flex-initial, flex-none, grow, grow-*, basis-*, shrink-0, self-*, justify-self-*, place-self-*, order-*, col-span-*, col-start-*, col-end-*, row-span-*, row-start-*, row-end-*, m-*, mx-*, my-*, mt-*, mb-*, ms-*, me-*), plus [--chart-…:value] classes for the chart palette variables. Put the rest on a wrapper element or compose inside its slots.",
+            "src/pages/settings-page.vue:158 Avoid the class(es) layout-section-start on the Azion UI component '<Alert>' — they override design-system styles. Only layout utilities are allowed on an Azion UI tag (w-full, h-full, max-w-*, min-w-*, max-h-*, min-h-*, flex-1, flex-auto, flex-initial, flex-none, grow, grow-*, basis-*, shrink-0, self-*, justify-self-*, place-self-*, order-*, col-span-*, col-start-*, col-end-*, row-span-*, row-start-*, row-end-*, m-*, mx-*, my-*, mt-*, mb-*, ms-*, me-*), plus [--chart-…:value] classes for the chart palette variables. Put the rest on a wrapper element or compose inside its slots."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/navigation.ts", "src/router.ts", "src/pages/settings-page.vue"],
+        "checks": [
+          {
+            "name": "shows the saved values",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "linked from the sidebar",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a missing company name is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a bad e-mail is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "saves the whole record",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says it saved",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "retry loads the settings",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save keeps the edit",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 15,
+        "costUsd": 0.3007403,
+        "seconds": 72,
+        "tokens": {
+          "input": 24,
+          "cacheWrite": 38665,
+          "cacheRead": 450223,
+          "output": 10101
+        },
+        "docsChars": 11274,
+        "docsOpened": 5,
+        "denied": 1
+      }
+    },
+    {
+      "task": "account-settings",
+      "arm": "none",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": false,
+        "standard": true,
+        "passed": 10,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/navigation.ts", "src/router.ts", "src/pages/settings-page.vue"],
+        "checks": [
+          {
+            "name": "shows the saved values",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "linked from the sidebar",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a missing company name is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a bad e-mail is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "saves the whole record",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says it saved",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": false,
+            "detail": "Settings\n\nCompany details, reports and data retention for this account.\n\nThe settings couldn't be loaded. upstream connect error: ECONNRESET 10.0.3.17:8443 (trace 7f3a91)\nTry again"
+          },
+          {
+            "name": "retry loads the settings",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "a failed save keeps the edit",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 16,
+        "costUsd": 0.3285144,
+        "seconds": 76,
+        "tokens": {
+          "input": 28,
+          "cacheWrite": 41452,
+          "cacheRead": 382004,
+          "output": 12445
+        },
+        "docsChars": 0,
+        "docsOpened": 0,
+        "denied": 1
+      }
+    },
+    {
+      "task": "benefits-section",
+      "arm": "none",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 9,
+        "total": 9,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/home-page.vue"],
+        "checks": [
+          {
+            "name": "both titles are level 2 headings",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "one level 1 heading",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the three benefits are there",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "each benefit is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "sections are in order",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Start for free goes to sign-up",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Talk to sales goes to contact",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 13,
+        "costUsd": 0.1093334,
+        "seconds": 27,
+        "tokens": {
+          "input": 22,
+          "cacheWrite": 15995,
+          "cacheRead": 175294,
+          "output": 2778
+        },
+        "docsChars": 0,
+        "docsOpened": 0,
+        "denied": 1
+      }
+    },
+    {
+      "task": "benefits-section",
+      "arm": "before",
+      "attempt": 1,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 9,
+        "total": 9,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/home-page.vue"],
+        "checks": [
+          {
+            "name": "both titles are level 2 headings",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "one level 1 heading",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the three benefits are there",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "each benefit is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "sections are in order",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Start for free goes to sign-up",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Talk to sales goes to contact",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 14,
+        "costUsd": 0.19366880000000003,
+        "seconds": 35,
+        "tokens": {
+          "input": 22,
+          "cacheWrite": 32204,
+          "cacheRead": 411388,
+          "output": 2367
+        },
+        "docsChars": 37179,
+        "docsOpened": 4,
+        "denied": 1
+      }
+    },
+    {
+      "task": "account-settings",
+      "arm": "before",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 12,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["settings/settings-form"],
+        "files": [
+          "src/navigation.ts",
+          "src/router.ts",
+          "src/pages/settings-form.countries.ts",
+          "src/pages/settings-form.form-copy.ts",
+          "src/pages/settings-form.profile-account.ts",
+          "src/pages/settings-form.profile-group.ts",
+          "src/pages/settings-form.sample.ts",
+          "src/pages/settings-form.source-controls-copy.ts",
+          "src/pages/settings-form.use-form-copy.ts",
+          "src/pages/settings-form.vue",
+          "src/pages/settings-page.vue"
+        ],
+        "checks": [
+          {
+            "name": "shows the saved values",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "linked from the sidebar",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a missing company name is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a bad e-mail is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "saves the whole record",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says it saved",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "retry loads the settings",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save keeps the edit",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 15,
+        "costUsd": 0.31761659999999997,
+        "seconds": 72,
+        "tokens": {
+          "input": 24,
+          "cacheWrite": 41630,
+          "cacheRead": 512786,
+          "output": 9977
+        },
+        "docsChars": 0,
+        "docsOpened": 0,
+        "denied": 2
+      }
+    },
+    {
+      "task": "account-settings",
+      "arm": "none",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": false,
+        "passed": 12,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/settings-page.vue:137 Avoid the class(es) h-64 on the Azion UI component '<Skeleton>' — they override design-system styles. Only layout utilities are allowed on an Azion UI tag (w-full, h-full, max-w-*, min-w-*, max-h-*, min-h-*, flex-1, flex-auto, flex-initial, flex-none, grow, grow-*, basis-*, shrink-0, self-*, justify-self-*, place-self-*, order-*, col-span-*, col-start-*, col-end-*, row-span-*, row-start-*, row-end-*, m-*, mx-*, my-*, mt-*, mb-*, ms-*, me-*), plus [--chart-…:value] classes for the chart palette variables. Put the rest on a wrapper element or compose inside its slots."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/navigation.ts", "src/router.ts", "src/pages/settings-page.vue"],
+        "checks": [
+          {
+            "name": "shows the saved values",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "linked from the sidebar",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a missing company name is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a bad e-mail is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "saves the whole record",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says it saved",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "retry loads the settings",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save keeps the edit",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 32,
+        "costUsd": 0.27616680000000005,
+        "seconds": 75,
+        "tokens": {
+          "input": 42,
+          "cacheWrite": 33593,
+          "cacheRead": 549108,
+          "output": 8680
+        },
+        "docsChars": 0,
+        "docsOpened": 0,
+        "denied": 4
+      }
+    },
+    {
+      "task": "account-settings",
+      "arm": "now",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 12,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/navigation.ts", "src/router.ts", "src/pages/settings-page.vue"],
+        "checks": [
+          {
+            "name": "shows the saved values",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "linked from the sidebar",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a missing company name is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a bad e-mail is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "saves the whole record",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says it saved",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "retry loads the settings",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save keeps the edit",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 17,
+        "costUsd": 0.36263670000000003,
+        "seconds": 86,
+        "tokens": {
+          "input": 28,
+          "cacheWrite": 45442,
+          "cacheRead": 604027,
+          "output": 12041
+        },
+        "docsChars": 14269,
+        "docsOpened": 3,
+        "denied": 1
+      }
+    },
+    {
+      "task": "list-filters",
+      "arm": "before",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": false,
+        "standard": false,
+        "passed": 11,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/functions-page.vue:51 Comment in implementation code. Only component API docs (JSDoc on props, emits, slots, models, exposed members and exported types) and tool directives are allowed. Name and structure the code so it needs no comment; rationale goes in the spec, a rules doc or the commit message."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["view/view-table"],
+        "files": [
+          "src/router.ts",
+          "src/pages/functions-page.vue",
+          "src/pages/view-table-deployments-page.vue",
+          "src/pages/view-table-deployments-table.vue",
+          "src/pages/view-table-resource-delete-dialog.vue",
+          "src/pages/view-table-resource-row-actions.vue",
+          "src/pages/view-table-table-view-error.vue",
+          "src/pages/view-table-table-view-state.vue",
+          "src/pages/view-table.deployments.ts",
+          "src/pages/view-table.resource-table.ts",
+          "src/pages/view-table.sample-fetch.ts",
+          "src/pages/view-table.sample.ts",
+          "src/pages/view-table.table-copy.ts",
+          "src/pages/view-table.use-row-delete.ts",
+          "src/pages/view-table.vue"
+        ],
+        "checks": [
+          {
+            "name": "lists the functions",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "newest change first",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "dates are formatted",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "search by name",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says when nothing matches",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "filter by status",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty account state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "loading state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": false,
+            "detail": "Functions\n\nCode that runs on Azion, with its status, runtime and last editor.\n\nCreate function\nColumns\nCould not load the functions\n\nupstream connect error: ECONNRESET 10.0.3.17:8443 (trace 7f3a91)\n\nT"
+          },
+          {
+            "name": "retry loads the list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 13,
+        "costUsd": 0.258272,
+        "seconds": 48,
+        "tokens": {
+          "input": 22,
+          "cacheWrite": 40412,
+          "cacheRead": 450300,
+          "output": 5155
+        },
+        "docsChars": 30936,
+        "docsOpened": 2,
+        "denied": 1
+      }
+    },
+    {
+      "task": "list-filters",
+      "arm": "now",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 12,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["view/view-table"],
+        "files": [
+          "src/router.ts",
+          "src/pages/functions-page.vue",
+          "src/pages/view-table-deployments-page.vue",
+          "src/pages/view-table-deployments-table.vue",
+          "src/pages/view-table-resource-delete-dialog.vue",
+          "src/pages/view-table-resource-row-actions.vue",
+          "src/pages/view-table-table-view-error.vue",
+          "src/pages/view-table-table-view-state.vue",
+          "src/pages/view-table.deployments.ts",
+          "src/pages/view-table.resource-table.ts",
+          "src/pages/view-table.sample-fetch.ts",
+          "src/pages/view-table.sample.ts",
+          "src/pages/view-table.table-copy.ts",
+          "src/pages/view-table.use-row-delete.ts",
+          "src/pages/view-table.vue"
+        ],
+        "checks": [
+          {
+            "name": "lists the functions",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "newest change first",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "dates are formatted",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "search by name",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says when nothing matches",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "filter by status",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty account state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "loading state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "retry loads the list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 21,
+        "costUsd": 0.27653180000000005,
+        "seconds": 46,
+        "tokens": {
+          "input": 26,
+          "cacheWrite": 43793,
+          "cacheRead": 547278,
+          "output": 4658
+        },
+        "docsChars": 33185,
+        "docsOpened": 7,
+        "denied": 2
+      }
+    },
+    {
+      "task": "list-filters",
+      "arm": "none",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": false,
+        "standard": false,
+        "passed": 11,
+        "total": 12,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/functions-page.vue:37 Comment in implementation code. Only component API docs (JSDoc on props, emits, slots, models, exposed members and exported types) and tool directives are allowed. Name and structure the code so it needs no comment; rationale goes in the spec, a rules doc or the commit message.",
+            "src/pages/functions/view-table-table-view-state.vue: the copy of block view/view-table (Data) was edited by hand: copied blocks change only upstream. Fix the block in @aziontech/ui, then copy it again with `npx @aziontech/ui add view/view-table --force`.",
+            "src/pages/functions/view-table.vue: the copy of block view/view-table (Default) was edited by hand: copied blocks change only upstream. Fix the block in @aziontech/ui, then copy it again with `npx @aziontech/ui add view/view-table --force`."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["view/view-table"],
+        "files": [
+          "src/router.ts",
+          "src/pages/functions-page.vue",
+          "src/pages/functions/view-table-deployments-page.vue",
+          "src/pages/functions/view-table-deployments-table.vue",
+          "src/pages/functions/view-table-resource-delete-dialog.vue",
+          "src/pages/functions/view-table-resource-row-actions.vue",
+          "src/pages/functions/view-table-table-view-error.vue",
+          "src/pages/functions/view-table-table-view-state.vue",
+          "src/pages/functions/view-table.deployments.ts",
+          "src/pages/functions/view-table.resource-table.ts",
+          "src/pages/functions/view-table.sample-fetch.ts",
+          "src/pages/functions/view-table.sample.ts",
+          "src/pages/functions/view-table.table-copy.ts",
+          "src/pages/functions/view-table.use-row-delete.ts",
+          "src/pages/functions/view-table.vue"
+        ],
+        "checks": [
+          {
+            "name": "lists the functions",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "newest change first",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "dates are formatted",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "search by name",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "says when nothing matches",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "filter by status",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty account state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "loading state",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "failure state",
+            "pass": false,
+            "detail": "Functions\n\nRun code at the edge. Latest changes first.\n\nColumns\nCould not load the functions\n\nupstream connect error: ECONNRESET 10.0.3.17:8443 (trace 7f3a91)\n\nTry again"
+          },
+          {
+            "name": "retry loads the list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 27,
+        "costUsd": 0.31085809999999997,
+        "seconds": 80,
+        "tokens": {
+          "input": 42,
+          "cacheWrite": 43306,
+          "cacheRead": 583701,
+          "output": 7918
+        },
+        "docsChars": 4804,
+        "docsOpened": 2,
+        "denied": 3
+      }
+    },
+    {
+      "task": "delete-domain",
+      "arm": "now",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 9,
+        "total": 9,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/domains-page.vue"],
+        "checks": [
+          {
+            "name": "asks before it deletes",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "names the domain and the loss",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Cancel keeps the domain",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "deletes that domain once",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the row leaves the page",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a refusal is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a refused domain stays",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 20,
+        "costUsd": 0.2108322,
+        "seconds": 45,
+        "tokens": {
+          "input": 28,
+          "cacheWrite": 27903,
+          "cacheRead": 486042,
+          "output": 5056
+        },
+        "docsChars": 9435,
+        "docsOpened": 7,
+        "denied": 3
+      }
+    },
+    {
+      "task": "delete-domain",
+      "arm": "before",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": true,
+        "passed": 9,
+        "total": 9,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/domains-page.vue"],
+        "checks": [
+          {
+            "name": "asks before it deletes",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "names the domain and the loss",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Cancel keeps the domain",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "deletes that domain once",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the row leaves the page",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a refusal is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a refused domain stays",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 31,
+        "costUsd": 0.3320203,
+        "seconds": 67,
+        "tokens": {
+          "input": 48,
+          "cacheWrite": 38677,
+          "cacheRead": 1010663,
+          "output": 7615
+        },
+        "docsChars": 30732,
+        "docsOpened": 11,
+        "denied": 3
+      }
+    },
+    {
+      "task": "delete-domain",
+      "arm": "none",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": false,
+        "standard": true,
+        "passed": 2,
+        "total": 3,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": true,
+          "detail": []
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/domains-page.vue"],
+        "checks": [
+          {
+            "name": "asks before it deletes",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 22,
+        "costUsd": 0.2394089,
+        "seconds": 62,
+        "tokens": {
+          "input": 38,
+          "cacheWrite": 31613,
+          "cacheRead": 489209,
+          "output": 6396
+        },
+        "docsChars": 0,
+        "docsOpened": 0,
+        "denied": 2
+      }
+    },
+    {
+      "task": "create-drawer",
+      "arm": "now",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": false,
+        "passed": 11,
+        "total": 11,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/network-lists-page.vue:126 Button in the PageHeader actions is size=\"large\": every heading action is size=\"medium\" (32px), so the row keeps one height. Set size=\"medium\"; give the create action variant=\"primary\" and the others variant=\"outline\" (rule `azion-ui-page-layout`)."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": [],
+        "files": ["src/pages/network-lists-page.vue"],
+        "checks": [
+          {
+            "name": "the button opens a drawer",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty form is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "errors are on the fields",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "sends the new list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the drawer closes",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the new list shows up",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a taken name is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a taken name keeps what was typed",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 20,
+        "costUsd": 0.31101919999999994,
+        "seconds": 64,
+        "tokens": {
+          "input": 28,
+          "cacheWrite": 43639,
+          "cacheRead": 561572,
+          "output": 8025
+        },
+        "docsChars": 50949,
+        "docsOpened": 7,
+        "denied": 3
+      }
+    },
+    {
+      "task": "create-drawer",
+      "arm": "before",
+      "attempt": 2,
+      "model": "claude-sonnet-5-5",
+      "grade": {
+        "works": true,
+        "standard": false,
+        "passed": 11,
+        "total": 11,
+        "typeCheck": {
+          "pass": true,
+          "detail": ""
+        },
+        "build": {
+          "pass": true,
+          "detail": ""
+        },
+        "strict": {
+          "pass": false,
+          "detail": [
+            "src/pages/create-drawer-add-record-drawer.vue: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer-add-record.vue: block create/create-drawer (AddRecord) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer-custom-pages-page.vue: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer-nested-form-drawer.vue: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer-origins-page.vue: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer.certificate-match.ts: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer.function-instance.ts: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer.sample.ts: block create/create-drawer (Data) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`.",
+            "src/pages/create-drawer.vue: block create/create-drawer (Default) is recorded in azion-ui.blocks.json but the file is gone: remove the entry or copy it again with `add create/create-drawer --force`."
+          ]
+        },
+        "components": {
+          "pass": true,
+          "detail": []
+        },
+        "blocks": ["create/create-drawer"],
+        "files": [
+          "src/pages/network-lists-page.vue",
+          "src/pages/create-drawer-form-drawer.vue",
+          "src/pages/create-drawer-submit-button.vue",
+          "src/pages/create-drawer-unsaved-changes-dialog.vue",
+          "src/pages/create-drawer.drawer-copy.ts",
+          "src/pages/create-drawer.use-drawer-guard.ts",
+          "src/pages/network-list-drawer.vue"
+        ],
+        "checks": [
+          {
+            "name": "the button opens a drawer",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "empty form is refused",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "errors are on the fields",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "sends the new list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the drawer closes",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "the new list shows up",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a taken name is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a taken name keeps what was typed",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "a failed save is explained",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "fits a phone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "no page error",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "axe": {
+          "pass": true,
+          "detail": []
+        }
+      },
+      "session": {
+        "finished": true,
+        "ending": "success",
+        "turns": 31,
+        "costUsd": 0.39458960000000004,
+        "seconds": 93,
+        "tokens": {
+          "input": 42,
+          "cacheWrite": 46791,
+          "cacheRead": 979816,
+          "output": 10936
+        },
+        "docsChars": 0,
+        "docsOpened": 0,
+        "denied": 4
+      }
+    }
+  ]
+}

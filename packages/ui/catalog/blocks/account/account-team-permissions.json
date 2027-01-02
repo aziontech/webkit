@@ -1,0 +1,32 @@
+{
+ "variants": [
+  {
+   "name": "CreateTeam",
+   "summary": "Use for the page behind Create team: a name and the permission matrix in the creation frame. Copy `parts/create-team-page.vue`.",
+   "file": "blocks/account/account-team-permissions/variants/create-team.vue"
+  },
+  {
+   "name": "EditTeam",
+   "summary": "Use for the page of one saved team: the same form plus its members and Delete team. Copy `parts/edit-team-page.vue`.",
+   "file": "blocks/account/account-team-permissions/variants/edit-team.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the account has no team: pass `[]`. The page keeps its heading and offers Create team.",
+   "file": "blocks/account/account-team-permissions/variants/empty.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no teams. A refresh keeps the rows on screen.",
+   "file": "blocks/account/account-team-permissions/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the teams could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/account/account-team-permissions/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-team-permissions/account-team-permissions.vue",
+ "guidelinesFile": "blocks/account/account-team-permissions/guidelines.md",
+ "fileSources": ["sample.ts","parts/create-team-page.vue","parts/edit-team-page.vue","parts/team-form-header.vue","parts/team-leave-dialog.vue","parts/team-permissions-field.vue","parts/team-status-group.vue","lib/team-form.ts","parts/teams-load-error.vue","lib/team-permissions-copy.ts","parts/team-members-group.vue"]
+}

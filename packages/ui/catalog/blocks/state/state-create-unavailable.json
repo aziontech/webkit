@@ -1,0 +1,12 @@
+{
+ "variants": [
+  {
+   "name": "NoEndpoint",
+   "summary": "No CLI row, because no surface can create one yet; existing ones stay editable. Use it when the API has no create endpoint.",
+   "file": "blocks/state/state-create-unavailable/variants/no-endpoint.vue"
+  }
+ ],
+ "sfcFile": "blocks/state/state-create-unavailable/state-create-unavailable.vue",
+ "guidelinesFile": "blocks/state/state-create-unavailable/guidelines.md",
+ "fileSources": ["create-unavailable-copy.ts","parts/create-unavailable-cli.vue"]
+}

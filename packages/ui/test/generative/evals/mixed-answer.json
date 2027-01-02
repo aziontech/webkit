@@ -1,0 +1,73 @@
+{
+  "id": "mixed-answer",
+  "prompt": "Summarize the function errors and show me how to call it.",
+  "tree": [
+    {
+      "component": "Card",
+      "key": "summary",
+      "props": {
+        "title": "Function errors, last hour"
+      },
+      "children": [
+        {
+          "component": "StatTile",
+          "key": "errors",
+          "props": {
+            "label": "Errors",
+            "value": 37,
+            "delta": -12,
+            "inverse": true
+          }
+        },
+        {
+          "component": "SparkChart",
+          "key": "trend",
+          "props": {
+            "ariaLabel": "Errors per 10 minutes",
+            "values": [9, 8, 6, 5, 5, 4],
+            "type": "line"
+          }
+        }
+      ]
+    },
+    {
+      "component": "CodeBlock",
+      "key": "curl",
+      "props": {
+        "language": "shell",
+        "code": "curl -i https://api.example.com/v1/orders",
+        "title": "Call the function"
+      }
+    },
+    {
+      "component": "Accordion",
+      "key": "faq",
+      "props": {
+        "type": "single",
+        "collapsible": true
+      },
+      "children": [
+        {
+          "component": "AccordionItem",
+          "key": "why",
+          "props": {
+            "value": "why"
+          },
+          "children": [
+            {
+              "component": "AccordionTrigger",
+              "key": "why-t",
+              "children": ["Why did errors drop?"]
+            },
+            {
+              "component": "AccordionContent",
+              "key": "why-c",
+              "children": ["The timeout was raised from 5 to 15 seconds at 13:20 UTC."]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": "valid"
+}

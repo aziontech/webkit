@@ -1,0 +1,46 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use for a ticket or task that should be handled soon, ahead of routine work: `priority=\"high\"` at `size=\"medium\"`. The three bars fill to count the level, and the accessible name says the axis, Priority: High.",
+   "file": "examples/priority-tag/default.vue"
+  },
+  {
+   "name": "Urgent",
+   "title": "Urgent",
+   "group": "Variants",
+   "summary": "Use for the item that needs handling now, such as an outage ticket. Urgent draws its own alert mark instead of the bars.",
+   "file": "examples/priority-tag/urgent.vue"
+  },
+  {
+   "name": "Medium",
+   "title": "Medium",
+   "group": "Variants",
+   "summary": "Use for the normal level of a triaged item. When the product glossary calls it something else, keep the level and set `label` (`Normal`).",
+   "file": "examples/priority-tag/medium.vue"
+  },
+  {
+   "name": "Low",
+   "title": "Low",
+   "group": "Variants",
+   "summary": "Use for an item that can wait behind the rest of the queue.",
+   "file": "examples/priority-tag/low.vue"
+  },
+  {
+   "name": "None",
+   "title": "None",
+   "group": "Variants",
+   "summary": "Use for an item nobody has triaged yet, the last step of the scale from urgent to no priority. It draws three flat dots; show it instead of an empty cell, so the column reads the same on every row.",
+   "file": "examples/priority-tag/none.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Both sizes side by side at one level: `small` (20px) for a dense table cell or a board card, `medium` (24px, the default) for a list row or a ticket header.",
+   "file": "examples/priority-tag/sizes.vue"
+  }
+ ]
+}

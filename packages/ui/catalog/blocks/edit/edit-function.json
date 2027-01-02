@@ -1,0 +1,52 @@
+{
+ "variants": [
+  {
+   "name": "Arguments",
+   "summary": "Use to open on the default arguments of the function, edited as a JSON object.",
+   "file": "blocks/edit/edit-function/variants/arguments.vue"
+  },
+  {
+   "name": "NoArguments",
+   "summary": "Use for a function with no arguments: the editor holds `{}`.",
+   "file": "blocks/edit/edit-function/variants/no-arguments.vue"
+  },
+  {
+   "name": "Settings",
+   "summary": "Use to open on the Settings tab: name, runtime, execution environment and status.",
+   "file": "blocks/edit/edit-function/variants/settings.vue"
+  },
+  {
+   "name": "TestRun",
+   "summary": "Use when the code can be tested before it is saved: a pane under the editor with the trace and the logs.",
+   "file": "blocks/edit/edit-function/variants/test-run.vue"
+  },
+  {
+   "name": "Saving",
+   "summary": "Use while the save runs: pass `saving`.",
+   "file": "blocks/edit/edit-function/variants/saving.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the function loads: pass `loading`.",
+   "file": "blocks/edit/edit-function/variants/loading.vue"
+  },
+  {
+   "name": "LoadError",
+   "summary": "Use when the function did not load: pass `error`, and Try again emits `retry`.",
+   "file": "blocks/edit/edit-function/variants/load-error.vue"
+  },
+  {
+   "name": "Forbidden",
+   "summary": "Use when the API answers 401 or 403: pass that `error`.",
+   "file": "blocks/edit/edit-function/variants/forbidden.vue"
+  },
+  {
+   "name": "NotFound",
+   "summary": "Use when the API answers 404 or 410, or there is no `service` to show.",
+   "file": "blocks/edit/edit-function/variants/not-found.vue"
+  }
+ ],
+ "sfcFile": "blocks/edit/edit-function/edit-function.vue",
+ "guidelinesFile": "blocks/edit/edit-function/guidelines.md",
+ "fileSources": ["sample.ts","lib/function-editor.ts","lib/function-copy.ts","composables/use-function-test-run.ts","parts/function-arguments.vue","parts/function-save-bar.vue","parts/function-settings-tab.vue","parts/function-test-run-pane.vue","parts/function-leave-dialog.vue","parts/function-load-state.vue"]
+}

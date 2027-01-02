@@ -1,0 +1,77 @@
+{
+ "variants": [
+  {
+   "name": "Service",
+   "summary": "The summary card of a service. Use it when the resource has domains, environments and a deployment setting of its own.",
+   "products": ["Workloads"],
+   "aliases": ["Workload"],
+   "file": "blocks/detail/detail-resource/variants/service.vue"
+  },
+  {
+   "name": "Policy",
+   "summary": "The summary card of a policy. Use it when the resource protects or shapes another one and has no address.",
+   "products": ["Firewall"],
+   "aliases": ["Firewall"],
+   "file": "blocks/detail/detail-resource/variants/policy.vue"
+  },
+  {
+   "name": "ResourceVersions",
+   "summary": "The Versions tab with its table. Use it when the user finds a version to open or deploy.",
+   "products": ["Applications"],
+   "file": "blocks/detail/detail-resource/variants/resource-versions.vue"
+  },
+  {
+   "name": "ResourceBuild",
+   "summary": "The Build tab with no repository, and with one after Continue with GitHub. Use it when the user connects Git or changes how the resource builds.",
+   "file": "blocks/detail/detail-resource/variants/resource-build.vue"
+  },
+  {
+   "name": "ServiceOverview",
+   "summary": "A whole service page with its environment switch, checklist and topology. Use it when the user binds what a request passes through.",
+   "products": ["Workloads"],
+   "aliases": ["WorkloadOverview"],
+   "file": "blocks/detail/detail-resource/variants/service-overview.vue"
+  },
+  {
+   "name": "Application",
+   "summary": "A whole application page with a topology on its Overview. Use it when an application binds a firewall or functions.",
+   "products": ["Applications"],
+   "file": "blocks/detail/detail-resource/variants/application.vue"
+  },
+  {
+   "name": "FirstDeploy",
+   "summary": "The summary cards before and during the first deploy. Use it when the resource or its services serve nothing yet.",
+   "products": ["Applications"],
+   "file": "blocks/detail/detail-resource/variants/first-deploy.vue"
+  },
+  {
+   "name": "ApplicationBuild",
+   "summary": "A whole application page whose Build tab edits a connected repository, with a drop target. Use it when pushes or dropped files deploy the application.",
+   "products": ["Applications"],
+   "file": "blocks/detail/detail-resource/variants/application-build.vue"
+  },
+  {
+   "name": "NoDeployment",
+   "summary": "Not deployed yet in place of the address, and no Visit. Use it when the resource exists and was never deployed.",
+   "file": "blocks/detail/detail-resource/variants/no-deployment.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The first load of the page. Use it while the request for the resource runs.",
+   "file": "blocks/detail/detail-resource/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "A resource that failed to load, with Try again. Use it when the request fails or is not allowed.",
+   "file": "blocks/detail/detail-resource/variants/error.vue"
+  },
+  {
+   "name": "NotFound",
+   "summary": "A link to no resource. Use it when the resource was deleted or its link is wrong.",
+   "file": "blocks/detail/detail-resource/variants/not-found.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-resource/detail-resource.vue",
+ "guidelinesFile": "blocks/detail/detail-resource/guidelines.md",
+ "fileSources": ["sample.ts","use-topology-staging.ts","azion-application.ts","parts/application-deployments-tab.vue","parts/application-versions-tab.vue","parts/resource-summary-card.vue","parts/summary-modified.vue","parts/resource-tab-bar.vue","parts/summary-fact.vue","parts/summary-facts.vue","parts/summary-state-band.vue","parts/summary-subject-band.vue","parts/tab-route-empty.vue","parts/production-progress-tag.vue","parts/production-checklist-card.vue","parts/production-checklist-drawer.vue","parts/service-overview-tab.vue","parts/service-summary-card.vue","parts/service-deployment-settings.vue","parts/topology-panel.vue","parts/application-tab-panels.vue","parts/application-overview.vue","parts/resource-get-started.vue","parts/resource-not-found.vue","resource-copy.ts","parts/resource-error-state.vue","parts/resource-page-skeleton.vue","parts/application-build-form.vue","parts/build-branch-row.vue","parts/build-command-row.vue","parts/build-repository-row.vue","parts/build-token-group.vue","parts/application-build-overview.vue","parts/application-build-page.vue","parts/deploy-action.vue","parts/deploy-drawer.vue","parts/first-deploy-service-card.vue","parts/project-drop-target.vue","parts/resource-build-page.vue","parts/resource-build-tab.vue","parts/resource-build-git-mark.vue","parts/resource-build-repository.vue","parts/resource-versions-controls.vue","parts/resource-versions-tab.vue","parts/resource-versions-table.vue","parts/service-environment-switch.vue","parts/topology-changes.vue","parts/summary-created.vue","resource-types.ts","resource-defaults.ts"]
+}

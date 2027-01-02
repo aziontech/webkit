@@ -1,0 +1,57 @@
+{
+ "variants": [
+  {
+   "name": "Schema",
+   "summary": "Use to open a table on its columns: set `defaultTableView=\"definition\"`.",
+   "file": "blocks/view/view-query-editor/variants/schema.vue"
+  },
+  {
+   "name": "NoTables",
+   "summary": "Use when the database has no tables yet: pass `[]`. The page offers Create table.",
+   "file": "blocks/view/view-query-editor/variants/no-tables.vue"
+  },
+  {
+   "name": "TablesUnavailable",
+   "summary": "Use when the database cannot list its tables: pass the reason in `tablesUnavailableReason`. Queries still run.",
+   "file": "blocks/view/view-query-editor/variants/tables-unavailable.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a table search that finds nothing: the selected table stays open.",
+   "file": "blocks/view/view-query-editor/variants/no-match.vue"
+  },
+  {
+   "name": "Query",
+   "summary": "Use for the Editor tab after a run: pass the statement in `sql`, the past ones in `history` and the answer in `result`.",
+   "file": "blocks/view/view-query-editor/variants/query.vue"
+  },
+  {
+   "name": "Templates",
+   "summary": "Use to help people write a first query: the drawer offers the snippets passed in `templates`.",
+   "file": "blocks/view/view-query-editor/variants/templates.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the tables and the rows load: pass `loading`.",
+   "file": "blocks/view/view-query-editor/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the rows of a table could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-query-editor/variants/error.vue"
+  },
+  {
+   "name": "ImportCsv",
+   "summary": "Use to fill a table from a CSV file: map its columns, check each row, then insert the valid ones.",
+   "file": "blocks/view/view-query-editor/variants/import-csv.vue"
+  },
+  {
+   "name": "CreateDatabase",
+   "summary": "Use to create a database: a focused page with its own header, outside the console layout.",
+   "file": "blocks/view/view-query-editor/variants/create-database.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-query-editor/view-query-editor.vue",
+ "guidelinesFile": "blocks/view/view-query-editor/guidelines.md",
+ "fileSources": ["sample.ts","lib/sidebar-frame.ts","lib/query-editor-copy.ts","parts/editor-toolbar.vue","parts/history-sidebar.vue","parts/query-results.vue","parts/query-delete-dialog.vue","parts/table-data-view.vue","parts/table-definition.vue","parts/tables-sidebar.vue","parts/templates-drawer.vue","types.ts","parts/no-tables-state.vue","composables/use-query-editor-deletes.ts","composables/use-query-editor-results.ts","composables/use-query-editor-tables.ts","composables/use-side-panel.ts","composables/use-import-drawer.ts","parts/import-csv-page.vue","lib/csv-import.ts","parts/import-preview.vue","parts/query-leave-dialog.vue","lib/format-sql.ts"]
+}

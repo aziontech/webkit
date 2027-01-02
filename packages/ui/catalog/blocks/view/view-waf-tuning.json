@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "Allow",
+   "summary": "Use to check the allow step: the dialog lists the chosen rules and asks for a reason.",
+   "file": "blocks/view/view-waf-tuning/variants/allow.vue"
+  },
+  {
+   "name": "AllowError",
+   "summary": "Use when the allow request failed: the dialog stays open and says nothing changed.",
+   "file": "blocks/view/view-waf-tuning/variants/allow-error.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the rule set matched no request: pass `[]`.",
+   "file": "blocks/view/view-waf-tuning/variants/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every rule: Clear filters brings them back.",
+   "file": "blocks/view/view-waf-tuning/variants/no-match.vue"
+  },
+  {
+   "name": "LoadError",
+   "summary": "Use when the matches could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-waf-tuning/variants/load-error.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the matches load: pass `loading`.",
+   "file": "blocks/view/view-waf-tuning/variants/loading.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-waf-tuning/view-waf-tuning.vue",
+ "guidelinesFile": "blocks/view/view-waf-tuning/guidelines.md",
+ "fileSources": ["sample.ts","waf-tuning-copy.ts","waf-tuning-filter.ts","parts/allow-dialog.vue","parts/waf-actions.vue"]
+}

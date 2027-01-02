@@ -1,0 +1,29 @@
+{
+  "id": "page/page-home",
+  "name": "PageHome",
+  "title": "Blocks/Page/PageHome",
+  "surface": "site",
+  "summary": "The home page of a site: what the company does, its solutions, the proof and a closing call to action. The page is data, passed in `page`, and `SitePage` renders it section by section. Use it for the front page inside `shell/shell-site`; for one product use `page/page-product`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "home page",
+    "site home",
+    "marketing home page",
+    "landing home",
+    "página inicial",
+    "home do site",
+    "azion.com home",
+    "homepage"
+  ],
+  "skills": ["azion-ui-site-pages"],
+  "primary": {
+    "name": "Default",
+    "file": "page-home.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts"],
+  "variants": []
+}

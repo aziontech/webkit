@@ -1,0 +1,10 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use the band to list certifications, as the marketing site places it: the certifications headline and lead in the media split, five certification badges in a frame grid, and a closing \"See more\" cell linking to the compliance page. A band with no title renders nothing at all.",
+   "file": "examples/compliance-logos-section/default.vue"
+  }
+ ]
+}

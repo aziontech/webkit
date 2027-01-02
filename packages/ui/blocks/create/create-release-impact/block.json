@@ -1,0 +1,80 @@
+{
+  "id": "create/create-release-impact",
+  "name": "CreateReleaseImpact",
+  "title": "Blocks/Create/CreateReleaseImpact",
+  "surface": "app",
+  "keyboard": {
+    "entry": "page"
+  },
+  "summary": "The page that reviews and deploys a release of several resources. It shows the version of each one and every Deployment Setting, environment and project the release reaches. Use it when resources go live together. To deploy one service or project, use `create/create-deploy-drawer`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "release impact",
+    "review and deploy",
+    "release composer",
+    "what a deploy changes",
+    "dependency versions",
+    "deployment impact",
+    "impacto do release",
+    "revisar e implantar",
+    "impacto del despliegue",
+    "pick the resource to release"
+  ],
+  "skills": ["azion-ui-create-surface", "azion-ui-form", "azion-ui-states", "azion-ui-errors"],
+  "primary": {
+    "name": "Ready",
+    "summary": "Use when every resource has a version and the impact is known: review, then Deploy release.",
+    "file": "create-release-impact.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/release-impact.ts",
+    "lib/release-impact-copy.ts",
+    "parts/release-impact-panel.vue",
+    "parts/release-resource-card.vue",
+    "types.ts",
+    "parts/outcome-actions.vue",
+    "parts/resource-picker.vue",
+    "composables/use-release-run.ts"
+  ],
+  "variants": [
+    {
+      "name": "ChooseSettings",
+      "summary": "Use as the step before the review, when the release starts from its Deployment Settings.",
+      "file": "variants/choose-settings.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the impact is computed: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Unavailable",
+      "summary": "Use when the impact could not be read: pass `error`; the release can still deploy.",
+      "file": "variants/unavailable.vue",
+      "visual": true
+    },
+    {
+      "name": "MissingVersion",
+      "summary": "Use when a resource has no Ready version: it blocks Deploy release and says how to fix it.",
+      "file": "variants/missing-version.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the last run was refused: pass `deployError`, with `failedResource` to flag the card.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "PickResource",
+      "summary": "Use when the release can start from several resources: pass `resourceOptions` and bind `v-model:resource`.",
+      "file": "variants/pick-resource.vue",
+      "stability": "preview"
+    }
+  ]
+}

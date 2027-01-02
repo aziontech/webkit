@@ -1,0 +1,110 @@
+<script setup lang="ts">
+  import type { FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, resourceTabsOf } from './detail-resource.resource-copy'
+  import { APPLICATION_EDGES, DEPLOYMENT_SEVERITY } from './detail-resource.resource-defaults'
+  import ApplicationDeploymentsTab, {
+    type ApplicationDeploymentRow
+  } from './detail-resource-application-deployments-tab.vue'
+  import ApplicationOverview, {
+    type ApplicationOverviewApplication
+  } from './detail-resource-application-overview.vue'
+  import ApplicationVersionsTab, {
+    type ApplicationVersionRow
+  } from './detail-resource-application-versions-tab.vue'
+  import TabRouteEmpty from './detail-resource-tab-route-empty.vue'
+  import TopologyPanel from './detail-resource-topology-panel.vue'
+
+  export interface ApplicationTabPanelsProps {
+    /** The application the panels show. */
+    application: ApplicationOverviewApplication
+    /** The versions of the Versions tab, newest first. */
+    versions?: ApplicationVersionRow[]
+    /** The deployments of the Deployments tab, newest first. */
+    deployments?: ApplicationDeploymentRow[]
+    /** What the topology shows and what can change in it. */
+    topologyDescription: string
+    /** The nodes of the topology diagram. */
+    nodes: FlowDiagramNodeData[]
+    /** How many changes wait for the next deploy. */
+    stagedCount: number
+    /** The last thing that was staged. */
+    stagedNote: string
+    /** The remove request is in flight, for an app that removes at once: the dialog stays open and Remove spins; when it ends with no `removeError`, the dialog closes. */
+    removing?: boolean
+    /** Why the remove was refused, shown in the dialog, which stays open for another try. */
+    removeError?: string
+  }
+
+  const props = withDefaults(defineProps<ApplicationTabPanelsProps>(), {
+    versions: () => [],
+    deployments: () => [],
+    removing: false,
+    removeError: ''
+  })
+
+  const activeTab = defineModel<string>({ required: true })
+  const openKeys = defineModel<string[]>('openKeys', { required: true })
+
+  const emit = defineEmits<{
+    bind: [key: string, value: string]
+    /** The remove was confirmed in its dialog, or a pick that was only staged was dropped. */
+    remove: [key: string]
+    create: [key: string]
+    /** New version was pressed on the Versions tab. */
+    'add-version': [event: MouseEvent]
+  }>()
+
+  const routeTab = computed(() =>
+    resourceTabsOf(RESOURCE_COPY).find(
+      (tab) => tab.value === activeTab.value && (tab.value === 'build' || tab.value === 'settings')
+    )
+  )
+</script>
+
+<template>
+  <section class="min-h-0 flex-1">
+    <TabRouteEmpty
+      v-if="routeTab"
+      :label="routeTab.label"
+      :href="`/applications/${props.application.name}/${routeTab.value}`"
+    />
+    <div
+      v-else
+      class="layout-column layout-boundary flex min-w-0 flex-col"
+    >
+      <template v-if="activeTab === 'overview'">
+        <ApplicationOverview
+          :application="application"
+          @open-version="activeTab = 'versions'"
+        />
+        <TopologyPanel
+          v-model:open-keys="openKeys"
+          class="flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
+          :description="topologyDescription"
+          :nodes="nodes"
+          :edges="APPLICATION_EDGES"
+          :staged-count="stagedCount"
+          :staged-note="stagedNote"
+          :removing="removing"
+          :remove-error="removeError"
+          @bind="(key: string, value: string) => emit('bind', key, value)"
+          @remove="(key: string) => emit('remove', key)"
+          @create="(key: string) => emit('create', key)"
+        />
+      </template>
+      <ApplicationVersionsTab
+        v-else-if="activeTab === 'versions'"
+        :versions="versions"
+        :latest="application.version"
+        @add-version="(event) => emit('add-version', event)"
+      />
+      <ApplicationDeploymentsTab
+        v-else-if="activeTab === 'deployments'"
+        :deployments="deployments"
+        :severity="DEPLOYMENT_SEVERITY"
+      />
+    </div>
+  </section>
+</template>

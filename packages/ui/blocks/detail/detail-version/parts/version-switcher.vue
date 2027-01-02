@@ -1,0 +1,103 @@
+<script setup lang="ts">
+  import Input from '@aziontech/ui/input'
+  import Select from '@aziontech/ui/select'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import { computed } from 'vue'
+
+  import type { VersionDetailEnvironment, VersionDetailVersion } from '../detail-version.vue'
+  import { tagFor } from '../detail-version-states'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
+
+  export interface VersionSwitcherProps {
+    /** Every version, newest first. */
+    versions: VersionDetailVersion[]
+    /** The environments; each version names the ones it is live in. */
+    environments: VersionDetailEnvironment[]
+    /** Id of the version the page is on. */
+    viewedId: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
+  }
+
+  const props = withDefaults(defineProps<VersionSwitcherProps>(), { labels: () => ({}) })
+
+  const emit = defineEmits<{
+    pick: [value: unknown]
+    add: [event: MouseEvent | KeyboardEvent]
+  }>()
+
+  const query = defineModel<string>('query', { required: true })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+
+  const matches = computed(() =>
+    props.versions.filter((entry) =>
+      entry.name.toLowerCase().includes(query.value.trim().toLowerCase())
+    )
+  )
+  const servedIn = (id: string) =>
+    props.environments.filter((entry) => entry.serves === id).map((entry) => entry.name)
+</script>
+
+<template>
+  <Select
+    :model-value="viewedId"
+    @update:model-value="(value) => emit('pick', value)"
+    :display-value="(id) => versions.find((entry) => entry.id === id)?.name ?? String(id ?? '')"
+    @update:open="
+      (open) => {
+        if (!open) query = ''
+      }
+    "
+  >
+    <Select.Trigger :aria-label="copy.switchVersion" />
+    <Select.Content
+      :no-match="copy.noVersionsMatch(query)"
+      :action-label="copy.newVersion"
+      action-icon="az az-circle-plus"
+      @action="(event: MouseEvent | KeyboardEvent) => emit('add', event)"
+    >
+      <template #search>
+        <Input
+          v-model="query"
+          size="small"
+          :placeholder="copy.searchVersions"
+          :aria-label="copy.searchVersions"
+          @keydown.home.stop
+          @keydown.end.stop
+        >
+          <template #leading>
+            <i
+              class="az az-search"
+              aria-hidden="true"
+            />
+          </template>
+        </Input>
+      </template>
+      <Select.Group
+        v-if="matches.length"
+        :label="copy.versionsGroup"
+      >
+        <Select.Item
+          v-for="entry in matches"
+          :key="entry.id"
+          :value="entry.id"
+        >
+          {{ entry.name }}
+          <span
+            v-if="servedIn(entry.id).length"
+            class="text-body-xs text-(--text-muted)"
+            >{{ copy.liveIn(servedIn(entry.id).join(', ')) }}</span
+          >
+          <template #tag>
+            <StatusIndicator
+              :label="tagFor(entry, copy).label"
+              :severity="tagFor(entry, copy).severity"
+              :loading="tagFor(entry, copy).loading"
+            />
+          </template>
+        </Select.Item>
+      </Select.Group>
+    </Select.Content>
+  </Select>
+</template>

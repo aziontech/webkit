@@ -1,0 +1,24 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it to show a generated file in full beside the conversation. A generated SQL query with three versions in a resizable side pane next to the conversation, both marked with the SQL icon: the pager switches versions, Copy copies the version shown, Close hides the pane and Open in the message brings it back with focus on its title.",
+   "file": "examples/artifact-canvas/default.vue"
+  },
+  {
+   "name": "Table",
+   "title": "Table",
+   "group": "Types",
+   "summary": "Use `type=\"table\"` for generated data the reader may download. A generated CSV table with one version, so Download sits in the header; Regenerate marks the canvas as streaming, which pulses the type icon and marks the body busy until the new version arrives.",
+   "file": "examples/artifact-canvas/table.vue"
+  },
+  {
+   "name": "Document",
+   "title": "Document",
+   "group": "Types",
+   "summary": "Use `type=\"document\"` for a generated report read as prose. A generated Markdown report with two versions: the Markdown icon, Copy and Download of the version shown, an Edit action in the actions slot, and a status line for the copy event and the action.",
+   "file": "examples/artifact-canvas/document.vue"
+  }
+ ]
+}

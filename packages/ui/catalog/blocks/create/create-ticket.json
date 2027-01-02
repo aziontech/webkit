@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "ValidationErrors",
+   "summary": "Use after Save is pressed with gaps: each field says what it needs and the first one takes focus.",
+   "file": "blocks/create/create-ticket/variants/validation-errors.vue"
+  },
+  {
+   "name": "ContactError",
+   "summary": "Use when the customer is new and the typed email address is not valid.",
+   "file": "blocks/create/create-ticket/variants/contact-error.vue"
+  },
+  {
+   "name": "Submitting",
+   "summary": "Use while the create request is in flight: pass `submitting`.",
+   "file": "blocks/create/create-ticket/variants/submitting.vue"
+  },
+  {
+   "name": "SubmitError",
+   "summary": "Use when the request failed: pass `error`; every value stays and Try again sends it again.",
+   "file": "blocks/create/create-ticket/variants/submit-error.vue"
+  },
+  {
+   "name": "Success",
+   "summary": "Use after Save and add another: pass `created` and the form clears for the next ticket.",
+   "file": "blocks/create/create-ticket/variants/success.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the contacts, groups and agents load: pass `loading`.",
+   "file": "blocks/create/create-ticket/variants/loading.vue"
+  }
+ ],
+ "sfcFile": "blocks/create/create-ticket/create-ticket.vue",
+ "guidelinesFile": "blocks/create/create-ticket/guidelines.md",
+ "fileSources": ["sample.ts","lib/ticket-form.ts","lib/ticket-copy.ts","parts/ticket-creation-header.vue","parts/ticket-requester-band.vue","parts/ticket-requester-field.vue","parts/ticket-person-option.vue","parts/ticket-request-band.vue","parts/ticket-description-field.vue","parts/ticket-assignment-band.vue","parts/ticket-loading-bands.vue","parts/ticket-save-actions.vue","parts/ticket-discard-dialog.vue"]
+}

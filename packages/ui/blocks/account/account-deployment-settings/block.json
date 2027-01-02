@@ -1,0 +1,89 @@
+{
+  "id": "account/account-deployment-settings",
+  "name": "AccountDeploymentSettings",
+  "title": "Blocks/Account/AccountDeploymentSettings",
+  "surface": "app",
+  "summary": "How every deploy in the account routes, on three tabs: the Deployment Settings, the environments of each service with the setting they publish with, and the defaults of the next service. Use it for account-wide deployment policies; for the settings of one service use `edit/edit-resource#DeployableSettings`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "build and deployment",
+    "deployment settings",
+    "deployment defaults",
+    "binding policy",
+    "deployment policy",
+    "environment bindings",
+    "rebind environment",
+    "shared deployment setting",
+    "build e deploy",
+    "configurações de deploy",
+    "padrões de deploy",
+    "política de deploy",
+    "vincular ambiente",
+    "build deployment settings",
+    "deploy configuration",
+    "workload deployment defaults",
+    "build settings",
+    "create deployment settings",
+    "deployment settings drawer",
+    "configurações de build",
+    "implantação",
+    "criar configuração de deploy"
+  ],
+  "products": ["Deployments"],
+  "skills": [
+    "azion-ui-form",
+    "azion-ui-tables",
+    "azion-ui-lists",
+    "azion-ui-states",
+    "azion-ui-microcopy"
+  ],
+  "primary": {
+    "name": "Default",
+    "summary": "Use as the starting page: five settings, one of them shared by two services, four services to rebind, and create, edit, clone and delete wired.",
+    "file": "account-deployment-settings.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "sample-requests.ts",
+    "deployment-policies.ts",
+    "use-setting-actions.ts",
+    "deployment-settings-copy.ts",
+    "parts/deployment-defaults-group.vue",
+    "parts/deployment-notices.vue",
+    "parts/deployment-save-bar.vue",
+    "parts/deployment-services-group.vue",
+    "parts/deployment-setting-drawer.vue",
+    "parts/deployment-settings-table.vue"
+  ],
+  "variants": [
+    {
+      "name": "UnsavedChanges",
+      "summary": "Use while the defaults differ from the saved ones: Service defaults shows its unsaved dot and a SaveBar with Discard and Save.",
+      "file": "variants/unsaved-changes.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use for an account with no service yet: the Services tab shows its empty state and the table holds only Default.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: Skeletons in place of the default Selects and the services, and loading rows in the table.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the page data did not load: a danger alert with the reason and Try again replaces the tabs; a 403 or a 404 shows its own state instead.",
+      "file": "variants/error.vue",
+      "visual": true,
+      "stability": "preview"
+    }
+  ]
+}

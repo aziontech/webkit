@@ -1,0 +1,77 @@
+{
+  "id": "account/account-hierarchy",
+  "name": "AccountHierarchy",
+  "title": "Blocks/Account/AccountHierarchy",
+  "surface": "app",
+  "summary": "Every organization, group and workspace of an account in one tree table, with an inspector beside it that says who reaches the selected resource and moves, labels or deletes it. Use it to reorganize an account and check inherited access; for the people themselves use `account/account-users`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "manage resources",
+    "resource hierarchy",
+    "account hierarchy",
+    "organizations and workspaces",
+    "resource tree",
+    "tree table",
+    "move resources",
+    "bulk actions on a tree",
+    "gerenciar recursos",
+    "hierarquia de contas",
+    "organizações e workspaces",
+    "árvore de recursos",
+    "mover recursos",
+    "inherited role bindings",
+    "resource inspector",
+    "herança de permissões"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "summary": "Use as the starting page: two organizations, three groups and six workspaces, the first branch open, nothing selected, and move, labels and delete wired.",
+    "file": "account-hierarchy.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "sample-requests.ts",
+    "hierarchy-model.ts",
+    "hierarchy-copy.ts",
+    "parts/hierarchy-details.vue",
+    "parts/hierarchy-labels-drawer.vue",
+    "parts/hierarchy-move-drawer.vue",
+    "parts/hierarchy-resource-mark.vue",
+    "parts/hierarchy-resources-table.vue",
+    "parts/hierarchy-resources.vue",
+    "parts/hierarchy-toolbar.vue",
+    "composables/use-hierarchy-filter.ts",
+    "composables/use-hierarchy-inspector.ts"
+  ],
+  "variants": [
+    {
+      "name": "Selected",
+      "summary": "Use to open on one workspace: the inspector shows its path, ID, facts, labels and the role bindings that reach it, each with where it is set.",
+      "file": "variants/selected.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use for an account with no resource yet: an empty state with Create workspace replaces the table; Create group and Refresh stay.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: loading rows under the table headers.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the hierarchy did not load: a danger alert with the reason and Try again replaces the table; a 403 or a 404 shows its own state instead.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

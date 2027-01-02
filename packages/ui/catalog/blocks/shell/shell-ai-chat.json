@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the past chats load: pass `loading`; the rail holds placeholder rows and people can already write.",
+   "file": "blocks/shell/shell-ai-chat/variants/loading.vue"
+  },
+  {
+   "name": "NoChats",
+   "summary": "Use for a person with no chats yet: pass an empty `chats`; the rail says so.",
+   "file": "blocks/shell/shell-ai-chat/variants/no-chats.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the past chats could not load: pass the reason in `error`, and answer `retry`.",
+   "file": "blocks/shell/shell-ai-chat/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/shell/shell-ai-chat/shell-ai-chat.vue",
+ "guidelinesFile": "blocks/shell/shell-ai-chat/guidelines.md",
+ "fileSources": ["sample.ts","shell-ai-chat-copy.ts","parts/shell-ai-chat-welcome.vue"]
+}

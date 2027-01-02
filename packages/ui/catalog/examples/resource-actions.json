@@ -1,0 +1,39 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "The menu of a row: `name` names the button after the resource, `logs-href` and `metrics-href` add View logs and View metrics after the everyday actions, and the action with `severity: 'danger'` sits in its own last group.",
+   "file": "examples/resource-actions/default.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The two sizes side by side: `small` (28px, the default) in a table or list row, `medium` (32px) beside the buttons of a page header or in a summary card.",
+   "file": "examples/resource-actions/sizes.vue"
+  },
+  {
+   "name": "DisabledAction",
+   "title": "Disabled action",
+   "group": "States",
+   "summary": "Use it when an action exists but cannot run now: `disabled` and `disabledReason` on the item keep it in the menu and say why.",
+   "file": "examples/resource-actions/disabled-action.vue"
+  },
+  {
+   "name": "PageHeader",
+   "title": "Page header",
+   "group": "Compositions",
+   "summary": "The last action of the page of one resource: `label` names the button after the kind of resource and shows as its tooltip, and `size=\"medium\"` matches the button beside it.",
+   "file": "examples/resource-actions/page-header.vue"
+  },
+  {
+   "name": "DeleteAndWait",
+   "title": "Delete and wait",
+   "group": "Compositions",
+   "summary": "Delete opens a `ConfirmDialog` bound to the request: it stays open while `loading`, closes by itself on success, and the row leaves only then.",
+   "file": "examples/resource-actions/delete-and-wait.vue"
+  }
+ ]
+}

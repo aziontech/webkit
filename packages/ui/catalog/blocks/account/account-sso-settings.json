@@ -1,0 +1,57 @@
+{
+ "variants": [
+  {
+   "name": "NotSetUp",
+   "summary": "Use before anyone connects a provider: leave `connection` out.",
+   "file": "blocks/account/account-sso-settings/variants/not-set-up.vue"
+  },
+  {
+   "name": "SamlDetails",
+   "summary": "Use while an owner sets up SAML: open the drawer with `v-model:editing`.",
+   "file": "blocks/account/account-sso-settings/variants/saml-details.vue"
+  },
+  {
+   "name": "OidcDetails",
+   "summary": "Use while an owner edits an OIDC provider: the saved secret is never shown.",
+   "file": "blocks/account/account-sso-settings/variants/oidc-details.vue"
+  },
+  {
+   "name": "DomainPending",
+   "summary": "Use after the first save: the DNS record to add, and SSO that cannot be required yet.",
+   "file": "blocks/account/account-sso-settings/variants/domain-pending.vue"
+  },
+  {
+   "name": "TestError",
+   "summary": "Use when the test sign-in failed: pass `test` with `error` and the reason.",
+   "file": "blocks/account/account-sso-settings/variants/test-error.vue"
+  },
+  {
+   "name": "Required",
+   "summary": "Use when everyone must use SSO: pass `required`. Owners still get in with a password and MFA.",
+   "file": "blocks/account/account-sso-settings/variants/required.vue"
+  },
+  {
+   "name": "Unavailable",
+   "summary": "Use when the plan has no SSO: pass `available` as false, and answer `request-access`.",
+   "file": "blocks/account/account-sso-settings/variants/unavailable.vue"
+  },
+  {
+   "name": "NoAccess",
+   "summary": "Use when the reader is not an owner: pass the 403 in `error`.",
+   "file": "blocks/account/account-sso-settings/variants/no-access.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use on the first load: pass `loading`.",
+   "file": "blocks/account/account-sso-settings/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the settings did not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/account/account-sso-settings/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-sso-settings/account-sso-settings.vue",
+ "guidelinesFile": "blocks/account/account-sso-settings/guidelines.md",
+ "fileSources": ["lib/sso-form.ts","parts/sso-connection-card.vue","parts/sso-connection-drawer.vue","parts/sso-domain-card.vue","parts/sso-page-state.vue","parts/sso-policy-card.vue","parts/sso-recovery-card.vue","sample.ts","sample-requests.ts","sso-settings-copy.ts"]
+}

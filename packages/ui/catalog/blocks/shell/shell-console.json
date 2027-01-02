@@ -1,0 +1,47 @@
+{
+ "variants": [
+  {
+   "name": "DetailPage",
+   "summary": "Use for the page of one resource: the trail ends on its environment, and the tabs and Deploy stay in view.",
+   "file": "blocks/shell/shell-console/variants/detail-page.vue"
+  },
+  {
+   "name": "Notifications",
+   "summary": "Use to add a notification list: a bell in the header opens it beside the page, and a failed deploy also shows above it.",
+   "file": "blocks/shell/shell-console/variants/notifications.vue"
+  },
+  {
+   "name": "PageHelp",
+   "summary": "Use to explain a page without leaving it: the Info link after the title opens its help beside the content.",
+   "file": "blocks/shell/shell-console/variants/page-help.vue"
+  },
+  {
+   "name": "AccountSwitch",
+   "summary": "Use when people work in many accounts: a switcher over the navigation searches the account tree.",
+   "file": "blocks/shell/shell-console/variants/account-switch.vue"
+  },
+  {
+   "name": "AccountSwitchError",
+   "summary": "Use when the account list could not load: the dialog says so and Try again loads it.",
+   "file": "blocks/shell/shell-console/variants/account-switch-error.vue"
+  },
+  {
+   "name": "AgentHistory",
+   "summary": "Use on the pages of an agent: its chats, by status and project, take the place of the navigation.",
+   "file": "blocks/shell/shell-console/variants/agent-history.vue"
+  },
+  {
+   "name": "NoAgent",
+   "summary": "Use for a console with no assistant and no status page: pass an empty `agentHref` and a null `systemStatus`.",
+   "file": "blocks/shell/shell-console/variants/no-agent.vue"
+  },
+  {
+   "name": "PlanUsageRail",
+   "summary": "Use with the sidebar closed: the icon bar alone, with Plan usage and the agent setup at its foot.",
+   "file": "blocks/shell/shell-console/variants/plan-usage-rail.vue"
+  }
+ ],
+ "sfcFile": "blocks/shell/shell-console/shell-console.vue",
+ "guidelinesFile": "blocks/shell/shell-console/guidelines.md",
+ "fileSources": ["sample.ts","console-copy.ts","parts/console-header-actions.vue","parts/console-account-menu.vue","parts/agent-history.vue","parts/console-sidebar-foot.vue","parts/sidebar-agent-setup.vue","parts/sidebar-limits.vue","parts/sidebar-limit-row.vue","parts/usage-gauge.vue","parts/organization-row.vue","parts/theme-row.vue","console-types.ts"]
+}

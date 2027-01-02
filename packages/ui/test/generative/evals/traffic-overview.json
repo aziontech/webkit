@@ -1,0 +1,94 @@
+{
+  "id": "traffic-overview",
+  "prompt": "How much traffic did acme-store get in the last 24 hours?",
+  "tree": [
+    {
+      "component": "StatTileGroup",
+      "key": "totals",
+      "props": {
+        "ariaLabel": "acme-store, last 24 hours"
+      },
+      "children": [
+        {
+          "component": "StatTile",
+          "key": "requests",
+          "props": {
+            "label": "Requests",
+            "value": 1284000,
+            "delta": 12.5,
+            "deltaLabel": "vs yesterday"
+          }
+        },
+        {
+          "component": "StatTile",
+          "key": "bandwidth",
+          "props": {
+            "label": "Data transferred",
+            "value": 482.3,
+            "unit": "GB",
+            "delta": 4.1,
+            "deltaLabel": "vs yesterday"
+          }
+        },
+        {
+          "component": "StatTile",
+          "key": "errors",
+          "props": {
+            "label": "Error rate",
+            "value": 0.4,
+            "unit": "%",
+            "delta": -0.2,
+            "inverse": true
+          }
+        }
+      ]
+    },
+    {
+      "component": "Chart",
+      "key": "requests-chart",
+      "props": {
+        "ariaLabel": "Requests per hour",
+        "labels": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00"],
+        "series": [
+          {
+            "id": "requests",
+            "name": "Requests",
+            "values": [48210, 51200, 60110, 58900, 63020, 61500]
+          }
+        ]
+      },
+      "children": [
+        {
+          "component": "ChartGrid",
+          "key": "grid"
+        },
+        {
+          "component": "ChartAxis",
+          "key": "x",
+          "props": {
+            "type": "x"
+          }
+        },
+        {
+          "component": "ChartAxis",
+          "key": "y",
+          "props": {
+            "type": "y"
+          }
+        },
+        {
+          "component": "ChartArea",
+          "key": "area",
+          "props": {
+            "ids": ["requests"]
+          }
+        },
+        {
+          "component": "ChartTooltip",
+          "key": "tooltip"
+        }
+      ]
+    }
+  ],
+  "expect": "valid"
+}

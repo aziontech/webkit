@@ -1,0 +1,83 @@
+{
+  "id": "view/view-ticket-inbox",
+  "name": "ViewTicketInbox",
+  "title": "Blocks/View/ViewTicketInbox",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The inbox a support team works from: saved views with their counts, one filter, and tickets sorted by the next deadline, with bulk assign, status, merge and close. Use it for a queue several people share. For the conversation of one ticket, use `detail/detail-ticket`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "ticket inbox",
+    "support inbox",
+    "helpdesk",
+    "help desk views",
+    "ticket list",
+    "ticket queue",
+    "agent inbox",
+    "support queue",
+    "saved views",
+    "unassigned tickets",
+    "overdue tickets",
+    "sla countdown",
+    "bulk assign tickets",
+    "caixa de entrada de tickets",
+    "caixa de suporte",
+    "fila de chamados",
+    "lista de tickets",
+    "lista de chamados",
+    "visões salvas",
+    "chamados sem responsável",
+    "chamados atrasados",
+    "atribuir chamados em massa"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "summary": "The tickets of one view, most urgent first. Start here.",
+    "file": "view-ticket-inbox.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/ticket-fields.ts",
+    "lib/ticket-inbox-copy.ts",
+    "parts/inbox-controls.vue",
+    "parts/ticket-bulk-actions.vue",
+    "parts/ticket-subject-cell.vue",
+    "parts/ticket-assignee-cell.vue"
+  ],
+  "variants": [
+    {
+      "name": "Empty",
+      "summary": "Use when the view holds no ticket: pass `[]`. The page offers all open tickets.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading` with no tickets.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the tickets could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Filtered",
+      "summary": "Use to open the inbox already filtered: pass the query in `defaultQuery`. This one matches nothing.",
+      "file": "variants/filtered.vue"
+    },
+    {
+      "name": "Selected",
+      "summary": "Use to act on several tickets at once: the selection bar offers Assign, Change status, Merge and Close.",
+      "file": "variants/selected.vue",
+      "visual": true
+    }
+  ]
+}

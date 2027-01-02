@@ -1,0 +1,106 @@
+{
+ "name": "container",
+ "binding": "Container",
+ "import": "@aziontech/ui/container",
+ "treeShakeableImport": "@aziontech/ui/container",
+ "category": "layout",
+ "surface": "site",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside. It is the middle layer of the page language (the hero above it owns the page's top rule, the footer below it owns the bottom, and this column owns the sides) so a page's frame is drawn once, by three components, instead of by every band that happens to need an edge.",
+ "setup": null,
+ "useWhen": [
+  "Use Container once per marketing page as the framed column below the hero.",
+  "As the container for every band below a `hero`, on a marketing, hub or documentation page.",
+  "Whenever a stack of `module` bricks needs one continuous frame around it.",
+  "For a plain prose column that should sit on the page's own measure, with `padded`."
+ ],
+ "avoidWhen": [
+  "For the full-bleed band at the top of a page: use `hero`, which is the hero rule.",
+  "For one band inside the column: use `module`, the brick this container stacks.",
+  "For a hairline grid of cells: use `card-grid`, which draws its rules as gaps.",
+  "For a bordered box around arbitrary content: use `registration-frame`."
+ ],
+ "related": [
+  "`hero`: the full-bleed opening band above this column; its `border-b` is this column's top edge.",
+  "`module`: the brick stacked inside this column.",
+  "`card-grid`: the hairline cell grid a module's body holds.",
+  "`registration-frame`: the registration frame a module wraps its body in."
+ ],
+ "bestPractices": [
+  "Leave `padded` off for a stack of modules: each brick owns its own padding, and column padding would double it and pull the bricks off the frame.",
+  "Match `maxWidth` to the `hero` above it so the band's content and the column's content open on one vertical.",
+  "Turn `bordered` off only for a column nested inside another frame, where the outer frame already draws the sides."
+ ],
+ "props": [
+  {
+   "name": "maxWidth",
+   "type": "ContainerWidth",
+   "default": "'7xl'",
+   "required": "false",
+   "doc": "Width the column is capped at; `site` is the marketing measure every band of that page frame shares."
+  },
+  {
+   "name": "bordered",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Draw the column's two vertical rules."
+  },
+  {
+   "name": "padded",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Pad the column itself. Leave off for a stack of modules that own their padding."
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The bands stacked inside the column, in reading order."
+  }
+ ],
+ "styleSeam": true,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use as the page frame for stacked bands. Here two of them sit inside the column: the column draws the vertical rules and each band draws only its own horizontal ones, so no line is doubled.",
+   "file": "examples/container/default.vue"
+  },
+  {
+   "name": "Widths",
+   "title": "Widths",
+   "group": "Sizes",
+   "summary": "Pick `max-width` by comparing the caps side by side: `4xl`, `6xl` and `site`, the marketing measure every band of that page frame shares. A width only reads against another.",
+   "file": "examples/container/widths.vue"
+  },
+  {
+   "name": "Bordered",
+   "title": "Bordered",
+   "group": "Layout",
+   "summary": "Turn `bordered` off when the column sits inside another frame; it then hands its sides to the frame that encloses it.",
+   "file": "examples/container/bordered.vue"
+  },
+  {
+   "name": "Padded",
+   "title": "Padded",
+   "group": "Layout",
+   "summary": "Turn `padded` on for a prose column with no modules, so the column gets its own inset.",
+   "file": "examples/container/padded.vue"
+  },
+  {
+   "name": "WithModules",
+   "title": "With modules",
+   "group": "Compositions",
+   "summary": "Use for a marketing page: a stack of `Module` bands, with `Spacer` for the deliberate pauses between them. The column stays `:padded=\"false\"` (the default) because each module already owns its inset; turning both on doubles the padding. The first module passes `:divided=\"false\"` because its top edge is already drawn by the hero or the frame above it; every later one draws the seam above it, so a page never shows two hairlines on the same pixel. The last module sets `:padded=\"false\"` so its grid runs to the column's rules and pads its own cells.",
+   "file": "examples/container/with-modules.vue"
+  }
+ ],
+ "docs": "components/container.md"
+}

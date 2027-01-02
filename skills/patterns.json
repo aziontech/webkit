@@ -1,0 +1,402 @@
+{
+  "groups": ["screens", "forms", "data", "feedback", "navigation", "content", "ai", "azion"],
+  "patterns": [
+    {
+      "slug": "product-screens",
+      "title": "Building a console screen",
+      "summary": "Where to start a console screen: the block, the pattern and the rule for each problem.",
+      "group": "screens",
+      "skill": "azion-ui-product-screens",
+      "references": [
+        {
+          "slug": "console-screens",
+          "file": "references/console-screens.md",
+          "title": "Console screens to blocks",
+          "summary": "Which block and variant draws each Azion console screen."
+        },
+        {
+          "slug": "one-engine",
+          "file": "references/one-engine.md",
+          "title": "One engine, many resources",
+          "summary": "How a console with many similar resources stays on the blocks, and what a missing API field shows."
+        }
+      ]
+    },
+    {
+      "slug": "site-pages",
+      "title": "Building a site page",
+      "summary": "How a marketing page is built from page sections, in order, from the content up.",
+      "group": "screens",
+      "skill": "azion-ui-site-pages"
+    },
+    {
+      "slug": "form",
+      "title": "Forms",
+      "summary": "Which control each value takes, labels, grouping, the two layouts and how a form submits.",
+      "group": "forms",
+      "skill": "azion-ui-form",
+      "references": [
+        {
+          "slug": "controls",
+          "file": "references/controls.md",
+          "title": "Controls by kind of value",
+          "summary": "What each control binds and replaces, limits, dates and time zones, and what the lint checks."
+        },
+        {
+          "slug": "api-schema",
+          "file": "references/api-schema.md",
+          "title": "API schema to controls",
+          "summary": "From an OpenAPI schema to form fields, and when SchemaForm is the right answer."
+        },
+        {
+          "slug": "resource-pickers",
+          "file": "references/resource-pickers.md",
+          "title": "Resource pickers",
+          "summary": "Search a resource by name, page the list, and create the missing one without leaving the form."
+        },
+        {
+          "slug": "form-types",
+          "file": "references/form-types.md",
+          "title": "Form types and spacing",
+          "summary": "Drawer, dialog, settings and card forms, the save model of each and the one spacing scale."
+        },
+        {
+          "slug": "settings-rows",
+          "file": "references/settings-rows.md",
+          "title": "Settings rows",
+          "summary": "Cards and rows for settings, create pages and create drawers, with overrides and section titles."
+        },
+        {
+          "slug": "fields",
+          "file": "references/fields.md",
+          "title": "Fields and labels",
+          "summary": "The Field wrapper, labels, required, groups, autofill, read-only and disabled fields."
+        },
+        {
+          "slug": "submit",
+          "file": "references/submit.md",
+          "title": "Validation, submit and saving",
+          "summary": "When a field turns red, focus, the submit lock, the save bar, server rejections and unsaved changes."
+        }
+      ]
+    },
+    {
+      "slug": "create-surface",
+      "title": "Create flows",
+      "summary": "Page, drawer or dialog: the surface follows what is created, with one shared anatomy.",
+      "group": "forms",
+      "skill": "azion-ui-create-surface"
+    },
+    {
+      "slug": "tables",
+      "title": "Tables",
+      "summary": "One data-driven table: columns, toolbar, internal scroll and the shared cell recipes.",
+      "group": "data",
+      "skill": "azion-ui-tables",
+      "references": [
+        {
+          "slug": "column-model",
+          "file": "references/column-model.md",
+          "title": "Column model and widths",
+          "summary": "What a column definition says, how the width is shared, and how people resize and move columns."
+        },
+        {
+          "slug": "binding-data",
+          "file": "references/binding-data.md",
+          "title": "Binding a DataTable to data",
+          "summary": "Bind useCollection or pass the rows by hand, and type the slots."
+        },
+        {
+          "slug": "toolbar-and-refresh",
+          "file": "references/toolbar-and-refresh.md",
+          "title": "In-table toolbar and refresh",
+          "summary": "The controls inside a table, their order, applied filters, and how live rows refresh."
+        },
+        {
+          "slug": "layout-and-rows",
+          "file": "references/layout-and-rows.md",
+          "title": "Layout, long lists and row order",
+          "summary": "Page or internal scroll, empty tables, narrow boxes, thousands of rows and rows people reorder."
+        },
+        {
+          "slug": "cell-recipes",
+          "file": "references/cell-recipes.md",
+          "title": "Cell recipes",
+          "summary": "The cell for a name, a status, a category, a boolean, a time, tags, an ID and the row actions."
+        },
+        {
+          "slug": "link-and-domain-cells",
+          "file": "references/link-and-domain-cells.md",
+          "title": "Links, domains and overflow",
+          "summary": "A name that opens something, a domain with its copy button, and the +N overflow."
+        }
+      ]
+    },
+    {
+      "slug": "lists",
+      "title": "List pages",
+      "summary": "One list page: the controls row, the collection model, filters in the URL, selection.",
+      "group": "data",
+      "skill": "azion-ui-lists",
+      "references": [
+        {
+          "slug": "page-skeleton",
+          "file": "references/page-skeleton.md",
+          "title": "The list page skeleton",
+          "summary": "The whole page in code: heading, controls row, card, and the empty state that fills the page."
+        },
+        {
+          "slug": "collection",
+          "file": "references/collection.md",
+          "title": "The collection: useCollection",
+          "summary": "What useCollection returns, export, the filter in the URL, saved preferences and cards."
+        },
+        {
+          "slug": "server-mode",
+          "file": "references/server-mode.md",
+          "title": "Server mode",
+          "summary": "The fetch of a list its API pages, what the filter may offer, and loading and failure."
+        },
+        {
+          "slug": "property-filter",
+          "file": "references/property-filter.md",
+          "title": "The property filter",
+          "summary": "Which columns become filter properties, with which operators and options."
+        },
+        {
+          "slug": "empty-and-no-match",
+          "file": "references/empty-and-no-match.md",
+          "title": "Empty, no match and failed",
+          "summary": "The screen for each status of the collection."
+        },
+        {
+          "slug": "selection",
+          "file": "references/selection.md",
+          "title": "Selection and bulk actions",
+          "summary": "Selection across pages and the bar that holds the bulk actions."
+        }
+      ]
+    },
+    {
+      "slug": "data-viz",
+      "title": "Charts and figures",
+      "summary": "Pick the chart for the question, take every colour from the chart role, render its states.",
+      "group": "data",
+      "skill": "azion-ui-data-viz"
+    },
+    {
+      "slug": "architecture-maps",
+      "title": "Architecture maps",
+      "summary": "Draw a whole architecture from data: who connects, Azion, clouds and data, with the type or logo of each piece.",
+      "group": "data",
+      "skill": "azion-ui-architecture-maps"
+    },
+    {
+      "slug": "api-data",
+      "title": "Showing API data",
+      "summary": "References by name, pickers that keep their values, fresh lookups and typed records.",
+      "group": "data",
+      "skill": "azion-ui-api-data"
+    },
+    {
+      "slug": "ui-states",
+      "title": "Loading, empty and error states",
+      "summary": "Every data-backed view owns its states, and an action locks its scope while it runs.",
+      "group": "feedback",
+      "skill": "azion-ui-states",
+      "references": [
+        {
+          "slug": "list-states",
+          "file": "references/list-states.md",
+          "title": "List states and Load more",
+          "summary": "One ListState draws loading, failed, empty and no match under a list, and loads the next page."
+        },
+        {
+          "slug": "async-actions",
+          "file": "references/async-actions.md",
+          "title": "Async actions",
+          "summary": "Lock the scope while a request runs, report a failure in a toast, and follow a run that outlives its page."
+        }
+      ]
+    },
+    {
+      "slug": "errors",
+      "title": "Errors",
+      "summary": "Where an error goes, what it carries there and what it says: field, section or toast.",
+      "group": "feedback",
+      "skill": "azion-ui-errors",
+      "references": [
+        {
+          "slug": "server-rejection",
+          "file": "references/server-rejection.md",
+          "title": "A server rejection on a form",
+          "summary": "The server refused one field: an Alert in its section, the invalid field and the scroll to it."
+        },
+        {
+          "slug": "signed-out",
+          "file": "references/signed-out.md",
+          "title": "Errors on signed-out screens",
+          "summary": "Where each sign-in and sign-up outcome goes, with its severity, its words and its action."
+        }
+      ]
+    },
+    {
+      "slug": "in-product-help",
+      "title": "In-product help",
+      "summary": "A description first, a Hint note on click, an Info trigger for the page; a Tooltip only names.",
+      "group": "feedback",
+      "skill": "azion-ui-in-product-help"
+    },
+    {
+      "slug": "navigation",
+      "title": "Navigation",
+      "summary": "The two shells, navigation levels, tabs, drawers, breadcrumbs and router wiring.",
+      "group": "navigation",
+      "skill": "azion-ui-navigation",
+      "references": [
+        {
+          "slug": "console-shell",
+          "file": "references/console-shell.md",
+          "title": "The console shell",
+          "summary": "Compose ConsoleLayout once in App.vue: navigation, search, the account, language and collapse."
+        },
+        {
+          "slug": "creation-shell",
+          "file": "references/creation-shell.md",
+          "title": "The focused creation shell",
+          "summary": "The bar of a create, import or deploy flow: its own route, how to share it and the way out."
+        },
+        {
+          "slug": "page-body",
+          "file": "references/page-body.md",
+          "title": "Page bodies and module lists",
+          "summary": "How a page body sits inside the console layout, and the shape of a first-level list page."
+        },
+        {
+          "slug": "tabs",
+          "file": "references/tabs.md",
+          "title": "Tabs and the primary button",
+          "summary": "A resource page with tabs: each tab as a child route, the tab bar and the primary button on its row."
+        },
+        {
+          "slug": "navigation-levels",
+          "file": "references/navigation-levels.md",
+          "title": "Navigation levels and breadcrumbs",
+          "summary": "What goes in the rail, what a page may navigate with, what the breadcrumb says and how links reach the router."
+        },
+        {
+          "slug": "drawers",
+          "file": "references/drawers.md",
+          "title": "Drawers",
+          "summary": "When a drawer may open, creating a missing resource in place, sizes and stacking, and help over a modal."
+        },
+        {
+          "slug": "commit-navigation",
+          "file": "references/commit-navigation.md",
+          "title": "Commit navigation",
+          "summary": "Where the reader lands after Create, Save, Deploy, Delete or a version switch, and the leave guard."
+        },
+        {
+          "slug": "review",
+          "file": "references/review.md",
+          "title": "Reviewing navigation",
+          "summary": "The review output, with a worked entry and fix for each common gap."
+        }
+      ]
+    },
+    {
+      "slug": "layout",
+      "title": "Page layout",
+      "summary": "Three decisions per page: the boundary, the measure and the rhythm, each a named token.",
+      "group": "navigation",
+      "skill": "azion-ui-layout",
+      "references": [
+        {
+          "slug": "boundary-and-bars",
+          "file": "references/boundary-and-bars.md",
+          "title": "The boundary, sticky bars and field rows",
+          "summary": "Why a sticky bar lines up with its form, why layout values are references, and the control cap of a field row."
+        },
+        {
+          "slug": "site-frame",
+          "file": "references/site-frame.md",
+          "title": "The site frame",
+          "summary": "The framed column, the header bar, the card grids and the footer of a marketing page."
+        },
+        {
+          "slug": "devices",
+          "file": "references/devices.md",
+          "title": "Devices",
+          "summary": "Viewport and container variants, what the components do in a narrow place, touch targets and reflow."
+        },
+        {
+          "slug": "review",
+          "file": "references/review.md",
+          "title": "Reviewing a page layout",
+          "summary": "The review output, with a worked entry and fix for each common gap."
+        }
+      ]
+    },
+    {
+      "slug": "microcopy",
+      "title": "Interface text",
+      "summary": "Punctuation and case, which surface owns which words, and one word per concept.",
+      "group": "content",
+      "skill": "azion-ui-microcopy",
+      "references": [
+        {
+          "slug": "action-labels",
+          "file": "references/action-labels.md",
+          "title": "Action labels",
+          "summary": "The label of every create, add, save, build and deploy button, and of what it opens."
+        },
+        {
+          "slug": "object-names",
+          "file": "references/object-names.md",
+          "title": "Object names and built-in strings",
+          "summary": "How a label built from data keeps its case, who owns the built-in strings, and where edge stays."
+        },
+        {
+          "slug": "permission-labels",
+          "file": "references/permission-labels.md",
+          "title": "Permission labels",
+          "summary": "The verb and the name in each permission of a role, a team or a token, and how both are written."
+        },
+        {
+          "slug": "navigation-copy",
+          "file": "references/navigation-copy.md",
+          "title": "Navigation names and narrow copy",
+          "summary": "One name per destination, and copy that still reads at a phone width."
+        }
+      ]
+    },
+    {
+      "slug": "ai-surfaces",
+      "title": "AI chat and actions",
+      "summary": "The conversation, a streamed answer and the step where a person authorizes an action.",
+      "group": "ai",
+      "skill": "azion-ui-ai-surfaces"
+    },
+    {
+      "slug": "generative-ui",
+      "title": "Generative UI",
+      "summary": "A model answers with Azion UI components: the catalog, the tree, validation and actions.",
+      "group": "ai",
+      "skill": "azion-ui-generative-ui"
+    },
+    {
+      "slug": "azion-api",
+      "title": "Calling the Azion API",
+      "summary": "CORS, a dev proxy and an edge proxy, and where the personal token lives.",
+      "group": "azion",
+      "skill": "azion-ui-azion-api"
+    },
+    {
+      "slug": "query-explorer",
+      "title": "Query explorer",
+      "summary": "A Metrics and Events GraphQL explorer built from Azion UI components.",
+      "group": "azion",
+      "skill": "azion-ui-query-explorer"
+    }
+  ]
+}

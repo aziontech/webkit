@@ -1,0 +1,89 @@
+{
+  "id": "detail/detail-customer",
+  "name": "DetailCustomer",
+  "title": "Blocks/Detail/DetailCustomer",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The profile of one customer, for the support agent about to answer them: how to reach them, how happy they are, and their tickets, activity and internal notes in tabs. Use it for people who contact support; for members of your own team use `account/account-users`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "customer profile",
+    "customer details",
+    "contact profile",
+    "requester profile",
+    "customer tickets",
+    "customer activity",
+    "customer notes",
+    "support customer",
+    "end user profile",
+    "perfil do cliente",
+    "detalhes do cliente",
+    "perfil do contato",
+    "perfil do solicitante",
+    "tickets do cliente",
+    "atividade do cliente",
+    "notas do cliente"
+  ],
+  "skills": [
+    "azion-ui-layout",
+    "azion-ui-states",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-lists",
+    "azion-ui-microcopy"
+  ],
+  "primary": {
+    "name": "Tickets",
+    "summary": "The profile on its Tickets tab. Start here for any customer or contact.",
+    "file": "detail-customer.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "parts/customer-clock.vue",
+    "parts/customer-details-panel.vue",
+    "parts/customer-tickets-tab.vue",
+    "parts/customer-activity-tab.vue",
+    "parts/customer-notes-tab.vue",
+    "customer-copy.ts"
+  ],
+  "variants": [
+    {
+      "name": "Activity",
+      "summary": "Use to open the page on what happened to the account: pass `activity` as the tab.",
+      "file": "variants/activity.vue"
+    },
+    {
+      "name": "Notes",
+      "summary": "Use to open the page on the notes agents left: pass `notes` as the tab.",
+      "file": "variants/notes.vue"
+    },
+    {
+      "name": "NoTickets",
+      "summary": "Use for a new customer: no phone, no tags, no ratings and no tickets, each with its own empty text.",
+      "file": "variants/no-tickets.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the customer loads: pass `loading`. The actions wait and skeletons hold the data.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "NotFound",
+      "summary": "Use when no customer has the ID: leave `customer` out, and the page says it was not found.",
+      "file": "variants/not-found.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the customer could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

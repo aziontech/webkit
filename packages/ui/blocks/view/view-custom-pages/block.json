@@ -1,0 +1,108 @@
+{
+  "id": "view/view-custom-pages",
+  "name": "ViewCustomPages",
+  "title": "Blocks/View/ViewCustomPages",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The Custom Pages list of the console and its create and settings form, for the pages visitors see in place of an error code. Use it for that product, or copy its form for a resource made of repeated rows. For a plain list, use `view/view-table`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "custom pages",
+    "custom error pages",
+    "error pages",
+    "custom 404 page",
+    "custom 500 page",
+    "error page list",
+    "create custom page",
+    "custom page settings",
+    "branded error page",
+    "maintenance page",
+    "status code pages",
+    "páginas customizadas",
+    "páginas de erro",
+    "página de erro personalizada",
+    "página 404",
+    "criar página customizada",
+    "configurações da página de erro",
+    "páginas personalizadas",
+    "páginas de error",
+    "página de error personalizada",
+    "crear página personalizada",
+    "configuración de páginas de error"
+  ],
+  "products": ["Custom Pages"],
+  "skills": [
+    "azion-ui-product-screens",
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-create-surface",
+    "azion-ui-states"
+  ],
+  "primary": {
+    "name": "List",
+    "summary": "The list of custom page sets. Start here for the Custom Pages page.",
+    "file": "view-custom-pages.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/custom-page-resource.ts",
+    "lib/custom-pages-copy.ts",
+    "parts/custom-page-row-actions.vue",
+    "parts/custom-page-form.vue",
+    "parts/custom-page-entries-group.vue"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading` with no rows.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the custom pages could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the account has no custom pages: pass `[]`. The empty state holds the one Create.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a filter that hides every row: the token stays and Clear filters brings the rows back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Create",
+      "summary": "Use to create a set: `mode=\"create\"` on the form part, with a blank name and one row for code 404.",
+      "file": "variants/create.vue"
+    },
+    {
+      "name": "Settings",
+      "summary": "Use to edit a set: pass it in `customPage`. One row per status code, and the save bar shows after a change.",
+      "file": "variants/settings.vue",
+      "products": ["Custom Pages", "Connectors"]
+    },
+    {
+      "name": "SettingsLoading",
+      "summary": "Use while the set to edit loads: pass `loading` to the form.",
+      "file": "variants/settings-loading.vue",
+      "visual": true
+    },
+    {
+      "name": "SaveError",
+      "summary": "Use when the save failed: pass the reason in `saveError`. Every row stays as typed.",
+      "file": "variants/save-error.vue",
+      "visual": true
+    }
+  ]
+}

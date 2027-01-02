@@ -1,0 +1,207 @@
+# DashboardSecurity (`dashboard/dashboard-security`)
+
+> What the security rules blocked: requests blocked and inspected, attacks by category and country, top source IPs and a list that needs attention. Use it to review protection and act on gaps. For a queue of alerts by severity use `dashboard/dashboard-alerts`.
+
+- Surface: app
+- Source: `blocks/dashboard/dashboard-security/dashboard-security.vue` in `@aziontech/ui`
+- MCP: `get_block("dashboard/dashboard-security")`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
+- Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
+
+## Asked as
+
+security dashboard; waf dashboard; blocked requests; attack categories; threat origins; top attackers; painel de segurança; requisições bloqueadas; ataques; activity outcomes; requests and decisions; allowed vs blocked; policy decisions dashboard; request log dashboard; outcomes by actor; rule that decided each request; painel de atividades; decisões das regras; permitidos e bloqueados; waf traffic; firewall traffic
+
+The page a reader opens to see what their security rules are doing: how many requests were blocked and inspected, how blocking moved over time, which attack categories and countries it came from, which source addresses sent the most, and the short list of settings and traffic that need a decision now. Needs attention is what makes it more than a report: every entry ends in one action.
+
+This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
+
+## When to use
+
+- Use dashboard-security for WAF/firewall traffic: blocked vs allowed over time, attack categories, source IPs; ByActor lists each request of known actors with the rule that decided it.
+- Security rules (firewall, WAF, bot rules) inspect and block requests, and the reader owns those rules.
+- The reader needs the trend and the breakdown, plus a short list of things to fix.
+- Source addresses or networks are worth searching individually.
+
+## When not to use
+
+- Alerts with severity and an open queue: use `dashboard/dashboard-alerts`.
+- Plain traffic volume and status codes: use `dashboard/dashboard-analytics`.
+- Items waiting for a verdict from an asynchronous analysis: use `dashboard/dashboard-scan-results`.
+
+## Building blocks
+
+- A. Page heading and period — `PageHeader`, `Select` (required)
+- B. KPI row — `StatTile` (required)
+- C. Definitions — `Hint` (required)
+- D. Cards — `ChartCard` (required)
+- E. Tags — `Tag` (required)
+- F. Line or Bar — `ToggleGroup` (optional)
+- G. Control labels — `Tooltip` (required)
+- H. Expand — `IconButton`, `Dialog`, `DialogContent`, `PanelHeader`, `DialogTitle`, `DialogDescription`, `PanelBody` (optional)
+- I. More options — `DropdownMenu`, `toast` (optional)
+- J. Matched requests — `Chart` (required)
+- K. Needs attention — `Item` (required)
+- L. Attention action — `Link` (required)
+- M. Breakdowns — `BarList` (required)
+- N. Search — `Input` (optional)
+- O. Top source IPs — `DataTable` (required)
+- P. Empty regions — `EmptyState`, `ListState` (required)
+- Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `PropertyFilter`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState`, `ListState` (optional)
+- R. Load failure — `Alert` (required)
+- S. Loading placeholders — `Skeleton` (required)
+- T. Add rule set — `Button` (required)
+
+What each part takes: [dashboard-security/api.md](dashboard-security/api.md#building-blocks).
+
+## Data
+
+The block takes its records through props and emits every action; it fetches nothing. `SecuritySummary`, `SecurityMetric`, `SecurityMatchedRequests`, `SecuritySourceIp`, `SecurityAttentionEntry`, `SecurityCardChanges`, `SecurityPeriodRange`, `SecurityPeriod`, `SecurityCardId` and `SecurityDashboardProps` are exported from `dashboard-security.vue`. A data prop left out shows the empty state, never sample data; `sample.ts` holds sample records for the previews, and only the variants import it. Download CSV and Copy query run in the browser on the data the block holds.
+
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `summary` | `SecuritySummary` | The three tiles: value, change and sparkline. A `null` value shows a dash. |
+| `matchedRequests` | `SecurityMatchedRequests` | The Blocked and Logged series with their labels. |
+| `categories` | `BarListItem[]` | Blocked requests by attack category. |
+| `countries` | `BarListItem[]` | Blocked requests by country. |
+| `sourceIps` | `SecuritySourceIp[]` | The Top source IPs rows; the search runs on them in the browser. |
+| `attention` | `SecurityAttentionEntry[]` | The Needs attention list, each with the link that resolves it. |
+| `changes` | `SecurityCardChanges` | Each card's change against the previous period, in percent; a rise is danger, a fall success. |
+| `range` | `SecurityPeriodRange` | The start and end of the period, written into the copied query. Left out, the selected period counted back from now. |
+| `loading` | `boolean` | The period is loading: tiles, charts and the table show Skeletons, the card actions disable. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
+| `v-model:period` | `SecurityPeriod` | The period the tiles compare against; refetch when it changes. Defaults to `24h`. |
+| `defaultSearch` | `string` | The Source IP search the dashboard opens with. |
+| `labels` | `SecurityDashboardLabels` | Copy that replaces the English defaults, key by key. |
+
+Every region empty (`[]` lists and no series) is the no-rule-set state: one `EmptyState` with `Add rule set` replaces the grid.
+
+| Event | Payload | When |
+| --- | --- | --- |
+| `retry` | `(event)` | Try again in the page's error alert. |
+
+**By actor (`parts/actor-page.vue`).** The ByActor variant is a separate page with its own props; the record types are exported from `security-actors.ts`. A list left out shows its empty state and a figure left out reads as a dash.
+
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `figures` | `ActorFigures` | The value and change of each outcome tile, by tile id. |
+| `intervals` | `ChartLabel[]` | One label per interval of the outcomes chart. |
+| `outcomes` | `ChartSeries[]` | The outcomes over time, one series per outcome. |
+| `actors` | `BarListItem[]` | Requests per actor; the names are also the values of the Actor filter. |
+| `categories` | `BarListItem[]` | Requests per category; the names are also the values of the Category filter. |
+| `destinations` | `BarListItem[]` | Requests per destination. |
+| `rows` | `ActorActivityRow[]` | The request log, each row with the rule that decided it. The filters run on it in the browser. |
+| `loading` | `boolean` | The first load of the period; every card holds a skeleton. |
+| `error` | `string` | Why the period could not load: an alert with Try again, figures as dashes and quiet bands in the cards. Empty hides it. |
+| `labels` | `SecurityDashboardLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:period` | `SecurityPeriod` | The selected period; refetch when it changes. Defaults to `24h`. |
+
+It emits `refresh (event)` from the page heading and `retry (event)` from the error alert.
+
+To go live, render the block from a page that owns the request and pass what it returns:
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import { useSecurityMetrics } from '@/api'
+  import DashboardSecurity, { type SecurityPeriod } from './dashboard-security.vue'
+
+  const period = ref<SecurityPeriod>('24h')
+  const { data, pending, error, refresh } = useSecurityMetrics(period)
+</script>
+
+<template>
+  <DashboardSecurity
+    v-model:period="period"
+    :summary="data?.summary"
+    :matched-requests="data?.matched"
+    :categories="data?.categories ?? []"
+    :countries="data?.countries ?? []"
+    :source-ips="data?.sourceIps ?? []"
+    :attention="data?.attention ?? []"
+    :changes="data?.changes"
+    :range="data?.range"
+    :loading="pending"
+    :error="error ? 'Check your connection and retry.' : ''"
+    @retry="refresh"
+  />
+</template>
+```
+
+The page never imports `sample.ts`, so you may delete it once your data is in place.
+
+## Do
+
+- End every Needs attention entry with exactly one action.
+- Mark blocking metrics as `inverse`.
+- Replace the grid with one setup empty state when no rule exists; empty charts would only repeat it.
+- Keep the attention list short; it is a queue, not a log.
+
+## Don't
+
+- Don't use the danger color for a categorical breakdown such as countries.
+- Don't put more than one action on an attention entry.
+- Don't show the full grid of empty charts when the cause is a missing rule set.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `security-copy.ts`; pass `labels` with any key (`{ requestsBlocked: 'Requisições bloqueadas' }`) to replace it.
+- **Title:** `Security`. **Description:** `Requests your rules blocked and inspected, and the settings that need a decision.`
+- **Attention title:** the problem as a statement. `Service without a rule set`.
+- **Attention description:** one sentence of evidence with a figure. `SQL injection against the API rose 64% in the last hour.`
+- **Attention action:** verb first. `Review rules`, `Attach a rule set`.
+- **Kind tag:** two words at most. `Log only`, `Spike`, `No rules`.
+- **ByActor:** title `Request activity`, description `What each actor requested through the rules and what the rules decided.`; outcome tags are one past participle (`Allowed`, `Blocked`, `Held`); no match `No requests match these filters` / `Clear the filters or pick other values.`
+- **Nothing needs attention:** `Nothing needs attention` / `Settings and traffic that ask for a decision appear here.`
+- **Setup empty state:** `No security rules protect your services` / `Security metrics and the Needs attention list appear once a rule set protects a service.`, action `Add rule set`.
+
+## Accessibility
+
+- Every icon-only control has an `aria-label` that names its card, plus a `Tooltip`.
+- The search `Input` has an `aria-label` equal to its placeholder.
+- The expanded `Dialog` traps focus, closes on Escape and returns focus to the Expand button.
+- Severity is a word in the `Tag`, not color alone.
+- Figures use `tabular-nums`.
+
+## States
+
+- Default: rules in place, populated tiles, charts, attention list and table.
+- Loading: `loading`; every tile, chart and the table hold a `Skeleton`; Needs attention shows three placeholder rows.
+- Empty: no rule set yet (every list `[]`, tiles with `null` values); tiles read as dashes and one bordered `EmptyState` offers `Add rule set` instead of a grid of empty charts.
+- Nothing needs attention: `attention: []` beside filled regions; the card says so in place of the list, with no open count.
+- ByActor: request activity per actor with the rule that decided each request; NoMatch is a state of it.
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- SourceIpNoMatch: `defaultSearch="kubernetes"`, a source IP search that matches no address, network or attack; the other cards keep their figures and the table's `ListState` says No matching rows.
+
+## Related
+
+- `dashboard/dashboard-alerts`: the alert queue raised by these rules.
+- `dashboard/dashboard-scan-results`: verdicts from an asynchronous analysis.
+- `view/view-table`: the request log on its own, as a filterable list page.
+- `edit/edit-rule-builder`: where a rule set is edited.
+
+## Variants
+
+- `Default` — primary (the files below)
+- `Loading` — Use on the first load: pass `loading`. The tiles, charts, table and Needs attention hold a Skeleton.
+- `Empty` — Use when no rule set protects a service: one empty state offers Add rule set instead of empty charts.
+- `SourceIpNoMatch` — Use to check a source IP search that matches nothing: Clear search brings the rows back.
+- `Error` — Use when the period could not load: pass the message in `error`, and answer `retry`.
+- `ByActor` — Use for the same traffic per actor: outcomes over time, breakdowns and a log naming the rule that decided.
+
+Each variant is the same screen in another state: `get_block("dashboard/dashboard-security", { variant })`, or the file under `blocks/dashboard/dashboard-security/variants/`.
+
+## Files
+
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add dashboard/dashboard-security`, or read every file on [dashboard-security/code.md](dashboard-security/code.md).
+
+- `blocks/dashboard/dashboard-security/dashboard-security.vue` (`Default`)
+- `blocks/dashboard/dashboard-security/sample.ts`
+- `blocks/dashboard/dashboard-security/parts/attention-card.vue`
+- `blocks/dashboard/dashboard-security/parts/matched-chart.vue`
+- `blocks/dashboard/dashboard-security/parts/security-card.vue`
+- `blocks/dashboard/dashboard-security/parts/security-dialog.vue`
+- `blocks/dashboard/dashboard-security/parts/source-ip-search.vue`
+- `blocks/dashboard/dashboard-security/security-cards.ts`
+- `blocks/dashboard/dashboard-security/security-copy.ts`
+- `blocks/dashboard/dashboard-security/security-actors.ts`

@@ -1,0 +1,60 @@
+{
+  "component": "bar-list",
+  "title": "Components/Chart/BarList",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use to rank a few named values, here five paths by requests. Each bar runs against the largest value, so /home fills the row.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Loading",
+      "group": "States",
+      "summary": "Use `loading` while the first data loads: skeleton rows of falling length hold the place of the list.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Empty",
+      "group": "States",
+      "summary": "Shown when there are no items for the range: gray ranked bars hold the list's height under a neutral label.",
+      "file": "empty.vue"
+    },
+    {
+      "name": "Error",
+      "group": "States",
+      "summary": "Use `error` for the message of a failed load: the same gray bars carry a danger label with the cause, and Try again shows because the page listens to `retry`. A failed load is never drawn as an empty list.",
+      "file": "error.vue"
+    },
+    {
+      "name": "Refetching",
+      "group": "States",
+      "summary": "Use `refetching` while a new range loads over rows already on screen: the previous rows hold and only the bars dim, so names and values keep their full contrast, and the list is marked busy for assistive tech.",
+      "file": "refetching.vue"
+    },
+    {
+      "name": "WithLinks",
+      "group": "Behavior",
+      "summary": "Use when each row leads somewhere: items carry an `href`, so each row is a link to that path filtered in analytics.",
+      "file": "with-links.vue"
+    },
+    {
+      "name": "Interactive",
+      "group": "Behavior",
+      "summary": "Use `clickable` when a row acts on the page instead of leading away: rows render as buttons that emit `item-click` with the event and the item.",
+      "file": "interactive.vue"
+    },
+    {
+      "name": "Markdown",
+      "group": "Compositions",
+      "summary": "Use in a docs page, here with the same five paths: `DocMarkdown` turns a `<BarList items={[…]} />` tag into a real `BarList`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
+      "file": "markdown.vue"
+    },
+    {
+      "name": "PageJson",
+      "group": "Compositions",
+      "summary": "Use in the marketing site's page JSON, here with the same five paths: `BarList` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"`) and `SitePage` renders the entry with no code.",
+      "file": "page-entry.vue",
+      "json": "page-entry.json"
+    }
+  ]
+}

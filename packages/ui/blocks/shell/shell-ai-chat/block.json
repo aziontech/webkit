@@ -1,0 +1,53 @@
+{
+  "id": "shell/shell-ai-chat",
+  "name": "ShellAiChat",
+  "title": "Blocks/Shell/ShellAiChat",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The frame of a product that is a chat with an assistant: the past chats and the account in a rail at the start, and the conversation in the rest of the screen. Use it around `ai/ai-chat` for a standalone assistant; inside the console the chat page sits in `shell/shell-console`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "ai chat shell",
+    "chat app shell",
+    "chat app layout",
+    "assistant app layout",
+    "chatgpt layout",
+    "claude layout",
+    "chat with sidebar",
+    "chat history sidebar",
+    "layout de chat",
+    "shell do chat de IA",
+    "app de chat com menu lateral"
+  ],
+  "skills": ["azion-ui-navigation", "azion-ui-layout"],
+  "primary": {
+    "name": "Welcome",
+    "summary": "The rail with past chats, around a stand-in welcome.",
+    "file": "shell-ai-chat.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts", "shell-ai-chat-copy.ts", "parts/shell-ai-chat-welcome.vue"],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the past chats load: pass `loading`; the rail holds placeholder rows and people can already write.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "NoChats",
+      "summary": "Use for a person with no chats yet: pass an empty `chats`; the rail says so.",
+      "file": "variants/no-chats.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the past chats could not load: pass the reason in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use to pick one colour from a short fixed palette, such as an accent colour: eight swatches ordered by hue, with Blue chosen and the group named by `aria-label`. The chosen swatch draws a ring; one tab stop, and the arrow keys move the choice.",
+   "file": "examples/color-swatch-picker/default.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use when the colour cannot change right now: `disabled` dims every swatch and keeps the chosen ring visible; no swatch can be chosen.",
+   "file": "examples/color-swatch-picker/disabled.vue"
+  },
+  {
+   "name": "Readonly",
+   "title": "Readonly",
+   "group": "States",
+   "summary": "Use when the person may see the colour but not change it: `readonly` keeps the chosen ring, the swatches stay focusable, hover draws nothing and the choice does not move.",
+   "file": "examples/color-swatch-picker/readonly.vue"
+  },
+  {
+   "name": "ThemeColors",
+   "title": "Theme colors",
+   "group": "Content",
+   "summary": "Use when the colour must follow the light and dark themes, such as the colour of a label. The values are the app's own tokens, not chart colours: each `color` is a theme variable (`var(--primary)`, `var(--info-mark)`, `var(--success-mark)`…), so the swatches follow the theme.",
+   "file": "examples/color-swatch-picker/theme-colors.vue"
+  },
+  {
+   "name": "WithSettingsRow",
+   "title": "With settings row",
+   "group": "Compositions",
+   "summary": "Use on a settings page: the picker in a `SettingsRow` titled Accent color on a `Card`, the way organization settings place it, with `aria-label` bound to the row title.",
+   "file": "examples/color-swatch-picker/with-settings-row.vue"
+  },
+  {
+   "name": "WithFieldSet",
+   "title": "With field set",
+   "group": "Compositions",
+   "summary": "Use in a form beside other fields: a `Field.Set` titled Organization holds a display name `Field` and a nested `Field.Set` whose `Field.Legend type=\"label\"` captions the swatches, so the picker lines up with the other fields and their labels.",
+   "file": "examples/color-swatch-picker/with-field-set.vue"
+  }
+ ]
+}

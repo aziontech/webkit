@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "TabsValue",
+   "default": "—",
+   "required": "true",
+   "doc": "Tab value this panel is bound to."
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+  "component": "eyebrow",
+  "title": "Components/Content/Eyebrow",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use for the short label above a section heading, such as the product or the theme of the band: the label alone, with no prefix and no cursor.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Slashes",
+      "group": "Content",
+      "summary": "Use `prefix=\"//\"` to give the label the look of a code comment, such as a product band for developers. It is one of the three preset prefixes (`//`, `<>`, `</>`); empty, the default, renders none.",
+      "file": "slashes.vue"
+    },
+    {
+      "name": "AngleBrackets",
+      "group": "Content",
+      "summary": "Use `prefix=\"<>\"` for a band about code or open source.",
+      "file": "angle-brackets.vue"
+    },
+    {
+      "name": "ClosingTag",
+      "group": "Content",
+      "summary": "Use `prefix=\"</>\"` for a band about building, such as one aimed at developers.",
+      "file": "closing-tag.vue"
+    },
+    {
+      "name": "Cursor",
+      "group": "Behavior",
+      "summary": "Use `cursor` for a terminal look: a blinking cursor at the end of the text. It works with or without a prefix; here it follows `//`.",
+      "file": "cursor.vue"
+    }
+  ]
+}

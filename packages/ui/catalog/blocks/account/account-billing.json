@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "PaymentMethods",
+   "summary": "Use to open on the Payment methods tab: payment information with Update, then the cards with the default one tagged, Set as default and Remove.",
+   "file": "blocks/account/account-billing/variants/payment-methods.vue"
+  },
+  {
+   "name": "NoSubscription",
+   "summary": "Use for an account with no plan yet: the plan card is titled No plan yet and its primary button is Choose a plan.",
+   "file": "blocks/account/account-billing/variants/no-subscription.vue"
+  },
+  {
+   "name": "NoInvoices",
+   "summary": "Use before the first billing cycle closes, on the Invoices tab: an empty card says when the first invoice appears.",
+   "file": "blocks/account/account-billing/variants/no-invoices.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use when a filter hides every invoice: the table says so and offers Clear filters.",
+   "file": "blocks/account/account-billing/variants/no-match.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use on the first load: the plan name and every value as skeletons, with Change plan and Contact sales disabled.",
+   "file": "blocks/account/account-billing/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the billing data did not load: a danger alert with Try again replaces the tab's content; a 403 or a 404 shows its own state instead.",
+   "file": "blocks/account/account-billing/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-billing/account-billing.vue",
+ "guidelinesFile": "blocks/account/account-billing/guidelines.md",
+ "fileSources": ["billing-card.ts","billing-format.ts","sample.ts","sample-requests.ts","billing-copy.ts","parts/billing-card-drawer.vue","parts/billing-drawer.vue","parts/billing-header.vue","parts/billing-information-drawer.vue","parts/billing-invoices.vue","parts/billing-payment-details.vue","parts/billing-payment-methods.vue","parts/billing-plan-cards.vue","parts/billing-plan-upgrade.vue","parts/billing-load-error.vue","composables/use-billing-method-actions.ts","composables/use-close-when-saved.ts"]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "view/view-marketplace",
+  "name": "ViewMarketplace",
+  "title": "Blocks/View/ViewMarketplace",
+  "surface": "app",
+  "summary": "The catalog of integrations people install on an application they already have: featured cards, a filter, tiles, and a drawer to read and install one. Use it for add-ons to something that exists. To start a new project from a template, use `view/view-template-browser`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "marketplace",
+    "integration catalog",
+    "integrations marketplace",
+    "install an integration",
+    "browse integrations",
+    "extensions catalog",
+    "plugin catalog",
+    "app store page",
+    "integration detail",
+    "installed integrations",
+    "configure integration",
+    "marketplace de integrações",
+    "catálogo de integrações",
+    "instalar integração",
+    "loja de extensões"
+  ],
+  "products": ["Marketplace"],
+  "skills": ["azion-ui-lists", "azion-ui-form", "azion-ui-errors", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The catalog with its featured row. Start here.",
+    "file": "view-marketplace.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "marketplace-copy.ts",
+    "parts/configure-page.vue",
+    "parts/integration-drawer.vue",
+    "parts/integration-tiles-loading.vue",
+    "parts/solution-page.vue",
+    "parts/featured-integrations.vue",
+    "use-view-marketplace.ts",
+    "parts/waiting-room-usage.vue"
+  ],
+  "variants": [
+    {
+      "name": "Detail",
+      "summary": "Use to link straight to one integration: pass its id in `activeKey` and the drawer opens on it.",
+      "file": "variants/detail.vue"
+    },
+    {
+      "name": "Installing",
+      "summary": "Use while an install runs: pass `installing`. The header says where it installs.",
+      "file": "variants/installing.vue"
+    },
+    {
+      "name": "Installed",
+      "summary": "Use when an integration runs somewhere: Configure and Install on another take the place of Install, and a finished run says so.",
+      "file": "variants/installed.vue",
+      "aliases": ["AlreadyInstalled"]
+    },
+    {
+      "name": "InstallError",
+      "summary": "Use when the install failed: pass the reason in `error`. The alert and the toast offer Reinstall.",
+      "file": "variants/install-error.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a filter that hides every integration: the featured row leaves and Clear filters brings them back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the catalog loads: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the catalog could not load: pass the message in `loadError`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when no integration is published for the account: pass `[]`.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "SolutionPage",
+      "summary": "Use when an integration needs its own address: the drawer's content as a page, with usage, changelog and where it runs.",
+      "file": "variants/solution-page.vue"
+    },
+    {
+      "name": "Configure",
+      "summary": "Use for the settings of one installed integration: a short form with a save bar.",
+      "file": "variants/configure.vue"
+    }
+  ]
+}

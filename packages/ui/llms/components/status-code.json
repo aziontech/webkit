@@ -1,0 +1,132 @@
+{
+ "name": "status-code",
+ "binding": "StatusCode",
+ "import": "@aziontech/ui/status-code",
+ "treeShakeableImport": "@aziontech/ui/status-code",
+ "category": "content",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use StatusCode only for an HTTP status code or method (200, 404, GET); for resource state use StatusIndicator, and for any other word use Tag. StatusCode shows the HTTP status of a request, optionally preceded by its method, as one compact monospace pill whose colour comes from the status class: informational, success and redirect responses (1xx, 2xx, 3xx) stay neutral, client errors (4xx) take the warning colour and server errors (5xx) the danger colour, so failures stand out in a long request log without every successful row competing for attention. Anything that is not a status from 100 to 599 renders muted, as written. It composes `Tag` for the surface, so its sizes, shape and colours are the tag's; the component owns only the mapping from status to colour and the method plus code layout that every logs table would otherwise repeat.",
+ "setup": null,
+ "useWhen": [
+  "A request log, an invocation list or a trace detail shows the HTTP status of each request (`GET 200`, `POST 503`).",
+  "A detail panel summarizes the response of one request next to its timing and size."
+ ],
+ "avoidWhen": [
+  "The status is a resource lifecycle (`Active`, `Pending`, `Failed`): use `status-indicator`, or `TableCellStatus` in a table cell.",
+  "The value is a security or incident level: use `severity-tag`.",
+  "A dot that says whether a service is up: use `status-indicator`."
+ ],
+ "related": [
+  "`tag`: the surface StatusCode composes; use it directly for statuses that are not HTTP codes.",
+  "`table`: place StatusCode inside a `#cell-<id>` slot of a request log.",
+  "`severity-tag`: ordered severity levels with a bar glyph."
+ ],
+ "bestPractices": [
+  "Pass the status as it comes from the log (`404` or `'404'`); the component derives the colour, so do not pick a colour per row.",
+  "Pass `method` only when the list mixes methods; a list of `GET` requests reads better with the code alone.",
+  "Keep the column narrow: the pill never wraps and is at most `GET` plus three digits wide for real traffic."
+ ],
+ "props": [
+  {
+   "name": "code",
+   "type": "number | string",
+   "default": "''",
+   "required": "false",
+   "doc": "HTTP status, as a number or a string (`404`, `'404'`). 1xx to 3xx render neutral, 4xx warning, 5xx danger; anything else renders muted as written, empty a dash."
+  },
+  {
+   "name": "method",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Request method shown before the code (`GET`, `POST`), upper-cased. Empty shows the code alone."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token forwarded to `Tag`; `medium` is 24px tall, `small` is 20px."
+  }
+ ],
+ "events": [],
+ "slots": [],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Statuses",
+   "summary": "Use for the outcome of a request in a log or a detail panel: a `GET` that returned `200`. A 2xx code stays neutral, so the rows that went wrong stand out.",
+   "file": "examples/status-code/default.vue"
+  },
+  {
+   "name": "Informational",
+   "title": "Informational",
+   "group": "Statuses",
+   "summary": "Use for a 1xx interim response, such as `101` when a connection switches to WebSocket. It stays neutral, like 2xx and 3xx.",
+   "file": "examples/status-code/informational.vue"
+  },
+  {
+   "name": "Redirect",
+   "title": "Redirect",
+   "group": "Statuses",
+   "summary": "Use for a 3xx response that sends the client elsewhere, such as `301`. It stays neutral.",
+   "file": "examples/status-code/redirect.vue"
+  },
+  {
+   "name": "ClientError",
+   "title": "Client error",
+   "group": "Statuses",
+   "summary": "Use for a 4xx response, a request the client got wrong, such as a `POST` that returned `404`. It takes the warning colour.",
+   "file": "examples/status-code/client-error.vue"
+  },
+  {
+   "name": "ServerError",
+   "title": "Server error",
+   "group": "Statuses",
+   "summary": "Use for a 5xx response, a failure on the server, such as a `PUT` that returned `503`. It takes the danger colour.",
+   "file": "examples/status-code/server-error.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Both sizes side by side on the same request: `small` (20px) for a dense table, `medium` (24px, the default) elsewhere.",
+   "file": "examples/status-code/sizes.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use when the value is not an HTTP status, such as `n/a` from a log source: it renders muted, as written.",
+   "file": "examples/status-code/invalid.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use for a request with no status yet: an empty `code` shows a dash, muted, so the column keeps its shape.",
+   "file": "examples/status-code/empty.vue"
+  },
+  {
+   "name": "WithoutMethod",
+   "title": "Without method",
+   "group": "Content",
+   "summary": "Use where the method is shown elsewhere or does not matter: leave `method` empty and the code shows alone, here `201`.",
+   "file": "examples/status-code/without-method.vue"
+  },
+  {
+   "name": "RequestLog",
+   "title": "Request log",
+   "group": "Compositions",
+   "summary": "Use in the status column of a request log, where the neutral 2xx rows let the client and server errors stand out.",
+   "file": "examples/status-code/request-log.vue"
+  }
+ ],
+ "docs": "components/status-code.md"
+}

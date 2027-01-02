@@ -1,0 +1,80 @@
+{
+  "id": "view/view-card",
+  "name": "ViewCard",
+  "title": "Blocks/View/ViewCard",
+  "surface": "app",
+  "summary": "A first-level list people switch between rows and cards, with one filter, multi-select delete and saved view settings. Use it for items known by sight, such as applications with a logo. For items compared field by field, use `view/view-table`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "card view",
+    "cards view",
+    "card list",
+    "cards list",
+    "resource cards",
+    "grid of cards",
+    "card grid page",
+    "gallery of resources",
+    "applications as cards",
+    "selectable cards",
+    "cards with filters",
+    "cards with pagination",
+    "visualização em cards",
+    "lista em cards",
+    "cartões de recursos",
+    "grade de cards",
+    "list or cards",
+    "applications list",
+    "framework icon",
+    "lista de aplicações",
+    "trocar entre lista e cards"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The applications in rows, with Cards one choice away. Start here.",
+    "file": "view-card.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "card-copy.ts",
+    "use-view-card.ts",
+    "frameworks.ts",
+    "parts/delete-applications-dialog.vue",
+    "parts/application-actions.vue",
+    "parts/application-fields.vue",
+    "parts/application-name.vue",
+    "parts/application-table.vue",
+    "parts/application-cards.vue",
+    "parts/applications-no-match.vue"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading` with no rows. A refresh keeps the rows on screen.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the applications could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the account has no applications: pass `[]`. The empty state holds the one Create.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a filter that hides every item, in rows and in cards: Clear filters brings them back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    }
+  ]
+}

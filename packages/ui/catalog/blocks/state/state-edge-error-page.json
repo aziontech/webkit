@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "ApplicationTimeout",
+   "summary": "504. Use it when Azion reached the application but it did not answer in time.",
+   "file": "blocks/state/state-edge-error-page/variants/application-timeout.vue"
+  },
+  {
+   "name": "ApplicationError",
+   "summary": "500. Use it when the application answered with an error.",
+   "file": "blocks/state/state-edge-error-page/variants/application-error.vue"
+  },
+  {
+   "name": "ApplicationUnavailable",
+   "summary": "503. Use it when the application is down for maintenance or too busy, and usually comes back on its own.",
+   "file": "blocks/state/state-edge-error-page/variants/application-unavailable.vue"
+  },
+  {
+   "name": "Blocked",
+   "summary": "403. Use it when a firewall rule the site owner set stopped the request before the application.",
+   "file": "blocks/state/state-edge-error-page/variants/blocked.vue"
+  },
+  {
+   "name": "RateLimited",
+   "summary": "429. Use it when the visitor sent more requests than the site allows.",
+   "file": "blocks/state/state-edge-error-page/variants/rate-limited.vue"
+  },
+  {
+   "name": "NotFound",
+   "summary": "404. Use it when every hop worked but the application has no page at the address.",
+   "file": "blocks/state/state-edge-error-page/variants/not-found.vue"
+  }
+ ],
+ "sfcFile": "blocks/state/state-edge-error-page/state-edge-error-page.vue",
+ "guidelinesFile": "blocks/state/state-edge-error-page/guidelines.md",
+ "fileSources": ["edge-error-page-copy.ts","sample.ts"]
+}

@@ -1,0 +1,46 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use to show a console screen, such as the workloads list, in a panel the host sizes. With `variant` unset each widget keeps its own plating, so this workload screen is framed. The plate scales to the panel width, so cap the panel near the console's own width (here `--container-lg`) and the scene keeps its real proportions instead of zooming in on two rows.",
+   "file": "examples/console-mockup/default.vue"
+  },
+  {
+   "name": "Window",
+   "title": "Window",
+   "group": "Variants",
+   "summary": "Use when the scene should read as the console itself, such as a product band: `variant=\"window\"` plates a workload screen as a console window, and frames a fragment in a console window titled with its module. Each fragment keeps its own plating unless `variant` asks for the other one.",
+   "file": "examples/console-mockup/window.vue"
+  },
+  {
+   "name": "Bare",
+   "title": "Bare",
+   "group": "Variants",
+   "summary": "Use when the host already frames the scene, such as a feature grid cell: `variant=\"bare\"` draws a workload screen without its window and a fragment straight on the host surface. `width` and `fade` re-plate only the workload screens; setting them on a fragment warns in development.",
+   "file": "examples/console-mockup/bare.vue"
+  },
+  {
+   "name": "StillFragment",
+   "title": "Still fragment",
+   "group": "Content",
+   "summary": "Use `:cursor=\"false\"` for a fragment in a product band that should read like a screenshot. By default a fragment draws its collaborator cursor, as a feature grid shows it.",
+   "file": "examples/console-mockup/still-fragment.vue"
+  },
+  {
+   "name": "Library",
+   "title": "Library",
+   "group": "Content",
+   "summary": "Use to pick a widget: every registered widget in the cell that hosts it on the site, full screens in wide panels and fragments in grid cells that play their beat on hover, framed in a console window or bare as each one is plated by default. These are the only values `name` accepts.",
+   "file": "examples/console-mockup/library.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use to put a console scene in a docs page: `DocMarkdown` turns a `<ConsoleMockup>` tag into a real `ConsoleMockup`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component. `DocMarkdown` sets it in a framed 16:9 box, so the mockup has a size to fill.",
+   "file": "examples/console-mockup/markdown.vue"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "UnsavedChanges",
+   "summary": "Use while the defaults differ from the saved ones: Service defaults shows its unsaved dot and a SaveBar with Discard and Save.",
+   "file": "blocks/account/account-deployment-settings/variants/unsaved-changes.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use for an account with no service yet: the Services tab shows its empty state and the table holds only Default.",
+   "file": "blocks/account/account-deployment-settings/variants/empty.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use on the first load: Skeletons in place of the default Selects and the services, and loading rows in the table.",
+   "file": "blocks/account/account-deployment-settings/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the page data did not load: a danger alert with the reason and Try again replaces the tabs; a 403 or a 404 shows its own state instead.",
+   "file": "blocks/account/account-deployment-settings/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-deployment-settings/account-deployment-settings.vue",
+ "guidelinesFile": "blocks/account/account-deployment-settings/guidelines.md",
+ "fileSources": ["sample.ts","sample-requests.ts","deployment-policies.ts","use-setting-actions.ts","deployment-settings-copy.ts","parts/deployment-defaults-group.vue","parts/deployment-notices.vue","parts/deployment-save-bar.vue","parts/deployment-services-group.vue","parts/deployment-setting-drawer.vue","parts/deployment-settings-table.vue"]
+}

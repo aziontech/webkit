@@ -1,0 +1,59 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use the full masthead at the top of a docs page: trail, title, deck and the meta line. The ISO date is formatted for reading and rendered in UTC, so a bare `2026-06-30` does not become the 29th west of Greenwich.",
+   "file": "examples/doc-page-header/default.vue"
+  },
+  {
+   "name": "WrittenDate",
+   "title": "Written date",
+   "group": "Content",
+   "summary": "Pass `lastUpdated` a ready-made string when the author would rather write the date themselves: it prints alone, with no prefix and no `time` element. Every region is independently optional, and an absent one closes up instead of leaving an empty row; here there is no deck.",
+   "file": "examples/doc-page-header/written-date.vue"
+  },
+  {
+   "name": "WithTitleTrailing",
+   "title": "With title trailing",
+   "group": "Content",
+   "summary": "Use the `title-trailing` slot for a short fact about the page beside its name, such as a Preview `Tag`. It sits outside the title's scroller, so on a phone, where a long title scrolls under the arrows, the tag stays pinned before them and never scrolls away. On a wide screen it sits right after the name.",
+   "file": "examples/doc-page-header/with-title-trailing.vue"
+  },
+  {
+   "name": "WithoutDate",
+   "title": "Without date",
+   "group": "Layout",
+   "summary": "Leave `lastUpdated` out on a page that has no meaningful date. The meta entries then start the line, and the line is pulled toward the start by one step so the first label lands on the column the title and deck start on.",
+   "file": "examples/doc-page-header/without-date.vue"
+  },
+  {
+   "name": "WithoutMeta",
+   "title": "Without meta",
+   "group": "Layout",
+   "summary": "Leave out both the date and the entries on a page that offers no page actions: the meta line renders no element at all, and the masthead closes up under the deck. The trail is optional too.",
+   "file": "examples/doc-page-header/without-meta.vue"
+  },
+  {
+   "name": "Actions",
+   "title": "Actions",
+   "group": "Behavior",
+   "summary": "Use `metaActions` for the controls on the meta line. They are data, not anatomy: one array of same-shaped entries, so a site adds, drops or reorders them without touching a component. An entry with an `href` renders as a real anchor (middle-click, copy link and open in a tab all work), and one without renders as a button; both report back through `action-click`, so an app that routes in-page calls `preventDefault()` on the click it already has. Each entry carries a `tip` because the label cannot: two or three words name the control, and the sentence saying what it does appears on hover and on focus. The rules between entries are drawn only from `md` up; below that the line wraps, and a rule at the end of a wrapped line has nothing after it.",
+   "file": "examples/doc-page-header/actions.vue"
+  },
+  {
+   "name": "CustomRegions",
+   "title": "Custom regions",
+   "group": "Compositions",
+   "summary": "Use the slots for a page about something with an identity, such as an agent or an integration. Five regions are slots over their built-ins. `breadcrumbs` replaces the `breadcrumbs` prop: the built-in renders the same component, but an application's trail must push a route instead of loading the document. `title` replaces the `title` prop: a prose page's name is a string, while a page about something is an identity, a mark beside the name and the maker above it. That is a title, so it goes where the `h1` goes rather than into a band of its own. `details` holds the rows a page carries between its deck and its meta line: the subject's facts as tags, or the references a reader might want instead of the body. `description` replaces the `description` prop: a deck that carries a command the reader copies puts it in `code`. `actions` holds a control on the title's line, empty by default, because a masthead's built-in action region is the meta line below. Everything the slots do not replace stays shared: the order, the rhythm, the type scale, and the one column every row starts on.",
+   "file": "examples/doc-page-header/slots.vue"
+  },
+  {
+   "name": "WithPager",
+   "title": "With pager",
+   "group": "Compositions",
+   "summary": "Put a `DocPager` in the `actions` slot of a component page to step to the previous or next page from the title's line. With the slot filled, the title and the arrows share one line at every width, phone included. A title too long for the line keeps one line and scrolls sideways under the arrows, and its clipped end fades while more of it is hidden; once scrolled, its start fades too. The arrows never shrink.",
+   "file": "examples/doc-page-header/with-pager.vue"
+  }
+ ]
+}

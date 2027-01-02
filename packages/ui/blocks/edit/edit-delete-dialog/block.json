@@ -1,0 +1,65 @@
+{
+  "id": "edit/edit-delete-dialog",
+  "name": "EditDeleteDialog",
+  "title": "Blocks/Edit/EditDeleteDialog",
+  "surface": "app",
+  "keyboard": {
+    "entry": "field"
+  },
+  "summary": "The dialog that confirms a permanent delete: what goes with the resource, then its name typed to enable Delete. Use it from a row menu or a danger zone for any resource, folder or record. For a yes-or-no question with nothing to type use ConfirmDialog alone; for a delete that runs long use state/state-async-submit.",
+  "preview": {
+    "layout": "padded",
+    "background": "dark"
+  },
+  "intents": [
+    "delete",
+    "delete dialog",
+    "delete confirmation",
+    "delete resource",
+    "type to confirm",
+    "destructive confirmation",
+    "remove resource",
+    "excluir",
+    "confirmar exclusão",
+    "excluir recurso",
+    "apagar",
+    "delete with confirmation",
+    "excluir com confirmação",
+    "blocking decision",
+    "type name to delete",
+    "confirm in dialog",
+    "type the name to delete",
+    "confirm deletion by name"
+  ],
+  "skills": ["azion-ui-ux-heuristics", "azion-ui-microcopy", "azion-ui-form", "azion-ui-errors"],
+  "primary": {
+    "name": "Default",
+    "summary": "The dialog behind its danger trigger. Start here for any delete.",
+    "file": "edit-delete-dialog.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts", "delete-dialog-copy.ts"],
+  "variants": [
+    {
+      "name": "SettingsRow",
+      "summary": "Use on a settings page: a row says what the delete removes and holds the trigger.",
+      "file": "variants/settings-row.vue",
+      "preview": {
+        "layout": "fullscreen",
+        "background": "dark"
+      }
+    },
+    {
+      "name": "Error",
+      "summary": "Use when something still uses the resource: pass `error` with `usedBy`, and Delete stays disabled.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "RetryError",
+      "summary": "Use when the delete failed and can run again: pass `error` alone.",
+      "file": "variants/retry-error.vue",
+      "visual": true
+    }
+  ]
+}

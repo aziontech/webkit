@@ -1,0 +1,73 @@
+{
+  "id": "state/state-page-skeleton",
+  "name": "StatePageSkeleton",
+  "title": "Blocks/State/StatePageSkeleton",
+  "surface": "app",
+  "summary": "The placeholder an app paints while a page loads, in the same grid as the real page so nothing moves when the content arrives. Pick the variant that matches the page. For the loading state of one block, use that block's own `loading` prop.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "page skeleton",
+    "loading skeleton",
+    "skeleton screen",
+    "page loading state",
+    "wireframe loading",
+    "carregando",
+    "esqueleto de carregamento",
+    "tela de carregamento",
+    "whole page loading",
+    "shell skeleton"
+  ],
+  "skills": ["azion-ui-states"],
+  "files": [
+    "parts/session-fields.vue",
+    "parts/session-header.vue",
+    "parts/session-wire.vue",
+    "page-skeleton-copy.ts"
+  ],
+  "primary": {
+    "name": "Overview",
+    "summary": "The Home overview while it loads.",
+    "file": "state-page-skeleton.vue"
+  },
+  "variants": [
+    {
+      "name": "Onboarding",
+      "summary": "The first-access Home: heading, prompt and three cards. Use it while a new account loads.",
+      "file": "variants/onboarding.vue"
+    },
+    {
+      "name": "Session",
+      "summary": "The whole app frame over a list page. Use it while an ended session signs out from a list.",
+      "file": "variants/session.vue"
+    },
+    {
+      "name": "SessionDetail",
+      "summary": "The whole app frame over a detail page with tabs. Use it while an ended session signs out from a record.",
+      "file": "variants/session-detail.vue"
+    },
+    {
+      "name": "SessionForm",
+      "summary": "The whole app frame over a create page. Use it while an ended session signs out from a form.",
+      "file": "variants/session-form.vue"
+    },
+    {
+      "name": "SessionHome",
+      "summary": "The whole app frame over Home. Use it while an ended session signs out from Home.",
+      "file": "variants/session-home.vue"
+    },
+    {
+      "name": "VersionDetail",
+      "summary": "Two sections whose rows end in a switch. Use it while a version page loads.",
+      "file": "variants/version-detail.vue"
+    },
+    {
+      "name": "ResourcePage",
+      "summary": "Tabs, a heading and one card of rows. Use it while a resource or version page with tabs loads.",
+      "file": "variants/resource-page.vue",
+      "stability": "preview"
+    }
+  ]
+}

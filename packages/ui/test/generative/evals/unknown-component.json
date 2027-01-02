@@ -1,0 +1,20 @@
+{
+  "id": "unknown-component",
+  "prompt": "Embed the dashboard here.",
+  "tree": [
+    {
+      "component": "Iframe",
+      "key": "dashboard",
+      "props": {
+        "src": "https://example.com/dashboard"
+      }
+    }
+  ],
+  "expect": "invalid",
+  "issues": [
+    {
+      "path": "[0].component",
+      "message": "unknown component"
+    }
+  ]
+}

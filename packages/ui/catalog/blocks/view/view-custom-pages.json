@@ -1,0 +1,48 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no rows.",
+   "file": "blocks/view/view-custom-pages/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the custom pages could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-custom-pages/variants/error.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the account has no custom pages: pass `[]`. The empty state holds the one Create.",
+   "file": "blocks/view/view-custom-pages/variants/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every row: the token stays and Clear filters brings the rows back.",
+   "file": "blocks/view/view-custom-pages/variants/no-match.vue"
+  },
+  {
+   "name": "Create",
+   "summary": "Use to create a set: `mode=\"create\"` on the form part, with a blank name and one row for code 404.",
+   "file": "blocks/view/view-custom-pages/variants/create.vue"
+  },
+  {
+   "name": "Settings",
+   "summary": "Use to edit a set: pass it in `customPage`. One row per status code, and the save bar shows after a change.",
+   "products": ["Custom Pages","Connectors"],
+   "file": "blocks/view/view-custom-pages/variants/settings.vue"
+  },
+  {
+   "name": "SettingsLoading",
+   "summary": "Use while the set to edit loads: pass `loading` to the form.",
+   "file": "blocks/view/view-custom-pages/variants/settings-loading.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "Use when the save failed: pass the reason in `saveError`. Every row stays as typed.",
+   "file": "blocks/view/view-custom-pages/variants/save-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-custom-pages/view-custom-pages.vue",
+ "guidelinesFile": "blocks/view/view-custom-pages/guidelines.md",
+ "fileSources": ["sample.ts","lib/custom-page-resource.ts","lib/custom-pages-copy.ts","parts/custom-page-row-actions.vue","parts/custom-page-form.vue","parts/custom-page-entries-group.vue"]
+}

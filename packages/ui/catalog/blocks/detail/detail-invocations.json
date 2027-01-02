@@ -1,0 +1,32 @@
+{
+ "variants": [
+  {
+   "name": "Error",
+   "summary": "Use for a failed run: open it with `invocation`, and its failing step with `span`.",
+   "file": "blocks/detail/detail-invocations/variants/error.vue"
+  },
+  {
+   "name": "Running",
+   "summary": "Use for a run in progress: Replay waits, and the lines printed so far stay on screen as more arrive.",
+   "file": "blocks/detail/detail-invocations/variants/running.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the function has not run yet: pass `[]`.",
+   "file": "blocks/detail/detail-invocations/variants/empty.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the runs load: pass `loading`. The heading stays over skeletons.",
+   "file": "blocks/detail/detail-invocations/variants/loading.vue"
+  },
+  {
+   "name": "LoadError",
+   "summary": "Use when the runs could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/detail/detail-invocations/variants/load-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-invocations/detail-invocations.vue",
+ "guidelinesFile": "blocks/detail/detail-invocations/guidelines.md",
+ "fileSources": ["sample.ts","invocations-format.ts","invocations-path.ts","parts/invocation-request-path.vue","parts/invocation-summary-card.vue","invocations-copy.ts"]
+}

@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "NoCard",
+   "summary": "Use when the account has no card: leave `card` out. The row offers Add card, which opens the form.",
+   "file": "blocks/account/account-payment-method-card/variants/no-card.vue"
+  },
+  {
+   "name": "Editing",
+   "summary": "Use to open the card form in place of the row, as Change does: set `v-model:editing`.",
+   "file": "blocks/account/account-payment-method-card/variants/editing.vue"
+  },
+  {
+   "name": "Declined",
+   "summary": "Use when the payment service refused the new card: pass the message in `error`; the form stays open.",
+   "file": "blocks/account/account-payment-method-card/variants/declined.vue"
+  },
+  {
+   "name": "Disabled",
+   "summary": "Use while the hosting drawer submits: pass `disabled`, so nobody changes the card mid-request.",
+   "file": "blocks/account/account-payment-method-card/variants/disabled.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-payment-method-card/account-payment-method-card.vue",
+ "guidelinesFile": "blocks/account/account-payment-method-card/guidelines.md",
+ "fileSources": ["sample.ts","payment-method-card-copy.ts","use-account-payment-method-card.ts","parts/card-on-file.vue","parts/payment-method-form.vue"]
+}

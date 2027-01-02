@@ -1,0 +1,77 @@
+{
+  "component": "message-thread",
+  "title": "Components/Content/MessageThread",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use the thread for a support ticket: the customer's email with its recipients, an attachment and the quoted invoice behind the ellipsis toggle, a status event line, and the agent's reply with a Reply button and a More menu holding Forward.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Reply",
+      "group": "Types",
+      "summary": "Use `type=\"reply\"` (the default) for a public message the customer reads, here a customer reply that came in by chat.",
+      "file": "reply.vue"
+    },
+    {
+      "name": "Note",
+      "group": "Types",
+      "summary": "Use `type=\"note\"` for an internal note only agents read: it sits on a warning band labelled Internal note, and shows no channel.",
+      "file": "note.vue"
+    },
+    {
+      "name": "Event",
+      "group": "Types",
+      "summary": "Use `type=\"event\"` for a system event line, such as an assignment or a status change: one muted line with no card, author or avatar.",
+      "file": "event.vue"
+    },
+    {
+      "name": "Loading",
+      "group": "States",
+      "summary": "Use `loading` while the ticket loads: three placeholder messages show and the list is marked busy.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Email",
+      "group": "Content",
+      "summary": "Use `channel=\"email\"` for a reply sent by email: it is written beside its glyph, with the To recipients under the header.",
+      "file": "email.vue"
+    },
+    {
+      "name": "Chat",
+      "group": "Content",
+      "summary": "Use `channel=\"chat\"` for a reply sent from the chat on the site, written beside its glyph.",
+      "file": "chat.vue"
+    },
+    {
+      "name": "Phone",
+      "group": "Content",
+      "summary": "Use `channel=\"phone\"` for an agent's call summary, written beside its glyph.",
+      "file": "phone.vue"
+    },
+    {
+      "name": "Web",
+      "group": "Content",
+      "summary": "Use `channel=\"web\"` for a message sent from a web form, such as the contact form, written beside its glyph.",
+      "file": "web.vue"
+    },
+    {
+      "name": "ViaApi",
+      "group": "Content",
+      "summary": "Use `channel=\"api\"` for a message created through the API, such as by a monitoring integration, written beside its glyph.",
+      "file": "api.vue"
+    },
+    {
+      "name": "QuotedText",
+      "group": "Content",
+      "summary": "Use the `quoted` slot for the history an email reply quotes: it starts closed, bound with `v-model:quoted-open`, and the ellipsis toggle shows and hides it.",
+      "file": "with-quoted-text.vue"
+    },
+    {
+      "name": "EarlierMessages",
+      "group": "Behavior",
+      "summary": "Use `MessageThread.Group` to fold the middle of a long thread: in a ten-message thread the middle six sit in a closed group, and Show 6 earlier messages reveals them and moves focus to the first.",
+      "file": "with-earlier-messages.vue"
+    }
+  ]
+}

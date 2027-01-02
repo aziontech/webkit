@@ -1,0 +1,39 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "TabsValue",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Tab identifier (required inside Tabs)."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible label when the default slot is empty."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction."
+  },
+  {
+   "name": "closable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a pointer close affordance and lets Delete on the focused tab emit close (Figma variant set)."
+  },
+  {
+   "name": "dirty",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the tab as holding unsaved changes: a dot after the label and a hidden \"Unsaved changes\"."
+  }
+ ]
+}

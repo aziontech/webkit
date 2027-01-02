@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "Article",
+   "summary": "Use for a tutorial: steps with commands, tips, a prompt for an agent and the next steps.",
+   "file": "blocks/shell/shell-docs/variants/article.vue"
+  },
+  {
+   "name": "Reference",
+   "summary": "Use for the reference page of a product: how it works, a diagram, a rule in JSON and its limits.",
+   "file": "blocks/shell/shell-docs/variants/reference.vue"
+  },
+  {
+   "name": "Landing",
+   "summary": "Use for the documentation home: the ways to start, templates, use cases and compliance.",
+   "file": "blocks/shell/shell-docs/variants/landing.vue"
+  },
+  {
+   "name": "AgentSetup",
+   "summary": "Use for an index of peers people pick from and compare, such as coding agents, SDKs or integrations.",
+   "file": "blocks/shell/shell-docs/variants/agent-setup.vue"
+  },
+  {
+   "name": "AgentGuide",
+   "summary": "Use for the page of one peer of that index: setup steps, its tools, prompts, questions and problems.",
+   "file": "blocks/shell/shell-docs/variants/agent-guide.vue"
+  },
+  {
+   "name": "Topic",
+   "summary": "Use for a page of the tree nobody has written yet: its place in the tree, the pages under it and beside it.",
+   "file": "blocks/shell/shell-docs/variants/topic.vue"
+  }
+ ],
+ "sfcFile": "blocks/shell/shell-docs/shell-docs.vue",
+ "guidelinesFile": "blocks/shell/shell-docs/guidelines.md",
+ "fileSources": ["injection-key.ts","sample.ts","docs-copy.ts"]
+}

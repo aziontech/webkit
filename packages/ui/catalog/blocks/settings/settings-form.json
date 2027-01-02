@@ -1,0 +1,52 @@
+{
+ "variants": [
+  {
+   "name": "Saving",
+   "summary": "Use while the whole form saves: the fields and Discard lock and Save spins.",
+   "file": "blocks/settings/settings-form/variants/saving.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "Use when the save was rejected: the save bar gives the reason beside Save, which retries, and every entry stays.",
+   "file": "blocks/settings/settings-form/variants/save-error.vue"
+  },
+  {
+   "name": "SavePerGroup",
+   "summary": "Use when one page holds topics the user commits apart: each group has its own Save, off until that group changes.",
+   "file": "blocks/settings/settings-form/variants/save-per-group.vue"
+  },
+  {
+   "name": "SavingOneGroup",
+   "summary": "Use while one group saves: its rows lock and its Save spins, and the other group stays editable.",
+   "file": "blocks/settings/settings-form/variants/saving-one-group.vue"
+  },
+  {
+   "name": "SavePerCard",
+   "summary": "Use on a long configuration page where each topic needs an explanation: titled cards, each with its fields and its own Save.",
+   "file": "blocks/settings/settings-form/variants/save-per-card.vue"
+  },
+  {
+   "name": "SavingOneCard",
+   "summary": "Use while one card saves: its fields lock and its Save spins, and the other card stays editable.",
+   "file": "blocks/settings/settings-form/variants/saving-one-card.vue"
+  },
+  {
+   "name": "Profile",
+   "summary": "Use for the full profile page of the signed-in account: company, address, sign-in, source control, theme and Delete account.",
+   "file": "blocks/settings/settings-form/variants/profile.vue"
+  },
+  {
+   "name": "ProfileLoading",
+   "summary": "Use on the profile's first load: skeleton cards in place of the sections, the heading kept.",
+   "file": "blocks/settings/settings-form/variants/profile-loading.vue"
+  },
+  {
+   "name": "ProfileError",
+   "summary": "Use when the account did not load: an alert with Try again replaces the profile sections.",
+   "file": "blocks/settings/settings-form/variants/profile-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/settings/settings-form/settings-form.vue",
+ "guidelinesFile": "blocks/settings/settings-form/guidelines.md",
+ "fileSources": ["sample.ts","countries.ts","form-copy.ts","composables/use-form-copy.ts","lib/profile-group.ts","lib/profile-account.ts","lib/source-controls-copy.ts"]
+}

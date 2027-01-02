@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "undefined",
+   "required": "false",
+   "doc": "The heading over the links. Absent uses the locale catalog (`Learn more`); an empty string renders no heading."
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+  "id": "shell/shell-docs",
+  "name": "ShellDocs",
+  "title": "Blocks/Shell/ShellDocs",
+  "surface": "docs",
+  "summary": "The frame of a documentation site: the header with the search palette, the page tree at the start, the outline of the page at the end and the footer, composed once around the app's routes. Each state is one kind of page inside it. Use it for every docs page; marketing pages use `shell/shell-site`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark",
+    "frame": "primary"
+  },
+  "intents": [
+    "docs shell",
+    "documentation layout",
+    "docs page layout",
+    "documentation site",
+    "docs sidebar",
+    "on this page outline",
+    "knowledge base layout",
+    "layout da documentação",
+    "página de documentação",
+    "estrutura da documentação",
+    "documentation shell",
+    "docs layout",
+    "documentation article",
+    "docs article page",
+    "tutorial page",
+    "getting started guide",
+    "how-to guide",
+    "product reference page",
+    "reference documentation",
+    "docs page with steps and code",
+    "documentation home",
+    "docs home page",
+    "docs landing page",
+    "developer portal home",
+    "artigo da documentação",
+    "página de tutorial",
+    "guia de primeiros passos",
+    "página de referência do produto",
+    "página inicial da documentação",
+    "home da documentação",
+    "docs home with copy prompt and AI agent logos",
+    "your AI agent fluent in Azion card",
+    "botão copiar prompt com logos de IA",
+    "docs layout component",
+    "DocLayout",
+    "agent setup page",
+    "coding agent setup",
+    "mcp setup guide",
+    "AI agent comparison table",
+    "configurar agente de IA",
+    "página de configuração do agente",
+    "agent setup index",
+    "connect an AI agent to the docs",
+    "docs page body",
+    "documentation page body",
+    "docs outline from headings",
+    "docs topic page",
+    "docs section index page",
+    "página de seção da documentação"
+  ],
+  "skills": ["azion-ui-layout", "azion-ui-navigation"],
+  "primary": {
+    "name": "Default",
+    "summary": "The docs frame with its tree and footer, around a stand-in guide.",
+    "file": "shell-docs.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["injection-key.ts", "sample.ts", "docs-copy.ts"],
+  "variants": [
+    {
+      "name": "Article",
+      "summary": "Use for a tutorial: steps with commands, tips, a prompt for an agent and the next steps.",
+      "file": "variants/article.vue"
+    },
+    {
+      "name": "Reference",
+      "summary": "Use for the reference page of a product: how it works, a diagram, a rule in JSON and its limits.",
+      "file": "variants/reference.vue"
+    },
+    {
+      "name": "Landing",
+      "summary": "Use for the documentation home: the ways to start, templates, use cases and compliance.",
+      "file": "variants/landing.vue"
+    },
+    {
+      "name": "AgentSetup",
+      "summary": "Use for an index of peers people pick from and compare, such as coding agents, SDKs or integrations.",
+      "file": "variants/agent-setup.vue"
+    },
+    {
+      "name": "AgentGuide",
+      "summary": "Use for the page of one peer of that index: setup steps, its tools, prompts, questions and problems.",
+      "file": "variants/agent-guide.vue"
+    },
+    {
+      "name": "Topic",
+      "summary": "Use for a page of the tree nobody has written yet: its place in the tree, the pages under it and beside it.",
+      "file": "variants/topic.vue"
+    }
+  ]
+}

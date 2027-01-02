@@ -1,0 +1,9 @@
+---
+type: improved
+package: ui
+names: DataTable, DataGrid, Resizable, AppLayout, Sidebar, ChartCard, DashboardGrid, BrowserFrame, FlowDiagram, Trace
+for: People who cannot drag, or would rather click.
+do: Nothing for most apps. A handler of `reorder`, `column-move`, `column-resize`, `move`, `item-move`, `item-resize` or `resize-end` now also gets a click event, so widen the type if you wrote one.
+---
+
+A click on any drag handle now opens a menu with the same steps, such as Wider or Move up. Size steps keep it open. Dragging and the arrow keys work as before. On touch, a resizable table column shows a button for it in its header. With a keyboard, Tab reaches one column's width button and the arrow keys the others.

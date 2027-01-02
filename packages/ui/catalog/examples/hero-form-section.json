@@ -1,0 +1,52 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it for a page whose job is a form, such as the Contact page. Submit with a required field empty or a malformed email to see the field messages; a valid form fires the `submit` action with the values and nothing is sent.",
+   "file": "examples/hero-form-section/default.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Set `loading` while the site sends the values: the button spins and a submit is ignored.",
+   "file": "examples/hero-form-section/loading.vue"
+  },
+  {
+   "name": "Submitted",
+   "title": "Submitted",
+   "group": "States",
+   "summary": "Set `submitted` when the site reported the values as sent: the form gives way to a bordered confirmation of `messages.success` and `messages.successDescription` in the form's footprint.",
+   "file": "examples/hero-form-section/submitted.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Set `failed` when the site could not send the values: `messages.error` shows under the button and the form stays editable.",
+   "file": "examples/hero-form-section/error.vue"
+  },
+  {
+   "name": "ContactLine",
+   "title": "Contact line",
+   "group": "Content",
+   "summary": "Use `descriptionLink` and `descriptionAfter` to carry a phone line inline in the copy, with two actions under it, then two `paragraphs` (the first opening on a bold lead); `messages.formTitle` heads the form.",
+   "file": "examples/hero-form-section/contact-line.vue"
+  },
+  {
+   "name": "UnderAttack",
+   "title": "Under attack",
+   "group": "Compositions",
+   "summary": "Use the incident `fields` and `items` for an under-attack page: the same block with no role and no message, a website instead.",
+   "file": "examples/hero-form-section/under-attack.vue"
+  },
+  {
+   "name": "ScaleUp",
+   "title": "Scale up",
+   "group": "Compositions",
+   "summary": "Leave out the highlights and the client strip for a short page, as the Scale Up page does: no highlights and no client strip, a short headline that breaks over two lines, and a phone field that keeps its visible \"Phone\" label like every other field.",
+   "file": "examples/hero-form-section/scale-up.vue"
+  }
+ ]
+}

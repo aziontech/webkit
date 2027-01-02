@@ -1,0 +1,41 @@
+{
+  "component": "image-gallery",
+  "title": "Components/Content/ImageGallery",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use to show several images, such as the results of an image model. Here four sit in a grid; selecting one opens it larger with Previous, Next and Download.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Loading",
+      "group": "States",
+      "summary": "Use while images are still generating, here four. The one that arrived shows, and a placeholder holds each of the other three.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Error",
+      "group": "States",
+      "summary": "Use when the generation failed. The app's message and Try again take the place of the grid; Try again starts generating again.",
+      "file": "error.vue"
+    },
+    {
+      "name": "Empty",
+      "group": "States",
+      "summary": "Use when there are no images. The gallery shows its empty state in place of the grid.",
+      "file": "empty.vue"
+    },
+    {
+      "name": "Base64",
+      "group": "Content",
+      "summary": "Use when the images arrive as bytes, the shape of an image part a model returns: base64 `data` and its `mimeType`.",
+      "file": "base64.vue"
+    },
+    {
+      "name": "Single",
+      "group": "Layout",
+      "summary": "Use for one image. It keeps its own shape, capped in width, and is saved under the `fileName` it is given.",
+      "file": "single.vue"
+    }
+  ]
+}

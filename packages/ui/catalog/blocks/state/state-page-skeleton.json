@@ -1,0 +1,42 @@
+{
+ "variants": [
+  {
+   "name": "Onboarding",
+   "summary": "The first-access Home: heading, prompt and three cards. Use it while a new account loads.",
+   "file": "blocks/state/state-page-skeleton/variants/onboarding.vue"
+  },
+  {
+   "name": "Session",
+   "summary": "The whole app frame over a list page. Use it while an ended session signs out from a list.",
+   "file": "blocks/state/state-page-skeleton/variants/session.vue"
+  },
+  {
+   "name": "SessionDetail",
+   "summary": "The whole app frame over a detail page with tabs. Use it while an ended session signs out from a record.",
+   "file": "blocks/state/state-page-skeleton/variants/session-detail.vue"
+  },
+  {
+   "name": "SessionForm",
+   "summary": "The whole app frame over a create page. Use it while an ended session signs out from a form.",
+   "file": "blocks/state/state-page-skeleton/variants/session-form.vue"
+  },
+  {
+   "name": "SessionHome",
+   "summary": "The whole app frame over Home. Use it while an ended session signs out from Home.",
+   "file": "blocks/state/state-page-skeleton/variants/session-home.vue"
+  },
+  {
+   "name": "VersionDetail",
+   "summary": "Two sections whose rows end in a switch. Use it while a version page loads.",
+   "file": "blocks/state/state-page-skeleton/variants/version-detail.vue"
+  },
+  {
+   "name": "ResourcePage",
+   "summary": "Tabs, a heading and one card of rows. Use it while a resource or version page with tabs loads.",
+   "file": "blocks/state/state-page-skeleton/variants/resource-page.vue"
+  }
+ ],
+ "sfcFile": "blocks/state/state-page-skeleton/state-page-skeleton.vue",
+ "guidelinesFile": "blocks/state/state-page-skeleton/guidelines.md",
+ "fileSources": ["parts/session-fields.vue","parts/session-header.vue","parts/session-wire.vue","page-skeleton-copy.ts"]
+}

@@ -1,0 +1,48 @@
+{
+  "component": "outcome-icon",
+  "title": "Components/Feedback/OutcomeIcon",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Severities",
+      "summary": "`severity=\"success\"` (the default) at the medium size: a check for something that finished well. The locale catalog names it Succeeded. Each severity draws its own glyph, so the outcome never rests on colour alone.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Danger",
+      "group": "Severities",
+      "summary": "`severity=\"danger\"` for something that failed: a cross, named Failed by the locale catalog.",
+      "file": "danger.vue"
+    },
+    {
+      "name": "Warning",
+      "group": "Severities",
+      "summary": "`severity=\"warning\"` for something that finished but needs attention: an exclamation, named Needs attention by the locale catalog.",
+      "file": "warning.vue"
+    },
+    {
+      "name": "Neutral",
+      "group": "Severities",
+      "summary": "`severity=\"neutral\"` for something off, missing or not run yet: a dash, named Not set by the locale catalog.",
+      "file": "neutral.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "Pick the size by where the mark sits: small (16 px) for rows and checklists, medium (20 px) beside a label, large (48 px) at the head of an outcome screen.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Animated",
+      "group": "Behavior",
+      "summary": "Use `animated` when the outcome arrives while the person watches. It scales the disc in and draws the glyph when the mark appears and every time its severity changes; under reduced motion it shows at once. Here a deploy finishes and the mark turns from neutral to success or danger.",
+      "file": "animated.vue"
+    },
+    {
+      "name": "WithLabel",
+      "group": "Compositions",
+      "summary": "Use it for a value that is on or off, or set or missing: the check for Enabled or a certificate's name, the dash for Disabled or No certificate. The label is muted when off, and the mark is hidden from screen readers when the label already says the outcome, as deployment settings and the Domains certificate column use it.",
+      "file": "with-label.vue"
+    }
+  ]
+}

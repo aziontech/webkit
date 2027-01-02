@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the period loads: pass `loading`. The chart, rankings, trackers and incidents hold a Skeleton.",
+   "file": "blocks/dashboard/dashboard-health-score/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the period has no samples: the score reads as a dash and each region says what fills it.",
+   "file": "blocks/dashboard/dashboard-health-score/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the period could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/dashboard/dashboard-health-score/variants/error.vue"
+  },
+  {
+   "name": "RealUser",
+   "summary": "Use for the web vitals behind the score: median load, paint and interaction times, sessions and their trends.",
+   "file": "blocks/dashboard/dashboard-health-score/variants/real-user.vue"
+  }
+ ],
+ "sfcFile": "blocks/dashboard/dashboard-health-score/dashboard-health-score.vue",
+ "guidelinesFile": "blocks/dashboard/dashboard-health-score/guidelines.md",
+ "fileSources": ["sample.ts","health-score-copy.ts","parts/hourly-score-card.vue","parts/open-incidents-card.vue","real-user-vitals.ts"]
+}

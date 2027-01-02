@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "padded",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Pads the body on the trigger's inset with space below; set false for edge-to-edge content such as a LogViewer or table rows."
+  }
+ ]
+}

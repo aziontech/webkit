@@ -1,0 +1,57 @@
+{
+ "variants": [
+  {
+   "name": "Empty",
+   "summary": "Use when the account has no list: pass `[]`. The empty state holds the one Create.",
+   "file": "blocks/view/view-revocation-lists/variants/empty.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no rows.",
+   "file": "blocks/view/view-revocation-lists/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the lists could not load: pass the message in `error`, and answer `retry`. The detail part takes the same `error`.",
+   "file": "blocks/view/view-revocation-lists/variants/error.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every row: Clear filters brings the rows back.",
+   "file": "blocks/view/view-revocation-lists/variants/no-match.vue"
+  },
+  {
+   "name": "Create",
+   "summary": "Use to add a list: the browser reads the pasted or uploaded file and shows what it found before sending it.",
+   "file": "blocks/view/view-revocation-lists/variants/create.vue"
+  },
+  {
+   "name": "CreateError",
+   "summary": "Use when the save failed: pass the reason in `saveError`. The name and the file stay.",
+   "file": "blocks/view/view-revocation-lists/variants/create-error.vue"
+  },
+  {
+   "name": "Replace",
+   "summary": "Use to update a list with the issuer's newer one: it refuses another issuer or an older list.",
+   "file": "blocks/view/view-revocation-lists/variants/replace.vue"
+  },
+  {
+   "name": "Detail",
+   "summary": "Use for the page of one list: pass it in `list` to the detail part. This one expires within seven days.",
+   "file": "blocks/view/view-revocation-lists/variants/detail.vue"
+  },
+  {
+   "name": "DetailExpired",
+   "summary": "Use to check a list whose next update has passed: an alert says revoked certificates are still accepted.",
+   "file": "blocks/view/view-revocation-lists/variants/detail-expired.vue"
+  },
+  {
+   "name": "DetailLoading",
+   "summary": "Use while one list loads: pass `loading` to the detail part.",
+   "file": "blocks/view/view-revocation-lists/variants/detail-loading.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-revocation-lists/view-revocation-lists.vue",
+ "guidelinesFile": "blocks/view/view-revocation-lists/guidelines.md",
+ "fileSources": ["composables/use-close-on-success.ts","composables/use-revocation-clock.ts","composables/use-revocation-collection.ts","composables/use-row-menu-focus.ts","lib/revocation-list-form.ts","lib/revocation-lists-copy.ts","lib/revocation-status.ts","lib/revocation-table.ts","parts/delete-revocation-list-dialog.vue","parts/revocation-list-controls.vue","parts/revocation-list-detail.vue","parts/revocation-list-drawer.vue","parts/revocation-list-facts.vue","parts/revocation-list-row-actions.vue","parts/revocation-lists-empty.vue","parts/revoked-certificates-table.vue","sample.ts"]
+}

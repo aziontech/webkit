@@ -1,0 +1,80 @@
+{
+  "id": "view/view-template-browser",
+  "name": "ViewTemplateBrowser",
+  "title": "Blocks/View/ViewTemplateBrowser",
+  "surface": "app",
+  "summary": "The gallery of templates people start a project from: a filter, tiles by category, and a drawer with the details, the README and Deploy. Use it to choose a starting point. For integrations added to an application that exists, use `view/view-marketplace`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "template browser",
+    "template gallery",
+    "template catalog",
+    "start from a template",
+    "browse templates",
+    "templates by framework",
+    "template preview",
+    "template readme",
+    "deploy a template",
+    "starter templates",
+    "galeria de templates",
+    "catálogo de templates",
+    "navegar templates",
+    "começar a partir de um template",
+    "pré-visualizar template",
+    "template marketplace",
+    "search templates",
+    "templates catalog",
+    "project templates",
+    "pick a template"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-create-surface", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The gallery with its three categories. Start here.",
+    "file": "view-template-browser.vue",
+    "preview": "variants/default.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/template-catalog.ts",
+    "lib/template-browser-copy.ts",
+    "parts/template-loading-section.vue",
+    "parts/template-preview-drawer.vue",
+    "parts/template-section.vue",
+    "parts/starter-readme.vue"
+  ],
+  "variants": [
+    {
+      "name": "Preview",
+      "summary": "Use to link straight to one template: pass its id in `defaultPreview` and the drawer opens on it.",
+      "file": "variants/preview.vue"
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a filter that hides every template: Clear filters brings them back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the catalog loads: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when no template is published: pass `[]`.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the catalog could not load: pass the message in `error`, and answer `retry`. Import from Git still works.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

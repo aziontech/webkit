@@ -1,0 +1,55 @@
+{
+  "id": "top-bar/top-bar-creation",
+  "name": "TopBarCreation",
+  "title": "Blocks/TopBar/TopBarCreation",
+  "surface": "app",
+  "summary": "The bar of a create, import or deploy flow, which runs without the console's navigation. People see where the flow lives, go back to the list it started from, and reach their account. It carries no search and no Create. Use it on every focused flow; signed-out screens use `top-bar/top-bar-auth`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "creation header",
+    "focused shell header",
+    "create flow header",
+    "flow header with back button",
+    "header without sidebar",
+    "deploy flow header",
+    "cabeçalho de criação",
+    "cabeçalho de fluxo",
+    "barra com botão voltar",
+    "create page header",
+    "create zone header",
+    "wizard header",
+    "header with back and breadcrumb",
+    "creation flow top bar",
+    "focused page header",
+    "cabeçalho da página de criação",
+    "cabeçalho do assistente",
+    "top bar",
+    "creation bar",
+    "top navigation without rail",
+    "focused top bar",
+    "barra de criação"
+  ],
+  "skills": ["azion-ui-navigation", "azion-ui-layout"],
+  "primary": {
+    "name": "Default",
+    "summary": "Use on a create page: Back and the trail lead to the list the flow started from.",
+    "file": "top-bar-creation.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts", "creation-copy.ts"],
+  "variants": [
+    {
+      "name": "CreateHub",
+      "summary": "Use on the first screen of the flow, reached from Home: pass Home in `backHref` and `backLabel`, and one crumb for the page.",
+      "file": "variants/create-hub.vue"
+    },
+    {
+      "name": "Terminal",
+      "summary": "Use on the progress and success screens, once there is nothing to go back to: pass an empty `backHref` and no crumbs.",
+      "file": "variants/terminal.vue"
+    }
+  ]
+}

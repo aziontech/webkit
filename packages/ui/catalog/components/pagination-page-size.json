@@ -1,0 +1,19 @@
+{
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "options",
+   "type": "number[]",
+   "default": "[10, 25, 50, 100]",
+   "required": "false",
+   "doc": "Available page-size options."
+  },
+  {
+   "name": "modelValue",
+   "type": "number",
+   "default": "10",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
+}

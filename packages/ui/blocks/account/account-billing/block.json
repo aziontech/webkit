@@ -1,0 +1,102 @@
+{
+  "id": "account/account-billing",
+  "name": "AccountBilling",
+  "title": "Blocks/Account/AccountBilling",
+  "surface": "app",
+  "summary": "The Billing page of the account, on three tabs: the current plan with its next charge and usage, the invoice history, and the payment information with the cards on file. Use it for what the account pays and how; for limits and usage per product use `account/account-usage`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "billing",
+    "billing page",
+    "invoices",
+    "invoice history",
+    "download invoice",
+    "subscription plan",
+    "current plan",
+    "payment methods",
+    "default card",
+    "billing email",
+    "faturamento",
+    "faturas",
+    "histórico de faturas",
+    "plano de assinatura",
+    "métodos de pagamento",
+    "cobrança",
+    "update payment information",
+    "add payment method",
+    "add card"
+  ],
+  "skills": [
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-states",
+    "azion-ui-navigation",
+    "azion-ui-microcopy"
+  ],
+  "primary": {
+    "name": "Default",
+    "summary": "Use as the starting page: a Pro plan with its usage strip and the Enterprise upgrade, twelve months of invoices and the cards on file, with every drawer and card action wired.",
+    "file": "account-billing.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "billing-card.ts",
+    "billing-format.ts",
+    "sample.ts",
+    "sample-requests.ts",
+    "billing-copy.ts",
+    "parts/billing-card-drawer.vue",
+    "parts/billing-drawer.vue",
+    "parts/billing-header.vue",
+    "parts/billing-information-drawer.vue",
+    "parts/billing-invoices.vue",
+    "parts/billing-payment-details.vue",
+    "parts/billing-payment-methods.vue",
+    "parts/billing-plan-cards.vue",
+    "parts/billing-plan-upgrade.vue",
+    "parts/billing-load-error.vue",
+    "composables/use-billing-method-actions.ts",
+    "composables/use-close-when-saved.ts"
+  ],
+  "variants": [
+    {
+      "name": "PaymentMethods",
+      "summary": "Use to open on the Payment methods tab: payment information with Update, then the cards with the default one tagged, Set as default and Remove.",
+      "file": "variants/payment-methods.vue"
+    },
+    {
+      "name": "NoSubscription",
+      "summary": "Use for an account with no plan yet: the plan card is titled No plan yet and its primary button is Choose a plan.",
+      "file": "variants/no-subscription.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "NoInvoices",
+      "summary": "Use before the first billing cycle closes, on the Invoices tab: an empty card says when the first invoice appears.",
+      "file": "variants/no-invoices.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use when a filter hides every invoice: the table says so and offers Clear filters.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: the plan name and every value as skeletons, with Change plan and Contact sales disabled.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the billing data did not load: a danger alert with Try again replaces the tab's content; a 403 or a 404 shows its own state instead.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

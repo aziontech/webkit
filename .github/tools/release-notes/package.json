@@ -1,0 +1,8 @@
+{
+  "name": "release-notes-tools",
+  "private": true,
+  "description": "Pinned Anthropic SDK for the release-notes workflow, installed with npm ci.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0"
+  }
+}

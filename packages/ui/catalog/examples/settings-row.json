@@ -1,0 +1,53 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use for a typed field on a settings page, inside a flush Card: `variant=\"field\"`, the default, puts the field in a right cell capped at the 3xs container.",
+   "file": "examples/settings-row/default.vue"
+  },
+  {
+   "name": "CompactRows",
+   "title": "Compact rows",
+   "group": "Variants",
+   "summary": "Use `variant=\"compact\"` for a switch or a button, such as login settings: each control sits at its natural width against the right edge. The button row sets `stackable`, so on a phone the button drops under the copy while the switches stay at the end side.",
+   "file": "examples/settings-row/compact-rows.vue"
+  },
+  {
+   "name": "Stacked",
+   "title": "Stacked",
+   "group": "Variants",
+   "summary": "Use `variant=\"stacked\"` for a value that needs the full measure, such as a textarea of billing emails: the control drops under the copy at the full width of the row.",
+   "file": "examples/settings-row/stacked.vue"
+  },
+  {
+   "name": "WithMessage",
+   "title": "With message",
+   "group": "States",
+   "summary": "Use when a required setting fails validation, such as a Name row (marked `*` by `required`) after Save was pressed with it empty: the input and its Field.Error message sit in a Field in the control column, which ties the message to the input.",
+   "file": "examples/settings-row/with-message.vue"
+  },
+  {
+   "name": "WithHint",
+   "title": "With hint",
+   "group": "Content",
+   "summary": "Use `hint` when a setting needs more than one sentence, such as cache rows: the description stays one sentence while `hint` carries the longer explanation in a Hint glyph beside the title, reachable on hover or focus.",
+   "file": "examples/settings-row/with-hint.vue"
+  },
+  {
+   "name": "Nested",
+   "title": "Nested",
+   "group": "Layout",
+   "summary": "Use `depth` for settings that only apply when a switch above them is on, such as protocol rows: HTTPS rows indent one level (`depth` 1) and HTTP/3 ports a second level (`depth` 2), each behind a rule.",
+   "file": "examples/settings-row/nested.vue"
+  },
+  {
+   "name": "Stackable",
+   "title": "Stackable",
+   "group": "Layout",
+   "summary": "Use `stackable` on a field row with a long value in a narrow card, such as a drawer: the Name row keeps its field beside the copy, while the Address row drops its long URL field under the copy at full width. On a phone both rows stack.",
+   "file": "examples/settings-row/stackable.vue"
+  }
+ ]
+}

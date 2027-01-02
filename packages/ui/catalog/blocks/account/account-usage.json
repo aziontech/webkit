@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading`. The heading stays and Change plan is disabled.",
+   "file": "blocks/account/account-usage/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the usage could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/account/account-usage/variants/error.vue"
+  },
+  {
+   "name": "NoSubscription",
+   "summary": "Use when the account has no plan: pass `null` in `plan`. The page offers Choose a plan.",
+   "file": "blocks/account/account-usage/variants/no-subscription.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the plan has no usage yet: pass `[]` in `limits`. The page says when usage appears.",
+   "file": "blocks/account/account-usage/variants/empty.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-usage/account-usage.vue",
+ "guidelinesFile": "blocks/account/account-usage/guidelines.md",
+ "fileSources": ["sample.ts","usage-copy.ts","usage-format.ts","parts/usage-bands.vue"]
+}

@@ -1,0 +1,295 @@
+{
+ "items": [
+  {
+   "name": "agibank",
+   "label": "Agibank",
+   "client": true
+  },
+  {
+   "name": "amazon-kinesis",
+   "label": "Amazon Kinesis"
+  },
+  {
+   "name": "amazon-s3",
+   "label": "Amazon S3"
+  },
+  {
+   "name": "angular",
+   "label": "Angular"
+  },
+  {
+   "name": "anthropic",
+   "label": "Anthropic"
+  },
+  {
+   "name": "astro",
+   "label": "Astro"
+  },
+  {
+   "name": "aws",
+   "label": "AWS"
+  },
+  {
+   "name": "axur",
+   "label": "Axur",
+   "client": true
+  },
+  {
+   "name": "azure",
+   "label": "Azure"
+  },
+  {
+   "name": "bigquery",
+   "label": "Google BigQuery"
+  },
+  {
+   "name": "caixa",
+   "label": "Caixa",
+   "client": true
+  },
+  {
+   "name": "cloudflare-workers",
+   "label": "Cloudflare Workers"
+  },
+  {
+   "name": "contabilizei",
+   "label": "Contabilizei",
+   "client": true
+  },
+  {
+   "name": "dafiti",
+   "label": "Dafiti",
+   "client": true
+  },
+  {
+   "name": "datadog",
+   "label": "Datadog"
+  },
+  {
+   "name": "docusaurus",
+   "label": "Docusaurus"
+  },
+  {
+   "name": "drizzle",
+   "label": "Drizzle"
+  },
+  {
+   "name": "elastic",
+   "label": "Elastic"
+  },
+  {
+   "name": "eleventy",
+   "label": "Eleventy"
+  },
+  {
+   "name": "equinix",
+   "label": "Equinix"
+  },
+  {
+   "name": "exame",
+   "label": "Exame",
+   "client": true
+  },
+  {
+   "name": "forrester",
+   "label": "Forrester",
+   "recognition": true
+  },
+  {
+   "name": "fourbank",
+   "label": "Fourbank",
+   "client": true
+  },
+  {
+   "name": "frost-and-sullivan",
+   "label": "Frost & Sullivan",
+   "recognition": true
+  },
+  {
+   "name": "g2",
+   "label": "G2",
+   "recognition": true
+  },
+  {
+   "name": "g2-high-performer",
+   "label": "G2 High Performer",
+   "wordmark": true,
+   "recognition": true
+  },
+  {
+   "name": "g2-leader",
+   "label": "G2 Leader",
+   "wordmark": true,
+   "recognition": true
+  },
+  {
+   "name": "gartner",
+   "label": "Gartner",
+   "recognition": true
+  },
+  {
+   "name": "gatsby",
+   "label": "Gatsby"
+  },
+  {
+   "name": "gcp",
+   "label": "Google Cloud"
+  },
+  {
+   "name": "gigaom",
+   "label": "GigaOm",
+   "recognition": true
+  },
+  {
+   "name": "github",
+   "label": "GitHub"
+  },
+  {
+   "name": "global-fashion-group",
+   "label": "Global Fashion Group",
+   "client": true
+  },
+  {
+   "name": "gpa",
+   "label": "GPA",
+   "client": true
+  },
+  {
+   "name": "grafana",
+   "label": "Grafana"
+  },
+  {
+   "name": "graphql",
+   "label": "GraphQL"
+  },
+  {
+   "name": "groq",
+   "label": "Groq"
+  },
+  {
+   "name": "herospark",
+   "label": "HeroSpark",
+   "client": true
+  },
+  {
+   "name": "hexo",
+   "label": "Hexo"
+  },
+  {
+   "name": "hono",
+   "label": "Hono"
+  },
+  {
+   "name": "hugo",
+   "label": "Hugo"
+  },
+  {
+   "name": "itau",
+   "label": "Itaú",
+   "client": true
+  },
+  {
+   "name": "jekyll",
+   "label": "Jekyll"
+  },
+  {
+   "name": "kafka",
+   "label": "Kafka"
+  },
+  {
+   "name": "madeiramadeira",
+   "label": "MadeiraMadeira",
+   "client": true
+  },
+  {
+   "name": "magalu",
+   "label": "Magalu",
+   "client": true
+  },
+  {
+   "name": "netshoes",
+   "label": "Netshoes",
+   "client": true
+  },
+  {
+   "name": "nextjs",
+   "label": "Next.js"
+  },
+  {
+   "name": "nodejs",
+   "label": "Node.js"
+  },
+  {
+   "name": "nuxt",
+   "label": "Nuxt"
+  },
+  {
+   "name": "nzn",
+   "label": "NZN",
+   "client": true
+  },
+  {
+   "name": "openai",
+   "label": "OpenAI"
+  },
+  {
+   "name": "preact",
+   "label": "Preact"
+  },
+  {
+   "name": "prime-video",
+   "label": "Prime Video",
+   "client": true
+  },
+  {
+   "name": "qwik",
+   "label": "Qwik"
+  },
+  {
+   "name": "radware",
+   "label": "Radware",
+   "partner": true
+  },
+  {
+   "name": "react",
+   "label": "React"
+  },
+  {
+   "name": "remix",
+   "label": "Remix"
+  },
+  {
+   "name": "renner",
+   "label": "Renner",
+   "client": true
+  },
+  {
+   "name": "rust",
+   "label": "Rust"
+  },
+  {
+   "name": "splunk",
+   "label": "Splunk"
+  },
+  {
+   "name": "sqlite",
+   "label": "SQLite"
+  },
+  {
+   "name": "terraform",
+   "label": "Terraform"
+  },
+  {
+   "name": "vite",
+   "label": "Vite"
+  },
+  {
+   "name": "vitepress",
+   "label": "VitePress"
+  },
+  {
+   "name": "vue",
+   "label": "Vue"
+  }
+ ]
+}

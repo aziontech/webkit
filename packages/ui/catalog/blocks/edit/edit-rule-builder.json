@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "Composed",
+   "summary": "Use to edit a rule: pass `rule`, and the phase is locked.",
+   "file": "blocks/edit/edit-rule-builder/variants/composed.vue"
+  },
+  {
+   "name": "SinglePhase",
+   "summary": "Use for a firewall: pass an empty `phases` and `FIREWALL_RULE_SOURCES` in `sources`, and only the lists change.",
+   "file": "blocks/edit/edit-rule-builder/variants/single-phase.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "Use when the save failed: pass `error`, and the form is kept.",
+   "file": "blocks/edit/edit-rule-builder/variants/save-error.vue"
+  },
+  {
+   "name": "Readonly",
+   "summary": "Use for a rule the reader may not edit: pass `readonly`, and Close is the only button.",
+   "file": "blocks/edit/edit-rule-builder/variants/readonly.vue"
+  }
+ ],
+ "sfcFile": "blocks/edit/edit-rule-builder/edit-rule-builder.vue",
+ "guidelinesFile": "blocks/edit/edit-rule-builder/guidelines.md",
+ "fileSources": ["lib/firewall-rules-copy.ts","lib/rule-builder-copy.ts","sample.ts","lib/rule-behavior-data.ts","lib/rule-catalog.ts","lib/rule-form.ts","parts/rule-behavior-field.vue","parts/rule-behaviors.vue","parts/rule-criteria.vue","parts/rule-general.vue","parts/rule-leave-dialog.vue"]
+}

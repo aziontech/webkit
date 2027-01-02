@@ -1,0 +1,112 @@
+{
+  "id": "edit/edit-variables",
+  "name": "EditVariables",
+  "title": "Blocks/Edit/EditVariables",
+  "surface": "app",
+  "summary": "The variables page: a list of names and values, some secret, and the drawer that creates or edits them, one by one or from a .env file. Use it for any plain name and value list. For ordered conditions and actions use edit/edit-rule-builder; for a list of resources that open a page of their own use view/view-table.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "variables",
+    "environment variables",
+    "env vars",
+    "secrets",
+    "create variable",
+    "edit variable",
+    "variables list",
+    "variáveis",
+    "variáveis de ambiente",
+    "segredos",
+    "criar variável",
+    "key value editor",
+    "attribute editor",
+    ".env upload",
+    "editor de chave e valor",
+    "delete variable",
+    "clone variable",
+    "paste .env",
+    "paste env file",
+    "import .env",
+    "colar .env",
+    "importar variáveis",
+    "dotenv",
+    "network list",
+    "ip list",
+    "asn list",
+    "country list",
+    "bulk paste",
+    "lista de rede",
+    "lista de ips",
+    "lista de red",
+    "variables page",
+    "variables block",
+    "environment variables page",
+    "list of variables",
+    "página de variáveis"
+  ],
+  "products": ["Variables"],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-form", "azion-ui-create-surface"],
+  "primary": {
+    "name": "List",
+    "summary": "The list with its rows. Start here for any name and value list.",
+    "file": "edit-variables.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/paste-report.ts",
+    "lib/variables-format.ts",
+    "lib/variables-rows.ts",
+    "lib/network-list.ts",
+    "lib/variables-copy.ts",
+    "composables/use-variables-form.ts",
+    "composables/use-variables-request.ts",
+    "composables/use-network-list-form.ts",
+    "parts/variables-list.vue",
+    "parts/variables-drawer-form.vue",
+    "parts/variables-entries.vue",
+    "parts/variables-leave-dialog.vue",
+    "parts/paste-panel.vue",
+    "parts/env-paste-panel.vue",
+    "parts/variables-env-entries.vue",
+    "parts/network-list-fields.vue"
+  ],
+  "variants": [
+    {
+      "name": "Create",
+      "summary": "Use to open on the create drawer: pass `default-open`.",
+      "file": "variants/create.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading` with no rows.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use for an account with no variables: the empty state offers Create variable.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the list did not load: pass `error`, and Try again emits `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "PasteEnv",
+      "summary": "Use to add many variables at once from a pasted .env file, with a report of what it found.",
+      "file": "variants/paste-env.vue"
+    },
+    {
+      "name": "NetworkList",
+      "summary": "Use for a list of addresses, ASNs or countries instead of name and value pairs.",
+      "file": "variants/network-list.vue",
+      "products": ["Network Lists"]
+    }
+  ]
+}

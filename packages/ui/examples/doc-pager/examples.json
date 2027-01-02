@@ -1,0 +1,23 @@
+{
+  "component": "doc-pager",
+  "title": "Components/Docs/DocPager",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use it in the `actions` slot of `DocPageHeader` on a page in the middle of a list. Each arrow links to its neighbour and names it in a tooltip. An app that routes in-page listens to `navigate`, which carries the click and the page.",
+      "file": "default.vue"
+    },
+    {
+      "name": "FirstPage",
+      "group": "States",
+      "summary": "The first page of a list passes only `next`. The previous arrow stays in place, disabled, and says why (No previous page), so the arrows never shift between pages.",
+      "file": "first-page.vue"
+    },
+    {
+      "name": "LastPage",
+      "group": "States",
+      "summary": "The last page of a list passes only `previous`. The next arrow at the end of the pair is the disabled one, with No next page as its reason.",
+      "file": "last-page.vue"
+    }
+  ]
+}

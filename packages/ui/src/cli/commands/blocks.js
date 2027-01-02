@@ -1,0 +1,244 @@
+import {
+  applyAdd,
+  applyRemove,
+  MANIFEST,
+  planAdd,
+  planDiff,
+  planRemove,
+  rehashBlock
+} from '../blocks.js'
+import { planSources, writeSources } from '../css-sources.js'
+import { applyAddFlow, isFlowId, listFlows, planAddFlow } from '../flows.js'
+import { catalogFor, resolveAzionUi } from '../source.js'
+import { colorize, diffStats } from '../text-diff.js'
+import { flowReport, printFlowAdded, printFlows } from './flow-output.js'
+import { err, json, out, useColor } from './output.js'
+
+function refreshSources(projectDir, quiet) {
+  const plan = planSources(projectDir)
+  if (plan.current === null || !plan.resolved || !writeSources(plan)) return null
+  if (!quiet) out(`updated ${plan.file} — ${plan.files.length} Azion UI file(s)\n`)
+  return plan.file
+}
+
+const sourcesField = (sources) => (sources ? { sources } : {})
+
+function addReport(plan, parsed, { written, sources }) {
+  return {
+    ok: plan.ok,
+    dryRun: parsed.dryRun,
+    ...(plan.id ? { id: plan.id, version: plan.version } : {}),
+    files: (plan.files || []).map(({ content: _content, ...f }) => f),
+    ...(plan.guidelines ? { guidelines: plan.guidelines.path } : {}),
+    ...(plan.superseded?.length ? { superseded: plan.superseded } : {}),
+    imports: plan.imports,
+    route: plan.route,
+    written,
+    ...sourcesField(sources),
+    errors: plan.errors,
+    warnings: plan.warnings || [],
+    ...(plan.suggestions?.length ? { suggestions: plan.suggestions } : {})
+  }
+}
+
+function printAddFailure(plan) {
+  for (const e of plan.errors) err(`ERROR ${e}\n`)
+  if (plan.suggestions?.length) err(`Did you mean: ${plan.suggestions.join(', ')}?\n`)
+}
+
+function addFileLine(file, verb) {
+  if (file.status === 'unchanged' && !file.sharedWith) {
+    return `unchanged ${file.path}  ← ${file.variant}\n`
+  }
+  if (file.status === 'unchanged' || file.status === 'kept') {
+    return `shared ${file.path}  ← already copied for ${file.sharedWith.join(', ')}\n`
+  }
+  return `${verb} ${file.path}${file.exists ? ' (overwritten)' : ''}  ← ${file.variant}\n`
+}
+
+function printAddFiles(plan, dryRun) {
+  const verb = dryRun ? 'would write' : 'wrote'
+  for (const f of plan.files) out(addFileLine(f, verb))
+  for (const path of plan.superseded) {
+    out(`${dryRun ? 'would delete' : 'deleted'} ${path}  ← replaced by the shared copy\n`)
+  }
+  if (plan.guidelines) out(`${verb} ${plan.guidelines.path}  ← guidelines\n`)
+  out(`${dryRun ? 'would record' : 'recorded'} ${plan.id} in ${MANIFEST}\n`)
+}
+
+function routeText(route) {
+  if (route.fileRouted) return `\nNo route to add: ${route.note}\n`
+  return `\nAdd the route${route.router ? ` in ${route.router}` : ''}:\n  ${route.entry}\n`
+}
+
+function printAdded(plan, dryRun) {
+  out(`\n${plan.id} (${plan.name}) from @aziontech/ui@${plan.version}\n`)
+  if (plan.viewsReason) out(`views directory: ${plan.viewsReason}\n`)
+  out('\n')
+  printAddFiles(plan, dryRun)
+  out(`imports: ${plan.imports.ui.length} @aziontech/ui subpath(s), all exported\n`)
+  out(routeText(plan.route))
+  out(
+    `\nChange only the content (copy, data, handlers); keep the components, their order and the classes. Read the guidelines: npx @aziontech/ui view ${plan.id}\n`
+  )
+  if (dryRun) out('\nDry run — no files were written.\n')
+}
+
+function applyPlan(projectDir, plan, parsed, apply) {
+  const written = plan.ok && !parsed.dryRun ? apply(projectDir, plan) : []
+  const sources = written.length ? refreshSources(projectDir, parsed.json) : null
+  return { written, sources }
+}
+
+const pageList = (value) =>
+  String(value ?? '')
+    .split(',')
+    .map((page) => page.trim())
+    .filter(Boolean)
+
+function runAddFlow(projectDir, id, parsed) {
+  if (id === 'flow/' || id === 'flow') {
+    if (parsed.json) json({ flows: listFlows() })
+    else printFlows()
+    return 0
+  }
+  const plan = planAddFlow(projectDir, id, { force: parsed.force, pages: pageList(parsed.pages) })
+  const applied = applyPlan(projectDir, plan, parsed, applyAddFlow)
+  if (parsed.json) {
+    json(flowReport(id, plan, parsed, applied))
+    return plan.ok ? 0 : 1
+  }
+  if (!plan.ok) {
+    err(`ERROR ${plan.reason}\n`)
+    return 1
+  }
+  printFlowAdded(id, plan, parsed.dryRun)
+  return 0
+}
+
+export function runAdd(projectDir, id, parsed) {
+  if (!id) {
+    err('Usage: npx @aziontech/ui add <block-id|flow/<name>> (find one with `search`)\n')
+    return 1
+  }
+  if (isFlowId(id) || id === 'flow') return runAddFlow(projectDir, id, parsed)
+  const ui = resolveAzionUi(projectDir)
+  const plan = planAdd(projectDir, ui, catalogFor(ui), id, {
+    dest: parsed.dest,
+    variant: parsed.variant,
+    withGuidelines: parsed.withGuidelines,
+    force: parsed.force
+  })
+  const applied = applyPlan(projectDir, plan, parsed, applyAdd)
+  if (parsed.json) {
+    json(addReport(plan, parsed, applied))
+    return plan.ok ? 0 : 1
+  }
+  for (const w of plan.warnings || []) err(`WARN  ${w}\n`)
+  if (!plan.ok) {
+    printAddFailure(plan)
+    return 1
+  }
+  printAdded(plan, parsed.dryRun)
+  return 0
+}
+
+function printRemoved(plan, dryRun) {
+  const verb = dryRun ? 'would delete' : 'deleted'
+  for (const file of plan.files) {
+    out(
+      file.exists
+        ? `${verb} ${file.path}\n`
+        : `${file.path}: already gone, dropped from ${MANIFEST}\n`
+    )
+  }
+  out(
+    `${dryRun ? 'would drop' : 'dropped'} ${plan.whole ? plan.id : `${plan.files.length} file(s) of ${plan.id}`} from ${MANIFEST}\n`
+  )
+  for (const file of plan.shared) out(`kept ${file.path}: ${file.blocks.join(', ')} uses it too\n`)
+  for (const path of plan.outside) out(`${path}: outside the project, left in place\n`)
+  if (plan.importers.length) {
+    out('\nStill imported by (remove these imports and the route):\n')
+    for (const hit of plan.importers) out(`  ${hit.file}: ${hit.imports}\n`)
+  }
+  if (dryRun) out('\nDry run — no files were deleted.\n')
+}
+
+export function runRemove(projectDir, target, parsed) {
+  if (!target) {
+    err('Usage: npx @aziontech/ui remove <block-id|path> [--dry-run]\n')
+    return 2
+  }
+  const plan = planRemove(projectDir, target)
+  if (!plan.ok) {
+    if (parsed.json) json(plan)
+    else err(`${plan.error}\n`)
+    return 1
+  }
+  const removed = parsed.dryRun ? [] : applyRemove(projectDir, plan)
+  const sources = removed.length ? refreshSources(projectDir, parsed.json) : null
+  if (parsed.json) {
+    json({ ...plan, dryRun: parsed.dryRun, removed, ...sourcesField(sources) })
+    return 0
+  }
+  printRemoved(plan, parsed.dryRun)
+  return 0
+}
+
+function upstreamNote(f, result) {
+  if (!f.upstreamChanged) return ''
+  return result.recordedVersion === result.version
+    ? ` — the installed canonical block differs from the copy recorded at the same version (${result.version})`
+    : ` — the canonical block changed since it was copied (${result.recordedVersion} → ${result.version})`
+}
+
+function printDiffFile(f, result, color) {
+  const upstream = upstreamNote(f, result)
+  if (f.status === 'identical') {
+    out(`${f.path}: identical to ${f.source}${upstream}\n`)
+  } else if (f.status === 'missing') {
+    out(`${f.path}: missing (recorded in ${MANIFEST})\n`)
+  } else if (f.status === 'removed-upstream') {
+    out(`${f.path}: ${f.source} is not in @aziontech/ui@${result.version}\n`)
+  } else {
+    const { added, removed } = diffStats(f.patch)
+    out(`${f.path}: +${added} -${removed} against ${f.source}${upstream}\n`)
+    out(color ? `${colorize(f.patch)}\n` : f.patch)
+  }
+}
+
+function runRehash(projectDir, target, parsed) {
+  const result = rehashBlock(projectDir, resolveAzionUi(projectDir), target)
+  if (parsed.json) json(result)
+  else if (!result.ok) err(`${result.error}\n`)
+  else if (!result.rehashed.length)
+    out(`${result.id}: every checksum already matches ${result.version}.\n`)
+  else {
+    out(
+      `${result.id}: recorded ${result.rehashed.length} file${result.rehashed.length === 1 ? '' : 's'} as reviewed against ${result.version} in ${MANIFEST}.\n`
+    )
+  }
+  return result.ok ? 0 : 2
+}
+
+export function runDiff(projectDir, target, parsed) {
+  if (!target) {
+    err('Usage: npx @aziontech/ui diff <block-id|path> [--rehash]\n')
+    return 2
+  }
+  if (parsed.rehash) return runRehash(projectDir, target, parsed)
+  const result = planDiff(projectDir, resolveAzionUi(projectDir), target)
+  if (!result.ok) {
+    if (parsed.json) json(result)
+    else err(`${result.error}\n`)
+    return 2
+  }
+  const differs = result.files.some((f) => f.status !== 'identical')
+  if (parsed.json) {
+    json({ ...result, differs })
+    return differs ? 1 : 0
+  }
+  const color = useColor()
+  for (const f of result.files) printDiffFile(f, result, color)
+  return differs ? 1 : 0
+}

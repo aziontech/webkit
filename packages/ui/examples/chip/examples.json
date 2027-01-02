@@ -1,0 +1,60 @@
+{
+  "component": "chip",
+  "title": "Components/Input/Chip",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "Use for a value that is already applied, such as a filter on a list: `variant=\"filled\"`, the grey fill and the default, each Chip rendering its `label`. In a filter surface the applied values read first, then the available ones, then the control that adds one.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Outline",
+      "group": "Variants",
+      "summary": "Use `variant=\"outline\"` for a value the person can apply but has not, such as a filter they can open; it reads after the applied values.",
+      "file": "outline.vue"
+    },
+    {
+      "name": "Dashed",
+      "group": "Variants",
+      "summary": "Use `variant=\"dashed\"` for the control that adds a value, such as Add filter at the end of a filter row.",
+      "file": "dashed.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "Both sizes side by side: `small` (a fixed 24px) where rows are dense, `medium` (a fixed 32px, the default) everywhere else.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use when a chip cannot change right now: the remove button and the clickable body do not respond and read as unavailable.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "WithAvatar",
+      "group": "Content",
+      "summary": "Use for people, such as the members of a team: an `Avatar` before the name in the default slot, with `label` still set so the remove button reads Remove Jane Doe. The chip tightens its start padding around the avatar and draws it at 24px in a `medium` chip and 16px in a `small` one; an image avatar falls back to initials.",
+      "file": "with-avatar.vue"
+    },
+    {
+      "name": "Removable",
+      "group": "Behavior",
+      "summary": "Use when the person can take an applied value away: the × button emits `remove` immediately. The chip does not hide itself; the consumer decides whether it disappears, stays, or becomes an `outline` offer.",
+      "file": "removable.vue"
+    },
+    {
+      "name": "Clickable",
+      "group": "Behavior",
+      "summary": "Use when the chip opens or edits its value: the interactive body emits `click` on pointer or keyboard (Enter or Space).",
+      "file": "clickable.vue"
+    },
+    {
+      "name": "Selectable",
+      "group": "Behavior",
+      "summary": "Use for a set of toggles, such as the environments a list shows: selectable chips toggle their `selected` model on pointer or keyboard (Enter or Space) and keep it after the click, exposed as `aria-pressed`. Selection is a mode, not a variant: these are `outline` chips, and `filled` would still mean an applied filter.",
+      "file": "selectable.vue"
+    }
+  ]
+}

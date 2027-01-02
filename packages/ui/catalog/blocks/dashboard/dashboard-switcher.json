@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "OwnPeriod",
+   "summary": "Use for a dashboard that reads quarters: mark its view `ownPeriod`, and a quarter toggle replaces the period.",
+   "file": "blocks/dashboard/dashboard-switcher/variants/own-period.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the selected dashboard loads: pass `views` and `loading`. The controls stay usable.",
+   "file": "blocks/dashboard/dashboard-switcher/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the selected dashboard could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/dashboard/dashboard-switcher/variants/error.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the period has no data: the tiles read as dashes and the controls stay to widen the period.",
+   "file": "blocks/dashboard/dashboard-switcher/variants/empty.vue"
+  }
+ ],
+ "sfcFile": "blocks/dashboard/dashboard-switcher/dashboard-switcher.vue",
+ "guidelinesFile": "blocks/dashboard/dashboard-switcher/guidelines.md",
+ "fileSources": ["sample.ts","switcher-copy.ts","use-dashboard-switcher.ts","parts/switcher-charts.vue","parts/switcher-controls.vue","parts/switcher-figures.vue"]
+}

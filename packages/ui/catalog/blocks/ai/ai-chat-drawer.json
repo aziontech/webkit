@@ -1,0 +1,47 @@
+{
+ "variants": [
+  {
+   "name": "Streaming",
+   "summary": "Use while an answer arrives: pass `loading`; the composer shows Stop until it ends.",
+   "file": "blocks/ai/ai-chat-drawer/variants/streaming.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when an answer broke off: pass `error`; what arrived stays and Try again asks for it anew.",
+   "file": "blocks/ai/ai-chat-drawer/variants/error.vue"
+  },
+  {
+   "name": "LongThread",
+   "summary": "Use to check a thread longer than the drawer: it opens on the newest answer and a button leads back to it.",
+   "file": "blocks/ai/ai-chat-drawer/variants/long-thread.vue"
+  },
+  {
+   "name": "Pinned",
+   "summary": "Use when the reader pins the assistant: `dock` holds `pinned`; the page reflows beside it and a page change leaves it open.",
+   "file": "blocks/ai/ai-chat-drawer/variants/pinned.vue"
+  },
+  {
+   "name": "Bottom",
+   "summary": "Use when the reader moves the assistant to the bottom: `dock` holds its `side`; the conversation keeps a readable column in the middle.",
+   "file": "blocks/ai/ai-chat-drawer/variants/bottom.vue"
+  },
+  {
+   "name": "FullScreen",
+   "summary": "Use to open the conversation over the whole screen: pass `full-screen`; the messages and the composer keep a readable column in the middle.",
+   "file": "blocks/ai/ai-chat-drawer/variants/full-screen.vue"
+  },
+  {
+   "name": "ToolViews",
+   "summary": "Use to show the result of a tool, or a structured answer, with the app's own components.",
+   "file": "blocks/ai/ai-chat-drawer/variants/tool-views.vue"
+  },
+  {
+   "name": "Generative",
+   "summary": "Use when the model draws its own answer from catalog components, and the app checks the actions it asks for.",
+   "file": "blocks/ai/ai-chat-drawer/variants/generative.vue"
+  }
+ ],
+ "sfcFile": "blocks/ai/ai-chat-drawer/ai-chat-drawer.vue",
+ "guidelinesFile": "blocks/ai/ai-chat-drawer/guidelines.md",
+ "fileSources": ["sample.ts","parts/ai-chat-connection-status.vue","parts/ai-chat-media-segment.vue","parts/ai-chat-structured-fields.vue","parts/ai-chat-tool-segment.vue","parts/ai-chat-turn.vue","parts/drawer-chat-composer.vue","parts/drawer-chat-start.vue","parts/sample-console.vue","chat-drawer-copy.ts","composables/use-drawer-composer-focus.ts"]
+}

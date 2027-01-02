@@ -1,0 +1,69 @@
+{
+  "id": "edit/edit-rule-builder",
+  "name": "EditRuleBuilder",
+  "title": "Blocks/Edit/EditRuleBuilder",
+  "surface": "app",
+  "summary": "The drawer that adds or edits one rule: its phase, the conditions that decide whether it applies and the behaviors it runs in order. Use it from the rules list of an application or a firewall. For a plain name and value list use edit/edit-variables; for logic better written as code use edit/edit-function.",
+  "preview": {
+    "layout": "padded",
+    "background": "dark"
+  },
+  "intents": [
+    "rules engine",
+    "rule form",
+    "add rule",
+    "criteria and behaviors",
+    "if then rules",
+    "conditional rules",
+    "rule builder",
+    "motor de regras",
+    "criar regra",
+    "regras condicionais"
+  ],
+  "products": ["Applications", "Firewall"],
+  "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-create-surface"],
+  "primary": {
+    "name": "Default",
+    "summary": "Add rule, with an empty form. Start here for any rules list.",
+    "file": "edit-rule-builder.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "lib/firewall-rules-copy.ts",
+    "lib/rule-builder-copy.ts",
+    "sample.ts",
+    "lib/rule-behavior-data.ts",
+    "lib/rule-catalog.ts",
+    "lib/rule-form.ts",
+    "parts/rule-behavior-field.vue",
+    "parts/rule-behaviors.vue",
+    "parts/rule-criteria.vue",
+    "parts/rule-general.vue",
+    "parts/rule-leave-dialog.vue"
+  ],
+  "variants": [
+    {
+      "name": "Composed",
+      "summary": "Use to edit a rule: pass `rule`, and the phase is locked.",
+      "file": "variants/composed.vue"
+    },
+    {
+      "name": "SinglePhase",
+      "summary": "Use for a firewall: pass an empty `phases` and `FIREWALL_RULE_SOURCES` in `sources`, and only the lists change.",
+      "file": "variants/single-phase.vue",
+      "visual": true
+    },
+    {
+      "name": "SaveError",
+      "summary": "Use when the save failed: pass `error`, and the form is kept.",
+      "file": "variants/save-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Readonly",
+      "summary": "Use for a rule the reader may not edit: pass `readonly`, and Close is the only button.",
+      "file": "variants/readonly.vue",
+      "visual": true
+    }
+  ]
+}

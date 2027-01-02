@@ -1,0 +1,207 @@
+{
+  "id": "detail/detail-resource",
+  "name": "DetailResource",
+  "title": "Blocks/Detail/DetailResource",
+  "surface": "app",
+  "summary": "The page of one resource, opened from a list row or a deploy flow: its concerns in tabs and an Overview that opens on one summary card of facts, then the next step. It also draws a service, a policy and an application. To edit one version use `detail/detail-version`; for settings use `edit/edit-resource`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "overview page",
+    "resource overview",
+    "detail page",
+    "summary page",
+    "application overview",
+    "página de visão geral",
+    "detalhe do recurso",
+    "página de resumo",
+    "details page with tabs",
+    "versions tab",
+    "build tab",
+    "detalhe com abas",
+    "resource summary",
+    "summary card",
+    "overview card",
+    "resource facts",
+    "status card",
+    "resumo do recurso",
+    "cartão de resumo",
+    "visão geral",
+    "details page",
+    "resource details",
+    "página de detalhes",
+    "application detail",
+    "application tabs",
+    "deployment topology",
+    "detalhe da aplicação",
+    "topologia",
+    "first deploy",
+    "not deployed",
+    "connected repository",
+    "primeiro deploy",
+    "resource overview tabs",
+    "service details",
+    "policy details",
+    "resource loading",
+    "resource not found",
+    "load error",
+    "carregando recurso",
+    "recurso não encontrado",
+    "tab content",
+    "tab routes",
+    "conteúdo da aba"
+  ],
+  "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
+  "primary": {
+    "name": "ResourceOverview",
+    "summary": "The Overview of a deployed resource. Use it as the landing page of any resource the console lists.",
+    "file": "detail-resource.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "use-topology-staging.ts",
+    "azion-application.ts",
+    "parts/application-deployments-tab.vue",
+    "parts/application-versions-tab.vue",
+    "parts/resource-summary-card.vue",
+    "parts/summary-modified.vue",
+    "parts/resource-tab-bar.vue",
+    "parts/summary-fact.vue",
+    "parts/summary-facts.vue",
+    "parts/summary-state-band.vue",
+    "parts/summary-subject-band.vue",
+    "parts/tab-route-empty.vue",
+    "parts/production-progress-tag.vue",
+    "parts/production-checklist-card.vue",
+    "parts/production-checklist-drawer.vue",
+    "parts/service-overview-tab.vue",
+    "parts/service-summary-card.vue",
+    "parts/service-deployment-settings.vue",
+    "parts/topology-panel.vue",
+    "parts/application-tab-panels.vue",
+    "parts/application-overview.vue",
+    "parts/resource-get-started.vue",
+    "parts/resource-not-found.vue",
+    "resource-copy.ts",
+    "parts/resource-error-state.vue",
+    "parts/resource-page-skeleton.vue",
+    "parts/application-build-form.vue",
+    "parts/build-branch-row.vue",
+    "parts/build-command-row.vue",
+    "parts/build-repository-row.vue",
+    "parts/build-token-group.vue",
+    "parts/application-build-overview.vue",
+    "parts/application-build-page.vue",
+    "parts/deploy-action.vue",
+    "parts/deploy-drawer.vue",
+    "parts/first-deploy-service-card.vue",
+    "parts/project-drop-target.vue",
+    "parts/resource-build-page.vue",
+    "parts/resource-build-tab.vue",
+    "parts/resource-build-git-mark.vue",
+    "parts/resource-build-repository.vue",
+    "parts/resource-versions-controls.vue",
+    "parts/resource-versions-tab.vue",
+    "parts/resource-versions-table.vue",
+    "parts/service-environment-switch.vue",
+    "parts/topology-changes.vue",
+    "parts/summary-created.vue",
+    "resource-types.ts",
+    "resource-defaults.ts"
+  ],
+  "variants": [
+    {
+      "name": "Service",
+      "summary": "The summary card of a service. Use it when the resource has domains, environments and a deployment setting of its own.",
+      "file": "variants/service.vue",
+      "preview": {
+        "layout": "padded",
+        "background": "dark"
+      },
+      "products": ["Workloads"],
+      "aliases": ["Workload"]
+    },
+    {
+      "name": "Policy",
+      "summary": "The summary card of a policy. Use it when the resource protects or shapes another one and has no address.",
+      "file": "variants/policy.vue",
+      "preview": {
+        "layout": "padded",
+        "background": "dark"
+      },
+      "products": ["Firewall"],
+      "aliases": ["Firewall"]
+    },
+    {
+      "name": "ResourceVersions",
+      "summary": "The Versions tab with its table. Use it when the user finds a version to open or deploy.",
+      "file": "variants/resource-versions.vue",
+      "products": ["Applications"]
+    },
+    {
+      "name": "ResourceBuild",
+      "summary": "The Build tab with no repository, and with one after Continue with GitHub. Use it when the user connects Git or changes how the resource builds.",
+      "file": "variants/resource-build.vue"
+    },
+    {
+      "name": "ServiceOverview",
+      "summary": "A whole service page with its environment switch, checklist and topology. Use it when the user binds what a request passes through.",
+      "file": "variants/service-overview.vue",
+      "products": ["Workloads"],
+      "aliases": ["WorkloadOverview"]
+    },
+    {
+      "name": "Application",
+      "summary": "A whole application page with a topology on its Overview. Use it when an application binds a firewall or functions.",
+      "file": "variants/application.vue",
+      "products": ["Applications"]
+    },
+    {
+      "name": "FirstDeploy",
+      "summary": "The summary cards before and during the first deploy. Use it when the resource or its services serve nothing yet.",
+      "file": "variants/first-deploy.vue",
+      "preview": {
+        "layout": "padded",
+        "background": "dark"
+      },
+      "products": ["Applications"]
+    },
+    {
+      "name": "ApplicationBuild",
+      "summary": "A whole application page whose Build tab edits a connected repository, with a drop target. Use it when pushes or dropped files deploy the application.",
+      "file": "variants/application-build.vue",
+      "products": ["Applications"]
+    },
+    {
+      "name": "NoDeployment",
+      "summary": "Not deployed yet in place of the address, and no Visit. Use it when the resource exists and was never deployed.",
+      "file": "variants/no-deployment.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "Loading",
+      "summary": "The first load of the page. Use it while the request for the resource runs.",
+      "file": "variants/loading.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "Error",
+      "summary": "A resource that failed to load, with Try again. Use it when the request fails or is not allowed.",
+      "file": "variants/error.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "NotFound",
+      "summary": "A link to no resource. Use it when the resource was deleted or its link is wrong.",
+      "file": "variants/not-found.vue",
+      "visual": true,
+      "stability": "preview"
+    }
+  ]
+}

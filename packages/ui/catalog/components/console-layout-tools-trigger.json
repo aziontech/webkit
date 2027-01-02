@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible label. Empty uses the locale catalog (`Info`)."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "A fuller accessible name that starts with the visible label, such as Info about workloads. Empty leaves the visible label as the name."
+  }
+ ]
+}

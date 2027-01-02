@@ -1,0 +1,23 @@
+{
+  "component": "theme-switcher",
+  "title": "Components/Input/ThemeSwitcher",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use as the theme shortcut of the account menu: a Theme row in the menu that opens from the avatar, to switch the theme without leaving the page; `size=\"small\"` fits the 32 px menu row. On a settings page use ThemePicker instead.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole scale side by side, each beside an outline IconButton of the same size: `small`, `medium` (the default) and `large`; the heights, radius and border match. `small` fits an account menu row.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use when the theme cannot be changed here: the whole control is disabled and applies disabled tokens; no segment can be selected.",
+      "file": "disabled.vue"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "state/state-create-unavailable",
+  "name": "StateCreateUnavailable",
+  "title": "Blocks/State/StateCreateUnavailable",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "What a create route shows when the resource cannot be created there: what is missing, why, a way back, the docs and, when it exists, the CLI command. Use it when the app has no form or the API has no create endpoint. For an empty list that can create, use `state/state-first-use`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "create not available",
+    "create unavailable",
+    "no create form",
+    "no create endpoint",
+    "cannot create resource",
+    "create route without form",
+    "read-only resource kind",
+    "criação indisponível",
+    "sem formulário de criação",
+    "não é possível criar",
+    "creación no disponible",
+    "sin formulario de creación",
+    "no se puede crear"
+  ],
+  "skills": ["azion-ui-states", "azion-ui-create-surface", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "file": "state-create-unavailable.vue"
+  },
+  "files": ["create-unavailable-copy.ts", "parts/create-unavailable-cli.vue"],
+  "variants": [
+    {
+      "name": "NoEndpoint",
+      "summary": "No CLI row, because no surface can create one yet; existing ones stay editable. Use it when the API has no create endpoint.",
+      "file": "variants/no-endpoint.vue",
+      "visual": true
+    }
+  ]
+}

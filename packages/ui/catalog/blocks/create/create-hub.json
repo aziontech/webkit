@@ -1,0 +1,42 @@
+{
+ "variants": [
+  {
+   "name": "Connected",
+   "summary": "Use once an account is connected: pass `accounts` and `repositories`, newest push first.",
+   "file": "blocks/create/create-hub/variants/connected.vue"
+  },
+  {
+   "name": "RepositoriesLoading",
+   "summary": "Use while the repositories of the chosen account load: pass `loading`.",
+   "file": "blocks/create/create-hub/variants/repositories-loading.vue"
+  },
+  {
+   "name": "RepositoriesEmpty",
+   "summary": "Use when the chosen account has no repository: the list says so and names the other ways to start.",
+   "file": "blocks/create/create-hub/variants/repositories-empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a search that finds no repository: the words stay and Clear search brings the list back.",
+   "file": "blocks/create/create-hub/variants/no-match.vue"
+  },
+  {
+   "name": "RepositoriesError",
+   "summary": "Use when the repositories could not load: pass the reason in `error`, and answer `retry`.",
+   "file": "blocks/create/create-hub/variants/repositories-error.vue"
+  },
+  {
+   "name": "Connecting",
+   "summary": "Use while GitHub asks for permission: pass `connecting`, and the button waits.",
+   "file": "blocks/create/create-hub/variants/connecting.vue"
+  },
+  {
+   "name": "ConnectError",
+   "summary": "Use when the authorization did not finish: pass the reason in `connectError`; the same button tries again.",
+   "file": "blocks/create/create-hub/variants/connect-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/create/create-hub/create-hub.vue",
+ "guidelinesFile": "blocks/create/create-hub/guidelines.md",
+ "fileSources": ["sample.ts","parts/repository-list.vue","parts/template-gallery.vue","types.ts","hub-copy.ts","repository-search.ts"]
+}

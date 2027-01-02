@@ -1,0 +1,67 @@
+{
+  "id": "dashboard/dashboard-health-score",
+  "name": "DashboardHealthScore",
+  "title": "Blocks/Dashboard/DashboardHealthScore",
+  "surface": "app",
+  "summary": "How well applications perform for people, as one score out of 100: the score over time, rankings per application and location, hourly bands and open incidents. Use it when a banded score answers the question. For latency per service use `dashboard/dashboard-service-monitoring`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "health score",
+    "health dashboard",
+    "performance score",
+    "web vitals",
+    "score bands",
+    "quality score",
+    "pontuação de saúde",
+    "painel de saúde",
+    "nota de desempenho",
+    "real user monitoring",
+    "rum",
+    "core web vitals",
+    "page load time",
+    "monitoramento de usuário real",
+    "banded score"
+  ],
+  "skills": ["azion-ui-data-viz", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The score of the period. Start here for a banded score and its causes.",
+    "file": "dashboard-health-score.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "health-score-copy.ts",
+    "parts/hourly-score-card.vue",
+    "parts/open-incidents-card.vue",
+    "real-user-vitals.ts"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the period loads: pass `loading`. The chart, rankings, trackers and incidents hold a Skeleton.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the period has no samples: the score reads as a dash and each region says what fills it.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the period could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "RealUser",
+      "summary": "Use for the web vitals behind the score: median load, paint and interaction times, sessions and their trends.",
+      "file": "variants/real-user.vue"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+ "variants": [
+  {
+   "name": "Detail",
+   "summary": "Use to link straight to one integration: pass its id in `activeKey` and the drawer opens on it.",
+   "file": "blocks/view/view-marketplace/variants/detail.vue"
+  },
+  {
+   "name": "Installing",
+   "summary": "Use while an install runs: pass `installing`. The header says where it installs.",
+   "file": "blocks/view/view-marketplace/variants/installing.vue"
+  },
+  {
+   "name": "Installed",
+   "summary": "Use when an integration runs somewhere: Configure and Install on another take the place of Install, and a finished run says so.",
+   "aliases": ["AlreadyInstalled"],
+   "file": "blocks/view/view-marketplace/variants/installed.vue"
+  },
+  {
+   "name": "InstallError",
+   "summary": "Use when the install failed: pass the reason in `error`. The alert and the toast offer Reinstall.",
+   "file": "blocks/view/view-marketplace/variants/install-error.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every integration: the featured row leaves and Clear filters brings them back.",
+   "file": "blocks/view/view-marketplace/variants/no-match.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the catalog loads: pass `loading`.",
+   "file": "blocks/view/view-marketplace/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the catalog could not load: pass the message in `loadError`, and answer `retry`.",
+   "file": "blocks/view/view-marketplace/variants/error.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when no integration is published for the account: pass `[]`.",
+   "file": "blocks/view/view-marketplace/variants/empty.vue"
+  },
+  {
+   "name": "SolutionPage",
+   "summary": "Use when an integration needs its own address: the drawer's content as a page, with usage, changelog and where it runs.",
+   "file": "blocks/view/view-marketplace/variants/solution-page.vue"
+  },
+  {
+   "name": "Configure",
+   "summary": "Use for the settings of one installed integration: a short form with a save bar.",
+   "file": "blocks/view/view-marketplace/variants/configure.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-marketplace/view-marketplace.vue",
+ "guidelinesFile": "blocks/view/view-marketplace/guidelines.md",
+ "fileSources": ["sample.ts","marketplace-copy.ts","parts/configure-page.vue","parts/integration-drawer.vue","parts/integration-tiles-loading.vue","parts/solution-page.vue","parts/featured-integrations.vue","use-view-marketplace.ts","parts/waiting-room-usage.vue"]
+}

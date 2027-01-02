@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "align",
+   "type": "TabsListAlign",
+   "default": "'start'",
+   "required": "false",
+   "doc": "Where the tabs sit in the row: `center` for a page whose content below is centred."
+  }
+ ]
+}

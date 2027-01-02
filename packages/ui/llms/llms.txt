@@ -1,0 +1,178 @@
+# Azion UI
+
+> The Vue 3 design system of Azion (`@aziontech/ui` 5.13.0): components, screen blocks with guidelines, and the design foundations, written for agents that build Azion product, marketing and docs screens.
+
+Start every screen from a block (a reviewed, copyable screen), then fill gaps with components. Import each component from its own subpath (`@aziontech/ui/<name>`), style only through tokens, and keep strings in the locale catalogs. These pages are generated from `catalog.json`; agents with MCP get the same data from `@aziontech/ui-mcp` (`search_blocks`, `get_block`, `suggest_component`, `get_component`, `list_assets`). The names a component takes for its artwork (illustrations, diagrams, brand marks, icon classes) are listed in the asset foundation pages below; never guess one from a source file.
+
+Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a JSON API next to its page (`components/<name>.json`).
+
+Brand and content (logo use, color, typography, imagery, partners, voice and tone, messaging, writing style) are not in this package: the text is English only and changes between releases. Read it from the live site, https://design.azion.run/llms.txt (section "Brand and content"), where each page is Markdown at `https://design.azion.run/brand/<page>.md` or `https://design.azion.run/content/<page>.md`.
+
+## Foundations
+
+- [Design tokens](foundations/tokens.md): Every visual decision comes from a token: the token groups, what to use and what lint blocks.
+- [Color](foundations/color.md): Semantic color roles, light and dark themes, and the color tokens by group.
+- [Typography](foundations/typography.md): The generated typography classes: font, size, line height and tracking in one class.
+- [Spacing and layout](foundations/spacing.md): Page levels, the six measures, the two rhythm steps and the spacing scale.
+- [Motion](foundations/motion.md): The catalogued animate-* utilities, their timing, when to use each, and reduced motion.
+- [Languages (internationalization)](foundations/internationalization.md): Built-in strings in en, pt-BR and es, the provider, useLocale and locale-aware formatting.
+- [Right-to-left](foundations/right-to-left.md): Logical sides only, so every screen mirrors under dir="rtl"; what mirrors and what does not.
+- [Devices](foundations/devices.md): Viewport breakpoints for the shell, container queries for the content, touch targets and reflow at 320 px.
+- [Accessibility](foundations/accessibility.md): WCAG 2.2 AA rules every component and screen follows: names, focus, keyboard, contrast, motion.
+- [Keyboard](foundations/keyboard.md): The console keyboard contract: focus on open, Esc, Enter and Cmd+Enter, Cmd+S, Cmd+K, /, ?, list keys, and no single-key shortcut while typing.
+- [Site pages (Web Design Guide)](foundations/site-pages.md): The Web Design Guide, SD-01 to SD-25 (SD-07 headline lines, SD-04 action labels): sections, heroes, line budgets and assets of every Azion web page. Working steps: [azion-ui-site-pages](../skills/azion-ui-site-pages/SKILL.md).
+- [Using Azion UI in an app](foundations/usage.md): Start from a block, find a component, import it tree-shakeably, app-level setup and the quality checklist.
+- [Surfaces](foundations/surfaces.md): Where one component renders: a Vue app, Generative UI, a docs page in MDX and a site page in JSON, with the kinds of component each surface takes.
+- [Generative UI](foundations/generative-ui.md): A model answers with Azion UI components: the controlled, declarative and open-ended levels side by side, when to pick each, and the pages of the section. Working steps: [azion-ui-generative-ui](../skills/azion-ui-generative-ui/SKILL.md).
+- [Generative UI: Controlled components](foundations/generative-ui-controlled.md): The model calls a tool and your app draws its own component with the result.
+- [Generative UI: Component trees](foundations/generative-ui-trees.md): The JSON tree a model writes, and what GenerativeView does with each node.
+- [Generative UI: Generative catalog](foundations/generative-ui-catalog.md): Which components and props a model may use, and how to narrow them for one app.
+- [Generative UI: Actions and safety](foundations/generative-ui-actions.md): Why a tree is untrusted, what never runs, and how an action meets your allow-list.
+- [Generative UI: Chat and MCP](foundations/generative-ui-chat.md): The render_ui convention in the chat blocks, and the MCP tools a model writes with.
+- [Generative UI: A2UI](foundations/generative-ui-a2ui.md): Read A2UI 1.0 views through an adapter, and offer the Azion UI catalog to an agent.
+- [Illustrations](foundations/illustrations.md): Deprecated: the product illustration scenes, drawn into the page as inline SVG and repainted from the theme.
+- [Diagrams](foundations/diagrams.md): The registered product architecture diagrams.
+- [Brand marks](foundations/brand-marks.md): Client, analyst, partner and framework marks drawn as theme-aware SVG.
+- [Product visuals](foundations/product-visuals.md): The official product visuals.
+- [Scenes](foundations/scenes.md): The large, choreographed product compositions: a whole console page, a trace or the runtime hero, playing a scripted sequence of moves.
+- [Backdrops](foundations/backdrops.md): The ambient layers that sit behind content: the `Texture` patterns, the dotted world map (`NetworkMap`) and the globe.
+- [Icons](foundations/icons.md): Every icon class of `@aziontech/icons`, grouped as Azion, Interface and External.
+
+## Patterns
+
+- [Building a console screen](../skills/azion-ui-product-screens/SKILL.md): Where to start a console screen: the block, the pattern and the rule for each problem.
+- [Console screens to blocks](../skills/azion-ui-product-screens/references/console-screens.md): Which block and variant draws each Azion console screen.
+- [One engine, many resources](../skills/azion-ui-product-screens/references/one-engine.md): How a console with many similar resources stays on the blocks, and what a missing API field shows.
+- [Forms](../skills/azion-ui-form/SKILL.md): Which control each value takes, labels, grouping, the two layouts and how a form submits.
+- [Controls by kind of value](../skills/azion-ui-form/references/controls.md): What each control binds and replaces, limits, dates and time zones, and what the lint checks.
+- [API schema to controls](../skills/azion-ui-form/references/api-schema.md): From an OpenAPI schema to form fields, and when SchemaForm is the right answer.
+- [Resource pickers](../skills/azion-ui-form/references/resource-pickers.md): Search a resource by name, page the list, and create the missing one without leaving the form.
+- [Form types and spacing](../skills/azion-ui-form/references/form-types.md): Drawer, dialog, settings and card forms, the save model of each and the one spacing scale.
+- [Settings rows](../skills/azion-ui-form/references/settings-rows.md): Cards and rows for settings, create pages and create drawers, with overrides and section titles.
+- [Fields and labels](../skills/azion-ui-form/references/fields.md): The Field wrapper, labels, required, groups, autofill, read-only and disabled fields.
+- [Validation, submit and saving](../skills/azion-ui-form/references/submit.md): When a field turns red, focus, the submit lock, the save bar, server rejections and unsaved changes.
+- [Create flows](../skills/azion-ui-create-surface/SKILL.md): Page, drawer or dialog: the surface follows what is created, with one shared anatomy.
+- [Tables](../skills/azion-ui-tables/SKILL.md): One data-driven table: columns, toolbar, internal scroll and the shared cell recipes.
+- [Column model and widths](../skills/azion-ui-tables/references/column-model.md): What a column definition says, how the width is shared, and how people resize and move columns.
+- [Binding a DataTable to data](../skills/azion-ui-tables/references/binding-data.md): Bind useCollection or pass the rows by hand, and type the slots.
+- [In-table toolbar and refresh](../skills/azion-ui-tables/references/toolbar-and-refresh.md): The controls inside a table, their order, applied filters, and how live rows refresh.
+- [Layout, long lists and row order](../skills/azion-ui-tables/references/layout-and-rows.md): Page or internal scroll, empty tables, narrow boxes, thousands of rows and rows people reorder.
+- [Cell recipes](../skills/azion-ui-tables/references/cell-recipes.md): The cell for a name, a status, a category, a boolean, a time, tags, an ID and the row actions.
+- [Links, domains and overflow](../skills/azion-ui-tables/references/link-and-domain-cells.md): A name that opens something, a domain with its copy button, and the +N overflow.
+- [List pages](../skills/azion-ui-lists/SKILL.md): One list page: the controls row, the collection model, filters in the URL, selection.
+- [The list page skeleton](../skills/azion-ui-lists/references/page-skeleton.md): The whole page in code: heading, controls row, card, and the empty state that fills the page.
+- [The collection: useCollection](../skills/azion-ui-lists/references/collection.md): What useCollection returns, export, the filter in the URL, saved preferences and cards.
+- [Server mode](../skills/azion-ui-lists/references/server-mode.md): The fetch of a list its API pages, what the filter may offer, and loading and failure.
+- [The property filter](../skills/azion-ui-lists/references/property-filter.md): Which columns become filter properties, with which operators and options.
+- [Empty, no match and failed](../skills/azion-ui-lists/references/empty-and-no-match.md): The screen for each status of the collection.
+- [Selection and bulk actions](../skills/azion-ui-lists/references/selection.md): Selection across pages and the bar that holds the bulk actions.
+- [Charts and figures](../skills/azion-ui-data-viz/SKILL.md): Pick the chart for the question, take every colour from the chart role, render its states.
+- [Architecture maps](../skills/azion-ui-architecture-maps/SKILL.md): Draw a whole architecture from data: who connects, Azion, clouds and data, with the type or logo of each piece.
+- [Showing API data](../skills/azion-ui-api-data/SKILL.md): References by name, pickers that keep their values, fresh lookups and typed records.
+- [Loading, empty and error states](../skills/azion-ui-states/SKILL.md): Every data-backed view owns its states, and an action locks its scope while it runs.
+- [List states and Load more](../skills/azion-ui-states/references/list-states.md): One ListState draws loading, failed, empty and no match under a list, and loads the next page.
+- [Async actions](../skills/azion-ui-states/references/async-actions.md): Lock the scope while a request runs, report a failure in a toast, and follow a run that outlives its page.
+- [Errors](../skills/azion-ui-errors/SKILL.md): Where an error goes, what it carries there and what it says: field, section or toast.
+- [A server rejection on a form](../skills/azion-ui-errors/references/server-rejection.md): The server refused one field: an Alert in its section, the invalid field and the scroll to it.
+- [Errors on signed-out screens](../skills/azion-ui-errors/references/signed-out.md): Where each sign-in and sign-up outcome goes, with its severity, its words and its action.
+- [In-product help](../skills/azion-ui-in-product-help/SKILL.md): A description first, a Hint note on click, an Info trigger for the page; a Tooltip only names.
+- [Navigation](../skills/azion-ui-navigation/SKILL.md): The two shells, navigation levels, tabs, drawers, breadcrumbs and router wiring.
+- [The console shell](../skills/azion-ui-navigation/references/console-shell.md): Compose ConsoleLayout once in App.vue: navigation, search, the account, language and collapse.
+- [The focused creation shell](../skills/azion-ui-navigation/references/creation-shell.md): The bar of a create, import or deploy flow: its own route, how to share it and the way out.
+- [Page bodies and module lists](../skills/azion-ui-navigation/references/page-body.md): How a page body sits inside the console layout, and the shape of a first-level list page.
+- [Tabs and the primary button](../skills/azion-ui-navigation/references/tabs.md): A resource page with tabs: each tab as a child route, the tab bar and the primary button on its row.
+- [Navigation levels and breadcrumbs](../skills/azion-ui-navigation/references/navigation-levels.md): What goes in the rail, what a page may navigate with, what the breadcrumb says and how links reach the router.
+- [Drawers](../skills/azion-ui-navigation/references/drawers.md): When a drawer may open, creating a missing resource in place, sizes and stacking, and help over a modal.
+- [Commit navigation](../skills/azion-ui-navigation/references/commit-navigation.md): Where the reader lands after Create, Save, Deploy, Delete or a version switch, and the leave guard.
+- [Reviewing navigation](../skills/azion-ui-navigation/references/review.md): The review output, with a worked entry and fix for each common gap.
+- [Page layout](../skills/azion-ui-layout/SKILL.md): Three decisions per page: the boundary, the measure and the rhythm, each a named token.
+- [The boundary, sticky bars and field rows](../skills/azion-ui-layout/references/boundary-and-bars.md): Why a sticky bar lines up with its form, why layout values are references, and the control cap of a field row.
+- [The site frame](../skills/azion-ui-layout/references/site-frame.md): The framed column, the header bar, the card grids and the footer of a marketing page.
+- [Devices](../skills/azion-ui-layout/references/devices.md): Viewport and container variants, what the components do in a narrow place, touch targets and reflow.
+- [Reviewing a page layout](../skills/azion-ui-layout/references/review.md): The review output, with a worked entry and fix for each common gap.
+- [Interface text](../skills/azion-ui-microcopy/SKILL.md): Punctuation and case, which surface owns which words, and one word per concept.
+- [Action labels](../skills/azion-ui-microcopy/references/action-labels.md): The label of every create, add, save, build and deploy button, and of what it opens.
+- [Object names and built-in strings](../skills/azion-ui-microcopy/references/object-names.md): How a label built from data keeps its case, who owns the built-in strings, and where edge stays.
+- [Permission labels](../skills/azion-ui-microcopy/references/permission-labels.md): The verb and the name in each permission of a role, a team or a token, and how both are written.
+- [Navigation names and narrow copy](../skills/azion-ui-microcopy/references/navigation-copy.md): One name per destination, and copy that still reads at a phone width.
+- [AI chat and actions](../skills/azion-ui-ai-surfaces/SKILL.md): The conversation, a streamed answer and the step where a person authorizes an action.
+- [Calling the Azion API](../skills/azion-ui-azion-api/SKILL.md): CORS, a dev proxy and an edge proxy, and where the personal token lives.
+- [Query explorer](../skills/azion-ui-query-explorer/SKILL.md): A Metrics and Events GraphQL explorer built from Azion UI components.
+
+## Blocks
+
+- [Every block, with what it is for](blocks.md): start every screen from a block, then fill gaps with components. A block page is `blocks/<group>/<id>.md` (`blocks/view/view-table.md`).
+- [Account](blocks.md#account): account-activity-history, account-billing, account-change-plan-drawer, account-deployment-settings, account-hierarchy, account-mfa-settings, account-onboarding-form, account-payment-method-card, account-personal-tokens, account-sso-settings, account-team-permissions, account-usage, account-user-profile, account-users
+- [Ai](blocks.md#ai): ai-action-approval, ai-chat, ai-chat-drawer
+- [Auth](blocks.md#auth): auth-sign-in
+- [Create](blocks.md#create): create-deploy-drawer, create-deploy-progress-dialog, create-deploy-success, create-deploy-template, create-drawer, create-hub, create-page, create-release-impact, create-resource-picker, create-ticket, create-wizard
+- [Dashboard](blocks.md#dashboard): dashboard-alerts, dashboard-analytics, dashboard-breakdown, dashboard-configurable, dashboard-executive-summary, dashboard-health-score, dashboard-home, dashboard-scan-results, dashboard-security, dashboard-service-monitoring, dashboard-switcher
+- [Detail](blocks.md#detail): detail-customer, detail-deployment-logs, detail-dns-zone, detail-domains-card, detail-environment, detail-get-started, detail-invocations, detail-production-checklist, detail-resource, detail-source, detail-ticket, detail-version
+- [Edit](blocks.md#edit): edit-delete-dialog, edit-function, edit-resource, edit-rule-builder, edit-schema, edit-variables
+- [Page](blocks.md#page): page-blog, page-contact, page-home, page-pricing, page-product
+- [Settings](blocks.md#settings): settings-api-key, settings-canned-responses, settings-form, settings-general
+- [Shell](blocks.md#shell): shell-ai-chat, shell-console, shell-docs, shell-site
+- [State](blocks.md#state): state-async-submit, state-create-unavailable, state-edge-error-page, state-error-page, state-first-use, state-form-validation, state-page-skeleton, state-project-intake
+- [Top Bar](blocks.md#top-bar): top-bar-auth, top-bar-creation
+- [View](blocks.md#view): view-card, view-connectors, view-custom-pages, view-events-explorer, view-file-browser, view-marketplace, view-network-lists, view-query-editor, view-revocation-lists, view-rule-list, view-table, view-template-browser, view-ticket-inbox, view-waf-tuning
+
+## Demos
+
+- [Every demo flow, with what it shows](product-ui/demos.md): 25 flows of working pages built from blocks, at https://design.azion.run/demos. Install one with `npx @aziontech/ui add flow/<name>`.
+
+## Components
+
+- [Every component, with what it is for](components.md): import each from its own subpath, `@aziontech/ui/<name>`. A component page is `components/<name>.md`, the name in kebab case (`DataTable` is `components/data-table.md`).
+- [Actions](components-actions.md): Button, ButtonGroup, CopyButton, CopyPromptButton, HighlightButton, IconButton, ResourceActions, SearchTrigger, SplitButton, ToggleGroup
+- [AI](components-ai.md): AgentActivity, AgentQuestion, AgentSetupCard, ArtifactCanvas, ArtifactPreview, ChatMessage, Citation, Conversation, ConversationHistory, FeedbackReasonDialog, GenerativeView, McpAppFrame, PromptInput, PromptQueue, Reasoning, ResponseBranches, ResponseLoading, Sources, StreamingResponse, SubagentCard, SuggestionGroup, ToolApproval, ToolCall
+- [Charts](components-charts.md): BarList, Chart, ChartCard, ContributionGraph, DonutChart, GaugeChart, MapChart, Meter, SparkChart, StatTile, StatTileGroup, Tracker
+- [Code](components-code.md): CodeBlock, CodeEditor, LogViewer, Trace
+- [Content](components-content.md): Accordion, AudioPlayer, Avatar, AvatarGroup, Badge, Brand, BrowserFrame, Card, Carousel, ConsoleMockup, CopyText, Countdown, CurrencyAmount, Embed, Eyebrow, FilePreview, FileSize, HelpPanel, Illustration, ImageGallery, IntegrationCard, Item, Kbd, KeyValueList, MessageThread, NetworkMap, OverflowCount, PaymentBrand, PlanFeatureList, PricingCard, PriorityTag, QrCode, SeverityTag, StatusCode, Tag, Texture, ThirdPartyLogo, Timeline, Timestamp, TutorialPanel, VideoPlayer
+- [Data](components-data.md): CardList, CollectionControls, CollectionPreferences, DataGrid, DataTable, FilterMenu, FlowDiagram, Pagination, PaginationButton, PropertyFilter, SelectionBar, Table, TransferList, Tree
+- [Documentation](components-documentation.md): DocAccordion, DocAccordionGroup, DocAgentCard, DocCallToAction, DocCallout, DocCard, DocCardGroup, DocChangelogEntry, DocCodeGroup, DocFrame, DocHeading, DocHero, DocItem, DocLayout, DocMarkdown, DocPageHeader, DocPager, DocPreviousNext, DocPrompt, DocProse, DocSteps, DocTableOfContents
+- [Feedback](components-feedback.md): Alert, EmptyState, ErrorBoundary, ListState, OutcomeIcon, Progress, Skeleton, Spinner, StatusIndicator, Toast, UploadProgress
+- [Inputs](components-inputs.md): AttributeEditor, Checkbox, Chip, ColorSwatchPicker, Combobox, DatePicker, DateRangePicker, Field, FileDropzone, FileTokenGroup, Hint, Input, InputGroup, LanguageSelect, MarkdownEditor, MultiSelect, NumberInput, OtpInput, PasswordInput, PasswordRequirements, PaymentCardForm, PhoneInput, RadioGroup, Rating, SchemaForm, Select, Slider, Switch, TagEditor, Textarea, ThemePicker, ThemeSwitcher
+- [Layout](components-layout.md): AppHeader, AppLayout, BentoGrid, CardGrid, ConfigProvider, ConsoleLayout, Container, DashboardGrid, DockedPanel, Footer, Module, ModuleHeader, PageHeader, RegistrationFrame, Resizable, SaveBar, ScrollArea, Separator, SettingsGroup, SettingsRow, Sidebar, SiteLayout, Spacer, SplitStack, Subheader
+- [Marketing](components-marketing.md): Backdrop, CallToAction, Diagram, Faq, FeatureItem, Hero, LinkDirectory, LogoWall, Marquee, MediaScroll, MediaSplit, MediaTabs, MediaTile, Quote, QuoteTabs, SitePage, Stats
+- [Navigation](components-navigation.md): Breadcrumb, BreadcrumbItem, ContextMenu, DropdownMenu, Link, NavigationMenu, PageTabs, SidebarMenu, SkipLink, Stepper, Tabs, Wizard
+- [Overlay](components-overlay.md): Command, ConfirmDialog, Dialog, Drawer, HoverCard, Panel, Popover, ShortcutsDialog, Tooltip
+- [Website sections](components-website-sections.md): ArchitectureTabsSection, ArticleBodySection, ArticleCardsSection, ArticleHighlightSection, ArticleIndexSection, CapabilityGridSection, CardCarouselSection, CliTerminalSection, ClientMosaicSection, ClientQuotesSection, ClientStoryColumnsSection, ClosingCallToActionSection, CompetitorComparisonSection, ComplianceLogosSection, ConnectorsSection, ConsoleShowcaseSection, ContactHubSection, CopyCommandSection, CustomerUseCasesSection, FaqSection, FeatureScrollSection, FeatureTabsSection, FeatureTilesSection, FeatureWidgetsSection, HeroFormSection, HeroSection, InvestorMarksSection, JobPostingSection, ListingIndexSection, ListingTableSection, LogoWallSection, MediaSplitSection, MediaSplitStackSection, NetworkSection, NewsletterSection, PhotoMarqueeSection, PlanComparisonSection, PlatformDirectorySection, PricingPlansSection, ProcessScrollSection, RecognitionMarqueeSection, SiteFooterSection, SiteHeaderSection, StatsSection, StepsListSection, StoryIndexSection, SubjectGridSection, TemplateGallerySection
+
+## Composables
+
+- [useAiChatTools](composables/use-ai-chat-tools.md): Turns the pending requests and tool calls of a chat into questions, approvals and editable arguments, and routes each answer.
+- [useAiChatTurnStatus](composables/use-ai-chat-turn-status.md): Works out what each chat turn and the composer show: waiting, streaming, stopped or failed.
+- [useAiChatVersions](composables/use-ai-chat-versions.md): Keeps earlier versions of a chat answer when a message is edited or tried again, and switches between them.
+- [useAnnouncer](composables/use-announcer.md): Speaks a status to screen readers through the page's one polite live region.
+- [useAsyncRun](composables/use-async-run.md): Starts and follows a deploy, build or other long job that outlives its page, with one toast per run.
+- [useBottomBarInset](composables/use-bottom-bar-inset.md): Publishes the height of a bar fixed to the bottom edge, so toasts and content stay clear of it.
+- [useCollection](composables/use-collection.md): Filters, sorts, pages, selects and exports a list or table, in memory or against a server.
+- [useColorMode](composables/use-color-mode.md): Reads and sets the light, dark or system theme, and stores the choice.
+- [useConsoleLayout](composables/use-console-layout.md): Reads and drives the state of the `ConsoleLayout` a component is rendered in.
+- [useContentHeight](composables/use-content-height.md): Measures the height of a box's content, so the box can ease from one height to the next.
+- [useControllable](composables/use-controllable.md): Holds a value that the parent may control through a prop or leave to the component.
+- [useDirection](composables/use-direction.md): Reads the text direction of an element or the page, and maps the arrow keys to it.
+- [useEnterFrom](composables/use-enter-from.md): Says which edge new content enters from when the active item of an ordered list changes.
+- [useEntryFocus](composables/use-entry-focus.md): Moves focus when a page or panel opens, unless that would open the on-screen keyboard.
+- [useEscapeToCancel](composables/use-escape-to-cancel.md): Runs a page's cancel action on `Esc`, unless an open overlay or field takes the key.
+- [useFilePicker](composables/use-file-picker.md): Opens the system file or folder picker from a click and returns the chosen files.
+- [useFocusTrap](composables/use-focus-trap.md): Keeps the keyboard focus inside an open overlay.
+- [useHeadingNavigation](composables/use-heading-navigation.md): Lets a layout list the headings of its page and handle the jump to each one.
+- [useLeaveGuard](composables/use-leave-guard.md): Asks before a route change drops the unsaved draft of a page or of one tab.
+- [useLocale](composables/use-locale.md): Reads the active locale, direction and messages, and formats numbers, dates and relative times with them.
+- [useMediaQuery](composables/use-media-query.md): Follows a CSS media query, with a value for the server render.
+- [useModelBindings](composables/use-model-bindings.md): Forwards several `v-model` values to a child component as one bindings object.
+- [usePinnedRow](composables/use-pinned-row.md): Slides a row sideways as the page scrolls, while its band stays pinned.
+- [usePlacement](composables/use-placement.md): Places a panel next to its trigger on a side and alignment, and flips it when there is no room.
+- [useReferenceLabels](composables/use-reference-labels.md): Shows the name behind an id that points at another resource, and loads the missing names in batches.
+- [useRouterLinks](composables/use-router-links.md): Opens the plain links of components and page content through the app's router.
+- [useShortcuts](composables/use-shortcuts.md): Registers keyboard shortcuts for the page, and turns them off with the app's shortcut setting.
+- [useTimeRange](composables/use-time-range.md): Turns a `DateRangePicker` value, relative or absolute, into start and end instants.
+- [useUnsavedChanges](composables/use-unsaved-changes.md): Tells whether a form differs from its saved values, and saves, discards or asks before the page closes.
+
+## Optional
+
+- [What is new in each version](releases.md): what changed, who it affects and what to do. Read it before and after you update the package; MCP: `list_releases`.
+- [llms-full.txt](llms-full.txt): 2896 KB. Every foundation, block, product (`app`) component and demo flow page in one file, cut short: block guidelines without their code, one example per component.
+- [llms-full-site.txt](llms-full-site.txt): 667 KB. The same cut for the site and docs components (surface `site` and `docs`).
+- [catalog.json](../catalog.json): the machine catalog the pages are generated from (exports, props, tokens, blocks).

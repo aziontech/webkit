@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "Running",
+   "summary": "The logs stream and a toast shows the progress. Use it while the run is in flight.",
+   "file": "blocks/state/state-async-submit/variants/running.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "The reason with Edit and Redeploy over the logs, open on the failed step. Use it when the run stops.",
+   "file": "blocks/state/state-async-submit/variants/error.vue"
+  },
+  {
+   "name": "Success",
+   "summary": "The new address with Edit, Redeploy and Open service. Use it once the run is live.",
+   "file": "blocks/state/state-async-submit/variants/success.vue"
+  }
+ ],
+ "sfcFile": "blocks/state/state-async-submit/state-async-submit.vue",
+ "guidelinesFile": "blocks/state/state-async-submit/guidelines.md",
+ "fileSources": ["sample.ts","parts/deployment-logs-card.vue","use-state-async-submit.ts","async-submit-copy.ts","async-submit-messages.ts"]
+}

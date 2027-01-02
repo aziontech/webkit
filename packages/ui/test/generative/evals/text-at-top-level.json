@@ -1,0 +1,23 @@
+{
+  "id": "text-at-top-level",
+  "prompt": "How many requests failed?",
+  "tree": [
+    "About 0.4% of the requests failed.",
+    {
+      "component": "StatTile",
+      "key": "errors",
+      "props": {
+        "label": "Error rate",
+        "value": 0.4,
+        "unit": "%"
+      }
+    }
+  ],
+  "expect": "invalid",
+  "issues": [
+    {
+      "path": "[0]",
+      "message": "not text"
+    }
+  ]
+}

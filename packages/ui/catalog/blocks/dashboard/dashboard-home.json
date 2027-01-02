@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use on the first load: pass `loading`. The tiles and panels hold a Skeleton while the local Recents stay.",
+   "file": "blocks/dashboard/dashboard-home/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use for a brand-new account: pass every list as `[]`, and the page becomes the first-access screen.",
+   "file": "blocks/dashboard/dashboard-home/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when Home could not load: pass the message in `error`, and answer `retry`. Recents keep their rows.",
+   "file": "blocks/dashboard/dashboard-home/variants/error.vue"
+  },
+  {
+   "name": "Summary",
+   "summary": "Use for the classic overview: metric tiles, a resources table, recent activity, monthly usage and templates.",
+   "file": "blocks/dashboard/dashboard-home/variants/summary.vue"
+  }
+ ],
+ "sfcFile": "blocks/dashboard/dashboard-home/dashboard-home.vue",
+ "guidelinesFile": "blocks/dashboard/dashboard-home/guidelines.md",
+ "fileSources": ["sample.ts","home-copy.ts","home-metrics.ts","parts/home-domain-check.vue","parts/home-first-access.vue","parts/home-panels.vue","parts/home-usage-band.vue","summary-types.ts"]
+}

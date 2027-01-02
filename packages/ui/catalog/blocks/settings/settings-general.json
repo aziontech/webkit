@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use on the first load: skeleton cards in place of the groups, the heading kept.",
+   "file": "blocks/settings/settings-general/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the settings did not load: an alert with Try again replaces the groups.",
+   "file": "blocks/settings/settings-general/variants/error.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "Use when the save was rejected: the save bar gives the reason beside Save, which retries, and the edits stay.",
+   "file": "blocks/settings/settings-general/variants/save-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/settings/settings-general/settings-general.vue",
+ "guidelinesFile": "blocks/settings/settings-general/guidelines.md",
+ "fileSources": ["sample.ts","general-copy.ts","general-defaults.ts","parts/organization-group.vue","parts/appearance-group.vue","parts/region-group.vue"]
+}

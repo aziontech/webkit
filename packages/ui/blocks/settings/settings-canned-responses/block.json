@@ -1,0 +1,92 @@
+{
+  "id": "settings/settings-canned-responses",
+  "name": "SettingsCannedResponses",
+  "title": "Blocks/Settings/SettingsCannedResponses",
+  "surface": "app",
+  "stability": "preview",
+  "keyboard": {
+    "entry": "page"
+  },
+  "summary": "The admin page for the saved replies agents insert into a ticket (macros, canned responses): a searchable table filtered by folder and visibility, and a drawer that edits a reply with placeholders and the status it sets. For replies a rule sends on its own use `edit/edit-rule-builder`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "canned responses",
+    "saved replies",
+    "macros",
+    "support macros",
+    "reply templates",
+    "response templates",
+    "email templates for agents",
+    "insert placeholder",
+    "template variables",
+    "respostas prontas",
+    "respostas salvas",
+    "macros de atendimento",
+    "modelos de resposta",
+    "respostas padrão"
+  ],
+  "skills": [
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-states",
+    "azion-ui-microcopy"
+  ],
+  "primary": {
+    "name": "Default",
+    "summary": "Use as the starting page: responses in folders sorted by use, with search, filters, row menus, the editor drawer and delete.",
+    "file": "settings-canned-responses.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "canned-responses-copy.ts",
+    "parts/response-drawer.vue",
+    "parts/responses-table.vue"
+  ],
+  "variants": [
+    {
+      "name": "Empty",
+      "summary": "Use before the first response exists: a card says what canned responses are and offers New response.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: the search row and the table's loading rows.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the list could not load: an alert with Try again replaces the search and the table.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use when the filters match nothing: the table says No matching responses and offers Clear filters.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Editing",
+      "summary": "Use while one response is open in the drawer: title, folder, visibility, the reply with Insert placeholder and the status it sets.",
+      "file": "variants/editing.vue"
+    },
+    {
+      "name": "Saving",
+      "summary": "Use while the drawer saves: its fields lock and its submit button spins.",
+      "file": "variants/saving.vue"
+    },
+    {
+      "name": "SaveError",
+      "summary": "Use when the save failed: an alert at the top of the drawer gives the reason and every value stays as typed.",
+      "file": "variants/save-error.vue",
+      "visual": true
+    }
+  ]
+}

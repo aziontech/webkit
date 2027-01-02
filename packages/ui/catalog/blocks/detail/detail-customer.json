@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "Activity",
+   "summary": "Use to open the page on what happened to the account: pass `activity` as the tab.",
+   "file": "blocks/detail/detail-customer/variants/activity.vue"
+  },
+  {
+   "name": "Notes",
+   "summary": "Use to open the page on the notes agents left: pass `notes` as the tab.",
+   "file": "blocks/detail/detail-customer/variants/notes.vue"
+  },
+  {
+   "name": "NoTickets",
+   "summary": "Use for a new customer: no phone, no tags, no ratings and no tickets, each with its own empty text.",
+   "file": "blocks/detail/detail-customer/variants/no-tickets.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the customer loads: pass `loading`. The actions wait and skeletons hold the data.",
+   "file": "blocks/detail/detail-customer/variants/loading.vue"
+  },
+  {
+   "name": "NotFound",
+   "summary": "Use when no customer has the ID: leave `customer` out, and the page says it was not found.",
+   "file": "blocks/detail/detail-customer/variants/not-found.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the customer could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/detail/detail-customer/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-customer/detail-customer.vue",
+ "guidelinesFile": "blocks/detail/detail-customer/guidelines.md",
+ "fileSources": ["sample.ts","parts/customer-clock.vue","parts/customer-details-panel.vue","parts/customer-tickets-tab.vue","parts/customer-activity-tab.vue","parts/customer-notes-tab.vue","customer-copy.ts"]
+}

@@ -1,0 +1,32 @@
+{
+ "variants": [
+  {
+   "name": "Plans",
+   "summary": "Use when the page opens the drawer from its own control: the plan drawer open on Yearly, with the current plan tagged.",
+   "file": "blocks/account/account-change-plan-drawer/variants/plans.vue"
+  },
+  {
+   "name": "Checkout",
+   "summary": "Use for a checkout that needs the terms: the upgrade drawer adds Due today, the renewal note and a required terms checkbox.",
+   "file": "blocks/account/account-change-plan-drawer/variants/checkout.vue"
+  },
+  {
+   "name": "NoCard",
+   "summary": "Use for an account with no card on file: the payment row offers Add card, and Upgrade opens the card form first.",
+   "file": "blocks/account/account-change-plan-drawer/variants/no-card.vue"
+  },
+  {
+   "name": "Declined",
+   "summary": "Use when the issuer declined the card: a danger alert over a blank card form, with focus on the number.",
+   "file": "blocks/account/account-change-plan-drawer/variants/declined.vue"
+  },
+  {
+   "name": "Submitting",
+   "summary": "Use while the upgrade request runs: every field and secondary button locks and Upgrade spins.",
+   "file": "blocks/account/account-change-plan-drawer/variants/submitting.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue",
+ "guidelinesFile": "blocks/account/account-change-plan-drawer/guidelines.md",
+ "fileSources": ["sample.ts","sample-requests.ts","change-plan-card.ts","change-plan-drawer-copy.ts","parts/change-plan-compare.vue","parts/upgrade-address-card.vue","parts/upgrade-charge-card.vue","parts/upgrade-footer.vue","parts/upgrade-included.vue","parts/upgrade-payment-card.vue","parts/upgrade-terms-field.vue","parts/upgrade-leave-dialog.vue","composables/use-upgrade-card.ts"]
+}

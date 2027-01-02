@@ -1,0 +1,118 @@
+{
+  "id": "edit/edit-function",
+  "name": "EditFunction",
+  "title": "Blocks/Edit/EditFunction",
+  "surface": "app",
+  "summary": "The page that edits a function: its source code, its default arguments as JSON and its settings, with one save bar for all three. Use it when a resource is mainly a document edited as text. For a resource made only of settings use edit/edit-resource; for conditions and actions without code use edit/edit-rule-builder.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "code editor",
+    "code editor page",
+    "function code editor",
+    "editor page",
+    "code and arguments editor",
+    "split editor",
+    "monaco editor",
+    "editor de código",
+    "página do editor",
+    "editar código",
+    "function editor",
+    "function detail",
+    "function arguments",
+    "function settings",
+    "editor de função",
+    "argumentos da função",
+    "detalhe da função",
+    "test run",
+    "function test",
+    "run trace",
+    "span waterfall",
+    "invocation trace",
+    "testar função",
+    "execução de teste",
+    "rastreamento da execução",
+    "function code page",
+    "edit function code",
+    "function arguments page",
+    "default arguments json"
+  ],
+  "products": ["Functions"],
+  "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-form"],
+  "primary": {
+    "name": "Code",
+    "summary": "The source code filling the page. Start here for any function.",
+    "file": "edit-function.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/function-editor.ts",
+    "lib/function-copy.ts",
+    "composables/use-function-test-run.ts",
+    "parts/function-arguments.vue",
+    "parts/function-save-bar.vue",
+    "parts/function-settings-tab.vue",
+    "parts/function-test-run-pane.vue",
+    "parts/function-leave-dialog.vue",
+    "parts/function-load-state.vue"
+  ],
+  "variants": [
+    {
+      "name": "Arguments",
+      "summary": "Use to open on the default arguments of the function, edited as a JSON object.",
+      "file": "variants/arguments.vue"
+    },
+    {
+      "name": "NoArguments",
+      "summary": "Use for a function with no arguments: the editor holds `{}`.",
+      "file": "variants/no-arguments.vue",
+      "visual": true
+    },
+    {
+      "name": "Settings",
+      "summary": "Use to open on the Settings tab: name, runtime, execution environment and status.",
+      "file": "variants/settings.vue"
+    },
+    {
+      "name": "TestRun",
+      "summary": "Use when the code can be tested before it is saved: a pane under the editor with the trace and the logs.",
+      "file": "variants/test-run.vue"
+    },
+    {
+      "name": "Saving",
+      "summary": "Use while the save runs: pass `saving`.",
+      "file": "variants/saving.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the function loads: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "LoadError",
+      "summary": "Use when the function did not load: pass `error`, and Try again emits `retry`.",
+      "file": "variants/load-error.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "Forbidden",
+      "summary": "Use when the API answers 401 or 403: pass that `error`.",
+      "file": "variants/forbidden.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "NotFound",
+      "summary": "Use when the API answers 404 or 410, or there is no `service` to show.",
+      "file": "variants/not-found.vue",
+      "visual": true,
+      "stability": "preview"
+    }
+  ]
+}

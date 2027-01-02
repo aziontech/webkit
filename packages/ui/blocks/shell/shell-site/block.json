@@ -1,0 +1,35 @@
+{
+  "id": "shell/shell-site",
+  "name": "ShellSite",
+  "title": "Blocks/Shell/ShellSite",
+  "surface": "site",
+  "summary": "The frame of a public website: the bar with its menus, the search palette and the footer, composed once around the app's routes so a page is only its sections. Use it for every page of the site; the docs use `shell/shell-docs` and the signed-in product uses `shell/shell-console`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "site shell",
+    "marketing site layout",
+    "landing page layout",
+    "website layout",
+    "marketing page frame",
+    "layout do site",
+    "estrutura do site",
+    "página de marketing",
+    "website shell",
+    "marketing site shell",
+    "site layout component",
+    "SiteLayout",
+    "layout do site com SiteHeaderSection"
+  ],
+  "skills": ["azion-ui-layout"],
+  "primary": {
+    "name": "Default",
+    "summary": "The site frame with its menus and footer, around a stand-in page.",
+    "file": "shell-site.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts", "site-copy.ts"],
+  "variants": []
+}

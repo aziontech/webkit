@@ -1,0 +1,46 @@
+<script setup>
+  import ArticleCardsSection from '@aziontech/ui/article-cards-section'
+  import gpaExtendedReversed from '@aziontech/ui/assets/gpa-extended-reversed.svg'
+  import netshoesExtendedReversed from '@aziontech/ui/assets/netshoes-extended-reversed.svg'
+  import rennerExtendedColor from '@aziontech/ui/assets/renner-extended-color.svg'
+</script>
+
+<template>
+  <ArticleCardsSection
+    align="center"
+    eyebrow="Success cases"
+    title="When our customers succeed, we succeed"
+    aria-label="When our customers succeed, we succeed"
+    :items="[
+      {
+        id: 'netshoes',
+        href: '/success-cases/netshoes',
+        title: 'Netshoes blocks 4M+ threats in 6 months with Azion WAF',
+        description:
+          'Netshoes strengthened its e-commerce security and improved the shopping experience.',
+        meta: 'FEB 4, 2022 • 4 min read',
+        mark: {
+          name: 'Netshoes',
+          logo: netshoesExtendedReversed
+        }
+      },
+      {
+        id: 'renner',
+        href: '/success-cases/renner',
+        title: 'Lojas Renner optimizes its online shopping journey with Azion',
+        description: 'Faster product pages allowed Renner to scale its e-commerce platform.',
+        meta: 'AUG 10, 2021 • 4 min read',
+        mark: { name: 'Renner', logo: rennerExtendedColor }
+      },
+      {
+        id: 'gpa',
+        href: '/success-cases/gpa',
+        title: 'GPA solved a cyberattack and reduced costs by 30%',
+        description:
+          'Grupo Pão de Açúcar (GPA) solved a targeted DNS attack and reduced costs by 30%.',
+        meta: 'MAY 6, 2025 • 4 min read',
+        mark: { name: 'GPA', logo: gpaExtendedReversed }
+      }
+    ]"
+  />
+</template>

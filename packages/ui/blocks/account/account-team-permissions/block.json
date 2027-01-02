@@ -1,0 +1,87 @@
+{
+  "id": "account/account-team-permissions",
+  "name": "AccountTeamPermissions",
+  "title": "Blocks/Account/AccountTeamPermissions",
+  "surface": "app",
+  "summary": "The teams of an account and what each one can reach. An admin lists teams, creates or edits one by ticking View and Edit per resource, and sets who belongs to it. Use it for role-based access; to invite people or change one person's role use `account/account-users`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "teams",
+    "teams and permissions",
+    "roles",
+    "roles and permissions",
+    "permission matrix",
+    "access control",
+    "rbac",
+    "create team",
+    "user groups",
+    "times e permissões",
+    "papéis e permissões",
+    "matriz de permissões",
+    "controle de acesso",
+    "criar time",
+    "edit team",
+    "team members",
+    "editar time",
+    "membros do time"
+  ],
+  "skills": [
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-states",
+    "azion-ui-microcopy"
+  ],
+  "primary": {
+    "name": "Default",
+    "summary": "The list of teams. Start here.",
+    "file": "account-team-permissions.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "parts/create-team-page.vue",
+    "parts/edit-team-page.vue",
+    "parts/team-form-header.vue",
+    "parts/team-leave-dialog.vue",
+    "parts/team-permissions-field.vue",
+    "parts/team-status-group.vue",
+    "lib/team-form.ts",
+    "parts/teams-load-error.vue",
+    "lib/team-permissions-copy.ts",
+    "parts/team-members-group.vue"
+  ],
+  "variants": [
+    {
+      "name": "CreateTeam",
+      "summary": "Use for the page behind Create team: a name and the permission matrix in the creation frame. Copy `parts/create-team-page.vue`.",
+      "file": "variants/create-team.vue"
+    },
+    {
+      "name": "EditTeam",
+      "summary": "Use for the page of one saved team: the same form plus its members and Delete team. Copy `parts/edit-team-page.vue`.",
+      "file": "variants/edit-team.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the account has no team: pass `[]`. The page keeps its heading and offers Create team.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading` with no teams. A refresh keeps the rows on screen.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the teams could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

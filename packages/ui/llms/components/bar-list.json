@@ -1,0 +1,209 @@
+{
+ "name": "bar-list",
+ "binding": "BarList",
+ "import": "@aziontech/ui/bar-list",
+ "treeShakeableImport": "@aziontech/ui/bar-list",
+ "category": "chart",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use BarList for a ranked top-N breakdown inside a chart card; a list of mixed rows with actions is Item rows. A ranked list of named values: each row is a tinted bar whose length is the value against the largest one, with the name inside the bar and the formatted value in a right-aligned column. It reads as a list, not a chart (no axes, no grid) so it suits top-N breakdowns inside a card, where a horizontal `chart` would spend its width on an axis gutter.",
+ "setup": null,
+ "useWhen": [
+  "Top-N breakdowns inside a card: top paths, top countries, top user agents, top rules triggered.",
+  "A ranking where the name matters as much as the size, and names are long enough to need the bar's full width.",
+  "Rows that lead somewhere: a filtered view of that path or country, via `href` or `item-click`."
+ ],
+ "avoidWhen": [
+  "Several series per category, or values over time: use `chart`.",
+  "A share of a whole where the parts sum to 100%: use `donut-chart`.",
+  "One value against a limit (quota, usage): use `progress`."
+ ],
+ "related": [
+  "`chart`: horizontal bars with an axis, for comparing several series per category.",
+  "`donut-chart`: the share view of the same breakdown when the parts sum to a whole.",
+  "`chart-card`: the box a BarList sits in on a dashboard."
+ ],
+ "bestPractices": [
+  "Keep it to about ten rows; fold the tail into an \"Other\" row in the data rather than scrolling.",
+  "Leave `sort` on `descending` for rankings; use `none` only when the order itself carries meaning (pipeline steps, weekdays).",
+  "Pass the same `formatValue` as the chart beside it so a number reads the same in both.",
+  "Give interactive rows a destination the user expects (a filtered view of that item) not a detail drawer of the whole list."
+ ],
+ "props": [
+  {
+   "name": "items",
+   "type": "BarListItem[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Rows to rank; each item is `{ id?: string; name: string; value: number; href?: string }`. An item with a safe `href` renders as a link; a rejected one (`javascript:`) counts as no `href`."
+  },
+  {
+   "name": "sort",
+   "type": "'descending' | 'ascending' | 'none'",
+   "default": "'descending'",
+   "required": "false",
+   "doc": "Row order; `none` keeps the order of `items`."
+  },
+  {
+   "name": "color",
+   "type": "ChartColor",
+   "default": "1",
+   "required": "false",
+   "doc": "Hue of the bars: a categorical slot (1–8), `other`, or a status. The fill is that hue tinted over the surface."
+  },
+  {
+   "name": "clickable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders rows without an `href` as buttons that emit `item-click`."
+  },
+  {
+   "name": "formatValue",
+   "type": "(value: number) => string",
+   "default": "formatCompact",
+   "required": "false",
+   "doc": "Formats the value column."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders Skeleton rows in place of the list."
+  },
+  {
+   "name": "refetching",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Holds the previous rows while new data loads; only the bars dim, so names and values keep full contrast, as in `chart`."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Error message; when set, the failed placeholder (danger label, message, Try again) replaces the rows."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title of the empty state shown when `items` is empty. Empty uses the locale catalog (`No data available`)."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title: why the list is empty, or what to do next."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the list."
+  }
+ ],
+ "events": [
+  {
+   "name": "item-click",
+   "payload": "(event: MouseEvent, item: BarListItem)",
+   "notes": "A row activated — a clickable row, or a link row (the link still navigates). `item` is the consumer's own item object."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here."
+  }
+ ],
+ "slots": [
+  {
+   "name": "empty",
+   "scope": "—",
+   "notes": "Replaces the label card of the empty placeholder shown when `items` is empty."
+  },
+  {
+   "name": "empty-actions",
+   "scope": "—",
+   "notes": "Actions on the label card of the empty placeholder, such as Clear filters."
+  },
+  {
+   "name": "error",
+   "scope": "—",
+   "notes": "Replaces the label card of the failed placeholder shown while `error` is set."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use to rank a few named values, here five paths by requests. Each bar runs against the largest value, so /home fills the row.",
+   "file": "examples/bar-list/default.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use `loading` while the first data loads: skeleton rows of falling length hold the place of the list.",
+   "file": "examples/bar-list/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Shown when there are no items for the range: gray ranked bars hold the list's height under a neutral label.",
+   "file": "examples/bar-list/empty.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Use `error` for the message of a failed load: the same gray bars carry a danger label with the cause, and Try again shows because the page listens to `retry`. A failed load is never drawn as an empty list.",
+   "file": "examples/bar-list/error.vue"
+  },
+  {
+   "name": "Refetching",
+   "title": "Refetching",
+   "group": "States",
+   "summary": "Use `refetching` while a new range loads over rows already on screen: the previous rows hold and only the bars dim, so names and values keep their full contrast, and the list is marked busy for assistive tech.",
+   "file": "examples/bar-list/refetching.vue"
+  },
+  {
+   "name": "WithLinks",
+   "title": "With links",
+   "group": "Behavior",
+   "summary": "Use when each row leads somewhere: items carry an `href`, so each row is a link to that path filtered in analytics.",
+   "file": "examples/bar-list/with-links.vue"
+  },
+  {
+   "name": "Interactive",
+   "title": "Interactive",
+   "group": "Behavior",
+   "summary": "Use `clickable` when a row acts on the page instead of leading away: rows render as buttons that emit `item-click` with the event and the item.",
+   "file": "examples/bar-list/interactive.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use in a docs page, here with the same five paths: `DocMarkdown` turns a `<BarList items={[…]} />` tag into a real `BarList`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
+   "file": "examples/bar-list/markdown.vue"
+  },
+  {
+   "name": "PageJson",
+   "title": "Page JSON",
+   "group": "Compositions",
+   "summary": "Use in the marketing site's page JSON, here with the same five paths: `BarList` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"`) and `SitePage` renders the entry with no code.",
+   "file": "examples/bar-list/page-entry.vue"
+  }
+ ],
+ "docs": "components/bar-list.md"
+}

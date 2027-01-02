@@ -1,0 +1,121 @@
+{
+  "id": "view/view-revocation-lists",
+  "name": "ViewRevocationLists",
+  "title": "Blocks/View/ViewRevocationLists",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The certificate revocation lists of an account and the page of one list: what each one revokes, when it expires and which workloads use it. Use it where mutual TLS checks client certificates. For sets of IP addresses, ASNs or countries, use `view/view-network-lists`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "products": ["Certificate Revocation Lists"],
+  "intents": [
+    "certificate revocation lists",
+    "certificate revocation list",
+    "revocation list",
+    "revocation lists",
+    "crl",
+    "crls",
+    "upload crl",
+    "replace crl",
+    "revoked certificates",
+    "mutual tls revocation",
+    "mtls crl",
+    "client certificate revocation",
+    "lista de revogação de certificados",
+    "listas de revogação",
+    "certificados revogados",
+    "enviar crl",
+    "substituir crl",
+    "lista de revocación de certificados",
+    "listas de revocación",
+    "certificados revocados",
+    "subir crl",
+    "reemplazar crl"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-create-surface", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The lists of an account, one of each status. Start here.",
+    "file": "view-revocation-lists.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "composables/use-close-on-success.ts",
+    "composables/use-revocation-clock.ts",
+    "composables/use-revocation-collection.ts",
+    "composables/use-row-menu-focus.ts",
+    "lib/revocation-list-form.ts",
+    "lib/revocation-lists-copy.ts",
+    "lib/revocation-status.ts",
+    "lib/revocation-table.ts",
+    "parts/delete-revocation-list-dialog.vue",
+    "parts/revocation-list-controls.vue",
+    "parts/revocation-list-detail.vue",
+    "parts/revocation-list-drawer.vue",
+    "parts/revocation-list-facts.vue",
+    "parts/revocation-list-row-actions.vue",
+    "parts/revocation-lists-empty.vue",
+    "parts/revoked-certificates-table.vue",
+    "sample.ts"
+  ],
+  "variants": [
+    {
+      "name": "Empty",
+      "summary": "Use when the account has no list: pass `[]`. The empty state holds the one Create.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading` with no rows.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the lists could not load: pass the message in `error`, and answer `retry`. The detail part takes the same `error`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a filter that hides every row: Clear filters brings the rows back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Create",
+      "summary": "Use to add a list: the browser reads the pasted or uploaded file and shows what it found before sending it.",
+      "file": "variants/create.vue"
+    },
+    {
+      "name": "CreateError",
+      "summary": "Use when the save failed: pass the reason in `saveError`. The name and the file stay.",
+      "file": "variants/create-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Replace",
+      "summary": "Use to update a list with the issuer's newer one: it refuses another issuer or an older list.",
+      "file": "variants/replace.vue"
+    },
+    {
+      "name": "Detail",
+      "summary": "Use for the page of one list: pass it in `list` to the detail part. This one expires within seven days.",
+      "file": "variants/detail.vue"
+    },
+    {
+      "name": "DetailExpired",
+      "summary": "Use to check a list whose next update has passed: an alert says revoked certificates are still accepted.",
+      "file": "variants/detail-expired.vue"
+    },
+    {
+      "name": "DetailLoading",
+      "summary": "Use while one list loads: pass `loading` to the detail part.",
+      "file": "variants/detail-loading.vue",
+      "visual": true
+    }
+  ]
+}

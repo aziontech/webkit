@@ -1,0 +1,96 @@
+{
+  "id": "view/view-network-lists",
+  "name": "ViewNetworkLists",
+  "title": "Blocks/View/ViewNetworkLists",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The Network Lists page of the console and the page of one list: the IP addresses, ASNs or countries that firewall rules match. Use it for that product or for any short list of named sets of values. For lists of certificates that expire, use `view/view-revocation-lists`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "products": ["Network Lists"],
+  "intents": [
+    "network lists",
+    "network list",
+    "ip list",
+    "ip allowlist",
+    "ip blocklist",
+    "asn list",
+    "country list",
+    "geo blocking list",
+    "firewall lists",
+    "listas de rede",
+    "lista de rede",
+    "lista de ips",
+    "lista de países",
+    "listas de red",
+    "lista de red",
+    "lista de países bloqueados"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The network lists of an account. Start here.",
+    "file": "view-network-lists.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "lib/network-list-table.ts",
+    "lib/network-lists-copy.ts",
+    "parts/delete-network-list-dialog.vue",
+    "parts/network-list-detail.vue",
+    "parts/network-list-row-actions.vue",
+    "parts/network-lists-empty.vue",
+    "sample.ts"
+  ],
+  "variants": [
+    {
+      "name": "Empty",
+      "summary": "Use when the account has no list: pass `[]`. The empty state holds the one Create.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading` with no rows.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the lists could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a filter that hides every row: Clear filters brings the rows back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Detail",
+      "summary": "Use for the page of one list: pass it in `list` to the detail part.",
+      "file": "variants/detail.vue"
+    },
+    {
+      "name": "DetailLoading",
+      "summary": "Use while one list loads: pass `loading` to the detail part.",
+      "file": "variants/detail-loading.vue",
+      "visual": true
+    },
+    {
+      "name": "DetailError",
+      "summary": "Use when one list could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/detail-error.vue",
+      "visual": true
+    },
+    {
+      "name": "DetailNotFound",
+      "summary": "Use when the list was deleted or the link is wrong: pass no `list`, with nothing loading.",
+      "file": "variants/detail-not-found.vue",
+      "visual": true
+    }
+  ]
+}

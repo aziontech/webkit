@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "headingLevel",
+   "type": "2 | 3 | 4 | 5 | 6",
+   "default": "3",
+   "required": "false",
+   "doc": "Heading level of the wrapping heading element for correct document outline."
+  }
+ ]
+}

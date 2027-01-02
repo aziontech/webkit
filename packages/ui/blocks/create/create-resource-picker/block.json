@@ -1,0 +1,82 @@
+{
+  "id": "create/create-resource-picker",
+  "name": "CreateResourcePicker",
+  "title": "Blocks/Create/CreateResourcePicker",
+  "surface": "app",
+  "keyboard": {
+    "entry": "page"
+  },
+  "kind": "fragment",
+  "summary": "The card a create flow uses to bind one resource to another. The person selects one that exists from a searchable list, or creates a new one in the same card. Use it when the bound resource may not exist yet. For a full create flow with this choice built in, use `create/create-wizard`.",
+  "preview": {
+    "layout": "padded",
+    "background": "dark"
+  },
+  "intents": [
+    "resource picker",
+    "select existing or new",
+    "choose resource",
+    "bind resource",
+    "searchable picker",
+    "pick application",
+    "seletor de recurso",
+    "escolher recurso",
+    "existente ou novo",
+    "optional binding",
+    "opt-in binding",
+    "protect with firewall",
+    "bind firewall",
+    "vincular firewall"
+  ],
+  "skills": ["azion-ui-form", "azion-ui-states"],
+  "primary": {
+    "name": "Existing",
+    "summary": "Use while resources exist to bind: the searchable list, five rows at a time, with the chosen row marked.",
+    "file": "create-resource-picker.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "composables/use-paged-list.ts",
+    "resource-picker-copy.ts",
+    "parts/picker-wire-rows.vue",
+    "parts/picker-first-page.vue",
+    "parts/picker-options.vue"
+  ],
+  "variants": [
+    {
+      "name": "New",
+      "summary": "Use when the person switches to New: one Name field, checked only after Next.",
+      "file": "variants/new.vue"
+    },
+    {
+      "name": "OwnCreateFlow",
+      "summary": "Use when the new resource needs more than a name: fill the `#create` slot and open your own create flow.",
+      "file": "variants/own-create-flow.vue",
+      "stability": "preview"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the next page of resources loads: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Required",
+      "summary": "Use after Next is pressed with nothing selected: pass the message as `error`.",
+      "file": "variants/required.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when nothing exists to bind: pass `projects` as `[]` and the card opens on the Name field.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "OptionalBinding",
+      "summary": "Use when the binding is optional: a switch row unfolds the choice, here a firewall for a project.",
+      "file": "variants/optional-binding.vue"
+    }
+  ]
+}

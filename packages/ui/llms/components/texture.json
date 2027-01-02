@@ -1,0 +1,121 @@
+{
+ "name": "texture",
+ "binding": "Texture",
+ "import": "@aziontech/ui/texture",
+ "treeShakeableImport": "@aziontech/ui/texture",
+ "category": "content",
+ "surface": "site",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The one decorative surface every band in the system is painted on: a full-bleed, non-interactive layer that tiles a texture behind whatever sits above it. It is a material, not a container: it takes no content and claims no space, so a band composes it into its own backdrop slot and keeps ownership of its layout.",
+ "setup": null,
+ "useWhen": [
+  "In a band's `background` slot (`hero`), where the opening band needs the site's own lattice under its copy.",
+  "Behind a panel, dropzone or slide that would read as empty at a flat fill.",
+  "Anywhere a surface should look like a technical drawing ground without shipping an image."
+ ],
+ "avoidWhen": [
+  "To draw the rules between real content cells: use `registration-frame`, whose rules are structural.",
+  "For the ruled divider between sections: use `spacer`, which composes this layer's `lines` variant and owns that treatment.",
+  "For a meaningful image or diagram: use `illustration`.",
+  "As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it, inside the positioned ancestor."
+ ],
+ "related": [
+  "`hero`: the band whose `background` slot this is composed into.",
+  "`registration-frame`: structural rules and corner marks, not decoration.",
+  "`spacer`: the hatched rhythm band between sections.",
+  "`hero`: the marketing band that paints this texture behind its own copy."
+ ],
+ "bestPractices": [
+  "Give the layer a positioned ancestor (`relative`) that also clips it; it fills that box and nothing else.",
+  "Keep the texture behind copy, never over it. `dots` is the quiet default; `lines` is quieter still and reads as ruled paper; `dither` and `pixelate` are loud enough to need their ink dropped or their dense end steered away from the words.",
+  "Do not stack two layers at different pitches: that reads as a moiré, not as a texture.",
+  "Quiet a texture with `--texture-ink` rather than with `opacity`, so the ground keeps showing through at full strength.",
+  "Leave it out when the band already sits inside a `registration-frame`; rules plus texture is usually one layer too many."
+ ],
+ "props": [
+  {
+   "name": "variant",
+   "type": "'dots' | 'grid' | 'lines' | 'dither' | 'pixelate' | 'none'",
+   "default": "'dots'",
+   "required": "false",
+   "doc": "Which texture to paint; `none` renders the layer with no texture at all."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Pitch of the tiling — how far apart the cells sit."
+  },
+  {
+   "name": "fade",
+   "type": "'none' | 'top' | 'bottom' | 'left' | 'right' | 'edges' | 'vignette'",
+   "default": "'none'",
+   "required": "false",
+   "doc": "Fades the layer out along an axis so it meets content without a hard edge."
+  }
+ ],
+ "events": [],
+ "slots": [],
+ "styleSeam": false,
+ "assets": [
+  {
+   "kind": "backdrops",
+   "page": "foundations/backdrops.md"
+  }
+ ],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use behind the text of a band, such as a hero or a call to action: `variant=\"dots\"`, the quiet default, at its measured geometry. The layer fills its nearest positioned ancestor, so the box it sits in is what gives it a size.",
+   "file": "examples/texture/default.vue"
+  },
+  {
+   "name": "Grid",
+   "title": "Grid",
+   "group": "Variants",
+   "summary": "Use for a band that wants a ruled, technical ground: `variant=\"grid\"` at its measured geometry.",
+   "file": "examples/texture/grid.vue"
+  },
+  {
+   "name": "Lines",
+   "title": "Lines",
+   "group": "Variants",
+   "summary": "Use for the quietest ground: `variant=\"lines\"`, fine vertical rules whose transparency is the ink’s own, so each one stays solid edge to edge.",
+   "file": "examples/texture/lines.vue"
+  },
+  {
+   "name": "Dither",
+   "title": "Dither",
+   "group": "Variants",
+   "summary": "Use when the ground should thin out across the band: `variant=\"dither\"` ramps its density along an axis.",
+   "file": "examples/texture/dither.vue"
+  },
+  {
+   "name": "Pixelate",
+   "title": "Pixelate",
+   "group": "Variants",
+   "summary": "Use for the loudest ground, the orange floor of a hero: `variant=\"pixelate\"` lights its grid from underneath with two crossing waves.",
+   "file": "examples/texture/pixelate.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` and `large` sit one step either side of the measured pitch, `medium` (the default). A size scales the texture whole, so the cell keeps its proportion to the lattice.",
+   "file": "examples/texture/sizes.vue"
+  },
+  {
+   "name": "Fades",
+   "title": "Fades",
+   "group": "Layout",
+   "summary": "Use when the texture meets copy, so it ends without a hard edge: the layer masks itself toward the bottom, the top, the left, the right, every edge or a vignette. `--texture-fade-start` is where it still holds full ink and `--texture-fade-end` is where it reaches zero, so a band can steer the fade without re-writing the mask.",
+   "file": "examples/texture/fades.vue"
+  }
+ ],
+ "docs": "components/texture.md"
+}

@@ -1,0 +1,78 @@
+{
+  "id": "view/view-waf-tuning",
+  "name": "ViewWafTuning",
+  "title": "Blocks/View/ViewWafTuning",
+  "surface": "app",
+  "summary": "The requests a WAF rule set matched, grouped by rule, so people can allow the legitimate ones. Use it to tune a firewall that blocks real traffic. To write or order the rules themselves, use `view/view-rule-list`; to read single requests, use `view/view-events-explorer`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "waf tuning",
+    "web application firewall",
+    "allow rules",
+    "false positives",
+    "attacks table",
+    "matched requests",
+    "waf allowed rules",
+    "threshold",
+    "ajuste do waf",
+    "falsos positivos",
+    "permitir regras",
+    "ajuste de waf",
+    "falsos positivos waf"
+  ],
+  "products": ["Web Application Firewall (WAF)"],
+  "skills": ["azion-ui-tables", "azion-ui-lists", "azion-ui-form", "azion-ui-errors"],
+  "primary": {
+    "name": "Default",
+    "summary": "The rules that matched most, with none selected. Start here.",
+    "file": "view-waf-tuning.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "waf-tuning-copy.ts",
+    "waf-tuning-filter.ts",
+    "parts/allow-dialog.vue",
+    "parts/waf-actions.vue"
+  ],
+  "variants": [
+    {
+      "name": "Allow",
+      "summary": "Use to check the allow step: the dialog lists the chosen rules and asks for a reason.",
+      "file": "variants/allow.vue"
+    },
+    {
+      "name": "AllowError",
+      "summary": "Use when the allow request failed: the dialog stays open and says nothing changed.",
+      "file": "variants/allow-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the rule set matched no request: pass `[]`.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a filter that hides every rule: Clear filters brings them back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "LoadError",
+      "summary": "Use when the matches could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/load-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the matches load: pass `loading`.",
+      "file": "variants/loading.vue",
+      "visual": true
+    }
+  ]
+}

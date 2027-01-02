@@ -1,0 +1,37 @@
+:root {
+  --demo-bar-height: 4rem;
+  --demo-viewport-height: calc(100dvh - var(--demo-bar-height));
+  --toast-offset-bottom: var(--demo-bar-height);
+}
+
+html {
+  scroll-padding-top: var(--layout-header-height);
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-default);
+}
+
+body {
+  overflow-x: clip;
+}
+
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation-duration: var(--transition-duration-fast-01) !important;
+  animation-delay: initial !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: var(--transition-duration-fast-01) !important;
+  transition-delay: initial !important;
+  scroll-behavior: auto !important;
+}
+
+.azion {
+  font-family: Rubik, ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizelegibility;
+}

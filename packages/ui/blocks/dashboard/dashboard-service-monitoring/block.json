@@ -1,0 +1,60 @@
+{
+  "id": "dashboard/dashboard-service-monitoring",
+  "name": "DashboardServiceMonitoring",
+  "title": "Blocks/Dashboard/DashboardServiceMonitoring",
+  "surface": "app",
+  "summary": "The live health of each service: a tile with its p95 latency and state, latency and error rate charts over one window, and a rail of open alerts. Use it to watch services now. For traffic volume and hosts use `dashboard/dashboard-analytics`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "service monitoring",
+    "monitoring dashboard",
+    "latency p95",
+    "error rate",
+    "uptime",
+    "service health",
+    "observability",
+    "monitoramento",
+    "painel de monitoramento",
+    "latência",
+    "latency percentiles",
+    "error rate per service"
+  ],
+  "skills": ["azion-ui-data-viz", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The services over the window. Start here to watch latency and errors.",
+    "file": "dashboard-service-monitoring.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "service-monitoring-copy.ts",
+    "use-dashboard-service-monitoring.ts",
+    "parts/service-tiles.vue",
+    "parts/metric-chart-card.vue",
+    "parts/open-alerts.vue"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use on the first load: pass `loading`. The tiles, charts and rail hold a Skeleton and the window stays usable.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use before the services get traffic: the tiles read as dashes and the rail says no alert is open.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the window could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the period loads: pass `loading`. Every region holds its Skeleton, so nothing moves.",
+   "file": "blocks/dashboard/dashboard-alerts/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the period has no alerts: pass zeros and empty lists. One empty state offers a longer period.",
+   "file": "blocks/dashboard/dashboard-alerts/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the period could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/dashboard/dashboard-alerts/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/dashboard/dashboard-alerts/dashboard-alerts.vue",
+ "guidelinesFile": "blocks/dashboard/dashboard-alerts/guidelines.md",
+ "fileSources": ["sample.ts","alerts-copy.ts","parts/alerts-card.vue","parts/entity-table.vue","parts/open-alert-table.vue","parts/open-by-severity.vue"]
+}

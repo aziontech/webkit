@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "Sending",
+   "summary": "Use while the form is on its way: pass `loading`, and a second submit is ignored.",
+   "file": "blocks/page/page-contact/variants/sending.vue"
+  },
+  {
+   "name": "Sent",
+   "summary": "Use once the form was received: pass `submitted`, and the success message takes the place of the form.",
+   "file": "blocks/page/page-contact/variants/sent.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the form could not be sent: pass `failed`; the message shows and the form keeps what was typed.",
+   "file": "blocks/page/page-contact/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/page/page-contact/page-contact.vue",
+ "guidelinesFile": "blocks/page/page-contact/guidelines.md",
+ "fileSources": ["sample.ts"]
+}

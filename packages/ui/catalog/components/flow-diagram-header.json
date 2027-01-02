@@ -1,0 +1,32 @@
+{
+ "props": [
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Icon class shown before the eyebrow."
+  },
+  {
+   "name": "eyebrow",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Short label above the title, e.g. the resource type."
+  },
+  {
+   "name": "status",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Status text shown with a coloured dot at the end of the row."
+  },
+  {
+   "name": "severity",
+   "type": "FlowDiagramSeverity",
+   "default": "'neutral'",
+   "required": "false",
+   "doc": "Colour of the status dot."
+  }
+ ]
+}

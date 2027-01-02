@@ -1,0 +1,47 @@
+{
+ "variants": [
+  {
+   "name": "Empty",
+   "summary": "Use when the account has no list: pass `[]`. The empty state holds the one Create.",
+   "file": "blocks/view/view-network-lists/variants/empty.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no rows.",
+   "file": "blocks/view/view-network-lists/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the lists could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-network-lists/variants/error.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every row: Clear filters brings the rows back.",
+   "file": "blocks/view/view-network-lists/variants/no-match.vue"
+  },
+  {
+   "name": "Detail",
+   "summary": "Use for the page of one list: pass it in `list` to the detail part.",
+   "file": "blocks/view/view-network-lists/variants/detail.vue"
+  },
+  {
+   "name": "DetailLoading",
+   "summary": "Use while one list loads: pass `loading` to the detail part.",
+   "file": "blocks/view/view-network-lists/variants/detail-loading.vue"
+  },
+  {
+   "name": "DetailError",
+   "summary": "Use when one list could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-network-lists/variants/detail-error.vue"
+  },
+  {
+   "name": "DetailNotFound",
+   "summary": "Use when the list was deleted or the link is wrong: pass no `list`, with nothing loading.",
+   "file": "blocks/view/view-network-lists/variants/detail-not-found.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-network-lists/view-network-lists.vue",
+ "guidelinesFile": "blocks/view/view-network-lists/guidelines.md",
+ "fileSources": ["lib/network-list-table.ts","lib/network-lists-copy.ts","parts/delete-network-list-dialog.vue","parts/network-list-detail.vue","parts/network-list-row-actions.vue","parts/network-lists-empty.vue","sample.ts"]
+}

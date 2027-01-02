@@ -1,0 +1,45 @@
+# Azion UI components: Content
+
+> Part of [Azion UI components](components.md). The components of the Content category of `@aziontech/ui`, each with what it is for. Import each from its own subpath, `@aziontech/ui/<name>`.
+
+- [Accordion](components/accordion.md): A vertically stacked set of disclosure items: each item has a clickable header that expands or collapses its content panel.
+- [AudioPlayer](components/audio-player.md): A compact player for one audio clip.
+- [Avatar](components/avatar.md): Identifies a person, an account or an organization with a small visual mark.
+- [AvatarGroup](components/avatar-group.md): Shows the people behind one thing as a row of overlapping avatars: the members of a team, the owners of a resource, who is viewing a page now.
+- [Badge](components/badge.md): Use Badge only for a number attached to something else (unread count, 12, 99+).
+- [Brand](components/brand.md): The Azion brand logo, rendered as an inline SVG lockup.
+- [BrowserFrame](components/browser-frame.md): A browser window that renders live Azion UI components inside a viewport of its own, so a page or example can show a real screen at a real device size and resize it by hand.
+- [Card](components/card.md): Use Card for one bordered box of related content in product UI.
+- [Carousel](components/carousel.md): A horizontally scrollable track of cards with snap points and a pair of step controls.
+- [ConsoleMockup](components/console-mockup.md): Draws one of the **official console widgets**.
+- [CopyText](components/copy-text.md): CopyText shows one code value in monospace on one line inside a quiet bordered box, with an always-visible `CopyButton` still at its inline end that copies the value.
+- [Countdown](components/countdown.md): Preview. Countdown shows the time left until a deadline as a compact tag.
+- [CurrencyAmount](components/currency-amount.md): Use CurrencyAmount to typeset one money amount anywhere; a money metric with a delta and a sparkline is a StatTile.
+- [Embed](components/embed.md): A responsive `iframe` for third-party content that keeps its aspect ratio at every width and always carries the accessible name an `iframe` needs.
+- [Eyebrow](components/eyebrow.md): Eyebrow is the short uppercase label set above a headline to name the section, panel or group it opens.
+- [FilePreview](components/file-preview.md): The preview of one stored file in a storage or object browser, or of a document in an AI conversation.
+- [FileSize](components/file-size.md): Preview. Shows a byte count as a short, readable size in the reader's locale, so every screen that lists files, objects or data transferred writes sizes the same way instead of formatting its own string.
+- [HelpPanel](components/help-panel.md): The content of a help side region: a topic's title, a few sections of short guidance, and the "Learn more" links that leave for the documentation.
+- [Illustration](components/illustration.md): Renders an **official product illustration**: one of the scenes that ships with this package as an SVG.
+- [ImageGallery](components/image-gallery.md): The images of one response: a responsive grid of thumbnails that opens one image larger in a `Dialog`, with previous, next and Download.
+- [IntegrationCard](components/integration-card.md): Use IntegrationCard for one tile of a catalog of integrations, extensions or plugins.
+- [Item](components/item.md): Use Item rows for a short list of mixed rows that do not share columns.
+- [Kbd](components/kbd.md): Kbd renders keyboard input (a single key or a shortcut combination) as a compact, non-interactive keycap.
+- [KeyValueList](components/key-value-list.md): Use KeyValueList to show read-only label/value facts about one resource, including its tags; rows with their own actions are Item rows.
+- [MessageThread](components/message-thread.md): Preview. The conversation of a support ticket, oldest first, as Help Scout, Front, Plain and the Zendesk Agent Workspace show it.
+- [NetworkMap](components/network-map.md): A decorative, full-bleed layer that draws the dotted world with Azion's network lit in the brand accent.
+- [OverflowCount](components/overflow-count.md): Use OverflowCount for the '+N' that opens the hidden items of a truncated list; a plain number attached to something else is a Badge.
+- [PaymentBrand](components/payment-brand.md): The card-brand plate shown beside a payment card.
+- [PlanFeatureList](components/plan-feature-list.md): Use PlanFeatureList only for what a plan includes; any other list of rows is Item rows, and facts about one resource are KeyValueList.
+- [PricingCard](components/pricing-card.md): One tier of a pricing table: what it is called, what it costs, what that price includes, and the one action that moves the account onto it.
+- [PriorityTag](components/priority-tag.md): Preview. Use PriorityTag only for the priority of a ticket, task or request on the urgent to low scale, or for "no priority".
+- [QrCode](components/qr-code.md): A QR code drawn as SVG from a string, with no image request and no dependency.
+- [SeverityTag](components/severity-tag.md): Use SeverityTag only for a level on the critical to info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag.
+- [StatusCode](components/status-code.md): Use StatusCode only for an HTTP status code or method (200, 404, GET); for resource state use StatusIndicator, and for any other word use Tag.
+- [Tag](components/tag.md): Use Tag for a read-only category or outcome word on an item (Production, Beta, Allowed) that is not a lifecycle state.
+- [Texture](components/texture.md): The one decorative surface every band in the system is painted on: a full-bleed, non-interactive layer that tiles a texture behind whatever sits above it.
+- [ThirdPartyLogo](components/third-party-logo.md): A third-party mark (a client, a competitor, an analyst firm, a standard or certification, a coding agent) drawn right on both themes.
+- [Timeline](components/timeline.md): Preview. Use Timeline for the history of one record.
+- [Timestamp](components/timestamp.md): Timestamp shows one moment in the form the reader needs: the local date and time, the same in UTC, or a relative phrase that updates every minute.
+- [TutorialPanel](components/tutorial-panel.md): The guide that runs tutorials beside the real product.
+- [VideoPlayer](components/video-player.md): A native video player with play and pause, seek with time, mute and volume, captions and full screen.

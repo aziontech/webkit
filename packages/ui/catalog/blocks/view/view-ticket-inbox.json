@@ -1,0 +1,32 @@
+{
+ "variants": [
+  {
+   "name": "Empty",
+   "summary": "Use when the view holds no ticket: pass `[]`. The page offers all open tickets.",
+   "file": "blocks/view/view-ticket-inbox/variants/empty.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the first request runs: pass `loading` with no tickets.",
+   "file": "blocks/view/view-ticket-inbox/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the tickets could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-ticket-inbox/variants/error.vue"
+  },
+  {
+   "name": "Filtered",
+   "summary": "Use to open the inbox already filtered: pass the query in `defaultQuery`. This one matches nothing.",
+   "file": "blocks/view/view-ticket-inbox/variants/filtered.vue"
+  },
+  {
+   "name": "Selected",
+   "summary": "Use to act on several tickets at once: the selection bar offers Assign, Change status, Merge and Close.",
+   "file": "blocks/view/view-ticket-inbox/variants/selected.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-ticket-inbox/view-ticket-inbox.vue",
+ "guidelinesFile": "blocks/view/view-ticket-inbox/guidelines.md",
+ "fileSources": ["sample.ts","lib/ticket-fields.ts","lib/ticket-inbox-copy.ts","parts/inbox-controls.vue","parts/ticket-bulk-actions.vue","parts/ticket-subject-cell.vue","parts/ticket-assignee-cell.vue"]
+}

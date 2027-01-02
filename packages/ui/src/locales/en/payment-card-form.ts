@@ -1,0 +1,23 @@
+export const paymentCardForm = {
+  legend: 'Card details',
+  number: 'Card number',
+  numberPlaceholder: '1234 1234 1234 1234',
+  expiry: 'Expiration date',
+  expiryPlaceholder: 'MM / YY',
+  expiryHint: 'Month and year, as MM/YY.',
+  code: 'Security code',
+  codePlaceholder: '123',
+  codeHint: '3 digits on the back of the card.',
+  codeHintFront: '4 digits on the front of the card.',
+  holder: 'Name on card',
+  country: 'Country or region',
+  countryPlaceholder: 'Select a country',
+  countrySearch: 'Search country',
+  noMatch: 'No country found.',
+  required: 'This field is required.',
+  numberInvalid: 'Enter a valid card number.',
+  expiryInvalid: 'Enter the month and year as MM/YY.',
+  expiryPast: 'This card has expired.',
+  codeInvalid: 'Enter the {count}-digit security code.',
+  brandDetected: '{brand} card'
+} as const

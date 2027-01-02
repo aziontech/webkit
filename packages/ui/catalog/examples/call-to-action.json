@@ -1,0 +1,46 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use `panel`, the default, for the panel a page closes with: one headline, one supporting sentence, and the two controls the reader is meant to choose between. The copy and both controls share one surface. The primary action leads and the secondary one is `outline`, so the panel has a single obvious target. From `md` up the panel reads as a row with the controls beside the copy; below it they stack and stretch full width.",
+   "file": "examples/call-to-action/default.vue"
+  },
+  {
+   "name": "Split",
+   "title": "Split",
+   "group": "Variants",
+   "summary": "Use `split` for a close that pairs a two-tone headline with a second, quieter route. The band divides at 7fr/3fr: the raised lead cell carries the headline and `title-muted` line with the primary action, the aside carries the supporting line and the secondary one, and each cell pushes its control to the band floor so the two share a baseline whatever the copy does.",
+   "file": "examples/call-to-action/split.vue"
+  },
+  {
+   "name": "Lead",
+   "title": "Lead",
+   "group": "Variants",
+   "summary": "Use `lead` for a close whose actions are peers. It is the `split` lead cell with no aside: the supporting line moves under the headline and every control sits in one row on the floor.",
+   "file": "examples/call-to-action/lead.vue"
+  },
+  {
+   "name": "Announcement",
+   "title": "Announcement",
+   "group": "Variants",
+   "summary": "Use `announcement` for a loud mid-page announcement rather than a close: the eyebrow, the headline and its action sit in a wide leading column on the surface, and the supporting note is set large on a raised trailing column a third of the band wide from `md` up. The note comes from the default slot here because it carries a link; a plain note is the `description`.",
+   "file": "examples/call-to-action/announcement.vue"
+  },
+  {
+   "name": "Primary",
+   "title": "Primary",
+   "group": "Variants",
+   "summary": "Use `primary` for the loud close at the end of a landing page. The band keeps the canvas ground and owns the light: it moves the resting pools of the composed pixelate out of frame and runs its two waves at triple gain and double pace, so bright and dark bands of the primary colour keep travelling across the headline instead of a still glow. What is drawn is composed in: a pixelated `Texture` through `background`, and a benefits `Marquee` through `bottom`. The waves stand still under reduced motion.",
+   "file": "examples/call-to-action/primary.vue"
+  },
+  {
+   "name": "WithEyebrow",
+   "title": "With eyebrow",
+   "group": "Content",
+   "summary": "Add an `eyebrow` above the headline when the panel sits mid-page and the headline alone would not say what it belongs to. It adds a line to the copy stack, so the panel grows taller while the actions stay on the headline row from `md` up.",
+   "file": "examples/call-to-action/with-eyebrow.vue"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+  "component": "subagent-card",
+  "title": "Components/AI/SubagentCard",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use one card for each helper agent the main agent starts, shown while it works: `status=\"running\"` is the default, with its status in text, how long it worked and a summary line of what it does now. The status cards that follow go in the order a run goes through them.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Pending",
+      "group": "Statuses",
+      "summary": "Use `status=\"pending\"` while the helper waits on the reader, such as for permission to deploy to production. The status reads Waiting, and the time stops counting.",
+      "file": "pending.vue"
+    },
+    {
+      "name": "Success",
+      "group": "Statuses",
+      "summary": "Use `status=\"success\"` once the helper is done; the status reads Completed and the summary line says what it found.",
+      "file": "success.vue"
+    },
+    {
+      "name": "Error",
+      "group": "Statuses",
+      "summary": "Use `status=\"error\"` when the helper failed; the status reads Failed and the summary line gives the cause.",
+      "file": "error.vue"
+    },
+    {
+      "name": "Canceled",
+      "group": "Statuses",
+      "summary": "Use `status=\"canceled\"` when someone stopped the helper; the status reads Stopped and the summary line says who.",
+      "file": "canceled.vue"
+    },
+    {
+      "name": "WithMessages",
+      "group": "Content",
+      "summary": "Use when the reader may follow what a helper does: a running helper opened to its task and its own messages, with Stop and a nested helper inside it, and a failed helper whose error is the summary line.",
+      "file": "with-messages.vue"
+    },
+    {
+      "name": "Controlled",
+      "group": "Behavior",
+      "summary": "Use `v-model:open` when the page owns the open state; with no `duration` the card counts its own running time. Stop freezes the clock and the status becomes Stopped; Run again sets the helper running again, and the clock goes on from where it stopped.",
+      "file": "controlled.vue"
+    }
+  ]
+}

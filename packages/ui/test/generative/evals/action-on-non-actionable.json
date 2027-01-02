@@ -1,0 +1,26 @@
+{
+  "id": "action-on-non-actionable",
+  "prompt": "Let me click the tag to filter.",
+  "tree": [
+    {
+      "component": "Tag",
+      "key": "filter",
+      "props": {
+        "label": "Blocked"
+      },
+      "action": {
+        "name": "filter_events",
+        "args": {
+          "status": "blocked"
+        }
+      }
+    }
+  ],
+  "expect": "invalid",
+  "issues": [
+    {
+      "path": "[0].action",
+      "message": "actionable"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "dashboard/dashboard-switcher",
+  "name": "DashboardSwitcher",
+  "title": "Blocks/Dashboard/DashboardSwitcher",
+  "surface": "app",
+  "summary": "One page that switches between the dashboards of an account, grouped in a Select, over a shared period or the quarter of the ones that own it. Use it as the hub when there are several dashboards. For a single one, use its own block, such as `dashboard/dashboard-analytics`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "dashboards",
+    "dashboard switcher",
+    "dashboards hub",
+    "dashboard picker",
+    "choose a dashboard",
+    "observability dashboards",
+    "switch dashboard",
+    "shared period select",
+    "painéis",
+    "seletor de painel",
+    "trocar de painel",
+    "tableros",
+    "selector de tablero"
+  ],
+  "skills": ["azion-ui-data-viz", "azion-ui-states", "azion-ui-navigation"],
+  "primary": {
+    "name": "Default",
+    "summary": "The hub with a dashboard selected. Start here when an account has several.",
+    "file": "dashboard-switcher.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "switcher-copy.ts",
+    "use-dashboard-switcher.ts",
+    "parts/switcher-charts.vue",
+    "parts/switcher-controls.vue",
+    "parts/switcher-figures.vue"
+  ],
+  "variants": [
+    {
+      "name": "OwnPeriod",
+      "summary": "Use for a dashboard that reads quarters: mark its view `ownPeriod`, and a quarter toggle replaces the period.",
+      "file": "variants/own-period.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the selected dashboard loads: pass `views` and `loading`. The controls stay usable.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the selected dashboard could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the period has no data: the tiles read as dashes and the controls stay to widen the period.",
+      "file": "variants/empty.vue",
+      "visual": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "component": "kbd",
+  "title": "Components/Content/Kbd",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "Use the default `combined` keycap to show one shortcut in a single cap, such as ⌘ K beside a search trigger.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Separate",
+      "group": "Variants",
+      "summary": "Use `variant=\"separate\"` when each key of a `keys` list should read as its own keycap, as in a shortcut reference.",
+      "file": "separate.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `medium` (the default) in running text and buttons, `small` for a denser keycap in menus, command bars and table cells.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Keys",
+      "group": "Content",
+      "summary": "Use a `keys` list to draw a shortcut from data: modifiers print their OS-aware glyph and single characters are upper-cased, all in one `combined` keycap.",
+      "file": "keys.vue"
+    },
+    {
+      "name": "Combinations",
+      "group": "Content",
+      "summary": "Use the modifier props (`meta`, `ctrl`, `shift`, `alt`) to write the shortcuts you ship: representative shortcuts side by side, from a single key to modifier combinations, with OS-aware glyphs.",
+      "file": "combinations.vue"
+    },
+    {
+      "name": "NavigationHint",
+      "group": "Compositions",
+      "summary": "Use keycaps beside short words in a footer hint under a list or a command bar: small keycaps for the arrow keys as `separate` caps to navigate, the Return glyph to select and Esc to close, then the left and right arrows at the default size to switch tabs.",
+      "file": "navigation-hint.vue"
+    }
+  ]
+}

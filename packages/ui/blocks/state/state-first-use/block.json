@@ -1,0 +1,63 @@
+{
+  "id": "state/state-first-use",
+  "name": "StateFirstUse",
+  "title": "Blocks/State/StateFirstUse",
+  "surface": "app",
+  "summary": "What a list page shows before the account has any resource of that kind: what the resource is, the ways to create the first one and optional promo cards. Use it for a list that was never filled. For a create route that cannot create, use `state/state-create-unavailable`.",
+  "preview": {
+    "layout": "padded",
+    "background": "dark"
+  },
+  "intents": [
+    "empty state",
+    "empty list",
+    "first use",
+    "no resources yet",
+    "create first resource",
+    "product empty state",
+    "zero state",
+    "estado vazio",
+    "lista vazia",
+    "primeiro uso",
+    "first resource empty state",
+    "one way to create",
+    "single create method",
+    "no promos",
+    "um único método",
+    "primer uso",
+    "estado vacío",
+    "un solo método"
+  ],
+  "skills": ["azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "file": "state-first-use.vue"
+  },
+  "files": [
+    "sample.ts",
+    "parts/first-use-loading.vue",
+    "parts/first-use-methods.vue",
+    "parts/first-use-promos.vue",
+    "first-use-copy.ts"
+  ],
+  "variants": [
+    {
+      "name": "WithMethods",
+      "summary": "Three ways to create and two promo cards. Use it when the resource has more than one way in.",
+      "file": "variants/with-methods.vue",
+      "stability": "preview"
+    },
+    {
+      "name": "Loading",
+      "summary": "Skeletons in the same layout. Use it while the account loads and the list may turn out empty.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "SingleMethod",
+      "summary": "One row with a primary Create and no promos. Use it when there is only one way to create the resource.",
+      "file": "variants/single-method.vue",
+      "stability": "preview"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "state/state-project-intake",
+  "name": "StateProjectIntake",
+  "title": "Blocks/State/StateProjectIntake",
+  "surface": "app",
+  "summary": "Deploy a project by dropping its folder on the page: the drop area with Choose a folder and Choose files, then a full-screen upload with the status of each file. Use it on Home, a create hub or a project page. For the run that follows, use `state/state-async-submit`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "drop zone",
+    "drag and drop upload",
+    "upload project",
+    "folder upload",
+    "initializing project",
+    "file drop",
+    "arrastar e soltar",
+    "enviar projeto",
+    "upload de arquivos"
+  ],
+  "skills": ["azion-ui-states", "azion-ui-motion-polish"],
+  "primary": {
+    "name": "DropZone",
+    "summary": "The drop area that fills the page body.",
+    "file": "state-project-intake.vue"
+  },
+  "files": ["sample.ts", "project-intake-copy.ts"],
+  "variants": [
+    {
+      "name": "Initializing",
+      "summary": "Each file with its status and Cancel. Use it while the dropped files upload.",
+      "file": "variants/initializing.vue"
+    },
+    {
+      "name": "UploadError",
+      "summary": "The reason and Try again on the file, and an alert above the list. Use it when a file fails to upload.",
+      "file": "variants/upload-error.vue",
+      "visual": true
+    },
+    {
+      "name": "LargeDrop",
+      "summary": "Lists only the files still moving, at most 50, and keeps the full count. Use it for a drop of more than 50 files.",
+      "file": "variants/large-drop.vue"
+    }
+  ]
+}

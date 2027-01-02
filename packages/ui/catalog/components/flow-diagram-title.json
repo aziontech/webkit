@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Links the title to the resource page; an open glyph follows it."
+  }
+ ]
+}

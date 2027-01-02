@@ -1,0 +1,56 @@
+<!doctype html>
+<html
+  lang="en"
+  class="azion"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="base-uri 'self'"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <meta
+      name="color-scheme"
+      content="dark light"
+    />
+    <link
+      rel="icon"
+      href="data:,"
+    />
+    <script type="speculationrules">
+      {
+        "prefetch": [
+          {
+            "source": "document",
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": "/frame/*" } },
+                { "not": { "href_matches": "/(docs|media|logos)/*" } },
+                { "not": { "href_matches": "/*.*" } },
+                { "not": { "selector_matches": "[download], [target=_blank], [rel~=nofollow]" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
+    <script src="%BASE_URL%theme.js"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div
+      hidden
+      data-body-end
+    ></div>
+    <script
+      type="module"
+      src="/src/boot.ts"
+    ></script>
+  </body>
+</html>

@@ -7,7 +7,7 @@ to the project.
 
 ### License.
 
-You hereby represent that all present, past and future contributions are governed by the [MIT](LICENSE.md) License copyright statement.
+You hereby represent that all present, past and future contributions are governed by the [MIT](LICENSE) License copyright statement.
 
 This entails that to the extent possible under applicable law, you transfer all copyright and related or neighboring rights
 of the code or documents you contribute to the project itself or its maintainers.
@@ -16,7 +16,7 @@ with respect to the entirety of you contributions.
 
 ### Moral Rights and Intellectual Property Rights.
 
-To the fullest extent permitted under applicable law, you hereby waive and agree not to assert, all of your “moral rights”  and "intellectual property rights" in or relating to your contributions for the benefit of the project
+To the fullest extent permitted under applicable law, you hereby waive and agree not to assert, all of your “moral rights” and "intellectual property rights" in or relating to your contributions for the benefit of the project
 
 ### Third Party Content.
 

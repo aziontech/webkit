@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The key, rendered in the term."
+  },
+  {
+   "name": "expandable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Holds a long text to three lines with a Show more button, shown only when the text is longer."
+  }
+ ]
+}

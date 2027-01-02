@@ -1,0 +1,53 @@
+<script setup>
+  import Skeleton from '@aziontech/ui/skeleton'
+</script>
+
+<template>
+  <div class="grid w-full grid-cols-1 gap-(--spacing-md) sm:grid-cols-3">
+    <div
+      class="flex flex-col gap-(--spacing-sm) rounded-(--shape-card) bg-(--bg-canvas) p-(--spacing-md)"
+    >
+      <span class="text-label-sm text-(--text-muted)">--bg-canvas</span>
+      <Skeleton
+        variant="rectangle"
+        width="100%"
+        height="16px"
+      />
+      <Skeleton
+        variant="rectangle"
+        width="60%"
+        height="16px"
+      />
+    </div>
+    <div
+      class="flex flex-col gap-(--spacing-sm) rounded-(--shape-card) bg-(--bg-surface) p-(--spacing-md)"
+    >
+      <span class="text-label-sm text-(--text-muted)">--bg-surface</span>
+      <Skeleton
+        variant="rectangle"
+        width="100%"
+        height="16px"
+      />
+      <Skeleton
+        variant="rectangle"
+        width="60%"
+        height="16px"
+      />
+    </div>
+    <div
+      class="flex flex-col gap-(--spacing-sm) rounded-(--shape-card) bg-(--bg-surface-raised) p-(--spacing-md)"
+    >
+      <span class="text-label-sm text-(--text-muted)">--bg-surface-raised</span>
+      <Skeleton
+        variant="rectangle"
+        width="100%"
+        height="16px"
+      />
+      <Skeleton
+        variant="rectangle"
+        width="60%"
+        height="16px"
+      />
+    </div>
+  </div>
+</template>

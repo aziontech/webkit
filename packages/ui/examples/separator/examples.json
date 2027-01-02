@@ -1,0 +1,23 @@
+{
+  "component": "separator",
+  "title": "Components/Layout/Separator",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use to divide two blocks of content in a column: a horizontal hairline (`orientation=\"horizontal\"`, the default) spanning its container width.",
+      "file": "default.vue"
+    },
+    {
+      "name": "WithLabel",
+      "group": "Content",
+      "summary": "Use a label to name the choice between two alternatives, such as \"OR\" between two sign-in methods: the hairline splits around the centred text. Provide the label via the `label` prop or the default slot.",
+      "file": "with-label.vue"
+    },
+    {
+      "name": "Vertical",
+      "group": "Layout",
+      "summary": "Use `orientation=\"vertical\"` to divide items in a row, such as the facts of a resource summary: the hairline spans its container height, so the parent supplies it.",
+      "file": "vertical.vue"
+    }
+  ]
+}

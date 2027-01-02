@@ -1,0 +1,66 @@
+{
+ "variants": [
+  {
+   "name": "DeployableSettings",
+   "summary": "Use for a resource that deploys: domains, protocols, linked environments and the danger zone in one form.",
+   "products": ["Workloads"],
+   "aliases": ["WorkloadSettings"],
+   "file": "blocks/edit/edit-resource/variants/deployable-settings.vue"
+  },
+  {
+   "name": "PolicySettings",
+   "summary": "Use for a security policy: its modules, one of them always on, debug rules and status.",
+   "products": ["Firewall"],
+   "aliases": ["FirewallSettings"],
+   "file": "blocks/edit/edit-resource/variants/policy-settings.vue"
+  },
+  {
+   "name": "WafSettings",
+   "summary": "Use for a WAF rule set: its mode and one row per threat family with a sensitivity.",
+   "products": ["Web Application Firewall (WAF)"],
+   "file": "blocks/edit/edit-resource/variants/waf-settings.vue"
+  },
+  {
+   "name": "ResourceSettings",
+   "summary": "Use for a resource with no tabs, such as an access list: the fields of its create page on a page of their own.",
+   "file": "blocks/edit/edit-resource/variants/resource-settings.vue"
+  },
+  {
+   "name": "UnsavedChanges",
+   "summary": "Use after the first edit: the save bar is up, the tab carries a dot and leaving asks first.",
+   "file": "blocks/edit/edit-resource/variants/unsaved-changes.vue"
+  },
+  {
+   "name": "DataStream",
+   "summary": "Use for a data stream: source, sampling, template and a destination whose fields follow the connector.",
+   "products": ["Data Stream"],
+   "file": "blocks/edit/edit-resource/variants/data-stream.vue"
+  },
+  {
+   "name": "DestinationError",
+   "summary": "Use when the destination refuses the test record: pass `error` and the edits stay.",
+   "products": ["Data Stream"],
+   "file": "blocks/edit/edit-resource/variants/destination-error.vue"
+  },
+  {
+   "name": "StaleRecord",
+   "summary": "Use when someone else saved the record while the form held edits: pass `stale`.",
+   "file": "blocks/edit/edit-resource/variants/stale-record.vue"
+  },
+  {
+   "name": "CacheSettings",
+   "summary": "Use for one cache setting of an application: browser cache, edge cache and the cache key.",
+   "products": ["Cache","Applications"],
+   "file": "blocks/edit/edit-resource/variants/cache-settings.vue"
+  },
+  {
+   "name": "Protocols",
+   "summary": "Use for the protocols of a workload: ports, TLS and mutual authentication with a certificate upload.",
+   "products": ["Workloads"],
+   "file": "blocks/edit/edit-resource/variants/protocols.vue"
+  }
+ ],
+ "sfcFile": "blocks/edit/edit-resource/edit-resource.vue",
+ "guidelinesFile": "blocks/edit/edit-resource/guidelines.md",
+ "fileSources": ["sample.ts","use-settings-draft.ts","use-save-failure.ts","use-deploy-on-save.ts","parts/settings-save-bar.vue","parts/settings-no-record.vue","parts/settings-tab-page.vue","parts/policy-groups.vue","parts/policy-settings-page.vue","parts/project-stale-notice.vue","parts/project-subscription-group.vue","lib/data-stream-checks.ts","lib/resource-copy.ts","lib/resource-options-copy.ts","lib/resource-options.ts","lib/option-label.ts","lib/ttl-duration.ts","parts/cache-key-group.vue","parts/cache-settings-page.vue","parts/data-stream-destination-group.vue","parts/data-stream-input-row.vue","parts/data-stream-page.vue","parts/data-stream-sampling-group.vue","parts/data-stream-source-group.vue","parts/data-stream-template-group.vue","parts/deployable-add-domain-drawer.vue","parts/deployable-advanced-group.vue","parts/deployable-domains-group.vue","parts/deployable-environment-switcher.vue","parts/deployable-mtls-group.vue","parts/deployable-protocol-group.vue","parts/deployable-settings-page.vue","parts/protocols-mtls-group.vue","parts/protocols-page.vue","parts/protocols-upload-drawer.vue","parts/resource-settings-page.vue","parts/waf-settings-page.vue","use-cache-settings.ts","use-data-stream.ts","azion-data-stream.ts","use-deployable-settings.ts","use-protocols-settings.ts","parts/settings-leave-dialog.vue"]
+}

@@ -1,0 +1,23 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Text on the line, copied as written."
+  },
+  {
+   "name": "shell",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Draws the shell prompt before the text; turn off for a prompt meant for an agent."
+  }
+ ],
+ "purpose": "A command or agent prompt with a copy button, under hero or section copy (\"npm create azion\", \"Ask your agent to …\"). Both are a read-only block. With `shell` a decorative `$` prompt leads the command, which keeps one line and scrolls sideways when it does not fit, with the copy button still at the end (the `CopyTextValue` part of CopyText). A prompt (`shell` off) is prose: it wraps between words, so the reader sees every word they copy.",
+ "useWhen": ["Use CopyCommandSection for a one-line command or agent prompt with a copy button on a marketing page.","The one command that starts a product, beside or instead of a call to action.","A prompt to paste into an AI agent (`shell` off)."],
+ "avoidWhen": ["For several lines or output: use `CodeBlock` or `CliTerminalSection`.","For an editable field: use `Input`."],
+ "related": ["`CopyButton`: the part.","`CopyText`: a value to copy inside a page, a card or a form; the command uses its one-line scroller.","`CliTerminalSection`: a full terminal session."],
+ "bestPractices": ["One line that works when pasted as is.","Place it in a hero or module-header actions slot."]
+}

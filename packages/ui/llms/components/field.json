@@ -1,0 +1,181 @@
+{
+ "name": "field",
+ "binding": "Field",
+ "import": "@aziontech/ui/field",
+ "treeShakeableImport": "@aziontech/ui/field-root",
+ "category": "input",
+ "surface": "app",
+ "structure": "composition",
+ "compoundRoot": true,
+ "subcomponents": [
+  "@aziontech/ui/field-label",
+  "@aziontech/ui/field-description",
+  "@aziontech/ui/field-error",
+  "@aziontech/ui/field-group",
+  "@aziontech/ui/field-set",
+  "@aziontech/ui/field-legend",
+  "@aziontech/ui/field-content",
+  "@aziontech/ui/field-title",
+  "@aziontech/ui/field-separator"
+ ],
+ "purpose": "One composable form field that wraps **any** control (`Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `PhoneInput`, `InputGroup`, `Combobox`, `DatePicker`, `DateRangePicker`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`) with its label, description and error. The root `Field` owns the field state (`invalid`, `disabled`, `required`) and the ids, and shares them through `provide`/`inject`: the control picks up its `id`, `aria-describedby`, `aria-invalid`, `disabled` and `required` from the Field, `Field.Label` points its `for` at the control and shows the Required marker, and `Field.Description` / `Field.Error` register themselves so the control is described by them. Grouping parts (`Field.Set`, `Field.Legend`, `Field.Group`, `Field.Content`, `Field.Title`, `Field.Separator`) build fieldsets, choice cards and settings rows. One anatomy serves every control, so there is no per-control field wrapper.",
+ "setup": null,
+ "useWhen": [
+  "Use Field (Field.Label, Field.Description, Field.Error) around every form control; it wires the id, the required marker and the error for you. Field.Description and Field.Error also work alone, under a control that is not inside a Field; for an optional explanation beside a label (a click-open note) use Hint; information needed to fill the field goes in Field.Description.",
+  "Any labelled form control: a text input, a select, a textarea, a password, a phone number, a slider.",
+  "A checkbox, radio or switch with its label beside it (`orientation=\"horizontal\"`).",
+  "A selectable checkbox or switch card: `Field.Label` wrapping a horizontal `Field` (replaces the v5 `*-block` variants). For one choice among cards use `RadioGroup variant=\"card\"`, never a radio inside a `Field.Label`.",
+  "A group of related controls under one caption (`Field.Set` + `Field.Legend`), or a form section (`Field.Group`).",
+  "Rarely changed settings folded under one caption (`Field.Set collapsible`, Advanced settings), with a `Field.Description` that states the values in effect while it is closed."
+ ],
+ "avoidWhen": [
+  "A control with no visible label inside a toolbar or a table cell: render the control alone with an `aria-label`.",
+  "A group of mutually exclusive cards with icons: use `radio-group` with `variant=\"card\"`.",
+  "A static key/value read-out: use `key-value-list`."
+ ],
+ "related": [
+  "`input-group`: wraps an input with addons; put it inside a `Field` and use `InputGroup.Input` as the control.",
+  "`phone-input`, `password-requirements`: a phone number control and the live password rules row, each placed inside a `Field`."
+ ],
+ "bestPractices": [
+  "Put the state on the `Field`, not on the control: `<Field invalid>` sets `aria-invalid` on the control and the invalid tone on `Field.Description`.",
+  "Set `required` on the `Field` from the first render, never only after a submit: it shows the Required marker on `Field.Label` and sets `required` on the control, and nothing turns a warning colour. A required field submitted empty is `invalid`, with a `Field.Error` that says what to enter; it turns red only then.",
+  "Let the Field own the ids. Pass an explicit `id` on the control and `for` on `Field.Label` only when another part of the page needs the id (focusing the first invalid field, an error summary link).",
+  "Render `Field.Description` for guidance and `Field.Error` for a validation message; both are announced through `aria-describedby`. `Field.Error` has `role=\"alert\"`, so render it only when there is an error.",
+  "Choice cards: `<Field.Label><Field orientation=\"horizontal\">control + Field.Content</Field></Field.Label>`. Never nest a choice card inside another `Field`; group cards with `Field.Set`.",
+  "Use `orientation=\"responsive\"` for settings rows that stack in a narrow container and sit side by side in a wide one; it follows the nearest container (a `Field.Group`, a Card, a dialog or drawer body)."
+ ],
+ "props": [
+  {
+   "name": "orientation",
+   "type": "'vertical' | 'horizontal' | 'responsive'",
+   "default": "'vertical'",
+   "required": "false",
+   "doc": "Layout axis: label above the control, beside it, or beside it once the enclosing container (a FieldGroup, Card, drawer or dialog body) is wide enough."
+  },
+  {
+   "name": "invalid",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the field invalid: the control sets aria-invalid and FieldDescription switches to the invalid tone."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the wrapped control and dims the field."
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the Required marker on FieldLabel and sets required on the wrapped control."
+  },
+  {
+   "name": "readonly",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks a value that can never be edited here: FieldDescription shows the lock glyph; set readonly on the control as well."
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "`Field.Label`, the control, `Field.Description`, `Field.Error` (or `Field.Content` beside the control in a horizontal field)."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it around every labelled control: `Field` + `Field.Label` + `Input` + `Field.Description`. The label targets the input and the input is described by the description, with no ids to wire.",
+   "file": "examples/field/default.vue"
+  },
+  {
+   "name": "Required",
+   "title": "Required",
+   "group": "States",
+   "summary": "Use it for a field the form cannot be sent without. `required` on the `Field` shows the label's Required marker from the first render and sets `required` on the input. The label's `hint` adds a glyph that opens a short note.",
+   "file": "examples/field/required.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use it for a field that cannot be changed now. `disabled` on the `Field` disables the input it wraps; the description says why.",
+   "file": "examples/field/disabled.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use it when a value fails validation. State lives on the `Field`: `invalid` sets `aria-invalid` on the input, and `Field.Error` is announced through `aria-describedby` next to the description.",
+   "file": "examples/field/invalid.vue"
+  },
+  {
+   "name": "Readonly",
+   "title": "Readonly",
+   "group": "States",
+   "summary": "Use it for a value that can never be edited here, such as an account ID. `readonly` on the `Field` puts the lock glyph on `Field.Description`; set `readonly` on the control as well.",
+   "file": "examples/field/readonly.vue"
+  },
+  {
+   "name": "Horizontal",
+   "title": "Horizontal",
+   "group": "Layout",
+   "summary": "Use it for a `Checkbox` or `Switch` with its label beside it. `orientation=\"horizontal\"` puts the control beside a `Field.Content` that stacks its label and description.",
+   "file": "examples/field/horizontal.vue"
+  },
+  {
+   "name": "Responsive",
+   "title": "Responsive",
+   "group": "Layout",
+   "summary": "Use it for settings rows. `orientation=\"responsive\"` stacks the label above the control in a narrow container and puts them side by side once the nearest container (here the `Field.Group`) is wide enough.",
+   "file": "examples/field/responsive.vue"
+  },
+  {
+   "name": "ChoiceCard",
+   "title": "Choice card",
+   "group": "Compositions",
+   "summary": "Use it for an option a person turns on with a title and a description. A `Field.Label` wrapping a horizontal `Field` becomes a selectable card: the whole card toggles the control and takes the selected tokens while it is checked. Replaces the v5 `field-checkbox-block`, `field-radio-block` and `field-switch-block`.",
+   "file": "examples/field/choice-card.vue"
+  },
+  {
+   "name": "Fieldset",
+   "title": "Fieldset",
+   "group": "Compositions",
+   "summary": "Use it to group related fields under one caption. `Field.Set` + `Field.Legend` group the fields; a nested set with `type=\"label\"` groups a radio choice. `Field.Group` stacks the fields and `Field.Separator` divides them.",
+   "file": "examples/field/fieldset.vue"
+  },
+  {
+   "name": "CollapsibleFieldSet",
+   "title": "Collapsible field set",
+   "group": "Compositions",
+   "summary": "Use it to fold rarely changed settings under Advanced settings. `<Field.Set collapsible v-model:open>` turns the `Field.Legend` into the disclosure button (a chevron that turns 90°, `aria-expanded` and `aria-controls`), and the `Field.Group` grows from a `0fr` grid row. The `Field.Description` under the legend stays visible and states the values in effect, so a reader who never opens it still knows what will happen.",
+   "file": "examples/field/collapsible-field-set.vue"
+  },
+  {
+   "name": "InputGroup",
+   "title": "Input group",
+   "group": "Compositions",
+   "summary": "Use it for a value with a fixed prefix or suffix, such as a domain. An `InputGroup` inside a `Field`: `InputGroup.Input` picks up the field's id, description and state like any other control.",
+   "file": "examples/field/input-group.vue"
+  },
+  {
+   "name": "Validation",
+   "title": "Validation",
+   "group": "Compositions",
+   "summary": "Use it for a form validated on submit from one `errors` object; each `Field` reads its own entry. Required fields show the Required tag; the optional phone is unmarked. A failed submit moves focus to the first invalid field, the same rule `SchemaForm` applies.",
+   "file": "examples/field/validation.vue"
+  }
+ ],
+ "docs": "components/field.md"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "missing-required",
+  "prompt": "Add an x axis.",
+  "tree": [
+    {
+      "component": "Chart",
+      "key": "c",
+      "props": {
+        "labels": ["10:00"],
+        "series": [
+          {
+            "id": "r",
+            "name": "Requests",
+            "values": [1]
+          }
+        ]
+      },
+      "children": [
+        {
+          "component": "ChartAxis",
+          "key": "axis",
+          "props": {}
+        }
+      ]
+    }
+  ],
+  "expect": "invalid",
+  "issues": [
+    {
+      "path": "[0].children[0].props.type",
+      "message": "required"
+    }
+  ]
+}

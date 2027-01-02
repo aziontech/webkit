@@ -1,0 +1,22 @@
+{
+ "variants": [
+  {
+   "name": "Loading",
+   "summary": "Use while the domains load: the table shows its loading rows and the footer keeps Add domain.",
+   "file": "blocks/detail/detail-domains-card/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the resource has no domains: pass `[]`. The footer's Add domain stays the one way to add.",
+   "file": "blocks/detail/detail-domains-card/variants/empty.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the domains could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/detail/detail-domains-card/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-domains-card/detail-domains-card.vue",
+ "guidelinesFile": "blocks/detail/detail-domains-card/guidelines.md",
+ "fileSources": ["sample.ts","domains-card-copy.ts"]
+}

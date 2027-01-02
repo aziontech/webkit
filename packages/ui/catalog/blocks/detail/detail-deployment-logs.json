@@ -1,0 +1,57 @@
+{
+ "variants": [
+  {
+   "name": "Success",
+   "summary": "A run that went live. Use it when every step has finished.",
+   "file": "blocks/detail/detail-deployment-logs/variants/success.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "A run that failed, open on the failed step. Use it when a step has an error, so the user reads why.",
+   "file": "blocks/detail/detail-deployment-logs/variants/error.vue"
+  },
+  {
+   "name": "ContinuousLog",
+   "summary": "The Complete view: every line as one log. Use it when the user reads or copies the whole output, of a finished or a failed run.",
+   "file": "blocks/detail/detail-deployment-logs/variants/continuous-log.vue"
+  },
+  {
+   "name": "InCreateFlow",
+   "summary": "The create flow card on its cloning splash. Use it from the moment Deploy is pressed.",
+   "file": "blocks/detail/detail-deployment-logs/variants/in-create-flow.vue"
+  },
+  {
+   "name": "InCreateFlowError",
+   "summary": "The create flow card after a failure, with Edit and Redeploy. Use it when the run of a create flow fails.",
+   "file": "blocks/detail/detail-deployment-logs/variants/in-create-flow-error.vue"
+  },
+  {
+   "name": "DeploymentDetail",
+   "summary": "The page of a deployment that serves traffic. Use it when the user opens a finished deployment.",
+   "file": "blocks/detail/detail-deployment-logs/variants/deployment-detail.vue"
+  },
+  {
+   "name": "DeploymentError",
+   "summary": "The page of a deployment that failed, with Redeploy. Use it when nothing was deployed.",
+   "file": "blocks/detail/detail-deployment-logs/variants/deployment-error.vue"
+  },
+  {
+   "name": "DeploymentQueued",
+   "summary": "The page of a deployment that waits for a runner. Use it before the first step starts.",
+   "file": "blocks/detail/detail-deployment-logs/variants/deployment-queued.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The steps on their first load. Use it while the request for the run is in flight.",
+   "file": "blocks/detail/detail-deployment-logs/variants/loading.vue"
+  },
+  {
+   "name": "LoadError",
+   "summary": "The steps could not load. Use it when the request fails and the user can try again.",
+   "file": "blocks/detail/detail-deployment-logs/variants/load-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-deployment-logs/detail-deployment-logs.vue",
+ "guidelinesFile": "blocks/detail/detail-deployment-logs/guidelines.md",
+ "fileSources": ["sample.ts","deployment-logs-copy.ts","parts/cloning-wire.vue","parts/create-flow-card.vue","parts/deployment-details-card.vue","parts/deployment-logs-card.vue","parts/deployment-page.vue","parts/deployment-settings-band.vue"]
+}

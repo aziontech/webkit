@@ -1,0 +1,53 @@
+{
+ "variants": [
+  {
+   "name": "Firewall",
+   "summary": "Use for a firewall: set `subject=\"firewall\"`. One list with no phases, and no locked rule.",
+   "products": ["Firewall"],
+   "file": "blocks/view/view-rule-list/variants/firewall.vue"
+  },
+  {
+   "name": "ReviewChanges",
+   "summary": "Use to check what saving asks: the dialog lists every rule that moves and every one turned on or off.",
+   "file": "blocks/view/view-rule-list/variants/review-changes.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "Use when the save failed: pass the reason in `saveError`. The dialog stays open and Save reads Save again.",
+   "file": "blocks/view/view-rule-list/variants/save-error.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every rule. Reordering is off while a filter is set, and an alert says so.",
+   "file": "blocks/view/view-rule-list/variants/no-match.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when there are no rules: pass `[]`. Each phase offers Add rule.",
+   "file": "blocks/view/view-rule-list/variants/empty.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the rules load: pass `loading`.",
+   "file": "blocks/view/view-rule-list/variants/loading.vue"
+  },
+  {
+   "name": "LoadError",
+   "summary": "Use when the rules could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-rule-list/variants/load-error.vue"
+  },
+  {
+   "name": "Readonly",
+   "summary": "Use for a version that cannot change: set `readonly` and say why in `readonlyReason`.",
+   "file": "blocks/view/view-rule-list/variants/readonly.vue"
+  },
+  {
+   "name": "NoStatus",
+   "summary": "Use when the API has no active field: set `showStatus` to false, and only the order can change.",
+   "file": "blocks/view/view-rule-list/variants/no-status.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-rule-list/view-rule-list.vue",
+ "guidelinesFile": "blocks/view/view-rule-list/guidelines.md",
+ "fileSources": ["sample.ts","azion-rules.ts","composables/use-rule-list-announcement.ts","composables/use-rule-list-draft.ts","composables/use-rule-list-filter.ts","composables/use-rule-list-position.ts","composables/use-rule-list-reorder.ts","lib/rule-list.ts","lib/rule-list-copy.ts","parts/rule-list-leave-dialog.vue","parts/rule-list-save-bar.vue","parts/rule-move-cell.vue","parts/rule-phase-body.vue","parts/rule-phase-table.vue","parts/rule-review-dialog.vue","parts/rule-phases-card.vue"]
+}

@@ -1,0 +1,32 @@
+{
+ "variants": [
+  {
+   "name": "ModuleOff",
+   "summary": "Use when the chosen policy lacks a module the resource needs: a step offers to turn it on.",
+   "file": "blocks/create/create-wizard/variants/module-off.vue"
+  },
+  {
+   "name": "ListSettings",
+   "summary": "Use for a step whose fields follow a choice: the list label and guidance change with the type.",
+   "file": "blocks/create/create-wizard/variants/list-settings.vue"
+  },
+  {
+   "name": "Review",
+   "summary": "Use as the last step of a create with three or more steps: every answer, with Edit back to its step.",
+   "file": "blocks/create/create-wizard/variants/review.vue"
+  },
+  {
+   "name": "CreateAndDeploy",
+   "summary": "Use when the resource is useless until it is bound and deployed: two steps, then Create and deploy.",
+   "file": "blocks/create/create-wizard/variants/create-and-deploy.vue"
+  },
+  {
+   "name": "Pipeline",
+   "summary": "Use while the create runs in stages: pass `stages` and Review shows the progress.",
+   "file": "blocks/create/create-wizard/variants/pipeline.vue"
+  }
+ ],
+ "sfcFile": "blocks/create/create-wizard/create-wizard.vue",
+ "guidelinesFile": "blocks/create/create-wizard/guidelines.md",
+ "fileSources": ["sample.ts","lib/access-list.ts","lib/service-wizard.ts","lib/wizard-copy.ts","parts/discard-dialog.vue","parts/module-step.vue","parts/pipeline-step.vue","parts/policy-picker-step.vue","parts/review-step.vue","parts/wizard-frame.vue","types.ts"]
+}

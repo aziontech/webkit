@@ -1,0 +1,25 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use `site`, the default, for the footer of a marketing page: it spans the page like the site header under its own top rule, with four link columns, the social row, the status line and the language select. `statusSeverity` colours the status dot; without it the line claims no status. Clear `home` to drop the Azion mark, `statusLabel` to drop the status line, or `languages` to drop the select.",
+   "file": "examples/site-footer-section/default.vue"
+  },
+  {
+   "name": "Content",
+   "title": "Content",
+   "group": "Variants",
+   "summary": "Use `content` when the footer sits inside the page's content frame instead of spanning the page: the bands run full bleed under a hairline, and the footer draws no top rule of its own.",
+   "file": "examples/site-footer-section/content.vue"
+  },
+  {
+   "name": "Language",
+   "title": "Language",
+   "group": "Behavior",
+   "summary": "Bind `v-model:language` when the site switches its locale from the footer: the page seeds `PT-BR`, and choosing another option updates the line under the footer, where a site would switch its locale.",
+   "file": "examples/site-footer-section/language.vue"
+  }
+ ]
+}

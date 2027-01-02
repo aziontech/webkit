@@ -1,0 +1,94 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use for the history of one record, such as the activity of one support ticket, newest first: an SLA breach with a clock icon in danger, a status change, an assignment with a note in the default slot, and the ticket being opened.",
+   "file": "examples/timeline/default.vue"
+  },
+  {
+   "name": "Neutral",
+   "title": "Neutral",
+   "group": "Severities",
+   "summary": "Use for routine changes, such as a tag added: `severity=\"neutral\"`, the default. Keep most events neutral so the coloured ones stand out.",
+   "file": "examples/timeline/neutral.vue"
+  },
+  {
+   "name": "Info",
+   "title": "Info",
+   "group": "Severities",
+   "summary": "Use for a notable change the reader should see, such as a priority raised: `severity=\"info\"`.",
+   "file": "examples/timeline/info.vue"
+  },
+  {
+   "name": "Success",
+   "title": "Success",
+   "group": "Severities",
+   "summary": "Use for a resolved or merged event, such as a ticket solved: `severity=\"success\"`.",
+   "file": "examples/timeline/success.vue"
+  },
+  {
+   "name": "Warning",
+   "title": "Warning",
+   "group": "Severities",
+   "summary": "Use for something that needs attention soon, such as an SLA about to expire: `severity=\"warning\"`.",
+   "file": "examples/timeline/warning.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Severities",
+   "summary": "Use for a breach or a failed deploy, such as an SLA breached: `severity=\"danger\"`. The title says what happened, so the meaning never rests on the dot's colour.",
+   "file": "examples/timeline/danger.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side on the same three events: `small` for a side panel or a drawer, `medium` for a page body.",
+   "file": "examples/timeline/sizes.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use while the history loads: three placeholder events, the list is `aria-busy` and a screen reader hears Loading activity.",
+   "file": "examples/timeline/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use for a history with no events: the list shows the package empty state with the page's `empty-title` and `empty-description`, and hides it as soon as one item renders. Without them it reads No activity yet.",
+   "file": "examples/timeline/empty.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Use when the history failed to load: a danger state with the message in place of the events, never the empty state. Try again shows because the page listens to `retry`; here it loads the events.",
+   "file": "examples/timeline/error.vue"
+  },
+  {
+   "name": "WithIcon",
+   "title": "With icon",
+   "group": "Icons",
+   "summary": "Use when a glyph helps the reader scan the history: `icon` replaces the dot with an icon in the severity's colour. Give each severity its own glyph.",
+   "file": "examples/timeline/with-icon.vue"
+  },
+  {
+   "name": "WithMarker",
+   "title": "With marker",
+   "group": "Icons",
+   "summary": "Use for an audit trail where the people matter: the `marker` slot holds a small Avatar of each actor in place of the dot.",
+   "file": "examples/timeline/with-marker.vue"
+  },
+  {
+   "name": "Groups",
+   "title": "Groups",
+   "group": "Layout",
+   "summary": "Use for a long history, such as the deployments of an application, grouped by day with `Timeline.Group`; each deploy's outcome is its severity and icon.",
+   "file": "examples/timeline/groups.vue"
+  }
+ ]
+}

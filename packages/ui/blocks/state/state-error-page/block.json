@@ -1,0 +1,77 @@
+{
+  "id": "state/state-error-page",
+  "name": "StateErrorPage",
+  "title": "Blocks/State/StateErrorPage",
+  "surface": "app",
+  "summary": "The error page of Azion's own console, site and docs: the code, a plain title, one sentence, up to two buttons and the reference to quote to support. The 404 is the default. For the page a customer's site shows its visitors, use `state/state-edge-error-page`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "404 page",
+    "not found page",
+    "page not found",
+    "401 session expired page",
+    "sign in required page",
+    "403 forbidden page",
+    "access denied page",
+    "429 too many requests page",
+    "500 error page",
+    "server error page",
+    "503 maintenance page",
+    "error page",
+    "console error page",
+    "resource not found",
+    "página não encontrada",
+    "página de erro",
+    "acesso negado",
+    "sessão expirada",
+    "erro 404",
+    "erro 500"
+  ],
+  "skills": ["azion-ui-states", "azion-ui-errors", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "file": "state-error-page.vue"
+  },
+  "files": ["error-page-copy.ts", "sample.ts"],
+  "variants": [
+    {
+      "name": "SessionExpired",
+      "summary": "401 with Sign in, shown signed out. Use it when the session ended.",
+      "file": "variants/session-expired.vue",
+      "visual": true
+    },
+    {
+      "name": "Forbidden",
+      "summary": "403 with Request access and Switch account. Use it when the page exists but the role does not include it.",
+      "file": "variants/forbidden.vue",
+      "visual": true
+    },
+    {
+      "name": "RateLimited",
+      "summary": "429 with Try again. Use it when the account sent more requests than the limit.",
+      "file": "variants/rate-limited.vue",
+      "visual": true
+    },
+    {
+      "name": "ServerError",
+      "summary": "500 with Try again and System status. Use it when the page failed on the server.",
+      "file": "variants/server-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Maintenance",
+      "summary": "503 with when it ends. Use it during planned maintenance; the applications keep serving traffic.",
+      "file": "variants/maintenance.vue",
+      "visual": true
+    },
+    {
+      "name": "ResourceNotFound",
+      "summary": "Names the missing record and links back to its list. Use it when the route is valid but the record was deleted or the link is old.",
+      "file": "variants/resource-not-found.vue",
+      "visual": true
+    }
+  ]
+}

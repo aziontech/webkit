@@ -1,0 +1,12 @@
+{
+ "variants": [
+  {
+   "name": "Ci",
+   "summary": "Use when the resource deploys from GitHub Actions: pass `actions` as the model value.",
+   "file": "blocks/detail/detail-get-started/variants/ci.vue"
+  }
+ ],
+ "sfcFile": "blocks/detail/detail-get-started/detail-get-started.vue",
+ "guidelinesFile": "blocks/detail/detail-get-started/guidelines.md",
+ "fileSources": ["sample.ts","get-started-copy.ts"]
+}

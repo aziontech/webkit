@@ -1,0 +1,56 @@
+{
+  "id": "account/account-usage",
+  "name": "AccountUsage",
+  "title": "Blocks/Account/AccountUsage",
+  "stability": "preview",
+  "surface": "app",
+  "summary": "The Usage page of the organization settings: what the plan includes each month and how much this billing cycle used, one bar per amount, grouped by product family. People check whether a limit is close and change the plan. For the plan, invoices and payment methods use `account/account-billing`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "usage page",
+    "plan usage",
+    "plan limits",
+    "usage limits",
+    "quota usage",
+    "near limit",
+    "uso do plano",
+    "limites do plano",
+    "consumo do plano",
+    "página de uso",
+    "uso del plan",
+    "límites del plan"
+  ],
+  "skills": ["azion-ui-states", "azion-ui-layout", "azion-ui-navigation", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "summary": "The limits of a plan with this cycle's usage. Start here.",
+    "file": "account-usage.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": ["sample.ts", "usage-copy.ts", "usage-format.ts", "parts/usage-bands.vue"],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading`. The heading stays and Change plan is disabled.",
+      "file": "variants/loading.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the usage could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue"
+    },
+    {
+      "name": "NoSubscription",
+      "summary": "Use when the account has no plan: pass `null` in `plan`. The page offers Choose a plan.",
+      "file": "variants/no-subscription.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when the plan has no usage yet: pass `[]` in `limits`. The page says when usage appears.",
+      "file": "variants/empty.vue"
+    }
+  ]
+}

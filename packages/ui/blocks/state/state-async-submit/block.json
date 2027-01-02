@@ -1,0 +1,55 @@
+{
+  "id": "state/state-async-submit",
+  "name": "StateAsyncSubmit",
+  "title": "Blocks/State/StateAsyncSubmit",
+  "surface": "app",
+  "summary": "A deploy page for a run of about half a minute that goes on if the person leaves: Deploy, live logs, then a danger or success alert, with toasts wherever they are. Use it when a submit starts a long run. For a form that answers at once, use `state/state-form-validation`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "async submit",
+    "long running action",
+    "background job status",
+    "deploy in progress",
+    "async deploy result",
+    "operation status",
+    "envio assíncrono",
+    "ação demorada",
+    "status da operação",
+    "result reaches me later"
+  ],
+  "skills": ["azion-ui-errors", "azion-ui-states", "azion-ui-form"],
+  "primary": {
+    "name": "Idle",
+    "summary": "No run yet: what a deploy does and the Deploy button.",
+    "file": "state-async-submit.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "parts/deployment-logs-card.vue",
+    "use-state-async-submit.ts",
+    "async-submit-copy.ts",
+    "async-submit-messages.ts"
+  ],
+  "variants": [
+    {
+      "name": "Running",
+      "summary": "The logs stream and a toast shows the progress. Use it while the run is in flight.",
+      "file": "variants/running.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "The reason with Edit and Redeploy over the logs, open on the failed step. Use it when the run stops.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Success",
+      "summary": "The new address with Edit, Redeploy and Open service. Use it once the run is live.",
+      "file": "variants/success.vue"
+    }
+  ]
+}

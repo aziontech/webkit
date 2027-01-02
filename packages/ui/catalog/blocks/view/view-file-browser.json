@@ -1,0 +1,47 @@
+{
+ "variants": [
+  {
+   "name": "InsideAFolder",
+   "summary": "Use to open the page on a folder: pass its `path` and its entries. A .. row leads back up.",
+   "file": "blocks/view/view-file-browser/variants/inside-a-folder.vue"
+  },
+  {
+   "name": "Uploading",
+   "summary": "Use while files upload: pass them in `transfers`, and a floating card shows the progress of each one.",
+   "file": "blocks/view/view-file-browser/variants/uploading.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "Use while the first listing loads: pass `loading` with no entries.",
+   "file": "blocks/view/view-file-browser/variants/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use when the open folder holds nothing: pass `[]`. The empty state offers Add to files.",
+   "file": "blocks/view/view-file-browser/variants/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "Use to check a filter that hides every file: Clear filters brings them back.",
+   "file": "blocks/view/view-file-browser/variants/no-match.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the folder could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-file-browser/variants/error.vue"
+  },
+  {
+   "name": "MoveObject",
+   "summary": "Use when people can move files: set `movable`, and the selection bar and each file's menu offer Move.",
+   "file": "blocks/view/view-file-browser/variants/move-object.vue"
+  },
+  {
+   "name": "Buckets",
+   "summary": "Use for the page above this one: the list of buckets, with Create bucket and Delete.",
+   "file": "blocks/view/view-file-browser/variants/buckets.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-file-browser/view-file-browser.vue",
+ "guidelinesFile": "blocks/view/view-file-browser/guidelines.md",
+ "fileSources": ["sample.ts","azion-storage.ts","lib/file-rows.ts","lib/file-browser-copy.ts","parts/delete-entry-dialog.vue","parts/file-name-cell.vue","parts/file-row-actions.vue","parts/folder-empty.vue","parts/move-drawer.vue","parts/new-folder-drawer.vue","parts/transfer-card.vue","parts/upload-drawer.vue","parts/file-leave-dialog.vue","parts/page-drop-zone.vue","use-transfer-space.ts","use-view-file-browser.ts","lib/buckets.ts","lib/bucket-list-copy.ts","parts/bucket-list.vue","parts/bucket-table.vue","parts/path-header.vue","composables/use-add-to-files.ts","composables/use-file-filter.ts","composables/use-file-table-view.ts","parts/move-selection-bar.vue"]
+}

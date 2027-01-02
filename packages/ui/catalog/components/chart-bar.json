@@ -1,0 +1,32 @@
+{
+ "props": [
+  {
+   "name": "ids",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Ids of the series drawn as bars; empty draws every visible series."
+  },
+  {
+   "name": "stacked",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Stacks the series in one bar per category instead of grouping them side by side."
+  },
+  {
+   "name": "showLabels",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Draws the formatted value at each bar end, for ordered bars."
+  },
+  {
+   "name": "type",
+   "type": "ChartBarType",
+   "default": "'default'",
+   "required": "false",
+   "doc": "Bar form. `histogram` fills each category band less 1px, stacks segments with no gap, squares both ends and ends the value axis at the tallest column, for event volume over time buckets."
+  }
+ ]
+}

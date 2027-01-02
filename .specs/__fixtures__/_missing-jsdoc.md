@@ -1,6 +1,6 @@
 ---
 name: missing-jsdoc
-category: actions
+category: action
 structure: monolithic
 status: draft
 spec_version: 1
@@ -16,22 +16,22 @@ Fixture: a Props row has no JSDoc — spec-validator must reject.
 
 ## Props
 
-| Prop | Type | Default | Required | JSDoc |
-|---|---|---|---|---|
-| `kind` | `'primary' \| 'secondary'` | `'primary'` | no | Visual variant. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | no |  |
+| Prop   | Type                             | Default     | Required | JSDoc           |
+| ------ | -------------------------------- | ----------- | -------- | --------------- |
+| `kind` | `'primary' \| 'secondary'`       | `'primary'` | no       | Visual variant. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'`  | no       |                 |
 
 ## Events
 
-| Event | Payload | Notes |
-|---|---|---|
+| Event   | Payload      | Notes           |
+| ------- | ------------ | --------------- |
 | `click` | `MouseEvent` | Fires on click. |
 
 ## Slots
 
-| Slot | Scope | Notes |
-|---|---|---|
-| `default` | — | Body. |
+| Slot      | Scope | Notes |
+| --------- | ----- | ----- |
+| `default` | —     | Body. |
 
 ## States
 
@@ -39,20 +39,20 @@ Fixture: a Props row has no JSDoc — spec-validator must reject.
 
 ## Tokens
 
-| Region | Token (DESIGN.md) |
-|---|---|
+| Region     | Token (TOKENS.md) |
+| ---------- | ----------------- |
 | typography | `.text-button-lg` |
 
 ## Theme gaps
 
 | Figma variable | Temporary primitive | Follow-up |
-|---|---|---|
+| -------------- | ------------------- | --------- |
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 - Visible focus ring.
 
-## Stories (Storybook)
+## Examples
 
 - Default
 - LightDark
@@ -60,11 +60,4 @@ Fixture: a Props row has no JSDoc — spec-validator must reject.
 
 ## Constraints — DO NOT
 
-- Do not add props beyond the Props table above.
-- Do not add events beyond the Events table above.
-- Do not invent imports.
-- Do not use HEX/RGB/HSL colors, Tailwind palette names, raw typography classes, `any`, `@ts-ignore`, or `class` in defineProps.
-- Do not edit DESIGN.md or COMPONENT_REQUIREMENTS.md.
-- Do not change `structure` after `status: approved`.
-- Do not create files outside the paths declared by your task.
-- If anything is ambiguous, emit `BLOCKED:` and write nothing.
+Every constraint in [`_constraints.md`](../_constraints.md) applies to this component. Read that file before you write or change any of its code.

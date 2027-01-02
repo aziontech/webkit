@@ -1,0 +1,18 @@
+@import '@aziontech/theme';
+@import '@aziontech/ui/styles';
+@import '@aziontech/icons';
+@import './azion-ui.sources.css';
+@source './';
+@source '../node_modules/@aziontech/ui/src/components/ai/generative-view';
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-surface);
+  }
+}

@@ -1,0 +1,37 @@
+{
+ "variants": [
+  {
+   "name": "Irreversible",
+   "summary": "Use for a change nobody can undo: the button stays off until people type the name of what goes away.",
+   "file": "blocks/ai/ai-action-approval/variants/irreversible.vue"
+  },
+  {
+   "name": "Approved",
+   "summary": "Use once the change went through: the card reads Approved and the assistant says what is live now.",
+   "file": "blocks/ai/ai-action-approval/variants/approved.vue"
+  },
+  {
+   "name": "Denied",
+   "summary": "Use when people refuse: the card reads Denied and the assistant confirms that nothing changed.",
+   "file": "blocks/ai/ai-action-approval/variants/denied.vue"
+  },
+  {
+   "name": "Running",
+   "summary": "Use while the approved change runs: pass `loading`, and the composer shows Stop.",
+   "file": "blocks/ai/ai-action-approval/variants/running.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "Use when the approved change failed: what broke, what still works, and the same action to try again.",
+   "file": "blocks/ai/ai-action-approval/variants/error.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "Use before anything was asked: pass no `messages`; the screen says what it is for.",
+   "file": "blocks/ai/ai-action-approval/variants/empty.vue"
+  }
+ ],
+ "sfcFile": "blocks/ai/ai-action-approval/ai-action-approval.vue",
+ "guidelinesFile": "blocks/ai/ai-action-approval/guidelines.md",
+ "fileSources": ["sample.ts","parts/ai-action-approval-composer.vue","action-approval-copy.ts"]
+}

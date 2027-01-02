@@ -1,0 +1,32 @@
+{
+ "variants": [
+  {
+   "name": "Empty",
+   "summary": "Use when no key is saved yet: every provider offers Add key.",
+   "file": "blocks/settings/settings-api-key/variants/empty.vue"
+  },
+  {
+   "name": "Saving",
+   "summary": "Use while a key saves: the drawer locks and its submit button spins.",
+   "file": "blocks/settings/settings-api-key/variants/saving.vue"
+  },
+  {
+   "name": "Testing",
+   "summary": "Use while a saved key is tested: its row reads Testing and Test key locks in its menu.",
+   "file": "blocks/settings/settings-api-key/variants/testing.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "Use when a save failed: the drawer keeps the typed key and an alert gives the reason; the submit button retries.",
+   "file": "blocks/settings/settings-api-key/variants/save-error.vue"
+  },
+  {
+   "name": "NoAccess",
+   "summary": "Use when the reader may not see the keys (403): the permission state replaces the sections.",
+   "file": "blocks/settings/settings-api-key/variants/no-access.vue"
+  }
+ ],
+ "sfcFile": "blocks/settings/settings-api-key/settings-api-key.vue",
+ "guidelinesFile": "blocks/settings/settings-api-key/guidelines.md",
+ "fileSources": ["sample.ts","api-key-copy.ts","parts/provider-row.vue","parts/key-drawer.vue"]
+}

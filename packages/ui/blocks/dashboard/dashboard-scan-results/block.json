@@ -1,0 +1,64 @@
+{
+  "id": "dashboard/dashboard-scan-results",
+  "name": "DashboardScanResults",
+  "title": "Blocks/Dashboard/DashboardScanResults",
+  "surface": "app",
+  "summary": "The items sent for analysis: how many, their verdicts, where they came from, deliveries held for a verdict and a table of every submission. Use it for file or content scanning. For alerts someone must triage use `dashboard/dashboard-alerts`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "scan results",
+    "scan dashboard",
+    "analysis verdicts",
+    "malware scan",
+    "flagged items",
+    "submissions in analysis",
+    "resultados da análise",
+    "painel de varredura",
+    "itens sinalizados",
+    "waiting for a verdict",
+    "asynchronous analysis results"
+  ],
+  "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The scan results with their submissions. Start here.",
+    "file": "dashboard-scan-results.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "parts/held-flagged-card.vue",
+    "parts/submissions-table.vue",
+    "scan-results-config.ts",
+    "scan-results-copy.ts"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "Use while the results load: pass `loading`. The tiles, charts, summary and table hold a Skeleton.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when nothing was sent yet: the tiles read zero and one empty state replaces the filters and the table.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "SubmissionsNoMatch",
+      "summary": "Use to check a Submissions filter that matches nothing: the figures stay and Clear filters brings the rows back.",
+      "file": "variants/submissions-no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the results could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "threshold",
+   "type": "number",
+   "default": "20",
+   "required": "false",
+   "doc": "The filter shows on a drill level that holds more rows than this."
+  },
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Placeholder of the field. Empty uses the locale catalog."
+  }
+ ]
+}

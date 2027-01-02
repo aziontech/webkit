@@ -1,0 +1,157 @@
+{
+  "id": "view/view-events-explorer",
+  "name": "ViewEventsExplorer",
+  "title": "Blocks/View/ViewEventsExplorer",
+  "surface": "app",
+  "summary": "A log people explore over time: a filter and a period drive the totals, a volume chart and the rows, and one event opens beside the log in full. It is a page, or a panel of the console filtered to a resource. For the log of one build or deployment, use `detail/detail-deployment-logs`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "real-time events",
+    "events visualizer",
+    "event explorer",
+    "log explorer",
+    "logs viewer",
+    "request logs",
+    "events search",
+    "eventos em tempo real",
+    "visualizador de eventos",
+    "explorador de logs",
+    "split view",
+    "master detail",
+    "list and detail panes",
+    "visão dividida",
+    "query language",
+    "events query",
+    "saved searches",
+    "saved queries",
+    "query history",
+    "date range",
+    "time range picker",
+    "investigation tabs",
+    "event document",
+    "request trace",
+    "trace waterfall",
+    "critical path",
+    "trace de requisição",
+    "consulta de eventos",
+    "buscas salvas",
+    "intervalo de datas",
+    "logs of a resource",
+    "events panel",
+    "view in events",
+    "docked logs",
+    "logs at the bottom",
+    "ver eventos do recurso",
+    "logs no rodapé"
+  ],
+  "products": ["Real-Time Events"],
+  "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
+  "primary": {
+    "name": "Default",
+    "summary": "The log of the last 15 minutes with no filter. Start here.",
+    "file": "view-events-explorer.vue",
+    "preview": "variants/preview.vue"
+  },
+  "files": [
+    "sample.ts",
+    "composables/use-event-query-range.ts",
+    "composables/use-event-query.ts",
+    "composables/use-events-explorer-columns.ts",
+    "composables/use-events-explorer-document.ts",
+    "composables/use-events-explorer-filter.ts",
+    "composables/use-events-explorer-format.ts",
+    "composables/use-events-explorer-layout.ts",
+    "composables/use-events-explorer-log.ts",
+    "composables/use-events-explorer-selection.ts",
+    "composables/use-events-explorer-volume.ts",
+    "composables/use-events-panel-rows.ts",
+    "composables/use-events-panel-size.ts",
+    "composables/use-field-row-focus.ts",
+    "composables/use-fields-fold.ts",
+    "composables/use-investigation-sessions.ts",
+    "composables/use-log-page-scroll.ts",
+    "composables/use-saved-queries.ts",
+    "lib/event-filter-query.ts",
+    "lib/event-log.ts",
+    "lib/event-query.ts",
+    "lib/events-explorer-copy.ts",
+    "lib/time-zones.ts",
+    "parts/document-panel.vue",
+    "parts/document-field-search.vue",
+    "parts/event-document.vue",
+    "parts/events-panel.vue",
+    "parts/sample-console.vue",
+    "parts/events-table.vue",
+    "parts/events-toolbar.vue",
+    "parts/field-row.vue",
+    "parts/fields-panel.vue",
+    "parts/fields-toggle.vue",
+    "parts/investigation-tabs.vue",
+    "parts/query-toolbar.vue",
+    "parts/log-summary.vue",
+    "parts/recent-queries.vue",
+    "parts/saved-queries.vue",
+    "parts/events-error.vue"
+  ],
+  "variants": [
+    {
+      "name": "Filtered",
+      "summary": "Use to open the page already filtered, for example from a link: pass the values in `filters`.",
+      "file": "variants/filtered.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "Use when nothing was logged yet: pass `[]`. The totals read zero and the log says so.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "Use to check a filter that hides every event: Clear filters brings them back.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "Use while the first request runs: pass `loading` with no events.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "Use when the events could not load: pass the message or the typed API error in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Query",
+      "summary": "Use for people who type queries: a query bar with saved and recent queries takes the toolbar's place.",
+      "file": "variants/query.vue"
+    },
+    {
+      "name": "Sessions",
+      "summary": "Use when people follow several investigations at once: each tab keeps its own filters, search and period.",
+      "file": "variants/sessions.vue"
+    },
+    {
+      "name": "EventDocument",
+      "summary": "Use when people narrow the log from one event: search its fields, then filter by a value or exclude it.",
+      "file": "variants/event-document.vue"
+    },
+    {
+      "name": "Panel",
+      "summary": "Use to show the events of a resource without leaving its page: the explorer in a panel at the bottom of the console, opened already filtered.",
+      "file": "variants/panel.vue",
+      "visual": true
+    },
+    {
+      "name": "PanelSide",
+      "summary": "Use to check the panel at the side: each event keeps one line that slides sideways and an open event covers the log.",
+      "file": "variants/panel-side.vue",
+      "visual": true
+    }
+  ]
+}
